@@ -3,7 +3,7 @@ import { DEBUG, app } from '../app';
 import { VIEW } from '../config';
 import type { Hazard } from '../game/hazards';
 import type { Level } from '../game/level';
-import { type Pose, bodyRect, isSprinting, poseOf } from '../game/player';
+import { bodyRect, isSprinting, poseOf } from '../game/player';
 import { type Pickup, Sim, type SimEvent } from '../game/sim';
 import type { PlayerInput } from '../game/types';
 import { intents } from '../input/intents';
@@ -11,23 +11,16 @@ import { buildTestTrack } from '../levels/testTrack';
 import { TUNING } from '../tuning';
 import { hud } from '../ui/hud';
 import { type ViewCamera, fitCamera } from '../view';
-import { type View, greyBoxHazard, greyBoxPickup } from '../views/greybox';
+import { type View, greyBoxHazard } from '../views/greybox';
+import { pickupView } from '../views/pickups';
+import { type Outfit, PlayerView } from '../views/player';
 
 export interface GameSceneData {
   lives?: number;
   score?: number;
   coins?: number;
+  outfit?: Outfit;
 }
-
-const POSE_COLOUR: Record<Pose, number> = {
-  run: 0xe8e8e8,
-  sprint: 0xffe08a,
-  jump: 0x9fd3ff,
-  fall: 0x7fb0e0,
-  slide: 0xb0ffb0,
-  low: 0x8fdc8f,
-  hit: 0xff7070,
-};
 
 /**
  * Plays one phase. All the rules live in the pure Sim; this scene feeds it the
@@ -42,7 +35,8 @@ export class GameScene extends Phaser.Scene {
   private prevY = 0;
   private lead: number = TUNING.cameraLead;
   private camX = 0;
-  private body!: Phaser.GameObjects.Rectangle;
+  private hero!: PlayerView;
+  private hitbox?: Phaser.GameObjects.Rectangle;
   private backdrop!: Phaser.GameObjects.TileSprite;
   private hazardViews = new Map<Hazard, View>();
   private pickupViews: View[] = [];
@@ -71,11 +65,12 @@ export class GameScene extends Phaser.Scene {
     for (const x of this.level.checkpoints) this.add.rectangle(x, 0, 1, 240, 0x3fa7ff, 0.35).setOrigin(0, 0);
     this.add.rectangle(this.level.finishX, 0, 4, 240, 0xffffff, 0.6).setOrigin(0, 0);
 
-    this.pickupViews = this.sim.pickups.map((p: Pickup) => greyBoxPickup(this, p));
+    this.pickupViews = this.sim.pickups.map((p: Pickup, i: number) => pickupView(this, p, i));
     this.syncHazardViews();
 
     const p = this.sim.player;
-    this.body = this.add.rectangle(p.x, p.y, 12, 40, POSE_COLOUR.run).setOrigin(0.5, 1).setDepth(10);
+    this.hero = new PlayerView(this, data.outfit ?? 'office');
+    if (DEBUG) this.hitbox = this.add.rectangle(p.x, p.y, 12, 40).setOrigin(0.5, 1).setDepth(11).setStrokeStyle(1, 0x00ff88).setFillStyle(0x00ff88, 0.15);
     this.prevX = p.x;
     this.prevY = p.y;
 
@@ -124,6 +119,9 @@ export class GameScene extends Phaser.Scene {
 
   private onEvent(e: SimEvent): void {
     switch (e.type) {
+      case 'land':
+        this.hero.landed();
+        break;
       case 'hit':
         this.cameras.main.shake(120, 0.004);
         this.pushHud();
@@ -176,10 +174,11 @@ export class GameScene extends Phaser.Scene {
     this.backdrop.setPosition(this.camX, 0);
     this.backdrop.tilePositionX = this.camX * 0.5;
 
-    const r = bodyRect(p);
-    this.body.setPosition(x, y).setSize(r.w, r.h).setOrigin(0.5, 1);
-    this.body.setFillStyle(POSE_COLOUR[poseOf(p)]);
-    this.body.setAlpha(p.invulnerable > 0 && Math.floor(p.invulnerable * 12) % 2 === 0 ? 0.3 : 1);
+    this.hero.sync(p, x, y, this.sim.status === 'falling' ? undefined : this.sim.groundAt(x), dt);
+    if (this.hitbox) {
+      const r = bodyRect(p);
+      this.hitbox.setPosition(x, y).setSize(r.w, r.h).setOrigin(0.5, 1);
+    }
 
     for (const v of this.hazardViews.values()) v.sync();
     for (const v of this.pickupViews) v.sync();

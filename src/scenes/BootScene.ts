@@ -10,6 +10,9 @@ export class BootScene extends Phaser.Scene {
     this.load.setPath('assets');
     this.load.bitmapFont('arcade', 'fonts/arcade.png', 'fonts/arcade.xml');
     this.load.bitmapFont('tiny', 'fonts/tiny.png', 'fonts/tiny.xml');
+    this.load.aseprite('adorninho', 'sprites/adorninho.png', 'sprites/adorninho.json');
+    this.load.image('pao', 'sprites/pao.png');
+    this.load.image('hibiscus', 'sprites/hibiscus.png');
   }
 
   create(): void {
