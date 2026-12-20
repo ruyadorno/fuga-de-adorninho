@@ -1,10 +1,16 @@
 import Phaser from 'phaser';
 import { GAME_TITLE, HOME_URL } from './config';
+import { bindInputs } from './input/bind';
+import { intents } from './input/intents';
 import { BootScene } from './scenes/BootScene';
+import { ControlsTestScene } from './scenes/ControlsTestScene';
+import { setupFrame } from './ui/frame';
 import { viewSizeInDevicePixels, watchViewSize } from './view';
 
-const parent = document.getElementById('view') as HTMLElement;
-const size = viewSizeInDevicePixels(parent);
+const frame = setupFrame();
+bindInputs(intents, frame.actions);
+
+const size = viewSizeInDevicePixels(frame.view);
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -12,17 +18,18 @@ const game = new Phaser.Game({
   url: HOME_URL,
   backgroundColor: '#000000',
   render: { smoothPixelArt: true },
+  input: { activePointers: 3 },
   scale: {
-    parent,
+    parent: frame.view,
     mode: Phaser.Scale.NONE,
     width: size,
     height: size,
     zoom: 1 / (window.devicePixelRatio || 1),
   },
-  scene: [BootScene],
+  scene: [BootScene, ControlsTestScene],
 });
 
-watchViewSize(game, parent);
+watchViewSize(game, frame.view);
 
 if (import.meta.hot) {
   import.meta.hot.dispose(() => game.destroy(true));

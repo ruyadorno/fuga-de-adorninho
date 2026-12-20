@@ -1,5 +1,16 @@
+/*
+ * The frame around the play view: black leather, stitched edges, seven-segment
+ * displays in metal bezels, three arcade-style action buttons.
+ *
+ * Every length is in design pixels times --u. The design canvas is 1080 wide
+ * (the approved sketch), and src/ui/layout.ts sets --u for the window.
+ */
 :root {
   color-scheme: dark;
+  --u: 0.36px;
+  --amber: 255, 170, 44;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 html,
@@ -16,18 +27,479 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  touch-action: none;
+}
+
 #frame {
   position: fixed;
   inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--safe-top) + 56 * var(--u)) 0 calc(var(--safe-bottom) + 46 * var(--u));
+  background:
+    radial-gradient(ellipse 120% 100% at 25% 20%, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.34) 100%),
+    url('/assets/frame/leather.webp') 0 0 / calc(768 * var(--u)) repeat,
+    #19191b;
+  font-family: 'Fredoka', system-ui, sans-serif;
+}
+
+/* ---------- stitched edge ---------- */
+
+#stitches {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+#stitches rect {
+  fill: none;
+  stroke-linecap: round;
+}
+#stitches .groove {
+  stroke: rgba(0, 0, 0, 0.55);
+  stroke-width: calc(9 * var(--u));
+  filter: blur(calc(2.5 * var(--u)));
+}
+#stitches .shadow {
+  stroke: rgba(0, 0, 0, 0.8);
+  stroke-width: calc(6 * var(--u));
+  stroke-dasharray: calc(24 * var(--u)) calc(15 * var(--u));
+  transform: translate(calc(2 * var(--u)), calc(3 * var(--u)));
+  filter: blur(calc(1.5 * var(--u)));
+}
+#stitches .thread {
+  stroke: rgb(214, 206, 186);
+  stroke-width: calc(5 * var(--u));
+  stroke-dasharray: calc(24 * var(--u)) calc(15 * var(--u));
+}
+
+/* ---------- HUD ---------- */
+
+#hud {
+  width: calc(960 * var(--u));
   display: grid;
-  place-items: center;
+  grid-template-columns: calc(290 * var(--u)) calc(336 * var(--u)) calc(290 * var(--u));
+  grid-template-rows: calc(120 * var(--u)) calc(96 * var(--u));
+  column-gap: calc(22 * var(--u));
+  row-gap: calc(12 * var(--u));
+  align-items: end;
+  flex: none;
+}
+#logo {
+  grid-column: 1 / span 2;
+  grid-row: 1;
+  height: calc(136 * var(--u));
+  align-self: center;
+  justify-self: start;
+  margin-left: calc(-8 * var(--u));
+  pointer-events: none;
+}
+#d-score {
+  grid-column: 2 / span 2;
+  grid-row: 1;
+  justify-self: end;
+  width: calc(394 * var(--u));
+  margin-bottom: calc(12 * var(--u));
+}
+#d-lives {
+  grid-column: 1;
+  grid-row: 2;
+}
+#d-stage {
+  grid-column: 2;
+  grid-row: 2;
+}
+#d-coins {
+  grid-column: 3;
+  grid-row: 2;
 }
 
+.display {
+  --h: 54;
+  position: relative;
+  box-sizing: border-box;
+  height: calc(96 * var(--u));
+  border-radius: calc(18 * var(--u));
+  padding: calc(11 * var(--u));
+  background: linear-gradient(rgb(86, 89, 96), rgb(30, 32, 36));
+  box-shadow:
+    0 0 calc(12 * var(--u)) calc(5 * var(--u)) rgba(0, 0, 0, 0.9),
+    calc(2 * var(--u)) calc(3 * var(--u)) calc(3 * var(--u)) calc(4 * var(--u)) rgba(255, 255, 255, 0.05),
+    inset 0 calc(2 * var(--u)) 0 rgba(255, 255, 255, 0.45),
+    inset 0 calc(-2 * var(--u)) 0 rgba(0, 0, 0, 0.6);
+  display: flex;
+}
+#d-score {
+  --h: 50;
+}
+/* inner slope of the bezel */
+.display::before {
+  content: '';
+  position: absolute;
+  inset: calc(6 * var(--u));
+  border-radius: calc(12 * var(--u));
+  background: linear-gradient(rgb(16, 17, 19), rgb(62, 64, 70));
+}
+/* dark glass */
+.display::after {
+  content: '';
+  position: absolute;
+  inset: calc(11 * var(--u));
+  border-radius: calc(7 * var(--u));
+  background:
+    linear-gradient(105deg, rgba(255, 255, 255, 0.035) 0 42%, rgba(255, 255, 255, 0) 42.2%),
+    rgb(7, 9, 8);
+  box-shadow: inset calc(5 * var(--u)) calc(7 * var(--u)) calc(9 * var(--u)) rgba(0, 0, 0, 0.9);
+}
+.display .legend {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  margin-left: calc(18 * var(--u));
+  font-weight: 600;
+  font-size: calc(21 * var(--u));
+  letter-spacing: calc(3.4 * var(--u));
+  color: rgb(150, 104, 36);
+}
+.display .seg {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  margin-left: auto;
+  margin-right: calc(14 * var(--u));
+  height: calc(var(--h) * var(--u));
+  overflow: visible;
+}
+.seg polygon {
+  fill: rgba(var(--amber), 0.09);
+}
+.seg polygon.on {
+  fill: rgb(255, 184, 74);
+  filter: drop-shadow(0 0 calc(7 * var(--u)) rgba(var(--amber), 0.75));
+}
+
+/* ---------- play view ---------- */
+
+#bezel {
+  position: relative;
+  flex: none;
+  margin-top: calc(40 * var(--u));
+  padding: calc(13 * var(--u));
+  border-radius: calc(24 * var(--u));
+  background: linear-gradient(rgb(86, 89, 96), rgb(30, 32, 36));
+  box-shadow:
+    0 0 calc(14 * var(--u)) calc(5 * var(--u)) rgba(0, 0, 0, 0.9),
+    calc(2 * var(--u)) calc(3 * var(--u)) calc(3 * var(--u)) calc(4 * var(--u)) rgba(255, 255, 255, 0.05),
+    inset 0 calc(2 * var(--u)) 0 rgba(255, 255, 255, 0.45),
+    inset 0 calc(-2 * var(--u)) 0 rgba(0, 0, 0, 0.6);
+}
+#bezel::before {
+  content: '';
+  position: absolute;
+  inset: calc(7 * var(--u));
+  border-radius: calc(17 * var(--u));
+  background: linear-gradient(rgb(16, 17, 19), rgb(62, 64, 70));
+}
 #view {
-  width: min(100vw, 100dvh);
-  aspect-ratio: 1;
+  position: relative;
+  width: var(--view, calc(960 * var(--u)));
+  height: var(--view, calc(960 * var(--u)));
+  border-radius: calc(10 * var(--u));
+  overflow: hidden;
+  background: #000;
 }
-
 #view canvas {
   display: block;
+}
+#view::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset calc(3 * var(--u)) calc(4 * var(--u)) calc(8 * var(--u)) rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+/* ---------- sound, pause, options ---------- */
+
+#sys {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 38 * var(--u));
+  display: flex;
+  justify-content: center;
+  gap: calc(28 * var(--u));
+}
+.sys {
+  width: calc(128 * var(--u));
+  height: calc(68 * var(--u));
+  border-radius: calc(34 * var(--u));
+  background: linear-gradient(rgb(42, 42, 46), rgb(12, 12, 14));
+  box-shadow:
+    0 0 calc(8 * var(--u)) calc(5 * var(--u)) rgba(0, 0, 0, 0.95),
+    0 calc(2 * var(--u)) calc(2 * var(--u)) calc(5 * var(--u)) rgba(255, 255, 255, 0.05),
+    inset 0 calc(2 * var(--u)) calc(1 * var(--u)) rgba(255, 255, 255, 0.22),
+    inset 0 calc(-3 * var(--u)) calc(2 * var(--u)) rgba(0, 0, 0, 0.7);
+  display: grid;
+  place-items: center;
+  color: rgb(96, 96, 104);
+}
+.sys svg {
+  width: calc(54 * var(--u));
+  height: calc(40 * var(--u));
+  filter: drop-shadow(calc(1 * var(--u)) calc(1 * var(--u)) 0 rgba(255, 255, 255, 0.08));
+}
+.sys:active,
+.sys.down {
+  background: linear-gradient(rgb(18, 18, 20), rgb(30, 30, 34));
+  color: rgb(120, 120, 130);
+}
+.sys.off {
+  color: rgb(62, 62, 68);
+}
+.sys:focus-visible {
+  outline: calc(3 * var(--u)) solid rgba(var(--amber), 0.6);
+  outline-offset: calc(4 * var(--u));
+}
+
+/* ---------- action buttons ---------- */
+
+#actions {
+  flex: 1 1 auto;
+  min-height: calc(150 * var(--u));
+  max-height: calc(456 * var(--u));
+  width: calc(960 * var(--u));
+  margin-top: calc(148 * var(--u)); /* room for the sys buttons, which hang under the bezel */
+  display: flex;
+  gap: calc(36 * var(--u));
+}
+.act {
+  --base: 30, 74, 168;
+  position: relative;
+  flex: 1;
+  border-radius: calc(58 * var(--u));
+  box-shadow:
+    calc(6 * var(--u)) calc(10 * var(--u)) calc(22 * var(--u)) rgba(0, 0, 0, 0.9),
+    calc(-3 * var(--u)) calc(-4 * var(--u)) calc(12 * var(--u)) rgba(255, 255, 255, 0.05);
+}
+.act.yellow {
+  --base: 214, 158, 22;
+}
+.act.green {
+  --base: 24, 132, 62;
+}
+.act .ring,
+.act .plunger {
+  position: absolute;
+  inset: 0;
+  border-style: solid;
+  border-width: calc(100 * var(--u));
+  border-image-slice: 200 fill;
+  border-image-width: calc(100 * var(--u));
+  border-image-repeat: stretch;
+}
+.act.blue .ring {
+  border-image-source: url('/assets/frame/btn-ring-blue.webp');
+}
+.act.blue .plunger {
+  border-image-source: url('/assets/frame/btn-plunger-blue.webp');
+}
+.act.yellow .ring {
+  border-image-source: url('/assets/frame/btn-ring-yellow.webp');
+}
+.act.yellow .plunger {
+  border-image-source: url('/assets/frame/btn-plunger-yellow.webp');
+}
+.act.green .ring {
+  border-image-source: url('/assets/frame/btn-ring-green.webp');
+}
+.act.green .plunger {
+  border-image-source: url('/assets/frame/btn-plunger-green.webp');
+}
+.act .plunger {
+  transition: filter 40ms ease-out;
+}
+.act .arrow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(140 * var(--u));
+  height: calc(110 * var(--u));
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  transition: transform 40ms ease-out;
+}
+.act .arrow path {
+  fill: none;
+  stroke-width: 15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.act .arrow .lo {
+  stroke: rgba(255, 255, 255, 0.1);
+  transform: translate(2px, 3px);
+}
+.act.blue .arrow .hi {
+  stroke: rgba(20, 49, 111, 0.85);
+}
+.act.yellow .arrow .hi {
+  stroke: rgba(141, 104, 15, 0.85);
+}
+.act.green .arrow .hi {
+  stroke: rgba(16, 87, 41, 0.85);
+}
+.act.down .plunger {
+  filter: brightness(0.72) saturate(1.1);
+}
+/* a pressed plunger sinks: the throat's shadow falls across its top edge */
+.act .plunger::after {
+  content: '';
+  position: absolute;
+  inset: calc(-69 * var(--u));
+  border-radius: calc(27 * var(--u));
+  box-shadow: inset 0 calc(10 * var(--u)) calc(14 * var(--u)) rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity 40ms ease-out;
+}
+#frame.wide .act .plunger::after {
+  inset: calc(-29 * var(--u));
+  border-radius: calc(15 * var(--u));
+}
+.act.down .plunger::after {
+  opacity: 1;
+}
+.act.down .arrow {
+  transform: translate(-50%, calc(-50% + 3 * var(--u)));
+}
+.act:focus-visible {
+  outline: calc(3 * var(--u)) solid rgba(var(--amber), 0.6);
+  outline-offset: calc(6 * var(--u));
+}
+
+/* ---------- debossed mark ---------- */
+
+#mark {
+  flex: none;
+  margin-top: calc(34 * var(--u));
+  font-family: 'Lobster', cursive;
+  font-size: calc(50 * var(--u));
+  line-height: 1.2;
+  color: rgba(9, 9, 11, 0.96);
+  text-shadow:
+    calc(2 * var(--u)) calc(3 * var(--u)) calc(1 * var(--u)) rgba(255, 255, 255, 0.2),
+    calc(-2 * var(--u)) calc(-3 * var(--u)) calc(1 * var(--u)) rgba(0, 0, 0, 0.95);
+  pointer-events: none;
+}
+#frame.compact #mark {
+  display: none;
+}
+
+/* ---------- wide windows (desktop) ---------- */
+
+#frame.wide {
+  padding: calc(50 * var(--u)) 0;
+}
+#frame.wide #hud {
+  width: min(calc(1560 * var(--u)), calc(100vw - 150 * var(--u)));
+  grid-template-columns: minmax(0, 1fr) calc(400 * var(--u)) calc(230 * var(--u)) calc(270 * var(--u)) calc(260 * var(--u));
+  grid-template-rows: calc(96 * var(--u));
+  column-gap: calc(18 * var(--u));
+  align-items: center;
+}
+#frame.wide #logo {
+  grid-column: 1;
+  height: calc(112 * var(--u));
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+#frame.wide #d-score,
+#frame.wide #d-lives,
+#frame.wide #d-stage,
+#frame.wide #d-coins {
+  grid-row: 1;
+  width: auto;
+  margin: 0;
+  justify-self: stretch;
+  --h: 50;
+}
+#frame.wide #d-score {
+  grid-column: 2;
+}
+#frame.wide #d-lives {
+  grid-column: 3;
+}
+#frame.wide #d-stage {
+  grid-column: 4;
+}
+#frame.wide #d-coins {
+  grid-column: 5;
+}
+#frame.wide #bezel {
+  margin-top: calc(24 * var(--u));
+}
+#frame.wide #sys {
+  left: calc(100% + 34 * var(--u));
+  right: auto;
+  top: auto;
+  bottom: 0;
+  flex-direction: column;
+  gap: calc(22 * var(--u));
+}
+#frame.wide #actions {
+  flex: none;
+  margin-top: calc(24 * var(--u));
+  width: calc(986 * var(--u));
+  height: calc(120 * var(--u));
+  min-height: 0;
+}
+#frame.wide .act {
+  border-radius: calc(46 * var(--u));
+}
+#frame.wide .act .ring,
+#frame.wide .act .plunger {
+  border-width: calc(60 * var(--u));
+  border-image-width: calc(60 * var(--u));
+}
+#frame.wide .act .arrow {
+  width: calc(84 * var(--u));
+  height: calc(66 * var(--u));
+}
+#frame.wide #mark {
+  position: absolute;
+  right: calc(96 * var(--u));
+  bottom: calc(66 * var(--u));
+  margin: 0;
+  font-size: calc(40 * var(--u));
+}
+
+/* ---------- phone turned sideways ---------- */
+
+#rotate {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: #0b0b0c;
+  color: rgb(214, 206, 186);
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: 1px;
+  text-align: center;
+  padding: 24px;
+}
+#rotate[hidden] {
+  display: none;
 }

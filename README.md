@@ -23,7 +23,7 @@ npm run typecheck  # tsc --noEmit
 npm run build      # static build in dist/
 ```
 
-Every push runs lint, type check, tests and a build. Pushes to the default branch deploy `dist/` to GitHub Pages.
+Every push runs lint, type check, tests and a build. Pushes to `main` deploy `dist/` to GitHub Pages.
 
 ## Stack
 

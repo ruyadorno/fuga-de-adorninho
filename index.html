@@ -12,12 +12,39 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="description" content="Adorninho's Escape: run from the office all the way to the beach." />
     <title>Adorninho's Escape</title>
-    <link rel="stylesheet" href="/src/styles/frame.css" />
   </head>
   <body>
-    <div id="frame">
-      <div id="view"></div>
+    <div id="frame" class="stack">
+      <svg id="stitches" aria-hidden="true">
+        <rect class="groove" /><rect class="shadow" /><rect class="thread" />
+      </svg>
+
+      <header id="hud">
+        <img id="logo" alt="Adorninho" draggable="false" />
+        <div class="display" id="d-score"><span class="legend"></span><svg class="seg"></svg></div>
+        <div class="display" id="d-lives"><span class="legend"></span><svg class="seg"></svg></div>
+        <div class="display" id="d-stage"><span class="legend"></span><svg class="seg"></svg></div>
+        <div class="display" id="d-coins"><span class="legend"></span><svg class="seg"></svg></div>
+      </header>
+
+      <div id="bezel">
+        <div id="view"></div>
+        <nav id="sys">
+          <button type="button" class="sys" id="b-sound"></button>
+          <button type="button" class="sys" id="b-pause"></button>
+          <button type="button" class="sys" id="b-options"></button>
+        </nav>
+      </div>
+
+      <div id="actions">
+        <button type="button" class="act blue" data-intent="duck"></button>
+        <button type="button" class="act yellow" data-intent="sprint"></button>
+        <button type="button" class="act green" data-intent="jump"></button>
+      </div>
+
+      <div id="mark">ruyadorno.com</div>
     </div>
+    <div id="rotate" hidden></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
