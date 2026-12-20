@@ -13,7 +13,9 @@ import { buildTestTrack } from '../levels/testTrack';
 import { TUNING } from '../tuning';
 import { hud } from '../ui/hud';
 import { type ViewCamera, fitCamera } from '../view';
-import { type View, greyBoxHazard } from '../views/greybox';
+import { Backdrop } from '../views/backdrop';
+import type { View } from '../views/greybox';
+import { DEPTH, LiftView, hazardView, sceneryView, solidView } from '../views/objects';
 import { pickupView } from '../views/pickups';
 import { type Outfit, PlayerView } from '../views/player';
 
@@ -42,7 +44,11 @@ export class GameScene extends Phaser.Scene {
   private camX = 0;
   private hero!: PlayerView;
   private hitbox?: Phaser.GameObjects.Rectangle;
-  private backdrop!: Phaser.GameObjects.TileSprite;
+  private backdrop!: Backdrop;
+  private shade!: Phaser.GameObjects.Rectangle;
+  /** Seconds into the lift ride, while it lasts. */
+  private ride?: number;
+  private rodeLift = false;
   private hazardViews = new Map<Hazard, View>();
   private pickupViews: View[] = [];
   private debugText?: Phaser.GameObjects.BitmapText;
@@ -62,18 +68,38 @@ export class GameScene extends Phaser.Scene {
     this.acc = 0;
     this.restartTimer = 0;
     this.lead = TUNING.cameraLead;
-    this.view = fitCamera(this).setBackgroundColor('#20242c');
+    this.view = fitCamera(this).setBackgroundColor('#120e16');
+    this.ride = undefined;
+    this.rodeLift = false;
 
-    this.makeBackdrop();
+    this.backdrop = new Backdrop(this, this.level);
     for (const s of this.level.solids) {
-      this.add.rectangle(s.x, s.y, s.w, Math.min(s.h, 240), s.oneWay ? 0x6c7a89 : 0x4a5562).setOrigin(0, 0).setDepth(1);
-      this.add.rectangle(s.x, s.y, s.w, 2, 0x9aa7b4).setOrigin(0, 0).setDepth(2);
+      if (s.name === 'floor' || solidView(this, s)) continue;
+      if (s.y + s.h >= VIEW) continue; // a floor without a name
+      this.add.rectangle(s.x, s.y, s.w, s.h, s.oneWay ? 0x6c7a89 : 0x4a5562).setOrigin(0, 0).setDepth(DEPTH.behind);
+      this.add.rectangle(s.x, s.y, s.w, 2, 0x9aa7b4).setOrigin(0, 0).setDepth(DEPTH.behind);
     }
-    for (const x of this.level.checkpoints) this.add.rectangle(x, 0, 1, 240, 0x3fa7ff, 0.35).setOrigin(0, 0);
-    this.add.rectangle(this.level.finishX, 0, 4, 240, 0xffffff, 0.6).setOrigin(0, 0);
+    for (const s of this.level.scenery) sceneryView(this, s);
+    if (DEBUG) {
+      for (const x of this.level.checkpoints) this.add.rectangle(x, 0, 1, 240, 0x3fa7ff, 0.35).setOrigin(0, 0).setDepth(40);
+      this.add.rectangle(this.level.finishX, 0, 4, 240, 0xffffff, 0.6).setOrigin(0, 0).setDepth(40);
+    }
+    this.shade = this.add.rectangle(0, 0, VIEW, VIEW, 0x000000).setOrigin(0, 0).setDepth(45).setAlpha(0);
 
     this.pickupViews = this.sim.pickups.map((p: Pickup, i: number) => pickupView(this, p, i));
     this.syncHazardViews();
+
+    // `?debug&x=3000` starts further along, for looking at one part of a level.
+    const startX = DEBUG ? Number(new URLSearchParams(location.search).get('x')) : 0;
+    if (startX > 0) {
+      this.sim.player.x = startX;
+      const lift = this.lift();
+      if (lift && startX > lift.x) {
+        this.sim.openGate(lift);
+        this.rodeLift = true;
+        this.backdrop.setStorey(1);
+      }
+    }
 
     const p = this.sim.player;
     this.hero = new PlayerView(this, data.outfit ?? 'office');
@@ -100,6 +126,10 @@ export class GameScene extends Phaser.Scene {
       this.restartTimer -= dt;
       if (this.restartTimer <= 0) this.scene.restart({ levelId: this.levelId });
     }
+    if (this.ride !== undefined) {
+      this.rideLift(dt);
+      return;
+    }
 
     // One set of presses per frame, used by the first step only.
     const input: PlayerInput = {
@@ -119,6 +149,11 @@ export class GameScene extends Phaser.Scene {
       const stepInput = first ? input : { ...input, jumpPressed: false, duckPressed: false, sprintPressed: false };
       first = false;
       for (const e of this.sim.step(stepInput, TUNING.step)) this.onEvent(e);
+      if (this.shouldBoardLift()) {
+        this.ride = 0;
+        this.acc = 0;
+        break;
+      }
     }
 
     this.draw(dt, this.acc / TUNING.step);
@@ -178,8 +213,8 @@ export class GameScene extends Phaser.Scene {
       this.camX = Phaser.Math.Clamp(x - this.lead, 0, this.level.width - VIEW);
     }
     this.view.lookAt(this.camX, 0);
-    this.backdrop.setPosition(this.camX, 0);
-    this.backdrop.tilePositionX = this.camX * 0.5;
+    this.backdrop.update(this.camX);
+    this.shade.setPosition(this.camX, 0);
 
     this.hero.sync(p, x, y, this.sim.status === 'falling' ? undefined : this.sim.groundAt(x), dt);
     if (this.hitbox) {
@@ -209,7 +244,7 @@ export class GameScene extends Phaser.Scene {
       }
     }
     for (const h of this.sim.hazards) {
-      if (!this.hazardViews.has(h)) this.hazardViews.set(h, greyBoxHazard(this, h));
+      if (!this.hazardViews.has(h)) this.hazardViews.set(h, hazardView(this, h));
     }
   }
 
@@ -222,14 +257,55 @@ export class GameScene extends Phaser.Scene {
     this.toastTimer = 1.2;
   }
 
-  private makeBackdrop(): void {
-    if (!this.textures.exists('grid')) {
-      const g = this.make.graphics({ x: 0, y: 0 }, false);
-      g.fillStyle(0x262b34).fillRect(0, 0, 32, 32);
-      g.fillStyle(0x2c323d).fillRect(0, 0, 16, 16).fillRect(16, 16, 16, 16);
-      g.generateTexture('grid', 32, 32);
-      g.destroy();
+  private lift(): Hazard | undefined {
+    return this.sim.hazards.find((h) => h.kind.name === 'elevator');
+  }
+
+  /** He boards once he is level with the middle of the doors, however he got there. */
+  private shouldBoardLift(): boolean {
+    if (this.rodeLift || this.sim.status !== 'running') return false;
+    const lift = this.lift();
+    return lift !== undefined && this.sim.player.x >= lift.x + lift.kind.w / 2;
+  }
+
+  /**
+   * The ride down. The game holds still while the doors shut, the floors count down
+   * and the doors open again on the lobby.
+   */
+  private rideLift(dt: number): void {
+    const lift = this.lift();
+    const view = lift && this.hazardViews.get(lift);
+    if (!lift || !(view instanceof LiftView)) {
+      this.ride = undefined;
+      return;
     }
-    this.backdrop = this.add.tileSprite(0, 0, VIEW, VIEW, 'grid').setOrigin(0, 0).setDepth(0);
+    const before = this.ride!;
+    const t = before + dt;
+    this.ride = t;
+    intents.flush();
+    const ramp = (from: number, to: number): number => Phaser.Math.Clamp((t - from) / (to - from), 0, 1);
+
+    if (before === 0) {
+      this.sim.openGate(lift);
+      view.doors = lift.data.progress ?? 0;
+    }
+    this.hero.setAlpha(1 - ramp(0, 0.2) + ramp(2.05, 2.25));
+    if (t < 0.45) view.doors = Math.max(view.doors ?? 0, ramp(0.1, 0.45));
+    const floors = ['12', '9', '6', '3', 'T'];
+    view.setFloor(floors[Math.min(floors.length - 1, Math.floor(ramp(0.45, 1.35) * floors.length))]!);
+    this.shade.setAlpha(ramp(1.2, 1.4) - ramp(1.5, 1.7));
+    if (before < 1.45 && t >= 1.45) {
+      this.rodeLift = true;
+      this.backdrop.setStorey(1);
+      this.backdrop.update(this.camX);
+    }
+    if (t >= 1.75) view.doors = 1 - ramp(1.75, 2.1);
+    if (t >= 2.3) {
+      view.doors = undefined;
+      this.hero.setAlpha(1);
+      this.shade.setAlpha(0);
+      this.ride = undefined;
+    }
+    view.sync();
   }
 }

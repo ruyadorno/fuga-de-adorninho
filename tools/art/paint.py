@@ -1,0 +1,202 @@
+"""A small painter for scenery and props.
+
+Everything is painted at four times the final size with gradients, soft shadows and glows,
+then box-downsampled to game pixels and reduced to a small palette. That is what gives the
+backgrounds their late-90s look: smooth shading that still sits on the pixel grid.
+"""
+import os
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+SS = 4
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def C(h, a=255):
+    h = h.lstrip('#')
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
+
+
+def mix(a, b, t):
+    a, b = (C(a) if isinstance(a, str) else a), (C(b) if isinstance(b, str) else b)
+    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(4))
+
+
+def ramp3(hi, mid, lo):
+    return [(0, C(hi)), (0.45, C(mid)), (1, C(lo))]
+
+
+class Painter:
+    def __init__(self, w, h, bg=(0, 0, 0, 0)):
+        self.w, self.h = w, h
+        self.im = Image.new('RGBA', (w * SS, h * SS), bg)
+
+    def _box(self, x0, y0, x1, y1):
+        return [int(round(x0 * SS)), int(round(y0 * SS)), int(round(x1 * SS)) - 1, int(round(y1 * SS)) - 1]
+
+    def grad(self, x0, y0, x1, y1, stops, horizontal=False, mask=None):
+        """stops: [(t, colour)] with t in 0..1. Vertical unless horizontal is set."""
+        X0, Y0, X1, Y1 = int(round(x0 * SS)), int(round(y0 * SS)), int(round(x1 * SS)), int(round(y1 * SS))
+        w, h = max(X1 - X0, 1), max(Y1 - Y0, 1)
+        n = w if horizontal else h
+        ts = np.linspace(0, 1, n)
+        cols = np.zeros((n, 4))
+        st = sorted(stops, key=lambda s: s[0])
+        for ch in range(4):
+            cols[:, ch] = np.interp(ts, [s[0] for s in st], [s[1][ch] for s in st])
+        arr = np.tile(cols[None, :, :], (h, 1, 1)) if horizontal else np.tile(cols[:, None, :], (1, w, 1))
+        layer = Image.fromarray(arr.astype(np.uint8), 'RGBA')
+        if mask is not None:
+            full = Image.new('L', (w, h), 0)
+            full.paste(mask.crop((X0, Y0, X0 + w, Y0 + h)))
+            a = np.array(layer)
+            a[..., 3] = (a[..., 3].astype(float) * np.array(full) / 255).astype(np.uint8)
+            layer = Image.fromarray(a, 'RGBA')
+        tmp = Image.new('RGBA', self.im.size, (0, 0, 0, 0))
+        tmp.paste(layer, (X0, Y0))
+        self.im.alpha_composite(tmp)
+
+    def mask(self):
+        return Image.new('L', self.im.size, 0)
+
+    def pmask(self, pts=None, ellipse=None, rrect=None, radius=0):
+        m = self.mask()
+        d = ImageDraw.Draw(m)
+        if pts:
+            d.polygon([(x * SS, y * SS) for x, y in pts], fill=255)
+        if ellipse:
+            d.ellipse(self._box(*ellipse), fill=255)
+        if rrect:
+            d.rounded_rectangle(self._box(*rrect), radius=radius * SS, fill=255)
+        return m
+
+    def fill(self, mask, color, blur=0):
+        if blur:
+            mask = mask.filter(ImageFilter.GaussianBlur(blur * SS))
+        layer = Image.new('RGBA', self.im.size, color[:3] + (0,))
+        a = (np.array(mask).astype(float) * color[3] / 255).astype(np.uint8)
+        layer.putalpha(Image.fromarray(a))
+        self.im.alpha_composite(layer)
+
+    def rect(self, x0, y0, x1, y1, color):
+        ImageDraw.Draw(self.im, 'RGBA')  # keeps PIL happy about mode
+        if color[3] == 255:
+            ImageDraw.Draw(self.im).rectangle(self._box(x0, y0, x1, y1), fill=color)
+        else:
+            self.fill(self.pmask(pts=[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]), color)
+
+    def poly(self, pts, color, blur=0):
+        self.fill(self.pmask(pts=pts), color, blur)
+
+    def ell(self, box, color, blur=0):
+        self.fill(self.pmask(ellipse=box), color, blur)
+
+    def rr(self, box, radius, color, blur=0):
+        self.fill(self.pmask(rrect=box, radius=radius), color, blur)
+
+    def line(self, pts, color, width=1.0):
+        m = self.mask()
+        ImageDraw.Draw(m).line([(x * SS, y * SS) for x, y in pts], fill=255, width=max(1, int(round(width * SS))), joint='curve')
+        self.fill(m, color)
+
+    def gpoly(self, pts, stops, horizontal=False):
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        self.grad(min(xs), min(ys), max(xs), max(ys), stops, horizontal, mask=self.pmask(pts=pts))
+
+    def grr(self, box, radius, stops, horizontal=False):
+        self.grad(box[0], box[1], box[2], box[3], stops, horizontal, mask=self.pmask(rrect=box, radius=radius))
+
+    def gell(self, box, stops, horizontal=False):
+        self.grad(box[0], box[1], box[2], box[3], stops, horizontal, mask=self.pmask(ellipse=box))
+
+    def erase(self, mask):
+        a = np.array(self.im)
+        a[..., 3] = (a[..., 3].astype(float) * (1 - np.array(mask) / 255.0)).astype(np.uint8)
+        self.im = Image.fromarray(a, 'RGBA')
+
+
+def downsample(im):
+    """Box filter to game pixels, with colour weighted by alpha so edges do not darken."""
+    w, h = im.size[0] // SS, im.size[1] // SS
+    return im.convert('RGBa').resize((w, h), Image.BOX).convert('RGBA')
+
+
+def quantize(im, colors):
+    rgb = im.convert('RGB').quantize(colors=colors, method=Image.MEDIANCUT, dither=Image.NONE).convert('RGB')
+    out = rgb.convert('RGBA')
+    out.putalpha(im.getchannel('A'))
+    return out
+
+
+def pixels(P, colors=64, hard=True, alpha_steps=None):
+    """Painter to pixel art. hard: every pixel is fully there or fully gone."""
+    im = downsample(P.im if isinstance(P, Painter) else P)
+    a = np.array(im.getchannel('A')).astype(float)
+    if hard:
+        a = np.where(a >= 128, 255, 0)
+    elif alpha_steps:
+        a = np.round(a / 255 * alpha_steps) / alpha_steps * 255
+    im.putalpha(Image.fromarray(a.astype(np.uint8)))
+    return quantize(im, colors)
+
+
+def outline(im, strength=0.4, sides=((0, 1), (1, 0), (0, -1), (-1, 0))):
+    """A one pixel outline in a dark tone of whatever colour it borders."""
+    a = np.array(im)
+    h, w = a.shape[:2]
+    out = a.copy()
+    for y in range(h):
+        for x in range(w):
+            if a[y, x, 3]:
+                continue
+            for dy, dx in sides:
+                yy, xx = y + dy, x + dx
+                if 0 <= yy < h and 0 <= xx < w and a[yy, xx, 3]:
+                    out[y, x, :3] = (a[yy, xx, :3] * strength * np.array([0.8, 0.75, 1.0])).astype(np.uint8)
+                    out[y, x, 3] = 255
+                    break
+    return Image.fromarray(out, 'RGBA')
+
+
+_FONTS = {}
+
+
+def font(name):
+    if name not in _FONTS:
+        pkg, file = {'tiny': ('tiny5', 'tiny5-latin-400-normal.woff'), 'arcade': ('press-start-2p', 'press-start-2p-latin-400-normal.woff')}[name]
+        _FONTS[name] = ImageFont.truetype(os.path.join(ROOT, 'node_modules', '@fontsource', pkg, 'files', file), 8)
+    return _FONTS[name]
+
+
+def text_width(s, name='tiny'):
+    return int(round(font(name).getlength(s)))
+
+
+def text(im, x, y, s, col, name='tiny', shadow=None, center=False, scale=1):
+    """Crisp pixel lettering straight onto a finished image. y is the top of the capitals."""
+    f = font(name)
+    w = text_width(s, name)
+    if center:
+        x = int(round(x - w * scale / 2))
+    m = Image.new('L', (w + 2, 12), 0)
+    d = ImageDraw.Draw(m)
+    d.fontmode = '1'
+    d.text((0, 0), s, font=f, fill=255)
+    m = m.point(lambda v: 255 if v >= 128 else 0)
+    top = f.getbbox('A')[1] * scale
+    if scale != 1:
+        m = m.resize((m.width * scale, m.height * scale), Image.NEAREST)
+    for c, off in ((shadow, 1), (col, 0)):
+        if c is None:
+            continue
+        layer = Image.new('RGBA', m.size, tuple(c[:3]) + (255,))
+        im.paste(layer, (int(x) + off, int(y) - top + off), m)
+    return w
+
+
+def tile_x(P_fn, width):
+    """Helper for tileable strips: calls P_fn(dx) for the tile and its two neighbours."""
+    for dx in (-width, 0, width):
+        P_fn(dx)

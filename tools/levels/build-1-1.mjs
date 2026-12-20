@@ -54,6 +54,7 @@ L.hazard('lamp', 2560).paoRow(2544, 4, 8);
 
 // --- the first sprint gate: the elevator is closing
 L.scenery('sprint-sign', 2660, 44);
+L.scenery('exit-sign', 2760);
 L.paoRow(2700, 9, 14, 18);
 L.hazard('elevator', 2850);
 
@@ -109,5 +110,6 @@ L.hazard('cone', 6230).paoArc(6214, 40, 28, 4);
 L.hazard('sign-board', 6330).paoRow(6316, 4, 8);
 L.hazard('caramelo', 6640).paoArc(6490, 50, 34, 4);
 L.paoRow(6660, 7);
+L.scenery('praia-sign', 6850);
 
 L.write(new URL('../../public/assets/levels/1-1.json', import.meta.url));

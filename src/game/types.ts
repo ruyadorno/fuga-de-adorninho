@@ -10,6 +10,8 @@ export interface Rect {
 /** Something to stand on. A one-way solid only stops a fall onto its top. */
 export interface Solid extends Rect {
   oneWay?: boolean;
+  /** What it is, for the scene that draws it: "floor", "crate", "awning". */
+  name?: string;
 }
 
 export interface PlayerInput {

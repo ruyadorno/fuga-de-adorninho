@@ -127,6 +127,12 @@ export class PlayerView {
     if (!v) this.shadow.setVisible(false);
   }
 
+  /** Fades him out and in, as when he steps into the lift. */
+  setAlpha(alpha: number): void {
+    this.sprite.setAlpha(alpha);
+    this.shadow.setVisible(alpha > 0.5);
+  }
+
   destroy(): void {
     this.sprite.destroy();
     this.shadow.destroy();

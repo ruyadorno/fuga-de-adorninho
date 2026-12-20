@@ -53,6 +53,7 @@ export function parseTiledLevel(map: TiledMap): Level {
   const solids: Solid[] = layer('solids').map((o) => {
     const s: Solid = { x: o.x, y: o.y, w: o.width ?? 0, h: o.height ?? 0 };
     if (props(o.properties).oneWay === true) s.oneWay = true;
+    if (o.name) s.name = o.name;
     return s;
   });
 

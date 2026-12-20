@@ -10,7 +10,7 @@ ground at 0, z is toward the viewer's side of the body. The pelvis sits at `root
 """
 import math
 import numpy as np
-from sdf import Scene, finish
+from sdf import Scene, finish, hx
 
 
 def yaw(p, a):
@@ -95,6 +95,10 @@ def build(outfit='office', pose=None):
     S.mat('shorts', ['#16326e', '#1f4a9a', '#2c66c8', '#4a8ae8', '#86b6ff'], gamma=1.0, outline='#0c1c44')
     S.mat('sole',  ['#0c0b13', '#1c1a2a', '#38364e'], outline='#06050a')
     S.mat('bead',  ['#1f6a3a', '#3fae5a', '#b8f0a0'], spec=1.0, outline='#0e3a1e')
+    S.mat('tray',  ['#5a6478', '#8e9ab0', '#c4cede', '#f4f8ff'], spec=1.0, outline='#2a3040')
+    S.mat('cup',   ['#b8c0d0', '#e8ecf4', '#ffffff'], outline='#5a6478')
+    for name, ramp in (P.get('mats') or {}).items():   # other people in the office: same build, other colours
+        S.mats[name]['ramp'] = [hx(c) for c in ramp]
 
     by = math.radians(P['body_yaw'])
     hy = math.radians(P['head_yaw'])
@@ -144,8 +148,14 @@ def build(outfit='office', pose=None):
         n = len(pts) - 1
         for i in range(n):
             S.cone(Hd(pts[i]), Hd(pts[i + 1]), r + (tip - r) * i / n, r + (tip - r) * (i + 1) / n, 'hair', 'hair', k)
-    for pts, r in HAIR:
-        lock(pts, r)
+    if P.get('hair', 'locks') == 'locks':
+        for pts, r in HAIR:
+            lock(pts, r)
+    else:   # short and curly
+        for a in range(0, 360, 40):
+            for el, rad in ((35, 3.4), (65, 3.2)):
+                ca, ce = math.radians(a), math.radians(el)
+                S.sphere(Hd((-1.7 + 9.6 * math.cos(ce) * math.cos(ca), 2.6 + 10.2 * math.sin(ce), 9.0 * math.cos(ce) * math.sin(ca))), rad, 'hair', 'hair', 0.8)
 
     # ---- torso
     top = 'shirt' if office else 'aloha'
@@ -156,8 +166,11 @@ def build(outfit='office', pose=None):
     if office:
         for sg in (1, -1):   # collar points
             S.cone(B((5.2, 24.2, 2.2 * sg)), B((6.4, 22.2, 1.0 * sg)), 1.5, 0.7, 'shirt', 'collar%d' % sg)
-        S.sphere(B((6.5, 22.7, 0.1)), 1.45, 'tie')   # knot
-        if P['tie'] == 'fly':   # blown back over the shoulder
+        if P['tie'] != 'none':
+            S.sphere(B((6.5, 22.7, 0.1)), 1.45, 'tie')   # knot
+        if P['tie'] == 'none':
+            pass
+        elif P['tie'] == 'fly':   # blown back over the shoulder
             f = P['tie_flap']
             S.cone(B((6.6, 22.3, 0.5)), B((3.0, 22.4, 6.4)), 1.2, 1.5, 'tie', 'tie', 0.6)
             S.cone(B((3.0, 22.4, 6.4)), B((-5.2, 24.6 + f * 0.6, 8.2)), 1.5, 1.3, 'tie', 'tie', 0.6)
@@ -231,6 +244,11 @@ def build(outfit='office', pose=None):
             S.cone(ank + d + (ank - toe) * 0.45, toe + d + (toe - ank) * 0.3, 1.35, 1.35, 'sole')
     if office or rip:
         S.cone(B((0, 12.2, 0)), B((0, 13.4, 0)), 5.5, 5.5, 'trou', 'pelvis')
+    if P.get('tray'):   # a tray of cafezinho held out in front
+        tx, ty, tz = P['tray']
+        S.ell(B((tx, ty, tz)), (8.0, 0.8, 5.0), by, 'tray')
+        for k in (-1, 0, 1):
+            S.cone(B((tx + k * 4.4, ty + 0.8, tz + (0.8 if k else -0.6))), B((tx + k * 4.4, ty + 3.4, tz + (0.8 if k else -0.6))), 1.3, 1.7, 'cup', 'cup%d' % k)
 
     fl = [B(p) for p in ((3.5, 20.5, 4.6), (-2.5, 17.5, 5.2), (0.5, 15.2, 5.0), (-4.8, 21.5, 2.5), (2.5, 17.0, -5.0), (-1.0, 21.0, -5.4), (5.0, 18.5, 2.8),
                          (0.8, 24.5, 6.2), (-2.5, 23.5, 7.6), (0.8, 24.5, -6.2), (-5.0, 15.5, -1.0), (-5.5, 19.0, 0.5))]
@@ -243,7 +261,7 @@ def build(outfit='office', pose=None):
         for f in fl:
             m = np.where((mat == ai) & (np.linalg.norm(p - f, axis=-1) < 1.7), fi, m)
         return m
-    return S, overrides, dict(Hd=Hd, face=P['face'])
+    return S, overrides, dict(Hd=Hd, face=P['face'], skin=S.mats['skin']['ramp'] if P.get('mats') and 'skin' in P['mats'] else None)
 
 
 W, H, X0, Y0 = 64, 64, -32, -3
@@ -293,7 +311,11 @@ def face(im, S, matpx, info, shift=0.0):
         put(x0 + wide - 1, y0 + 3, GLOSS)
     nx, ny = proj(5, -13)
     nx, ny = int(round(nx)), int(round(ny))
-    for dx, dy, col in NOSE:
+    nose = NOSE
+    if info.get('skin') is not None:
+        r_ = [tuple(int(v) for v in c) for c in info['skin']]
+        nose = [(0, 0, r_[5]), (1, 0, r_[1]), (1, 1, r_[0]), (0, 1, r_[2]), (-1, 0, r_[4])]
+    for dx, dy, col in nose:
         put(nx + dx, ny + dy, col)
     lx, ly = proj(21, -31.5)
     rx, ry = proj(-21, -31.5)

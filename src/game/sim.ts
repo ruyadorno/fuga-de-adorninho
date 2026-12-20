@@ -182,6 +182,11 @@ export class Sim {
   }
 
   /** Where a fall puts Adorninho back: the last checkpoint passed, or the start. */
+  /** Holds a gate open from now on. The scene calls this when he steps into the lift. */
+  openGate(h: Hazard): void {
+    h.spent = true;
+  }
+
   respawnPoint(): { x: number; y: number } {
     if (this.checkpoint < 0) return { ...this.level.spawn };
     const x = this.level.checkpoints[this.checkpoint]!;
