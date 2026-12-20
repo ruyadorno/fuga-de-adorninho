@@ -1,0 +1,30 @@
+{
+  "name": "fuga-de-adorninho",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Adorninho's Escape: a mobile browser runner where Adorninho leaves the office for the beach.",
+  "type": "module",
+  "homepage": "https://ruyadorno.com",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "phaser": "^4.3.0"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "oxlint": "^1.98.0",
+    "typescript": "7.1",
+    "vite": "8.4",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,14 @@
+# Adorninho's Escape
+
+Mobile browser runner built with Phaser 4.3, TypeScript 7 and Vite 8. See README.md for commands and layout.
+
+## Rules
+
+- This is Phaser **4**, not 3. Before writing engine code, read the matching guide in `.claude/skills/` (start with `phaser4-core`). Most tutorials online describe Phaser 3 and are wrong in places.
+- Intents, not buttons: game code hears `duck`, `sprint` and `jump` from `src/input/`. It never reads a key or a pointer directly.
+- Every speed, height and timing window lives in `src/tuning.ts`.
+- Logic that can be pure goes in `src/game/` with no Phaser import, and gets a unit test in `tests/`. Tests are lightweight: they catch regressions and do not chase coverage.
+- Interface text is English and lives in `src/strings.ts`. Text that belongs to the world inside the play view (signs, shop fronts) stays in Portuguese.
+- Any URL in the project points to ruyadorno.com.
+- The play view is 240 by 240 game pixels with 16 pixel tiles. Position things in game pixels. The camera zoom handles device resolution (`src/view.ts`).
+- Before a commit: `npm run lint && npm run typecheck && npm test && npm run build`.
