@@ -18,13 +18,13 @@ export class Tally {
   private shown = 0;
   private timer = 0.2;
 
-  constructor(scene: Phaser.Scene, r: PhaseResult) {
+  constructor(scene: Phaser.Scene, r: PhaseResult, title: string = STR.tally.title) {
     const ui = new Layer(scene, 48);
     this.ui = ui;
     const x0 = 34;
     const x1 = 206;
     ui.panel(24, 34, 192, 142);
-    ui.text(120, 44, STR.tally.title, INK.yellow);
+    ui.text(120, 44, title, INK.yellow);
     const line = (y: number, label: string, value: string, tint: number = INK.white): void => {
       this.lines.push([ui.text(x0, y, label, tint, 'arcade', 0), ui.text(x1, y, value, tint, 'arcade', 1)]);
     };
@@ -38,8 +38,10 @@ export class Tally {
       if (!found) img.setTint(0x4a4070).setAlpha(0.9);
       flowers.push(ui.add(img) as never);
     }
-    this.lines.push(flowers);
-    line(142, STR.tally.total, String(r.total), INK.yellow);
+    // A boss fight has no flowers to count.
+    if (r.hibiscusTotal > 0) this.lines.push(flowers);
+    else flowers[0]!.setVisible(false);
+    line(r.hibiscusTotal > 0 ? 142 : 124, STR.tally.total, String(r.total), INK.yellow);
     ui.legend([{ intents: ['sprint'], text: STR.tally.next }]);
     for (const l of this.lines) for (const o of l) o.setVisible(false);
   }

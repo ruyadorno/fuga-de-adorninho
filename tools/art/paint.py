@@ -157,7 +157,7 @@ def outline(im, strength=0.4, sides=((0, 1), (1, 0), (0, -1), (-1, 0))):
                     out[y, x, :3] = (a[yy, xx, :3] * strength * np.array([0.8, 0.75, 1.0])).astype(np.uint8)
                     out[y, x, 3] = 255
                     break
-    return Image.fromarray(out, 'RGBA')
+    return Image.fromarray(out, 'RGBA').copy()
 
 
 _FONTS = {}

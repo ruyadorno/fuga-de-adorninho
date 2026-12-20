@@ -56,6 +56,35 @@ export const TUNING = {
 
 export type Tuning = typeof TUNING;
 
+/** The helicopter boss of Scenario 1: what it throws, how fast, and how long the claw stays stuck. */
+export const BOSS = {
+  hp: 3,
+  /** How far ahead of Adorninho thrown things and the claw come down. */
+  ahead: 165,
+  /** How far ahead of him the helicopter's winch hovers. Its tail must stay in the view. */
+  hover: 140,
+  /** Adorninho sits further left in this fight, to leave room for the helicopter. */
+  cameraLead: 40,
+  /** How fast thrown things travel toward him, on top of his own running. */
+  throwSpeed: 46,
+  /** Seconds a thrown thing takes to come down to its lane. */
+  throwDrop: 0.42,
+  intro: 2.2,
+  clawDrop: 0.65,
+  clawStuck: 2.6,
+  /** Seconds the helicopter reels after an opening. */
+  reel: 1.8,
+  /** What is thrown in each round, and the seconds between throws. */
+  rounds: [
+    { throws: ['stapler', 'folder', 'stapler'], gap: 1.45 },
+    { throws: ['folder', 'stapler', 'stapler', 'folder'], gap: 1.15 },
+    { throws: ['stapler', 'folder', 'stapler', 'folder', 'folder', 'stapler'], gap: 0.95 },
+  ],
+  /** Room under a folder: a slide fits, a run does not. */
+  duckClearance: 26,
+  scoreOpening: 2000,
+} as const;
+
 /** Values worked out from the ones above. */
 export function derived(t: Tuning = TUNING): { gravity: number; jumpSpeed: number; jumpCutSpeed: number } {
   const gravity = (2 * t.jumpHeight) / (t.jumpRiseTime * t.jumpRiseTime);

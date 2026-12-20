@@ -22,7 +22,7 @@ export interface HazardContext {
 }
 
 /** What the player is expected to do about an obstacle. Used by docs, tests and the bot. */
-export type Answer = 'jump' | 'duck' | 'sprint' | 'sprint-jump';
+export type Answer = 'jump' | 'duck' | 'sprint' | 'sprint-jump' | 'stomp';
 
 /**
  * Obstacles by name. A level places "rolling-chair" and the code looks the behaviour

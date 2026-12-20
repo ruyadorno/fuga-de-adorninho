@@ -8,7 +8,7 @@ export interface View {
   destroy(): void;
 }
 
-const ANSWER_COLOUR = { jump: 0xd9534f, duck: 0x9b59b6, sprint: 0xe0a81c, 'sprint-jump': 0xe67e22 } as const;
+const ANSWER_COLOUR = { jump: 0xd9534f, duck: 0x9b59b6, sprint: 0xe0a81c, 'sprint-jump': 0xe67e22, stomp: 0x2ecc71 } as const;
 
 /** Placeholder art: draws an obstacle's hurt boxes as flat rectangles. */
 export function greyBoxHazard(scene: Phaser.Scene, h: Hazard): View {

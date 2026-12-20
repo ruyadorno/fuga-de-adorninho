@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import type { Hazard } from '../game/hazards';
 import type { SceneryDef } from '../game/level';
 import type { Solid } from '../game/types';
+import { clawView, thrownView } from './boss';
 import { type View, greyBoxHazard } from './greybox';
 import anchors from './objects.json';
 
@@ -198,6 +199,11 @@ export function hazardView(scene: Phaser.Scene, h: Hazard): View {
       return new LiftView(scene, h);
     case 'turnstile':
       return shutterGate(scene, h);
+    case 'stapler':
+    case 'folder':
+      return thrownView(scene, h);
+    case 'claw':
+      return clawView(scene, h);
     default:
       return hasPicture(h.kind.name) ? plain(scene, h, h.kind.name) : greyBoxHazard(scene, h);
   }

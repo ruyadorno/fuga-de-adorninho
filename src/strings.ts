@@ -17,7 +17,7 @@ export const STR = {
     skip: 'SKIP',
   },
   game: { checkpoint: 'CHECKPOINT', extraLife: 'EXTRA LIFE!', gameOver: 'GAME OVER' },
-  tally: { title: 'PHASE CLEAR!', time: 'TIME', timeBonus: 'TIME BONUS', lifeBonus: 'LIVES BONUS', flowers: 'HIBISCUS', total: 'TOTAL', next: 'NEXT' },
+  tally: { title: 'PHASE CLEAR!', bossTitle: 'BOSS DOWN!', time: 'TIME', timeBonus: 'TIME BONUS', lifeBonus: 'LIVES BONUS', flowers: 'HIBISCUS', total: 'TOTAL', next: 'NEXT' },
   initials: { title: 'ENTER YOUR NAME', score: 'SCORE', letter: 'LETTER', ok: 'OK' },
   scores: { title: 'BEST RUNS', empty: 'NO RUNS YET', back: 'OK' },
   pause: { title: 'PAUSED', resume: 'RESUME', sound: 'SOUND', music: 'MUSIC', on: 'ON', off: 'OFF', restart: 'RESTART PHASE', quit: 'QUIT TO TITLE' },

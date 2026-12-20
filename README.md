@@ -40,7 +40,9 @@ node tools/levels/build-1-1.mjs      # Scenario 1, Phase 1 as a Tiled map
 
 Levels are [Tiled](https://www.mapeditor.org) maps in `public/assets/levels/`. An obstacle is a rectangle named after its kind (`desk`, `lamp`, `caramelo`); `src/game/hazards-phase1.ts` holds its rules and `src/views/objects.ts` its picture.
 
-Add `?debug` to the address for numbers and hit boxes, `?debug&x=3000` to start further along a level, `?track` for the grey-box test track and `?controls` for the controls test.
+Add `?debug` to the address for numbers and hit boxes, `?debug&x=3000` to start further along a level, `?track` for the grey-box test track, `?controls` for the controls test and `?boss` to go straight to the helicopter. `?debug&bot` lets the test bot play, which is handy for watching a phase.
+
+The helicopter boss is a prototype: its rules are in `src/game/boss.ts`, its numbers in the `BOSS` block of `src/tuning.ts` and its pictures in `src/views/boss.ts`.
 
 ## Stack
 

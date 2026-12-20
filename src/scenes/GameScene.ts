@@ -4,21 +4,24 @@ import { music } from '../audio/music';
 import { type SfxName, sfx } from '../audio/sfx';
 import { SURF } from '../audio/songs';
 import { VIEW } from '../config';
+import { type BossEvent, BossFight } from '../game/boss';
+import { Bot } from '../game/bot';
 import type { Hazard } from '../game/hazards';
 import '../game/hazards-phase1';
 import type { Level } from '../game/level';
 import { type TiledMap, parseTiledLevel } from '../game/tiled';
 import { bodyRect, isSprinting, poseOf } from '../game/player';
-import { type Pickup, Sim, type SimEvent } from '../game/sim';
+import { type Pickup, Sim } from '../game/sim';
 import type { PlayerInput } from '../game/types';
 import { intents } from '../input/intents';
 import { buildTestTrack } from '../levels/testTrack';
 import { storage } from '../storage';
 import { STR } from '../strings';
-import { TUNING } from '../tuning';
+import { BOSS, TUNING } from '../tuning';
 import { hud } from '../ui/hud';
 import { type ViewCamera, fitCamera } from '../view';
 import { Backdrop } from '../views/backdrop';
+import { HelicopterView } from '../views/boss';
 import type { View } from '../views/greybox';
 import { DEPTH, LiftView, hazardView, sceneryView, solidView } from '../views/objects';
 import { pickupView } from '../views/pickups';
@@ -26,7 +29,7 @@ import { type Outfit, PlayerView } from '../views/player';
 import { FlowerCounter, Tally } from '../views/tally';
 
 export interface GameSceneData {
-  /** A level id such as "1-1", or "track" for the grey-box test track. */
+  /** A level id such as "1-1", "boss" for the helicopter, or "track" for the grey-box test track. */
   levelId?: string;
   lives?: number;
   score?: number;
@@ -40,8 +43,13 @@ export interface GameSceneData {
  */
 export class GameScene extends Phaser.Scene {
   private sim!: Sim;
+  private fight?: BossFight;
+  private heli?: HelicopterView;
+  /** `?debug&bot` lets the test bot play, for watching a phase without playing it. */
+  private bot?: Bot;
   private level!: Level;
-  private levelId = '1-1';
+  /** The level being played. The pause menu reads it to restart the right one. */
+  levelId = '1-1';
   private view!: ViewCamera;
   private acc = 0;
   private prevX = 0;
@@ -71,20 +79,28 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(data: GameSceneData): void {
-    const wantTrack = new URLSearchParams(location.search).has('track');
-    this.levelId = data.levelId ?? (wantTrack ? 'track' : '1-1');
-    this.level = this.levelId === 'track' ? buildTestTrack() : parseTiledLevel(this.cache.json.get(`level-${this.levelId}`) as TiledMap);
-    this.sim = new Sim(this.level, data);
+    const params = new URLSearchParams(location.search);
+    this.levelId = data.levelId ?? (params.has('track') ? 'track' : params.has('boss') ? 'boss' : '1-1');
+    if (this.levelId === 'boss') {
+      this.fight = new BossFight(data);
+      this.sim = this.fight.sim;
+      this.level = this.sim.level;
+    } else {
+      this.fight = undefined;
+      this.level = this.levelId === 'track' ? buildTestTrack() : parseTiledLevel(this.cache.json.get(`level-${this.levelId}`) as TiledMap);
+      this.sim = new Sim(this.level, data);
+    }
+    this.bot = DEBUG && params.has('bot') ? new Bot() : undefined;
     this.acc = 0;
     this.tally = undefined;
     this.ending = undefined;
     this.wasSprinting = false;
-    this.lead = TUNING.cameraLead;
+    this.lead = this.fight ? BOSS.cameraLead : TUNING.cameraLead;
     this.view = fitCamera(this).setBackgroundColor('#120e16');
     this.ride = undefined;
     this.rodeLift = false;
 
-    this.backdrop = new Backdrop(this, this.level);
+    this.backdrop = this.fight ? new Backdrop(this, this.level, [{ place: 'street', x0: -Infinity, x1: Infinity }]) : new Backdrop(this, this.level);
     for (const s of this.level.solids) {
       if (s.name === 'floor' || solidView(this, s)) continue;
       if (s.y + s.h >= VIEW) continue; // a floor without a name
@@ -114,7 +130,8 @@ export class GameScene extends Phaser.Scene {
     }
 
     const p = this.sim.player;
-    this.hero = new PlayerView(this, data.outfit ?? 'office');
+    this.hero = new PlayerView(this, data.outfit ?? (this.fight ? 'aloha' : 'office'));
+    this.heli = this.fight ? new HelicopterView(this, this.fight) : undefined;
     if (DEBUG_DRAW) this.hitbox = this.add.rectangle(p.x, p.y, 12, 40).setOrigin(0.5, 1).setDepth(11).setStrokeStyle(1, 0x00ff88).setFillStyle(0x00ff88, 0.15);
     this.prevX = p.x;
     this.prevY = p.y;
@@ -160,9 +177,10 @@ export class GameScene extends Phaser.Scene {
       this.acc -= TUNING.step;
       this.prevX = this.sim.player.x;
       this.prevY = this.sim.player.y;
-      const stepInput = first ? input : { ...input, jumpPressed: false, duckPressed: false, sprintPressed: false };
+      const stepInput = this.bot ? this.bot.decide(this.sim, TUNING.step) : first ? input : { ...input, jumpPressed: false, duckPressed: false, sprintPressed: false };
       first = false;
-      for (const e of this.sim.step(stepInput, TUNING.step)) this.onEvent(e);
+      const events: BossEvent[] = this.fight ? this.fight.step(stepInput, TUNING.step) : this.sim.step(stepInput, TUNING.step);
+      for (const e of events) this.onEvent(e);
       if (this.shouldBoardLift()) {
         this.ride = 0;
         this.acc = 0;
@@ -173,8 +191,11 @@ export class GameScene extends Phaser.Scene {
     this.draw(dt, this.acc / TUNING.step);
   }
 
-  private onEvent(e: SimEvent): void {
-    const sounds: Partial<Record<SimEvent['type'], SfxName>> = { jump: 'jump', land: 'land', slide: 'slide', hit: 'hit', fall: 'fall', checkpoint: 'checkpoint', extraLife: 'extraLife', over: 'over' };
+  private onEvent(e: BossEvent): void {
+    const sounds: Partial<Record<BossEvent['type'], SfxName>> = {
+      jump: 'jump', land: 'land', slide: 'slide', hit: 'hit', fall: 'fall', checkpoint: 'checkpoint', extraLife: 'extraLife', over: 'over',
+      bossThrow: 'blip', bossClaw: 'door', bossStuck: 'gate', bossHit: 'hit', bossDown: 'fall',
+    };
     const sound = sounds[e.type];
     if (sound) sfx(sound);
     switch (e.type) {
@@ -208,6 +229,15 @@ export class GameScene extends Phaser.Scene {
       case 'clear':
         this.ending = 0;
         break;
+      case 'bossThrow':
+      case 'bossClaw':
+        this.syncHazardViews();
+        break;
+      case 'bossHit':
+        this.heli?.hurt();
+        this.cameras.main.shake(200, 0.006);
+        this.pushHud();
+        break;
       case 'over':
         this.showToast(STR.game.gameOver, 10);
         this.ending = 0;
@@ -227,7 +257,7 @@ export class GameScene extends Phaser.Scene {
     const sprinting = isSprinting(p);
     if (sprinting && !this.wasSprinting) sfx('sprint');
     this.wasSprinting = sprinting;
-    const wantLead = sprinting ? TUNING.cameraSprintLead : TUNING.cameraLead;
+    const wantLead = this.fight ? BOSS.cameraLead : sprinting ? TUNING.cameraSprintLead : TUNING.cameraLead;
     this.lead += (wantLead - this.lead) * Math.min(1, TUNING.cameraEase * dt);
     if (this.sim.status !== 'falling') {
       this.camX = Phaser.Math.Clamp(x - this.lead, 0, this.level.width - VIEW);
@@ -236,6 +266,7 @@ export class GameScene extends Phaser.Scene {
     this.backdrop.update(this.camX);
     this.shade.setPosition(this.camX, 0);
     this.flowers.update(dt, this.camX);
+    this.heli?.update(dt, this.camX);
 
     this.hero.sync(p, x, y, this.sim.status === 'falling' ? undefined : this.sim.groundAt(x), dt);
     if (this.hitbox) {
@@ -289,6 +320,7 @@ export class GameScene extends Phaser.Scene {
     const at = (when: number): boolean => before < when && t >= when;
     this.toast.setPosition(this.camX + VIEW / 2, 60);
 
+    this.heli?.update(dt, this.camX);
     if (this.sim.status === 'over') {
       if (t >= 2.4) this.scene.start('Initials', { score: this.sim.score });
       return;
@@ -302,18 +334,22 @@ export class GameScene extends Phaser.Scene {
       this.toast.setVisible(false);
       sfx('clear');
     }
-    if (at(0.7) && this.hero.outfitName === 'office') {
-      sfx('rip');
-      this.hero.act('rip', () => {
-        this.hero.setOutfit('aloha');
+    if (at(0.7)) {
+      if (this.hero.outfitName === 'office') {
+        sfx('rip');
+        this.hero.act('rip', () => {
+          this.hero.setOutfit('aloha');
+          this.hero.act('celebrate');
+        });
+      } else {
         this.hero.act('celebrate');
-      });
+      }
     }
     if (at(2.2)) {
       const result = this.sim.result();
       storage.saveFlowers(this.level.id, result.hibiscus);
       hud.set({ score: result.total });
-      this.tally = new Tally(this, result);
+      this.tally = new Tally(this, result, this.fight ? STR.tally.bossTitle : STR.tally.title);
       this.tally.ui.follow(this.camX);
       intents.flush();
     }
@@ -321,8 +357,10 @@ export class GameScene extends Phaser.Scene {
     this.tally.update(dt);
     const tapped = intents.takeTap();
     if (intents.takePress('sprint') || tapped) {
+      const total = this.sim.result().total;
       if (!this.tally.complete) this.tally.finish();
-      else this.scene.start('Initials', { score: this.sim.result().total });
+      else if (this.levelId === '1-1') this.scene.start('Game', { levelId: 'boss', lives: this.sim.lives, score: total, coins: this.sim.coins, outfit: 'aloha' });
+      else this.scene.start('Initials', { score: total });
     }
   }
 

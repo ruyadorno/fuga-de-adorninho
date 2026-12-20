@@ -4,7 +4,8 @@ import { NO_INPUT, type PlayerInput, type Rect } from './types';
 
 /**
  * A simple player that reads the obstacles ahead and answers each one the way the
- * level intends. Tests use it to prove a phase can be finished; it is not used in play.
+ * level intends. Tests use it to prove a phase can be finished. In play it only runs
+ * with `?debug&bot`, for watching a phase.
  */
 export class Bot {
   private jumpHold = 0;
@@ -33,6 +34,17 @@ export class Bot {
         if (!box) continue;
         const reach = speed * 0.16 + 6;
         if (box.x - front < reach && box.x + box.w > back - 4) duck = true;
+        continue;
+      }
+      if (h.kind.answer === 'stomp') {
+        // Land on top of it: take off so the fall passes through its top over its middle.
+        if (h.spent || !h.data.stuck) continue;
+        const d = (h.x + h.kind.w / 2 - p.x) / Math.max(1, speed);
+        const land = timeToLandAt(h.kind.h, t);
+        if (p.grounded && d <= land + 0.02 && d > land - 0.1) {
+          jump = true;
+          hold = 0.7;
+        }
         continue;
       }
       if (h.kind.answer === 'sprint') {
@@ -132,6 +144,12 @@ export function timeAbove(height: number, t: Tuning = TUNING): { rise: number; t
   const rise = (d.jumpSpeed - Math.sqrt(d.jumpSpeed * d.jumpSpeed - 2 * d.gravity * h)) / d.gravity;
   const fall = Math.sqrt((2 * (t.jumpHeight - h)) / (d.gravity * t.fallGravityScale));
   return { rise, total: t.jumpRiseTime - rise + fall };
+}
+
+/** Seconds from take-off until a full jump comes back down to a height. */
+export function timeToLandAt(height: number, t: Tuning = TUNING): number {
+  const d = derived(t);
+  return t.jumpRiseTime + Math.sqrt((2 * Math.max(0, t.jumpHeight - height)) / (d.gravity * t.fallGravityScale));
 }
 
 /** Seconds in the air for a full jump that lands at the height it left. */
