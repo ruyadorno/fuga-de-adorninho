@@ -12,6 +12,19 @@ export class Intents {
   private readonly pressed: Record<Intent, boolean> = { duck: false, sprint: false, jump: false };
   private readonly released: Record<Intent, boolean> = { duck: false, sprint: false, jump: false };
   private readonly listeners = new Set<Listener>();
+  private tapped = false;
+
+  /** A tap on the play view itself. Menus and the story take it as "go on". */
+  tap(): void {
+    this.tapped = true;
+  }
+
+  /** True once per tap. */
+  takeTap(): boolean {
+    const was = this.tapped;
+    this.tapped = false;
+    return was;
+  }
 
   /** A source (a pointer id, a key) starts holding an intent. */
   press(intent: Intent, source: string): void {
@@ -74,6 +87,7 @@ export class Intents {
       this.pressed[intent] = false;
       this.released[intent] = false;
     }
+    this.tapped = false;
   }
 
   onChange(listener: Listener): () => void {

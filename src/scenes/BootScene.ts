@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { DEBUG } from '../app';
+import { STR } from '../strings';
 import { LAYER_KEYS } from '../views/backdrop';
 
 /** Loads what every other scene needs, then hands over. */
@@ -16,12 +18,16 @@ export class BootScene extends Phaser.Scene {
     this.load.image('hibiscus', 'sprites/hibiscus.png');
     this.load.atlas('objects', 'sprites/objects.png', 'sprites/objects.json');
     for (const key of LAYER_KEYS) this.load.image(key, `scenery/${key}.png`);
+    this.load.image('title-logo', 'scenery/title-logo.png');
+    for (let i = 1; i <= STR.story.captions.length; i++) this.load.image(`story-${i}`, `scenery/story-${i}.png`);
     this.load.json('level-1-1', 'levels/1-1.json');
   }
 
   create(): void {
-    // `?controls` opens the controls test from milestone 1.
-    const controls = new URLSearchParams(location.search).has('controls');
-    this.scene.start(controls ? 'ControlsTest' : 'Game');
+    // `?controls` opens the controls test. `?track` and `?debug` go straight into a level.
+    const params = new URLSearchParams(location.search);
+    if (params.has('controls')) this.scene.start('ControlsTest');
+    else if (params.has('track') || (DEBUG && !params.has('title'))) this.scene.start('Game');
+    else this.scene.start('Title');
   }
 }

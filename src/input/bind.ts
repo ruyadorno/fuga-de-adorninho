@@ -6,7 +6,7 @@ import { type Intent, type Intents, intentForKey } from './intents';
  * Touches are tracked per pointer, so three fingers can hold three buttons at
  * once, and a thumb can slide from one button to the next without lifting.
  */
-export function bindInputs(intents: Intents, actions: HTMLElement): void {
+export function bindInputs(intents: Intents, actions: HTMLElement, view?: HTMLElement): void {
   const buttons = Array.from(actions.querySelectorAll<HTMLElement>('[data-intent]'));
   const held = new Map<number, Intent>();
 
@@ -53,6 +53,10 @@ export function bindInputs(intents: Intents, actions: HTMLElement): void {
   window.addEventListener('pointerup', end);
   window.addEventListener('pointercancel', end);
   actions.addEventListener('contextmenu', (e) => e.preventDefault());
+  view?.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target instanceof HTMLCanvasElement) intents.tap();
+  });
 
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;

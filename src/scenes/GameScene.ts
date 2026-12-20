@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
-import { DEBUG, app } from '../app';
+import { DEBUG, DEBUG_DRAW, app } from '../app';
+import { music } from '../audio/music';
+import { type SfxName, sfx } from '../audio/sfx';
+import { SURF } from '../audio/songs';
 import { VIEW } from '../config';
 import type { Hazard } from '../game/hazards';
 import '../game/hazards-phase1';
@@ -10,6 +13,8 @@ import { type Pickup, Sim, type SimEvent } from '../game/sim';
 import type { PlayerInput } from '../game/types';
 import { intents } from '../input/intents';
 import { buildTestTrack } from '../levels/testTrack';
+import { storage } from '../storage';
+import { STR } from '../strings';
 import { TUNING } from '../tuning';
 import { hud } from '../ui/hud';
 import { type ViewCamera, fitCamera } from '../view';
@@ -18,6 +23,7 @@ import type { View } from '../views/greybox';
 import { DEPTH, LiftView, hazardView, sceneryView, solidView } from '../views/objects';
 import { pickupView } from '../views/pickups';
 import { type Outfit, PlayerView } from '../views/player';
+import { FlowerCounter, Tally } from '../views/tally';
 
 export interface GameSceneData {
   /** A level id such as "1-1", or "track" for the grey-box test track. */
@@ -54,7 +60,11 @@ export class GameScene extends Phaser.Scene {
   private debugText?: Phaser.GameObjects.BitmapText;
   private toast!: Phaser.GameObjects.BitmapText;
   private toastTimer = 0;
-  private restartTimer = 0;
+  private flowers!: FlowerCounter;
+  private tally?: Tally;
+  /** Seconds since the phase ended, one way or the other. */
+  private ending?: number;
+  private wasSprinting = false;
 
   constructor() {
     super('Game');
@@ -66,7 +76,9 @@ export class GameScene extends Phaser.Scene {
     this.level = this.levelId === 'track' ? buildTestTrack() : parseTiledLevel(this.cache.json.get(`level-${this.levelId}`) as TiledMap);
     this.sim = new Sim(this.level, data);
     this.acc = 0;
-    this.restartTimer = 0;
+    this.tally = undefined;
+    this.ending = undefined;
+    this.wasSprinting = false;
     this.lead = TUNING.cameraLead;
     this.view = fitCamera(this).setBackgroundColor('#120e16');
     this.ride = undefined;
@@ -80,7 +92,7 @@ export class GameScene extends Phaser.Scene {
       this.add.rectangle(s.x, s.y, s.w, 2, 0x9aa7b4).setOrigin(0, 0).setDepth(DEPTH.behind);
     }
     for (const s of this.level.scenery) sceneryView(this, s);
-    if (DEBUG) {
+    if (DEBUG_DRAW) {
       for (const x of this.level.checkpoints) this.add.rectangle(x, 0, 1, 240, 0x3fa7ff, 0.35).setOrigin(0, 0).setDepth(40);
       this.add.rectangle(this.level.finishX, 0, 4, 240, 0xffffff, 0.6).setOrigin(0, 0).setDepth(40);
     }
@@ -103,12 +115,13 @@ export class GameScene extends Phaser.Scene {
 
     const p = this.sim.player;
     this.hero = new PlayerView(this, data.outfit ?? 'office');
-    if (DEBUG) this.hitbox = this.add.rectangle(p.x, p.y, 12, 40).setOrigin(0.5, 1).setDepth(11).setStrokeStyle(1, 0x00ff88).setFillStyle(0x00ff88, 0.15);
+    if (DEBUG_DRAW) this.hitbox = this.add.rectangle(p.x, p.y, 12, 40).setOrigin(0.5, 1).setDepth(11).setStrokeStyle(1, 0x00ff88).setFillStyle(0x00ff88, 0.15);
     this.prevX = p.x;
     this.prevY = p.y;
 
     this.toast = this.add.bitmapText(0, 60, 'arcade', '').setOrigin(0.5).setDepth(50).setVisible(false);
-    if (DEBUG) this.debugText = this.add.bitmapText(0, 4, 'tiny', '').setDepth(60);
+    if (DEBUG_DRAW) this.debugText = this.add.bitmapText(0, 4, 'tiny', '').setDepth(60);
+    this.flowers = new FlowerCounter(this, this.sim.hibiscusTotal);
 
     intents.flush();
     this.pushHud();
@@ -122,9 +135,10 @@ export class GameScene extends Phaser.Scene {
     if (app.paused) return;
     const dt = Math.min(deltaMs / 1000, 0.1);
 
-    if (this.restartTimer > 0) {
-      this.restartTimer -= dt;
-      if (this.restartTimer <= 0) this.scene.restart({ levelId: this.levelId });
+    music.play(SURF);
+    if (this.ending !== undefined) {
+      this.endPhase(dt);
+      return;
     }
     if (this.ride !== undefined) {
       this.rideLift(dt);
@@ -160,6 +174,9 @@ export class GameScene extends Phaser.Scene {
   }
 
   private onEvent(e: SimEvent): void {
+    const sounds: Partial<Record<SimEvent['type'], SfxName>> = { jump: 'jump', land: 'land', slide: 'slide', hit: 'hit', fall: 'fall', checkpoint: 'checkpoint', extraLife: 'extraLife', over: 'over' };
+    const sound = sounds[e.type];
+    if (sound) sfx(sound);
     switch (e.type) {
       case 'land':
         this.hero.landed();
@@ -178,22 +195,22 @@ export class GameScene extends Phaser.Scene {
         break;
       case 'pickup':
         this.pushHud();
-        if (e.kind === 'hibiscus') this.showToast(`HIBISCUS ${e.found}/${e.total}`);
+        sfx(e.kind === 'hibiscus' ? 'hibiscus' : 'pao');
+        if (e.kind === 'hibiscus') this.flowers.show(e.found);
         break;
       case 'extraLife':
         this.pushHud();
-        this.showToast('EXTRA LIFE!');
+        this.showToast(STR.game.extraLife);
         break;
       case 'checkpoint':
-        this.showToast('CHECKPOINT');
+        this.showToast(STR.game.checkpoint);
         break;
       case 'clear':
-        this.showToast('CLEAR!');
-        this.restartTimer = 2;
+        this.ending = 0;
         break;
       case 'over':
-        this.showToast('GAME OVER');
-        this.restartTimer = 2.5;
+        this.showToast(STR.game.gameOver, 10);
+        this.ending = 0;
         this.pushHud();
         break;
       default:
@@ -207,7 +224,10 @@ export class GameScene extends Phaser.Scene {
     const y = this.prevY + (p.y - this.prevY) * alpha;
 
     // Adorninho sits in the left quarter. In a sprint the camera shows more of the road ahead.
-    const wantLead = isSprinting(p) ? TUNING.cameraSprintLead : TUNING.cameraLead;
+    const sprinting = isSprinting(p);
+    if (sprinting && !this.wasSprinting) sfx('sprint');
+    this.wasSprinting = sprinting;
+    const wantLead = sprinting ? TUNING.cameraSprintLead : TUNING.cameraLead;
     this.lead += (wantLead - this.lead) * Math.min(1, TUNING.cameraEase * dt);
     if (this.sim.status !== 'falling') {
       this.camX = Phaser.Math.Clamp(x - this.lead, 0, this.level.width - VIEW);
@@ -215,6 +235,7 @@ export class GameScene extends Phaser.Scene {
     this.view.lookAt(this.camX, 0);
     this.backdrop.update(this.camX);
     this.shade.setPosition(this.camX, 0);
+    this.flowers.update(dt, this.camX);
 
     this.hero.sync(p, x, y, this.sim.status === 'falling' ? undefined : this.sim.groundAt(x), dt);
     if (this.hitbox) {
@@ -252,9 +273,57 @@ export class GameScene extends Phaser.Scene {
     hud.set({ score: this.sim.score, lives: Math.max(0, this.sim.lives), stage: this.level.id, coins: this.sim.coins });
   }
 
-  private showToast(text: string): void {
+  private showToast(text: string, seconds = 1.2): void {
     this.toast.setText(text).setVisible(true);
-    this.toastTimer = 1.2;
+    this.toastTimer = seconds;
+  }
+
+  /**
+   * After the last step of a phase. Cleared: he tears the shirt and tie off, then the
+   * count-up, then on to the board. Out of lives: a moment on GAME OVER, then the board.
+   */
+  private endPhase(dt: number): void {
+    const before = this.ending!;
+    const t = before + dt;
+    this.ending = t;
+    const at = (when: number): boolean => before < when && t >= when;
+    this.toast.setPosition(this.camX + VIEW / 2, 60);
+
+    if (this.sim.status === 'over') {
+      if (t >= 2.4) this.scene.start('Initials', { score: this.sim.score });
+      return;
+    }
+
+    const p = this.sim.player;
+    if (before === 0) {
+      const ground = this.sim.groundAt(p.x) ?? p.y;
+      this.hero.sync(p, p.x, ground, ground, 0);
+      this.hero.act('idle');
+      this.toast.setVisible(false);
+      sfx('clear');
+    }
+    if (at(0.7) && this.hero.outfitName === 'office') {
+      sfx('rip');
+      this.hero.act('rip', () => {
+        this.hero.setOutfit('aloha');
+        this.hero.act('celebrate');
+      });
+    }
+    if (at(2.2)) {
+      const result = this.sim.result();
+      storage.saveFlowers(this.level.id, result.hibiscus);
+      hud.set({ score: result.total });
+      this.tally = new Tally(this, result);
+      this.tally.ui.follow(this.camX);
+      intents.flush();
+    }
+    if (!this.tally) return;
+    this.tally.update(dt);
+    const tapped = intents.takeTap();
+    if (intents.takePress('sprint') || tapped) {
+      if (!this.tally.complete) this.tally.finish();
+      else this.scene.start('Initials', { score: this.sim.result().total });
+    }
   }
 
   private lift(): Hazard | undefined {
@@ -283,6 +352,8 @@ export class GameScene extends Phaser.Scene {
     const t = before + dt;
     this.ride = t;
     intents.flush();
+    if (before === 0) sfx('door');
+    if (before < 1.45 && t >= 1.45) sfx('ding');
     const ramp = (from: number, to: number): number => Phaser.Math.Clamp((t - from) / (to - from), 0, 1);
 
     if (before === 0) {

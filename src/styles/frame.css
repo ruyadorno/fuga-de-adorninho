@@ -503,3 +503,54 @@ button {
 #rotate[hidden] {
   display: none;
 }
+
+/* ---------- pause menu ---------- */
+
+#overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 6, 24, 0.78);
+}
+#overlay[hidden] {
+  display: none;
+}
+#overlay .menu {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--view, calc(960 * var(--u))) * 0.028);
+  width: 72%;
+  padding: 7% 6%;
+  border: calc(var(--view, calc(960 * var(--u))) * 0.006) solid #8a7ad8;
+  background: #140c2c;
+  font-family: 'Press Start 2P', monospace;
+  font-size: calc(var(--view, calc(960 * var(--u))) * 0.034);
+  text-align: center;
+}
+#overlay h2 {
+  margin: 0 0 4%;
+  font: inherit;
+  font-size: 130%;
+  color: #ffd23a;
+}
+#overlay button {
+  padding: 5% 2%;
+  border: 0;
+  background: #2a2058;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#overlay button:hover,
+#overlay button:focus-visible {
+  background: #4a3a98;
+  outline: none;
+}
+#overlay button:active {
+  background: #ffd23a;
+  color: #140c2c;
+}

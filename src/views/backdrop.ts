@@ -151,6 +151,13 @@ export class Backdrop {
     this.strips.push({ sprite, x0, x1, factor, storey });
   }
 
+  /** One place going on for ever, for the title screen and the menus. */
+  static endless(scene: Phaser.Scene, place: PlaceName): Backdrop {
+    const floor: Solid = { x: -1e6, y: 204, w: 2e6, h: 100, name: 'floor' };
+    const level: Level = { id: '', width: 0, height: VIEW, spawn: { x: 0, y: 204 }, solids: [floor], hazards: [], pickups: [], checkpoints: [], finishX: 0, parTime: 0, marks: {}, scenery: [] };
+    return new Backdrop(scene, level, [{ place, x0: -Infinity, x1: Infinity }]);
+  }
+
   setStorey(storey: 0 | 1): void {
     this.storey = storey;
   }

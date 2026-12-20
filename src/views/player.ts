@@ -71,6 +71,10 @@ export class PlayerView {
     this.sprite = scene.add.sprite(0, 0, SHEET, '0').setOrigin(0.5, FEET).setDepth(10);
   }
 
+  get outfitName(): Outfit {
+    return this.outfit;
+  }
+
   setOutfit(outfit: Outfit): void {
     this.outfit = outfit;
     this.lastPose = '';

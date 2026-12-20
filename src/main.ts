@@ -1,16 +1,26 @@
 import Phaser from 'phaser';
+import { audio } from './audio/engine';
 import { GAME_TITLE, HOME_URL } from './config';
 import { bindInputs } from './input/bind';
 import { intents } from './input/intents';
 import { BootScene } from './scenes/BootScene';
 import { ControlsTestScene } from './scenes/ControlsTestScene';
 import { GameScene } from './scenes/GameScene';
+import { InitialsScene } from './scenes/InitialsScene';
+import { ScoresScene } from './scenes/ScoresScene';
+import { StoryScene } from './scenes/StoryScene';
+import { TitleScene } from './scenes/TitleScene';
 import { app } from './app';
+import { storage } from './storage';
 import { setupFrame } from './ui/frame';
+import { setupOverlay } from './ui/overlay';
 import { viewSizeInDevicePixels, watchViewSize } from './view';
 
 const frame = setupFrame();
-bindInputs(intents, frame.actions);
+bindInputs(intents, frame.actions, frame.view);
+setupOverlay(frame.view);
+app.soundOn = storage.sound();
+app.musicOn = storage.music();
 
 const size = viewSizeInDevicePixels(frame.view);
 
@@ -21,6 +31,7 @@ const game = new Phaser.Game({
   backgroundColor: '#000000',
   render: { smoothPixelArt: true },
   input: { activePointers: 3 },
+  audio: { noAudio: true }, // sound is synthesized in src/audio, not played by Phaser
   scale: {
     parent: frame.view,
     mode: Phaser.Scale.NONE,
@@ -28,17 +39,48 @@ const game = new Phaser.Game({
     height: size,
     zoom: 1 / (window.devicePixelRatio || 1),
   },
-  scene: [BootScene, GameScene, ControlsTestScene],
+  scene: [BootScene, TitleScene, StoryScene, GameScene, InitialsScene, ScoresScene, ControlsTestScene],
 });
 
 watchViewSize(game, frame.view);
 
 frame.pause.addEventListener('click', () => app.setPaused(!app.paused));
+frame.options.addEventListener('click', () => app.setPaused(!app.paused));
 frame.sound.addEventListener('click', () => app.setSound(!app.soundOn));
-app.onChange(() => {
+
+const sync = (): void => {
   frame.setPauseIcon(app.paused);
   frame.setSoundIcon(app.soundOn);
-  if (app.paused) intents.releaseAll();
+  audio.setSound(app.soundOn);
+  audio.setMusic(app.musicOn);
+  audio.setDucked(app.paused);
+  storage.saveSound(app.soundOn);
+  storage.saveMusic(app.musicOn);
+  if (app.paused) {
+    intents.releaseAll();
+    game.pause();
+  } else {
+    game.resume();
+  }
+};
+app.onChange(sync);
+frame.setSoundIcon(app.soundOn);
+
+// Browsers only allow sound after a tap or a key press, so the first one switches it on.
+const unlock = (): void => {
+  audio.unlock();
+  audio.setSound(app.soundOn);
+  audio.setMusic(app.musicOn);
+};
+window.addEventListener('pointerdown', unlock);
+window.addEventListener('keydown', unlock);
+
+// The pause menu can restart the phase or go back to the title, whatever scene is up.
+app.onCommand((c) => {
+  for (const s of game.scene.getScenes(true)) s.scene.stop();
+  intents.flush();
+  if (c === 'restart') game.scene.start('Game', { levelId: '1-1' });
+  else game.scene.start('Title');
 });
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyP' || e.code === 'Escape') app.setPaused(!app.paused);

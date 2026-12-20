@@ -230,6 +230,21 @@ def office_floor():
     return pixels(P, colors=24)
 
 
+def beach_picture(P, ix0, iy0, ix1, iy1):
+    """The beach he daydreams about: sky, sea, sand and one palm."""
+    h = iy1 - iy0
+    P.grad(ix0, iy0, ix1, iy0 + h * 0.52, [(0, C('#3aa8f0')), (1, C('#bff0ff'))])
+    P.ell((ix1 - 20, iy0 + 4, ix1 - 10, iy0 + 14), C('#fff6a0'))
+    P.grad(ix0, iy0 + h * 0.52, ix1, iy0 + h * 0.74, [(0, C('#1a8ad8')), (1, C('#5fe0e0'))])
+    P.rect(ix0, iy0 + h * 0.72, ix1, iy0 + h * 0.75, C('#ffffff'))
+    P.grad(ix0, iy0 + h * 0.75, ix1, iy1, [(0, C('#ffe8a8')), (1, C('#f0c070'))])
+    P.line([(ix0 + 14, iy1), (ix0 + 16, iy0 + h * 0.48), (ix0 + 20, iy0 + h * 0.26)], C('#8a5a2a'), 1.6)
+    for ang in (-150, -110, -60, -20, 30):
+        a = math.radians(ang)
+        tx, ty = ix0 + 20 + math.cos(a) * 11, iy0 + h * 0.26 + math.sin(a) * 7 + 3
+        P.poly([(ix0 + 20, iy0 + h * 0.24), ((ix0 + 20 + tx) / 2, (iy0 + h * 0.19 + ty) / 2 - 3), (tx, ty)], C('#1f9a4a'))
+
+
 # ------------------------------------------------------------------ lobby
 
 def lobby_wall():
@@ -263,17 +278,8 @@ def lobby_wall():
     P.rr((fx - 2, fy + 3, fx + fw + 4, fy + fh + 6), 1, C('#5a3a1a', 90), blur=2)
     P.grr((fx, fy, fx + fw, fy + fh), 1, [(0, C('#fff0a0')), (0.5, C('#e0a830')), (1, C('#8a5a10'))])
     P.rect(fx + 3, fy + 3, fx + fw - 3, fy + fh - 3, C('#5a3a08'))
-    ix0, iy0, ix1, iy1 = fx + 4, fy + 4, fx + fw - 4, fy + fh - 4
-    P.grad(ix0, iy0, ix1, iy0 + 22, [(0, C('#3aa8f0')), (1, C('#bff0ff'))])
-    P.ell((ix1 - 20, iy0 + 4, ix1 - 10, iy0 + 14), C('#fff6a0'))
-    P.grad(ix0, iy0 + 22, ix1, iy0 + 31, [(0, C('#1a8ad8')), (1, C('#5fe0e0'))])
-    P.rect(ix0, iy0 + 30, ix1, iy0 + 31.5, C('#ffffff'))
-    P.grad(ix0, iy0 + 31.5, ix1, iy1, [(0, C('#ffe8a8')), (1, C('#f0c070'))])
-    P.line([(ix0 + 14, iy1), (ix0 + 16, iy0 + 20), (ix0 + 20, iy0 + 11)], C('#8a5a2a'), 1.6)
-    for ang in (-150, -110, -60, -20, 30):
-        a = math.radians(ang)
-        tx, ty = ix0 + 20 + math.cos(a) * 11, iy0 + 11 + math.sin(a) * 7 + 3
-        P.poly([(ix0 + 20, iy0 + 10), ((ix0 + 20 + tx) / 2, (iy0 + 8 + ty) / 2 - 3), (tx, ty)], C('#1f9a4a'))
+    beach_picture(P, fx + 4, fy + 4, fx + fw - 4, fy + fh - 4)
+    ix0, iy0, ix1 = fx + 4, fy + 4, fx + fw - 4
     P.rect(ix0, iy0, ix1, iy0 + 1, C('#000000', 60))
 
     # reception: a long desk with a stone top, brass letters on the wall above

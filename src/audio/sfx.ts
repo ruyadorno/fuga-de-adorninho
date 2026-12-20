@@ -1,0 +1,100 @@
+import { audio } from './engine';
+import { noteToFreq } from './notes';
+
+/** Sound effects, all synthesized on the spot: square and triangle waves and a little noise. */
+interface Tone {
+  type?: OscillatorType;
+  /** Hz at the start and, if it slides, at the end. */
+  from: number;
+  to?: number;
+  /** Seconds after the effect starts. */
+  at?: number;
+  dur: number;
+  gain?: number;
+}
+
+interface Hiss {
+  at?: number;
+  dur: number;
+  gain?: number;
+  /** Filter frequency at the start and end. */
+  from: number;
+  to?: number;
+  kind?: BiquadFilterType;
+}
+
+function tone(t: Tone): void {
+  const ctx = audio.ctx!;
+  const start = ctx.currentTime + (t.at ?? 0);
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = t.type ?? 'square';
+  osc.frequency.setValueAtTime(t.from, start);
+  if (t.to !== undefined) osc.frequency.exponentialRampToValueAtTime(Math.max(1, t.to), start + t.dur);
+  const peak = t.gain ?? 0.3;
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.linearRampToValueAtTime(peak, start + 0.005);
+  g.gain.setValueAtTime(peak, start + t.dur * 0.6);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + t.dur);
+  osc.connect(g).connect(audio.sfxBus!);
+  osc.start(start);
+  osc.stop(start + t.dur + 0.02);
+}
+
+function hiss(h: Hiss): void {
+  const ctx = audio.ctx!;
+  const start = ctx.currentTime + (h.at ?? 0);
+  const src = ctx.createBufferSource();
+  src.buffer = audio.noiseBuffer();
+  const f = ctx.createBiquadFilter();
+  f.type = h.kind ?? 'bandpass';
+  f.frequency.setValueAtTime(h.from, start);
+  if (h.to !== undefined) f.frequency.exponentialRampToValueAtTime(h.to, start + h.dur);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(h.gain ?? 0.3, start);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + h.dur);
+  src.connect(f).connect(g).connect(audio.sfxBus!);
+  src.start(start, Math.random() * 0.5, h.dur + 0.02);
+}
+
+/** A run of notes, one after another. */
+function tune(notes: string[], each: number, opts: Partial<Tone> = {}): void {
+  notes.forEach((n, i) => tone({ from: noteToFreq(n), at: i * each, dur: each * 1.6, gain: 0.22, ...opts }));
+}
+
+const EFFECTS = {
+  jump: () => tone({ from: 300, to: 720, dur: 0.14, gain: 0.2 }),
+  hop: () => tone({ from: 340, to: 560, dur: 0.09, gain: 0.16 }),
+  land: () => hiss({ from: 500, to: 120, dur: 0.08, gain: 0.25, kind: 'lowpass' }),
+  slide: () => hiss({ from: 2400, to: 500, dur: 0.22, gain: 0.2 }),
+  sprint: () => hiss({ from: 500, to: 3200, dur: 0.18, gain: 0.16 }),
+  pao: () => tune(['B5', 'E6'], 0.055, { gain: 0.14 }),
+  hibiscus: () => tune(['E5', 'G#5', 'B5', 'E6', 'G#6'], 0.07, { type: 'triangle', gain: 0.3 }),
+  hit: () => {
+    tone({ type: 'sawtooth', from: 320, to: 70, dur: 0.28, gain: 0.26 });
+    hiss({ from: 1200, to: 200, dur: 0.2, gain: 0.3, kind: 'lowpass' });
+  },
+  fall: () => tone({ type: 'triangle', from: 700, to: 90, dur: 0.7, gain: 0.3 }),
+  checkpoint: () => tune(['E5', 'B5'], 0.09, { type: 'triangle', gain: 0.26 }),
+  extraLife: () => tune(['E5', 'G5', 'B5', 'E6', 'B5', 'E6'], 0.08),
+  clear: () => tune(['E5', 'E5', 'E5', 'G5', 'B5', 'A5', 'B5', 'E6'], 0.11),
+  over: () => tune(['B4', 'G4', 'E4', 'B3'], 0.22, { type: 'triangle', gain: 0.3 }),
+  blip: () => tone({ from: 660, dur: 0.05, gain: 0.14 }),
+  confirm: () => tune(['B5', 'E6'], 0.06, { gain: 0.18 }),
+  tick: () => tone({ from: 1320, dur: 0.03, gain: 0.1 }),
+  ding: () => tune(['E6'], 0.5, { type: 'sine', gain: 0.3, dur: 0.6 }),
+  door: () => hiss({ from: 300, to: 90, dur: 0.3, gain: 0.3, kind: 'lowpass' }),
+  rip: () => hiss({ from: 900, to: 5000, dur: 0.28, gain: 0.34 }),
+  gate: () => {
+    tone({ type: 'sawtooth', from: 110, to: 70, dur: 0.16, gain: 0.2 });
+    hiss({ from: 2000, to: 300, dur: 0.14, gain: 0.2 });
+  },
+} as const;
+
+export type SfxName = keyof typeof EFFECTS;
+
+/** Plays an effect. Silent until the first tap has unlocked audio. */
+export function sfx(name: SfxName): void {
+  if (!audio.ready) return;
+  EFFECTS[name]();
+}
