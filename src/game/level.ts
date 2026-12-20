@@ -1,0 +1,41 @@
+import type { Solid } from './types';
+
+/** An obstacle placed in a level. x is its left edge, y the ground it stands on (its bottom). */
+export interface HazardDef {
+  kind: string;
+  x: number;
+  y: number;
+  props?: Readonly<Record<string, number | string | boolean>>;
+}
+
+export type PickupKind = 'pao' | 'hibiscus';
+
+/** A collectible. x and y are its centre. */
+export interface PickupDef {
+  kind: PickupKind;
+  x: number;
+  y: number;
+}
+
+export interface Level {
+  id: string; // "1-1"
+  width: number;
+  height: number;
+  /** Where Adorninho starts: centre of his feet. */
+  spawn: { x: number; y: number };
+  solids: Solid[];
+  hazards: HazardDef[];
+  pickups: PickupDef[];
+  /** x positions. Passing one saves it; a fall restarts from the last one passed. */
+  checkpoints: number[];
+  /** Reaching this x clears the phase. */
+  finishX: number;
+  /** Seconds. Finishing faster earns a time bonus. */
+  parTime: number;
+  /** Named x positions the scenery or the scene can use, such as where the lobby begins. */
+  marks: Record<string, number>;
+}
+
+export function countPickups(level: Level, kind: PickupKind): number {
+  return level.pickups.filter((p) => p.kind === kind).length;
+}

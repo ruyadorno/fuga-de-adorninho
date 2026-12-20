@@ -13,6 +13,8 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.scene.start('ControlsTest');
+    // `?controls` opens the controls test from milestone 1.
+    const controls = new URLSearchParams(location.search).has('controls');
+    this.scene.start(controls ? 'ControlsTest' : 'Game');
   }
 }
