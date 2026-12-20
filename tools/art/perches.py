@@ -80,6 +80,96 @@ def shelf():
     return done(P, 12), -1, -1
 
 
+# ---------------------------------------------------------------- street
+
+def banca():
+    """A newsstand: a green kiosk with the day's magazines out front. He runs past it or along its roof."""
+    P = Painter(66, 46)
+    P.grad(2, 4, 64, 45, [(0, C('#2f9a6a')), (0.5, C('#1f7a54')), (1, C('#12523a'))])
+    P.grad(6, 9, 60, 36, [(0, C('#16382c')), (1, C('#0c2018'))])                    # the dark inside
+    covers = ('#ff5a6e', '#ffc23a', '#3fb8e8', '#f4f4f4', '#b08af0', '#ff8a3a', '#6fdc6a')
+    for row in range(3):                                                             # magazines in racks
+        for k in range(7):
+            x, y = 8 + k * 7.4, 11 + row * 8.4
+            col = covers[(k * 2 + row * 3) % len(covers)]
+            P.grad(x, y, x + 5.6, y + 6.6, [(0, C(col)), (1, mix(col, '#000000', 0.3))])
+            P.rect(x + 1, y + 1, x + 4.6, y + 2.2, C('#ffffff', 190))
+    P.grad(4, 36, 62, 39, [(0, C('#eef2f8')), (1, C('#8a98a8'))])                   # counter
+    for x in range(8, 60, 9):
+        P.rect(x, 40, x + 0.8, 45, C('#0c3a28', 170))
+    cap(P, 0.6, 65.4)
+    P.grad(0.6, 4, 65.4, 6.6, [(0, C('#1f7a54')), (1, C('#0c3a28'))])                # roof edge
+    return done(P, 32), -1, -1
+
+
+def bus_stop():
+    """A bus shelter: a flat roof on two posts, a bench, a poster of the coast."""
+    P = Painter(82, 46)
+    for x in (5, 74):
+        P.grad(x, 5, x + 2.6, 45, STEEL, horizontal=True)
+    P.grad(12, 9, 70, 36, [(0, C('#d8f4ff', 110)), (1, C('#8ac8e8', 110))])         # glass back
+    P.grr((16, 11, 40, 34), 1, [(0, C('#3a465e')), (1, C('#1e2638'))])              # poster frame
+    P.grad(17.4, 12.4, 38.6, 24, [(0, C('#7ad8ff')), (1, C('#fff2b0'))])
+    P.grad(17.4, 24, 38.6, 28, [(0, C('#3ab8e8')), (1, C('#2a7ad8'))])
+    P.grad(17.4, 28, 38.6, 32.6, [(0, C('#ffe9a0')), (1, C('#f0c878'))])
+    P.ell((30, 14, 36, 20), C('#fffbe0'))
+    P.grad(44, 30, 68, 33, [(0, C('#ffc23a')), (1, C('#d88a00'))])                  # bench
+    for x in (46, 64):
+        P.rect(x, 33, x + 1.6, 45, C('#66728a'))
+    cap(P, 0.6, 81.4)
+    P.grad(0.6, 4, 81.4, 6.4, [(0, C('#aab6c8')), (1, C('#4a5670'))])
+    return done(P, 32), -1, -1
+
+
+def scaffold(levels=1):
+    """Builders' scaffolding: steel tubes with a plank deck on top. Two levels make the top floor."""
+    H = levels * 44
+    P = Painter(66, H + 2)
+    tube = [(0, C('#eef2f8')), (0.5, C('#9aa6b8')), (1, C('#4a5670'))]
+    for k in range(levels):
+        y0, y1 = 4 + k * 44, min(H + 1, 4 + (k + 1) * 44)
+        P.line([(6, y0 + 2), (60, y1 - 2)], C('#7a8698'), 1.2)                       # braces
+        P.line([(60, y0 + 2), (6, y1 - 2)], C('#5a6678'), 1.2)
+        if k > 0:
+            P.grad(3, y0 - 1.4, 63, y0 + 1, tube)                                   # a rail, not a deck
+    for x in (3, 60.4):
+        P.grad(x, 3, x + 2.6, H + 1, tube, horizontal=True)
+        P.grr((x - 1.4, H - 1.4, x + 4, H + 1), 0.6, [(0, C('#f0a81a')), (1, C('#a86a08'))])   # yellow feet
+    P.grad(1, 3.4, 65, 6.4, [(0, C('#cf8644')), (1, C('#8a4e24'))])                 # planks
+    for x in range(1, 65, 16):
+        P.rect(x, 3.4, x + 0.6, 6.4, C('#5a3014', 170))
+    cap(P, 1, 65)
+    return done(P, 16), -1, -1
+
+
+def balcony():
+    """A stone ledge on two brackets, with a window box hanging under it."""
+    P = Painter(50, 18)
+    for x in (7, 39):
+        P.gpoly([(x, 5), (x + 4.4, 5), (x + 4.4, 8), (x + 1.4, 14), (x, 14)], [(0, C('#f4ecd8')), (1, C('#a8987a'))])
+    P.grad(16, 8, 34, 12.6, [(0, C('#c8703a')), (1, C('#8a4420'))])                 # window box
+    for k in range(6):
+        cx = 17.6 + k * 3
+        P.ell((cx - 1.8, 5.4, cx + 1.8, 9), C(('#ff5a7a', '#3ab85a', '#ffc23a', '#3ab85a', '#ff7ab0', '#3ab85a')[k]))
+    P.grad(1, 3.4, 49, 6.4, [(0, C('#e8dcc0')), (1, C('#a8987a'))])
+    cap(P, 1, 49)
+    return done(P, 16), -1, -1
+
+
+def plank():
+    """A builders' swing stage: a plank hanging from two ropes that run up out of sight."""
+    P = Painter(50, 150)
+    for x in (5, 44):
+        P.rect(x, 0, x + 1, 142, C('#d8c8a0'))
+        P.rect(x + 1, 0, x + 1.6, 142, C('#8a7a58'))
+        P.gell((x - 1.2, 139, x + 2.8, 144), [(0, C('#eef2f8')), (1, C('#66728a'))])
+    P.grad(1, 144.4, 49, 147.4, [(0, C('#cf8644')), (1, C('#8a4e24'))])
+    for x in (17, 33):
+        P.rect(x, 144.4, x + 0.6, 147.4, C('#5a3014', 170))
+    cap(P, 1, 49, 142)
+    return done(P, 12), -1, -142
+
+
 def partition():
     """The wall between the open-plan office and the corridor, seen edge on. Row 0 is world y 0."""
     P = Painter(16, 142)
@@ -104,6 +194,7 @@ def life():
 
 SOLIDS = {
     'cabinet-low': cabinet_low, 'bookcase': lambda: bookcase(2), 'bookcase-tall': lambda: bookcase(4), 'shelf': shelf,
+    'banca': banca, 'bus-stop': bus_stop, 'scaffold': lambda: scaffold(1), 'scaffold-tall': lambda: scaffold(2), 'balcony': balcony, 'plank': plank,
 }
 SCENERY = {'partition': partition}
 ALL = {**SOLIDS, **SCENERY}

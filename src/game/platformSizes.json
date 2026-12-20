@@ -2,5 +2,12 @@
   "cabinet-low": [32, 24],
   "bookcase": [48, 44],
   "bookcase-tall": [48, 88],
-  "shelf": [48, 0]
+  "shelf": [48, 0],
+  "banca": [64, 44],
+  "bus-stop": [80, 44],
+  "scaffold": [64, 44],
+  "scaffold-tall": [64, 88],
+  "balcony": [48, 0],
+  "awning": [104, 50],
+  "plank": [48, 0]
 }

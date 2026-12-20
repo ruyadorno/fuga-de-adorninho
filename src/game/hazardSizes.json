@@ -15,5 +15,9 @@
   "cone": [10, 12],
   "vendor-table": [64, 16],
   "sign-board": [24, 56],
-  "caramelo": [22, 14]
+  "caramelo": [22, 14],
+  "hydrant": [12, 18],
+  "barrier": [28, 20],
+  "boom": [56, 44],
+  "bola": [10, 10]
 }

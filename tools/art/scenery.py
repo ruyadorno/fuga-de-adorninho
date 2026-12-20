@@ -9,7 +9,7 @@ import random
 
 from PIL import Image, ImageDraw
 
-from paint import C, Painter, mix, pixels, ramp3, text, text_width
+from paint import C, Painter, mix, pixels, ramp3, recede, text, text_width
 
 FLOOR_Y = 196  # where the wall meets the floor
 GROUND = 204   # where feet touch
@@ -618,7 +618,8 @@ def street_facade():
             if rr2.random() < 0.6:
                 d.line([(x, gy + 12 - h // 2), (x + 3, gy + 12 - h // 2 - rr2.randint(-2, 2))], fill=col)
             x += rr2.randint(4, 6)
-    return im
+    # A little evening haze pushes the fronts back, so what stands in the lane reads first.
+    return recede(im)
 
 
 def street_floor():

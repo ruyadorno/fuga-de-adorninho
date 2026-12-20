@@ -35,7 +35,8 @@ python3 tools/art/build_scenery.py   # backgrounds, obstacles and props (about h
 python3 tools/art/story.py           # the title logo and the five pictures of the opening story
 python3 tools/art/frame.py           # leather, logo and button textures of the frame
 python3 tools/art/bitmap_font.py     # the pixel fonts
-node tools/levels/build-1-1.mjs      # Scenario 1, Phase 1 as a Tiled map
+node tools/levels/build-1-1.mjs      # Scenario 1, Phase 1 (the office) as a Tiled map
+node tools/levels/build-1-2.mjs      # Scenario 1, Phase 2 (the city)
 ```
 
 Levels are [Tiled](https://www.mapeditor.org) maps in `public/assets/levels/`, played in the order given in `src/levels/phases.ts`. In a map:
@@ -45,7 +46,9 @@ Levels are [Tiled](https://www.mapeditor.org) maps in `public/assets/levels/`, p
 - A pickup is a point named `pao`, `hibiscus` or `life`.
 - A scenery point named `place:corridor` changes the backdrop from there on. The places are listed in `src/views/backdrop.ts`.
 
-A level has floors: the ground, a middle floor 44 pixels up and a top floor 88 pixels up. The ground route must always be possible. Nothing that hurts may stand where a drop from the end of a shelf lands.
+A level has floors: the ground, a middle floor 44 pixels up and a top floor 88 pixels up. The ground route must always be possible. Nothing on a lower floor may reach a runner on a higher one, and nothing that hurts may stand where a drop from the end of a shelf lands: `tests/levels-fair.test.ts` checks both for every level.
+
+Things in the street lane are drawn with a dark outline all round (`bold` in `tools/art/objects.py`) and the shop fronts are pushed back with a little haze (`recede` in `tools/art/paint.py`), so an obstacle never melts into the background.
 
 Add `?debug` to the address for numbers and hit boxes, `?debug&x=3000` to start further along a level, `?track` for the grey-box test track, `?controls` for the controls test, `?level=1-2` to start at another phase and `?boss` to go straight to the helicopter. `?debug&bot` lets the test bot play, which is handy for watching a phase.
 

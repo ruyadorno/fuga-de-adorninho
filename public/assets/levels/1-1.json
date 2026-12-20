@@ -647,7 +647,7 @@
      "width": 16,
      "height": 14,
      "name": "file-box",
-     "x": 4310,
+     "x": 4336,
      "y": 190
     },
     {
@@ -658,7 +658,7 @@
      "width": 16,
      "height": 14,
      "name": "file-box",
-     "x": 4327,
+     "x": 4353,
      "y": 190
     },
     {
@@ -2887,7 +2887,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 4296,
+     "x": 4322,
      "y": 182,
      "point": true
     },
@@ -2899,7 +2899,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 4312,
+     "x": 4338,
      "y": 148,
      "point": true
     },
@@ -2911,7 +2911,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 4327,
+     "x": 4353,
      "y": 136,
      "point": true
     },
@@ -2923,7 +2923,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 4343,
+     "x": 4369,
      "y": 148,
      "point": true
     },
@@ -2935,7 +2935,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 4358,
+     "x": 4384,
      "y": 182,
      "point": true
     },
@@ -4027,7 +4027,7 @@
      "width": 0,
      "height": 0,
      "name": "checkpoint",
-     "x": 4390,
+     "x": 4410,
      "y": 204,
      "point": true
     },

@@ -20,7 +20,7 @@ L.floor(-64, 7400);
 L.mark('spawn', 48);
 L.mark('finish', 6960);
 L.mark('checkpoint', 2676);
-L.mark('checkpoint', 4390);
+L.mark('checkpoint', 4410);
 L.mark('checkpoint', 5482);
 
 /** Pão de queijo along the top of something he can stand on. */
@@ -99,7 +99,7 @@ L.hibiscus(4240, MID + 70);
 L.hazard('file-box', 3690).paoRow(3716, 3);
 L.hazard('plant', 3770);
 L.hazard('coworker', 3990).paoArc(3906, 56, 46, 5);
-L.hazard('file-box', 4310).hazard('file-box', 4327).paoArc(4296, 62, 46, 5);
+L.hazard('file-box', 4336).hazard('file-box', 4353).paoArc(4322, 62, 46, 5);
 
 // --- desk hopping, then the mixed run to the lift
 L.paoRow(4400, 4);

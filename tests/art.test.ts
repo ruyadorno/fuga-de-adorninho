@@ -6,7 +6,7 @@ import { hasPicture } from '../src/views/objects';
 import { loadLevel } from './helpers';
 
 /** Obstacles drawn from several pictures: the name of one of them. */
-const PARTS: Record<string, string> = { elevator: 'elevator-wall', turnstile: 'gate-post', caramelo: 'caramelo-0', 'coworker-high': 'coworker-high-0' };
+const PARTS: Record<string, string> = { elevator: 'elevator-wall', turnstile: 'gate-post', caramelo: 'caramelo-0', 'coworker-high': 'coworker-high-0', bola: 'bola-0' };
 
 describe.each(MAP_PHASES)('art for phase %s', (id) => {
   const level = loadLevel(id);

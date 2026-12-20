@@ -110,6 +110,25 @@ function walker(scene: Phaser.Scene, h: Hazard, name: string, fps: number, depth
   };
 }
 
+/** A ball: two pictures and quarter turns make it roll. */
+function roller(scene: Phaser.Scene, h: Hazard): View {
+  const r = h.kind.w / 2;
+  const img = scene.add.image(0, 0, 'objects', 'bola-0').setDepth(DEPTH.thing);
+  const sh = shadow(scene, h);
+  return {
+    sync() {
+      const step = Math.floor(seconds(scene) * 10);
+      img.setFrame(`bola-${step % 2}`).setAngle(-90 * (Math.floor(step / 2) % 4));
+      img.setPosition(h.x + r, h.y - r - Math.abs(Math.sin(seconds(scene) * 7 + h.def.x)) * 2);
+      sh.setPosition(h.x + r, h.y + 1);
+    },
+    destroy() {
+      img.destroy();
+      sh.destroy();
+    },
+  };
+}
+
 /** The lift: two doors sliding shut over a lit cab, set in its own piece of wall. */
 export class LiftView implements View {
   private cab: Phaser.GameObjects.Image;
@@ -195,6 +214,10 @@ export function hazardView(scene: Phaser.Scene, h: Hazard): View {
       return walker(scene, h, 'coworker-high', 5, DEPTH.behind, true, 11, -5);
     case 'caramelo':
       return walker(scene, h, 'caramelo', 9, DEPTH.thing, false);
+    case 'bola':
+      return roller(scene, h);
+    case 'boom':
+      return fixed(scene, h, 'boom', DEPTH.behind);
     case 'elevator':
       return new LiftView(scene, h);
     case 'turnstile':

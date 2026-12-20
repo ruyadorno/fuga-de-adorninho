@@ -160,6 +160,32 @@ def outline(im, strength=0.4, sides=((0, 1), (1, 0), (0, -1), (-1, 0))):
     return Image.fromarray(out, 'RGBA').copy()
 
 
+def pop(im, ink=(26, 16, 36)):
+    """A near-black outline all the way round, corners included: for things in the lane that must stand out."""
+    a = np.array(im)
+    solid = a[..., 3] > 0
+    grown = np.zeros_like(solid)
+    h, w = solid.shape
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            grown[max(0, dy):h + min(0, dy), max(0, dx):w + min(0, dx)] |= solid[max(0, -dy):h + min(0, -dy), max(0, -dx):w + min(0, -dx)]
+    edge = grown & ~solid
+    a[edge, :3] = ink
+    a[edge, 3] = 255
+    return Image.fromarray(a, 'RGBA').copy()
+
+
+def recede(im, tint='#4a3a7a', amount=0.12, saturation=0.92):
+    """Pushes a backdrop back: a little haze of the evening colour, a little less saturation."""
+    a = np.array(im).astype(float)
+    rgb = a[..., :3]
+    grey = rgb.mean(axis=2, keepdims=True)
+    rgb = grey + (rgb - grey) * saturation
+    t = np.array([int(tint[i:i + 2], 16) for i in (1, 3, 5)], dtype=float)
+    a[..., :3] = rgb * (1 - amount) + t * amount
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+
+
 _FONTS = {}
 
 

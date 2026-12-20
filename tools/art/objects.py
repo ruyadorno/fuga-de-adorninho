@@ -8,9 +8,9 @@ platform it is the top left corner of the solid.
 import math
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
-from paint import C, Painter, mix, outline, pixels, ramp3, text
+from paint import C, Painter, mix, outline, pixels, pop, ramp3, text
 from sdf import Scene, finish
 
 WOOD = ramp3('#f0b070', '#cf8644', '#9a5a2a')
@@ -21,6 +21,11 @@ CARD = ramp3('#f4c890', '#d8a060', '#a87038')
 def done(P, colors=24, line=True):
     im = pixels(P, colors=colors)
     return outline(im) if line else im
+
+
+def bold(P, colors=24):
+    """For things in the street lane: a dark outline all round, so they never melt into the shop fronts."""
+    return pop(pixels(P, colors=colors))
 
 
 def leaves(P, bx, by, specs, cols=('#8df07a', '#35b85c', '#157a46')):
@@ -353,49 +358,99 @@ def cone():
     P.gpoly([(5, 2), (7, 2), (10, 12), (2, 12)], ramp3('#ffb060', '#ff6a1a', '#c8400a'), horizontal=True)
     P.poly([(3.9, 6), (8.1, 6), (8.8, 8.4), (3.2, 8.4)], C('#ffffff'))
     P.grr((1, 11.5, 11, 14), 1, [(0, C('#ff8a3a')), (1, C('#a8340a'))])
-    return done(P, 10), -1, -14
+    return bold(P, 10), -1, -14
 
 
 def vendor_table():
-    """A street seller's table: green coconuts, bananas, bits and pieces."""
-    P = Painter(68, 22)
-    P.rect(4, 18, 5.4, 21, C('#5a4a3a'))
-    P.rect(62.6, 18, 64, 21, C('#5a4a3a'))
-    P.grad(2, 11, 66, 19, [(0, C('#5ab0ff')), (1, C('#1a5ac0'))])
-    for x in range(2, 66, 8):
-        P.grad(x, 11, x + 4, 19, [(0, C('#ffffff')), (1, C('#b8c8e8'))])
-    for x in range(2, 66, 4):
-        P.ell((x, 17.4, x + 4, 20.6), C('#ffffff') if (x - 2) % 8 < 4 else C('#1a5ac0'))
-    P.rect(2, 10.4, 66, 11.6, C('#f4f4ff'))
-    for x in (5, 13, 21):                                    # green coconuts with a straw
-        P.gell((x, 4.6, x + 7, 11.2), ramp3('#b8f07a', '#4ab83a', '#1a6a2a'))
-        P.rect(x + 3.4, 2.6, x + 4.2, 6, C('#ff5a7a'))
-    P.gpoly([(30, 11), (31, 6), (42, 6), (43, 11)], ramp3('#fff06a', '#ffd21a', '#c88a00'))   # bananas
-    for x in (33, 36, 39):
-        P.rect(x, 6.4, x + 0.6, 11, C('#a87000', 170))
-    P.grr((46, 5.4, 54, 11), 1, ramp3('#ff8a7a', '#e2332c', '#8a1420'), horizontal=True)
-    P.grr((55, 7, 60, 11), 1, ramp3('#ffe27a', '#f0a030', '#a86010'), horizontal=True)
-    P.grr((60.5, 5, 65, 11), 1, ramp3('#c8a0ff', '#8a5ae0', '#4a2aa0'), horizontal=True)
-    return done(P, 32), -2, -21
+    """A street vendor's table, too long to clear at a run. Red cloth, fruit piled on top."""
+    P = Painter(68, 24)
+    for x in (6, 60):                                                   # legs on the pavement
+        P.rect(x, 17, x + 2, 23, C('#2a1a2a'))
+    P.grad(2, 10, 66, 21, [(0, C('#ff5a4a')), (0.5, C('#e02a34')), (1, C('#98142c'))])        # the cloth
+    for x in range(6, 66, 8):                                           # folds
+        P.grad(x, 11, x + 2, 21, [(0, C('#ffffff', 40)), (1, C('#ffffff', 0))], horizontal=True)
+    P.grad(2, 18.6, 66, 21, [(0, C('#ffe27a')), (1, C('#f0a81a'))])     # yellow hem
+    P.grad(1, 8, 67, 11, [(0, C('#ffffff')), (1, C('#ffd8c8'))])        # table edge
+    for k in range(4):                                                  # watermelons and oranges
+        mx = 6 + k * 16
+        P.gell((mx, 1.4, mx + 10, 9.6), [(0, C('#8df07a')), (0.5, C('#2aa850')), (1, C('#126a3c'))])
+        P.rect(mx + 3, 2.4, mx + 4, 8.6, C('#0a5a30', 150))
+        P.rect(mx + 6, 2.4, mx + 7, 8.6, C('#0a5a30', 150))
+        P.gell((mx + 10, 4.4, mx + 15.4, 9.6), [(0, C('#ffe27a')), (1, C('#ff8a1a'))])
+    return bold(P, 20), -2, -23
 
 
 def sign_board():
+    """A bar's sign hanging low over the pavement from an iron post. Bold red, so it reads as in the way."""
     P = Painter(30, 67)
-    P.grad(25, 2, 27.6, 61, [(0, C('#6a7a8a')), (1, C('#1a2430'))], horizontal=True)
-    P.rect(4, 4, 27, 6, C('#2a3440'))
-    P.ell((24.4, 0.6, 28.2, 4.4), C('#6a7a8a'))
-    for x in (6.5, 19.5):
-        P.rect(x, 6, x + 1, 11, C('#8a92a8'))
-    P.grr((3, 11, 23, 39), 1.5, WOOD)
-    P.grr((4.5, 12.5, 21.5, 37.5), 1, [(0, C('#fff8e0')), (1, C('#f0dca8'))])
+    P.grad(24, 3, 27.4, 65, [(0, C('#5a6478')), (1, C('#1a1e2c'))], horizontal=True)   # the post
+    P.grr((21.4, 63, 30, 66), 1, [(0, C('#5a6478')), (1, C('#1a1e2c'))])              # its foot
+    P.rect(2, 4, 27, 6.4, C('#2a3040'))                                                # the arm
+    P.ell((23.4, 0.6, 28.2, 5.4), C('#5a6478'))
+    for x in (5.5, 17.5):                                                              # chains
+        P.rect(x, 6, x + 1.2, 11, C('#c8d0e0'))
+    P.grr((1, 10, 23, 40), 2, [(0, C('#ffe27a')), (1, C('#f0a81a'))])                  # yellow rim
+    P.grr((2.6, 11.6, 21.4, 38.4), 1.4, [(0, C('#ff5a4a')), (0.6, C('#e02a34')), (1, C('#a81630'))])
     # a cold one
-    P.grr((9, 25.6, 16, 35), 1, ramp3('#fff06a', '#ffc21a', '#d88a00'), horizontal=True)
-    P.grr((8.4, 23.6, 16.6, 27), 1.4, [(0, C('#ffffff')), (1, C('#e0e8f4'))])
-    P.rr((15.6, 28, 18.6, 33), 1.2, C('#d88a00'))
-    P.rr((16, 29.2, 17.4, 31.8), 0.6, C('#fff8e0'))
-    im = done(P, 24)
-    text(im, 13.5, 15, 'BAR', (190, 40, 40, 255), 'tiny', center=True)
+    P.grr((8, 25, 15, 35.4), 1, ramp3('#fff6a0', '#ffc21a', '#d88a00'), horizontal=True)
+    P.grr((7.4, 22.6, 15.6, 26.4), 1.4, [(0, C('#ffffff')), (1, C('#e0e8f4'))])
+    P.rr((14.6, 27.4, 18, 33), 1.2, C('#ffc21a'))
+    P.rr((15.2, 28.8, 16.6, 31.6), 0.6, C('#e02a34'))
+    im = bold(P, 24)
+    text(im, 12.5, 14, 'BAR', (255, 255, 255, 255), 'tiny', center=True)
     return im, -1, -66
+
+
+def hydrant():
+    P = Painter(16, 21)
+    P.grr((4, 6, 12, 19), 1.5, ramp3('#ff8a6a', '#e8332c', '#98142c'), horizontal=True)
+    P.gell((3.4, 1.6, 12.6, 9), ramp3('#ffb09a', '#e8332c', '#98142c'))
+    P.grr((6, 0.6, 10, 3), 1, [(0, C('#ffe27a')), (1, C('#f0a81a'))])
+    P.grr((1, 9, 4.6, 13.6), 1, [(0, C('#ffe27a')), (1, C('#d88a00'))])
+    P.grr((11.4, 9, 15, 13.6), 1, [(0, C('#ffe27a')), (1, C('#d88a00'))])
+    P.grr((2.6, 17.6, 13.4, 20.4), 1, [(0, C('#e8332c')), (1, C('#6a0e20'))])
+    P.rect(5.4, 7, 6.6, 17, C('#ffffff', 120))
+    return bold(P, 12), -2, -20
+
+
+def barrier():
+    """A roadworks barricade: orange and white boards on an A frame, a lamp on top."""
+    P = Painter(32, 26)
+    for x0, x1 in ((6, 3), (26, 29)):
+        P.line([(x0, 6), (x1, 25)], C('#3a3040'), 2)
+    for y in (6, 14):
+        P.rect(2, y, 30, y + 6, C('#ffffff'))
+        for k in range(-1, 7):
+            P.poly([(2 + k * 6, y + 6), (5 + k * 6, y + 6), (9 + k * 6, y), (6 + k * 6, y)], C('#ff6a1a'))
+        P.erase(P.pmask(pts=[(0, y), (2, y), (2, y + 6), (0, y + 6)]))
+        P.erase(P.pmask(pts=[(30, y), (32, y), (32, y + 6), (30, y + 6)]))
+    P.gell((13, 0.6, 19, 6.6), [(0, C('#fff6a0')), (1, C('#ff9a1a'))])
+    return bold(P, 12), -2, -25
+
+
+def boom():
+    """A barrier arm across the pavement at head height. Its post stands at the far end."""
+    P = Painter(60, 48)
+    P.grr((49, 14, 57, 47), 1.5, [(0, C('#6a7488')), (1, C('#1e2434'))], horizontal=True)       # the post
+    P.grr((47, 44, 59, 47.4), 1, [(0, C('#6a7488')), (1, C('#1e2434'))])
+    P.gell((49.4, 8.4, 56.6, 15.6), [(0, C('#fff6a0')), (1, C('#ff9a1a'))])                     # lamp
+    P.grr((2, 8, 54, 18), 2, [(0, C('#ffffff')), (1, C('#d8dce8'))])                            # the arm
+    for k in range(6):
+        P.poly([(4 + k * 9, 18), (8.5 + k * 9, 18), (12.5 + k * 9, 8), (8 + k * 9, 8)], C('#e8332c'))
+    P.erase(P.pmask(pts=[(54, 6), (60, 6), (60, 20), (54, 20)]))
+    P.grr((49, 14, 57, 20), 1, [(0, C('#6a7488')), (1, C('#3a4458'))], horizontal=True)
+    return bold(P, 12), -2, -47
+
+
+def bola(k):
+    """A football that got away from a game down the street. Two frames, to roll."""
+    P = Painter(12, 12)
+    P.gell((1, 1, 11, 11), [(0, C('#ffffff')), (0.6, C('#e8ecf4')), (1, C('#a8b0c4'))])
+    spots = ((6, 6), (2.4, 3.4), (9.6, 3.4), (2.4, 8.8), (9.6, 8.8)) if k == 0 else ((6, 2.6), (6, 9.6), (2.2, 6), (9.8, 6))
+    for x, y in spots:
+        P.ell((x - 1.6, y - 1.6, x + 1.6, y + 1.6), C('#1a1a24'))
+    P.erase(ImageChops.invert(P.pmask(ellipse=(1, 1, 11, 11))))   # keep the spots inside the ball
+    return bold(P, 6), -1, -11
 
 
 def crate():
@@ -528,7 +583,7 @@ def caramelo(i):
     px = im.load()
     ey = 18 - int(round(11.4 + bob)) - 1
     px[17 - 10, ey] = (26, 16, 16, 255)
-    return im, -3, -17
+    return pop(im), -3, -17
 
 
 # ---------------------------------------------------------------- the boss and his helicopter
@@ -638,13 +693,14 @@ def coworker(i):
 OBSTACLES = {
     'file-box': file_box, 'plant': plant, 'desk': desk, 'lamp': lamp, 'cabinet': cabinet, 'rolling-chair': rolling_chair,
     'printer': printer, 'coworker': trolley, 'wet-sign': wet_sign, 'sofa': sofa, 'cone': cone, 'vendor-table': vendor_table,
-    'sign-board': sign_board,
+    'sign-board': sign_board, 'hydrant': hydrant, 'barrier': barrier, 'boom': boom,
 }
 PARTS = {
     'lamp-glow': lamp_glow, 'paper-0': lambda: paper(0), 'paper-1': lambda: paper(1),
     'elevator-wall': elevator_wall, 'elevator-cab': elevator_cab, 'elevator-door': elevator_door,
     'gate-post': gate_post, 'gate-shutter': gate_shutter, 'gate-sill': gate_sill,
     'caramelo-0': lambda: caramelo(0), 'caramelo-1': lambda: caramelo(1), 'caramelo-2': lambda: caramelo(2), 'caramelo-3': lambda: caramelo(3),
+    'bola-0': lambda: bola(0), 'bola-1': lambda: bola(1),
     'exit-glow': exit_glow, 'glass-door': glass_door, 'end-wall': end_wall,
     'heli-body': heli_body, 'heli-rotor-0': lambda: heli_rotor(0), 'heli-rotor-1': lambda: heli_rotor(1),
     'stapler': stapler, 'folder': folder, 'claw-open': lambda: claw(False), 'claw-stuck': lambda: claw(True),

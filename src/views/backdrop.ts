@@ -19,6 +19,7 @@ export const LAYER_KEYS = [
   'lobby-floor',
   'street-mid',
   'street-facade',
+  'avenue-facade',
   'street-floor',
   'pit-manhole',
   'pit-trench',
@@ -62,6 +63,15 @@ const PLACES = {
       { key: 'skyline', y: 22, factor: 0.15 },
       { key: 'street-mid', y: 30, factor: 0.35 },
       { key: 'street-facade', y: 0, factor: 1 },
+    ],
+    floor: 'street-floor',
+  },
+  avenue: {
+    layers: [
+      { key: 'sky', y: 0, factor: 0.05 },
+      { key: 'skyline', y: 22, factor: 0.15 },
+      { key: 'street-mid', y: 30, factor: 0.35 },
+      { key: 'avenue-facade', y: 0, factor: 1 },
     ],
     floor: 'street-floor',
   },

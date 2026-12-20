@@ -3,7 +3,7 @@ import sizes from './hazardSizes.json';
 import type { Rect } from './types';
 
 /**
- * The obstacles of Scenario 1, Phase 1. Every one has a single clear answer.
+ * The obstacles of Scenario 1. Every one has a single clear answer.
  * Sizes live in hazardSizes.json so the level builder can read them too.
  */
 
@@ -94,3 +94,9 @@ add({ name: 'vendor-table', answer: 'sprint-jump', hurt: (h) => groundBox(h) });
 add({ name: 'sign-board', answer: 'duck', hurt: (h) => overhead(h, 2, 30) });
 /** The caramel-coloured street dog, trotting the other way. */
 add({ name: 'caramelo', answer: 'jump', ...comesCloser(60), hurt: (h) => groundBox(h, 3) });
+add({ name: 'hydrant', answer: 'jump', hurt: (h) => groundBox(h) });
+add({ name: 'barrier', answer: 'jump', hurt: (h) => groundBox(h) });
+/** A barrier arm at head height, long enough that a tap on Duck is not enough: hold it. */
+add({ name: 'boom', answer: 'duck', hurt: (h) => overhead(h, 2, 14) });
+/** A football rolling down the pavement, faster than the dog. */
+add({ name: 'bola', answer: 'jump', ...comesCloser(70), hurt: (h) => groundBox(h, 1) });
