@@ -151,6 +151,8 @@ def build(outfit='office', pose=None):
     if P.get('hair', 'locks') == 'locks':
         for pts, r in HAIR:
             lock(pts, r)
+    elif P.get('hair') == 'slick':   # combed flat back: the cap alone, and a quiff
+        lock([(7.6, 9.4, 0.5), (4.0, 12.6, 0.8), (-2.0, 12.4, 0.6)], 3.0, tip=2.0)
     else:   # short and curly
         for a in range(0, 360, 40):
             for el, rad in ((35, 3.4), (65, 3.2)):
@@ -261,7 +263,8 @@ def build(outfit='office', pose=None):
         for f in fl:
             m = np.where((mat == ai) & (np.linalg.norm(p - f, axis=-1) < 1.7), fi, m)
         return m
-    return S, overrides, dict(Hd=Hd, face=P['face'], skin=S.mats['skin']['ramp'] if P.get('mats') and 'skin' in P['mats'] else None)
+    return S, overrides, dict(Hd=Hd, face=P['face'], brows=P.get('brows'), moustache=P.get('moustache'),
+                              skin=S.mats['skin']['ramp'] if P.get('mats') and 'skin' in P['mats'] else None)
 
 
 W, H, X0, Y0 = 64, 64, -32, -3
@@ -285,12 +288,14 @@ def face(im, S, matpx, info, shift=0.0):
         if 0 <= x < W and 0 <= y < H and matpx[y, x] in skin:
             px[x, y] = col + (255,)
     DARK, HI, GLOSS = (22, 16, 34), (255, 255, 255), (70, 66, 130)
+    eyes = []
     for az in (27, -27):
         cx, cy = proj(az, 1)
         ex, _ = proj(az + 9, 1)
         wide = 3 if abs(ex - cx) > 1.0 else 2
         x0 = int(round(cx - wide / 2 + 0.01))
         y0 = int(round(cy - 2.5))
+        eyes.append((x0, y0, wide))
         if mode == 'ouch':      # eyes squeezed shut: > <
             pts = [(0, 1), (1, 2), (0, 3)] if az < 0 else [(wide - 1, 1), (wide - 2, 2), (wide - 1, 3)]
             if wide == 3:
@@ -309,6 +314,14 @@ def face(im, S, matpx, info, shift=0.0):
                 put(x0 + i, y0 + j, DARK)
         put(x0 if wide == 2 else x0 + 1, y0 + 1, HI)
         put(x0 + wide - 1, y0 + 3, GLOSS)
+    if info.get('brows') == 'angry':   # heavy brows that dip toward the nose
+        mid = sum(x0 + wide / 2 for x0, _, wide in eyes) / 2
+        for x0, y0, wide in eyes:
+            inner = 1 if x0 + wide / 2 < mid else -1
+            for i in range(-1, wide + 1):
+                near_nose = (i - (wide - 1) / 2) * inner > 0
+                put(x0 + i, y0 - 2 + (1 if near_nose else 0), info.get('brow_colour', (58, 54, 70)))
+                put(x0 + i, y0 - 1 + (1 if near_nose else 0), info.get('brow_colour', (58, 54, 70)))
     nx, ny = proj(5, -13)
     nx, ny = int(round(nx)), int(round(ny))
     nose = NOSE
@@ -322,6 +335,16 @@ def face(im, S, matpx, info, shift=0.0):
     x0, x1 = int(round(min(lx, rx))), int(round(max(lx, rx)))
     y0 = int(round((ly + ry) / 2)) - 1
     wd = x1 - x0 + 1
+    if info.get('moustache'):   # a thick moustache and a hard mouth under it
+        light, dark = (214, 214, 228), (150, 150, 170)
+        for i in range(-1, wd + 1):
+            put(x0 + i, y0 - 1, light)
+            put(x0 + i, y0, dark if 0 <= i < wd else light)
+        put(x0 - 2, y0, light)
+        put(x1 + 2, y0, light)
+        for i in range(1, wd - 1):
+            put(x0 + i, y0 + 2, (110, 20, 30))
+        return
     if mode == 'ouch':          # a small round shout
         cx = (x0 + x1) // 2
         for j in range(3):

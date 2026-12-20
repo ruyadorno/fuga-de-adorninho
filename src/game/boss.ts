@@ -9,11 +9,11 @@ import type { PlayerInput } from './types';
  * The helicopter boss of Scenario 1. The boss flies ahead and throws office supplies:
  * staplers skid along the ground (jump), folders fly at head height (duck). Then the
  * helicopter lowers a grabbing claw, which sticks in the ground for a moment. Landing
- * on the stuck claw is the opening. Three openings bring the helicopter down.
+ * on the stuck claw's flat top is the opening. Three openings bring the helicopter down.
  */
 export { BOSS };
 
-const SIZE = { stapler: [14, 9], folder: [16, 46], claw: [20, 34] } as const;
+const SIZE = { stapler: [14, 9], folder: [16, 46], claw: [32, 30] } as const;
 
 function thrown(name: 'stapler' | 'folder', hurt: HazardKind['hurt']): void {
   registerHazard({
@@ -62,7 +62,7 @@ registerHazard({
       h.spent = true; // nobody landed on it: it pulls free
     }
   },
-  hurt: (h) => (h.data.stuck ? [{ x: h.x + 4, y: h.y - h.kind.h + 12, w: h.kind.w - 8, h: h.kind.h - 12 }] : []),
+  hurt: (h) => (h.data.stuck ? [{ x: h.x + 6, y: h.y - h.kind.h + 14, w: h.kind.w - 12, h: h.kind.h - 14 }] : []),
 });
 
 export type BossEvent =
@@ -185,6 +185,7 @@ export class BossFight {
     const body = bodyRect(p, this.t);
     const top = c.y - c.kind.h;
     const feet = body.y + body.h;
-    return feet >= top - 2 && feet <= top + 11 && body.x + body.w > c.x - 2 && body.x < c.x + c.kind.w + 2;
+    // Generous on purpose: this is the one moment of the fight that must never feel unfair.
+    return feet >= top - 3 && feet <= top + 13 && body.x + body.w > c.x - 4 && body.x < c.x + c.kind.w + 4;
   }
 }

@@ -237,6 +237,9 @@ export class GameScene extends Phaser.Scene {
       case 'bossClaw':
         this.syncHazardViews();
         break;
+      case 'bossMiss':
+        this.heli?.miss();
+        break;
       case 'bossHit':
         this.heli?.hurt();
         this.cameras.main.shake(200, 0.006);

@@ -586,87 +586,6 @@ def caramelo(i):
     return pop(im), -3, -17
 
 
-# ---------------------------------------------------------------- the boss and his helicopter
-
-def heli_body():
-    """The company helicopter, nose to the left, the boss at the controls. Anchor: the winch under the belly."""
-    P = Painter(88, 48)
-    P.gpoly([(48, 20), (84, 14), (84, 18), (50, 30)], ramp3('#9ab0d0', '#5c7098', '#2e3a58'))          # tail boom
-    P.gpoly([(78, 4), (86, 2), (85, 16), (80, 16)], ramp3('#ff8a7a', '#d8332c', '#8a1420'))              # fin
-    P.ell((79, 9, 87, 17), C('#1a2030', 120))
-    P.rect(30.5, 5, 33.5, 12, C('#3a465e'))                                                               # mast
-    P.gell((6, 10, 58, 42), ramp3('#a8bcd8', '#5c7098', '#26304a'))                                       # body
-    P.gpoly([(30, 27), (57, 25), (57, 30), (30, 32)], [(0, C('#ff6a5a')), (1, C('#b8242a'))])            # stripe
-    P.gell((8, 13, 36, 37), [(0, C('#e8fbff')), (0.5, C('#8ad8f0')), (1, C('#3a8ac0'))])                 # glass
-    # the boss: red in the face, moustache, tie
-    P.gell((16, 18, 29, 31), ramp3('#ffb8a0', '#f08a70', '#b8503e'))
-    P.rect(15.5, 16.5, 29.5, 19.5, C('#5a5a68'))
-    P.gpoly([(19, 31), (26, 31), (28, 37), (17, 37)], [(0, C('#3a4468')), (1, C('#1a2038'))])
-    P.poly([(22, 31), (23.6, 31), (24, 36), (22.8, 37), (21.6, 36)], C('#d8332c'))
-    P.poly([(12, 16), (22, 14), (12, 28)], C('#ffffff', 120))                                             # glint
-    P.rect(7, 24.5, 36, 25.3, C('#26304a', 150))
-    for x in (16, 44):                                                                                    # skids
-        P.rect(x, 40, x + 1.4, 45, C('#3a465e'))
-    P.grr((8, 44.4, 54, 46.6), 1, [(0, C('#c8d0e0')), (1, C('#5a6478'))])
-    P.grr((31, 40, 37, 44), 1, STEEL)                                                                     # winch
-    im = done(P, 40)
-    px = im.load()
-    for x, y in ((19, 23), (25, 23)):                      # eyes
-        px[x, y] = (30, 16, 24, 255)
-    for x, y in ((18, 21), (19, 22), (26, 21), (25, 22)):  # angry brows
-        px[x, y] = (70, 60, 70, 255)
-    for x in range(19, 26):                                # moustache
-        px[x, 27] = (90, 84, 96, 255)
-    px[18, 28] = px[26, 28] = (90, 84, 96, 255)
-    text(im, 40, 33, 'CHEFE', (255, 255, 255, 255), 'tiny')
-    return im, -34, -42
-
-
-def heli_rotor(k):
-    P = Painter(88, 7)
-    w = (42, 26)[k]
-    P.ell((32 - w, 1.5, 32 + w, 5.5), C('#d8e0f0', 150 if k == 0 else 210))
-    P.ell((32 - w * 0.6, 2.6, 32 + w * 0.6, 4.4), C('#ffffff', 200))
-    P.ell((29.5, 0.5, 34.5, 6.5), C('#3a465e'))
-    return pixels(P, colors=8, hard=False, alpha_steps=4), -34, -42
-
-
-def stapler():
-    P = Painter(16, 11)
-    P.grr((1, 6.4, 15, 9.6), 1, [(0, C('#6a7488')), (1, C('#2a3040'))])
-    P.gpoly([(1.5, 5.6), (13, 1.6), (15, 3.2), (14.4, 6), (2, 7)], ramp3('#ff8a7a', '#e2332c', '#8a1420'))
-    P.poly([(3, 5.4), (11, 2.6), (11.4, 3.4), (3.4, 6)], C('#ffffff', 110))
-    P.rect(2, 6, 14, 6.7, C('#c8d0e0'))
-    return done(P, 10), -1, -10
-
-
-def folder():
-    P = Painter(18, 15)
-    P.gpoly([(2, 4), (8, 2), (9, 4), (16, 4), (16, 13), (2, 13)], ramp3('#ffe9a0', '#f0c050', '#b8862a'))
-    P.gpoly([(1, 6), (17, 5), (16, 13), (2, 13)], [(0, C('#fff2b8')), (1, C('#e0a838'))])
-    P.rect(4, 8, 11, 8.8, C('#ffffff'))
-    P.rect(4, 10, 9, 10.8, C('#b8862a', 170))
-    return done(P, 10), -1, -43
-
-
-def claw(stuck):
-    """The grabbing claw on its cable. Open on the way down, dug in once it lands."""
-    P = Painter(24, 40)
-    P.grr((9, 1, 15, 9), 1, STEEL, horizontal=True)                    # swivel
-    P.grr((5, 7, 19, 15), 2, ramp3('#ffe27a', '#f0b020', '#a86a08'))   # yoke
-    for k in range(3):
-        P.poly([(6 + k * 5, 15), (8.4 + k * 5, 15), (10.4 + k * 5, 7), (8 + k * 5, 7)], C('#1a1a24'))
-    spread = 0 if stuck else 3.5
-    for sg in (-1, 1):                                                  # two prongs
-        cx = 12 + sg * 6
-        pts = [(cx - 2 * sg, 14), (cx + (4 + spread) * sg, 20), (cx + (5 + spread) * sg, 30), (cx + (1 + spread * 0.5) * sg, 39),
-               (cx + (0.5 + spread * 0.5) * sg, 31), (cx + (1.5 + spread) * sg, 23), (cx - 2 * sg, 19)]
-        P.gpoly(pts, STEEL, horizontal=True)
-    P.grad(10.6, 14, 13.4, 36, STEEL, horizontal=True)                  # middle spike
-    P.poly([(10.6, 36), (13.4, 36), (12, 39.5)], C('#66728a'))
-    return done(P, 16), -2, -39
-
-
 COWORKER_LOOK = dict(
     mats={
         'skin': ['#5a2c1e', '#8a4a30', '#b06a44', '#cc8a5e', '#e0a67a', '#f0c49a'],
@@ -702,8 +621,6 @@ PARTS = {
     'caramelo-0': lambda: caramelo(0), 'caramelo-1': lambda: caramelo(1), 'caramelo-2': lambda: caramelo(2), 'caramelo-3': lambda: caramelo(3),
     'bola-0': lambda: bola(0), 'bola-1': lambda: bola(1),
     'exit-glow': exit_glow, 'glass-door': glass_door, 'end-wall': end_wall,
-    'heli-body': heli_body, 'heli-rotor-0': lambda: heli_rotor(0), 'heli-rotor-1': lambda: heli_rotor(1),
-    'stapler': stapler, 'folder': folder, 'claw-open': lambda: claw(False), 'claw-stuck': lambda: claw(True),
     'coworker-high-0': lambda: coworker(0), 'coworker-high-1': lambda: coworker(1), 'coworker-high-2': lambda: coworker(2), 'coworker-high-3': lambda: coworker(3),
 }
 SCENERY = {

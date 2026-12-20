@@ -52,7 +52,7 @@ Things in the street lane are drawn with a dark outline all round (`bold` in `to
 
 Add `?debug` to the address for numbers and hit boxes, `?debug&x=3000` to start further along a level, `?track` for the grey-box test track, `?controls` for the controls test, `?level=1-2` to start at another phase and `?boss` to go straight to the helicopter. `?debug&bot` lets the test bot play, which is handy for watching a phase.
 
-The helicopter boss is a prototype: its rules are in `src/game/boss.ts`, its numbers in the `BOSS` block of `src/tuning.ts` and its pictures in `src/views/boss.ts`.
+The helicopter boss: its rules are in `src/game/boss.ts`, its numbers in the `BOSS` block of `src/tuning.ts`, its view in `src/views/boss.ts` and its art in `tools/art/boss.py`. The fight explains itself: a line of text until the first landing on the claw, and an arrow over the claw's flat top every time it sticks.
 
 ## Stack
 

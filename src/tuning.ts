@@ -63,14 +63,14 @@ export const BOSS = {
   /** How far ahead of Adorninho thrown things and the claw come down. */
   ahead: 165,
   /** How far ahead of him the helicopter's winch hovers. Its tail must stay in the view. */
-  hover: 140,
+  hover: 128,
   /** Adorninho sits further left in this fight, to leave room for the helicopter. */
   cameraLead: 40,
   /** How fast thrown things travel toward him, on top of his own running. */
   throwSpeed: 46,
   /** Seconds a thrown thing takes to come down to its lane. */
   throwDrop: 0.42,
-  intro: 2.2,
+  intro: 2.6,
   clawDrop: 0.65,
   clawStuck: 2.6,
   /** Seconds the helicopter reels after an opening. */

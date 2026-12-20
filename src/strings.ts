@@ -17,6 +17,7 @@ export const STR = {
     skip: 'SKIP',
   },
   game: { checkpoint: 'CHECKPOINT', extraLife: 'EXTRA LIFE!', gameOver: 'GAME OVER' },
+  boss: { name: 'BOSS', dodge: 'DODGE WHAT HE THROWS', stomp: 'JUMP ON THE CLAW!', again: 'AGAIN!' },
   tally: { title: 'PHASE CLEAR!', bossTitle: 'BOSS DOWN!', time: 'TIME', timeBonus: 'TIME BONUS', lifeBonus: 'LIVES BONUS', flowers: 'HIBISCUS', total: 'TOTAL', next: 'NEXT' },
   initials: { title: 'ENTER YOUR NAME', score: 'SCORE', letter: 'LETTER', ok: 'OK' },
   scores: { title: 'BEST RUNS', empty: 'NO RUNS YET', back: 'OK' },

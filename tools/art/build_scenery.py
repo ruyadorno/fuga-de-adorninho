@@ -17,13 +17,14 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import avenue  # noqa: E402
+import boss  # noqa: E402
 import corridor  # noqa: E402
 import objects  # noqa: E402
 import perches  # noqa: E402
 import scenery  # noqa: E402
 
 LAYERS = {**scenery.LAYERS, **corridor.LAYERS, **avenue.LAYERS}
-OBJECTS = {**objects.ALL, **perches.ALL}
+OBJECTS = {**objects.ALL, **perches.ALL, **boss.ALL}
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 PAD = 2
