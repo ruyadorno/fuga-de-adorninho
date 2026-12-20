@@ -24,10 +24,10 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
-    // `?controls` opens the controls test. `?track` and `?debug` go straight into a level.
+    // `?controls` opens the controls test. `?track`, `?boss` and `?debug` go straight into a level.
     const params = new URLSearchParams(location.search);
     if (params.has('controls')) this.scene.start('ControlsTest');
-    else if (params.has('track') || (DEBUG && !params.has('title'))) this.scene.start('Game');
+    else if (params.has('track') || params.has('boss') || (DEBUG && !params.has('title'))) this.scene.start('Game');
     else this.scene.start('Title');
   }
 }
