@@ -13,6 +13,7 @@ export class BootScene extends Phaser.Scene {
     this.load.aseprite('adorninho', 'sprites/adorninho.png', 'sprites/adorninho.json');
     this.load.image('pao', 'sprites/pao.png');
     this.load.image('hibiscus', 'sprites/hibiscus.png');
+    this.load.json('level-1-1', 'levels/1-1.json');
   }
 
   create(): void {

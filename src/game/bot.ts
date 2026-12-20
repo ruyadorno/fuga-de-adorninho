@@ -46,7 +46,8 @@ export class Bot {
       if (ahead < -box.w - 2 * t.bodyHalfWidth) continue; // behind
       const height = p.y - box.y + 3;
       const over = timeAbove(height, t);
-      const needSprint = h.kind.answer === 'sprint-jump' || speed * over.total < box.w + 2 * t.bodyHalfWidth + 6;
+      // Something with a flat top only needs its front edge cleared: he can land on it.
+      const needSprint = h.kind.answer === 'sprint-jump' || (h.kind.top === undefined && speed * over.total < box.w + 2 * t.bodyHalfWidth + 6);
       if (needSprint && ahead < 150 && ahead > -box.w) sprint = true;
       if (ahead < 0) continue;
       // Take off as late as still clears the front edge, so the arc covers the most width.
@@ -83,9 +84,16 @@ export class Bot {
       sprint = true; // keep the speed in the air
     }
 
-    if (jump && !duck) this.jumpHold = Math.max(this.jumpHold, hold);
-    else this.jumpHold = Math.max(0, this.jumpHold - dt);
-    const jumpHeld = (jump && !duck) || this.jumpHold > 0;
+    let jumpHeld: boolean;
+    if (jump && !duck && p.grounded && this.wasJump) {
+      // Still holding the last jump: let go for one step so the next press counts.
+      this.jumpHold = 0;
+      jumpHeld = false;
+    } else {
+      if (jump && !duck) this.jumpHold = Math.max(this.jumpHold, hold);
+      else this.jumpHold = Math.max(0, this.jumpHold - dt);
+      jumpHeld = (jump && !duck) || this.jumpHold > 0;
+    }
 
     const input: PlayerInput = {
       jumpPressed: jumpHeld && !this.wasJump,

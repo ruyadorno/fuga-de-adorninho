@@ -1,8 +1,7 @@
-import { TILE } from '../config';
 import type { HazardDef, Level, PickupDef } from '../game/level';
 import type { Solid } from '../game/types';
 
-export const GROUND_Y = 13 * TILE; // 208: the floor line in every phase
+export const GROUND_Y = 204; // the floor line in every phase, as in the approved sketch
 
 /** Builds floor solids from a list of [from, to] stretches. Gaps between them are pits. */
 export function floor(stretches: ReadonlyArray<readonly [number, number]>, y = GROUND_Y): Solid[] {
@@ -84,5 +83,6 @@ export function buildTestTrack(): Level {
     finishX: 3000,
     parTime: 34,
     marks: {},
+    scenery: [],
   };
 }

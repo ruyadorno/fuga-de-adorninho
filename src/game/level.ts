@@ -17,6 +17,13 @@ export interface PickupDef {
   y: number;
 }
 
+/** A decoration placed by the level. x is its centre, y its bottom. */
+export interface SceneryDef {
+  name: string;
+  x: number;
+  y: number;
+}
+
 export interface Level {
   id: string; // "1-1"
   width: number;
@@ -34,6 +41,7 @@ export interface Level {
   parTime: number;
   /** Named x positions the scenery or the scene can use, such as where the lobby begins. */
   marks: Record<string, number>;
+  scenery: SceneryDef[];
 }
 
 export function countPickups(level: Level, kind: PickupKind): number {

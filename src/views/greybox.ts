@@ -16,8 +16,16 @@ export function greyBoxHazard(scene: Phaser.Scene, h: Hazard): View {
   return {
     sync() {
       g.clear();
+      g.lineStyle(1, ANSWER_COLOUR[h.kind.answer], 0.5);
+      g.strokeRect(h.x, h.y - h.kind.h, h.kind.w, h.kind.h);
       g.fillStyle(ANSWER_COLOUR[h.kind.answer], h.spent ? 0.35 : 1);
       for (const b of h.kind.hurt(h)) g.fillRect(b.x, b.y, b.w, b.h);
+      // gates: show how far the door has closed
+      const progress = h.data.progress;
+      if (progress !== undefined && progress < 1) {
+        g.fillStyle(ANSWER_COLOUR[h.kind.answer], 0.5);
+        g.fillRect(h.x + h.kind.w / 2 - 3, h.y - h.kind.h, 6, h.kind.h * progress);
+      }
     },
     destroy: () => g.destroy(),
   };

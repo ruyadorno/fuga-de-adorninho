@@ -19,6 +19,7 @@ function tiny(overrides: Partial<Level> = {}): Level {
     finishX: 1500,
     parTime: 30,
     marks: {},
+    scenery: [],
     ...overrides,
   };
 }

@@ -2,7 +2,9 @@ import Phaser from 'phaser';
 import { DEBUG, app } from '../app';
 import { VIEW } from '../config';
 import type { Hazard } from '../game/hazards';
+import '../game/hazards-phase1';
 import type { Level } from '../game/level';
+import { type TiledMap, parseTiledLevel } from '../game/tiled';
 import { bodyRect, isSprinting, poseOf } from '../game/player';
 import { type Pickup, Sim, type SimEvent } from '../game/sim';
 import type { PlayerInput } from '../game/types';
@@ -16,6 +18,8 @@ import { pickupView } from '../views/pickups';
 import { type Outfit, PlayerView } from '../views/player';
 
 export interface GameSceneData {
+  /** A level id such as "1-1", or "track" for the grey-box test track. */
+  levelId?: string;
   lives?: number;
   score?: number;
   coins?: number;
@@ -29,6 +33,7 @@ export interface GameSceneData {
 export class GameScene extends Phaser.Scene {
   private sim!: Sim;
   private level!: Level;
+  private levelId = '1-1';
   private view!: ViewCamera;
   private acc = 0;
   private prevX = 0;
@@ -50,7 +55,9 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(data: GameSceneData): void {
-    this.level = buildTestTrack();
+    const wantTrack = new URLSearchParams(location.search).has('track');
+    this.levelId = data.levelId ?? (wantTrack ? 'track' : '1-1');
+    this.level = this.levelId === 'track' ? buildTestTrack() : parseTiledLevel(this.cache.json.get(`level-${this.levelId}`) as TiledMap);
     this.sim = new Sim(this.level, data);
     this.acc = 0;
     this.restartTimer = 0;
@@ -91,7 +98,7 @@ export class GameScene extends Phaser.Scene {
 
     if (this.restartTimer > 0) {
       this.restartTimer -= dt;
-      if (this.restartTimer <= 0) this.scene.restart({});
+      if (this.restartTimer <= 0) this.scene.restart({ levelId: this.levelId });
     }
 
     // One set of presses per frame, used by the first step only.

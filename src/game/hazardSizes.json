@@ -1,0 +1,19 @@
+{
+  "file-box": [16, 14],
+  "plant": [16, 28],
+  "desk": [48, 24],
+  "lamp": [14, 150],
+  "cabinet": [30, 66],
+  "rolling-chair": [16, 22],
+  "printer": [64, 46],
+  "coworker": [16, 36],
+  "coworker-high": [20, 46],
+  "elevator": [40, 72],
+  "turnstile": [16, 60],
+  "wet-sign": [12, 16],
+  "sofa": [56, 20],
+  "cone": [10, 12],
+  "vendor-table": [64, 16],
+  "sign-board": [24, 56],
+  "caramelo": [22, 14]
+}
