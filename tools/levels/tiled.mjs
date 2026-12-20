@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export const SIZES = JSON.parse(readFileSync(fileURLToPath(new URL('../../src/game/hazardSizes.json', import.meta.url)), 'utf8'));
+export const PERCHES = JSON.parse(readFileSync(fileURLToPath(new URL('../../src/game/platformSizes.json', import.meta.url)), 'utf8'));
 export const G = 204; // the floor line
 export const HEIGHT = 240;
 
@@ -35,6 +36,13 @@ export class LevelBuilder {
     return this.obj('solids', { name, x, y: G - top, width: w, height: 6, properties: [{ name: 'oneWay', type: 'bool', value: true }] });
   }
 
+  /** A piece of furniture or street kit to stand on, by name. Its width and height come from platformSizes.json. */
+  perch(name, x, up = 0) {
+    const size = PERCHES[name];
+    if (!size) throw new Error(`No size for "${name}" in platformSizes.json`);
+    return this.platform(x, size[0], size[1] + up, name);
+  }
+
   /** An obstacle by name, standing on the floor (or on `base` pixels above it) with its left edge at x. */
   hazard(kind, x, base = 0) {
     const size = SIZES[kind];
@@ -63,6 +71,16 @@ export class LevelBuilder {
 
   hibiscus(x, up) {
     return this.obj('pickups', { name: 'hibiscus', x, y: G - up, point: true });
+  }
+
+  /** An extra life. Hide it somewhere that takes a trick to reach. */
+  life(x, up) {
+    return this.obj('pickups', { name: 'life', x, y: G - up, point: true });
+  }
+
+  /** From x on, the backdrop is this place: "office", "corridor", "lobby", "street", "avenue". */
+  place(name, x) {
+    return this.obj('scenery', { name: `place:${name}`, x, y: G, point: true });
   }
 
   mark(name, x, y = G) {

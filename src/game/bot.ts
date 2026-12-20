@@ -25,10 +25,14 @@ export class Bot {
     let duck = false;
     let sprint = false;
     let hold = 0;
+    // The floor he is on, or is about to land on. Things on other floors are not his problem.
+    const lane = p.grounded ? p.y : surfaceBelow(sim, p.x, p.y);
+    const inLane = (box: Rect): boolean => box.y + box.h > lane - t.standHeight - 4 && box.y < lane + 1;
 
     for (const h of sim.hazards) {
       if (h.spent && h.kind.answer !== 'sprint') continue;
       const box = union(h.kind.hurt(h));
+      if (box && !inLane(box)) continue;
       const speed = p.vx + (h.data.speed ?? 0); // closing speed for things that come the other way
       if (h.kind.answer === 'duck') {
         if (!box) continue;
@@ -91,6 +95,12 @@ export class Bot {
           jump = true;
           hold = Math.max(hold, wide || gap.width > 30 ? 0.5 : 0.1);
         }
+      }
+      // Up on the furniture: hop to the next piece when it is close enough to reach.
+      const hop = hopAhead(sim, p.x, p.y, t.runSpeed * airTime(t) * 0.6);
+      if (hop !== undefined && hop - p.x <= p.vx * 0.035 + 3) {
+        jump = true;
+        hold = Math.max(hold, 0.12);
       }
     } else if (this.wasSprint) {
       sprint = true; // keep the speed in the air
@@ -155,6 +165,28 @@ export function timeToLandAt(height: number, t: Tuning = TUNING): number {
 /** Seconds in the air for a full jump that lands at the height it left. */
 export function airTime(t: Tuning = TUNING): number {
   return timeAbove(0, t).total;
+}
+
+/** The top of the highest thing under his feet at x. */
+function surfaceBelow(sim: Sim, x: number, y: number): number {
+  let top = Infinity;
+  for (const s of sim.solids) {
+    if (x >= s.x && x <= s.x + s.w && s.y >= y - 0.5 && s.y < top) top = s.y;
+  }
+  return Number.isFinite(top) ? top : y;
+}
+
+/**
+ * Standing on something raised that ends soon, with another surface at the same height
+ * within reach: where the first one ends. Nothing otherwise.
+ */
+function hopAhead(sim: Sim, x: number, y: number, reach: number): number | undefined {
+  let end = -Infinity;
+  for (const s of sim.solids) {
+    if (s.oneWay && Math.abs(s.y - y) < 1 && x >= s.x - 1 && x <= s.x + s.w + 1) end = Math.max(end, s.x + s.w);
+  }
+  if (!Number.isFinite(end)) return undefined;
+  return sim.solids.some((s) => Math.abs(s.y - y) < 3 && s.x > end + 0.5 && s.x - end < reach) ? end : undefined;
 }
 
 function gapAhead(sim: Sim, x: number, y: number): { start: number; width: number } | undefined {

@@ -148,6 +148,11 @@ export class Sim {
         this.coins++;
         this.score += this.t.scorePao;
         events.push({ type: 'pickup', kind: 'pao', x: d.x, y: d.y, found: this.coins, total: 0 });
+      } else if (d.kind === 'life') {
+        this.lives++;
+        this.score += this.t.scoreLife;
+        events.push({ type: 'pickup', kind: 'life', x: d.x, y: d.y, found: this.lives, total: 0 });
+        events.push({ type: 'extraLife', lives: this.lives });
       } else {
         this.hibiscus++;
         this.score += this.t.scoreHibiscus;
@@ -181,12 +186,12 @@ export class Sim {
     return events;
   }
 
-  /** Where a fall puts Adorninho back: the last checkpoint passed, or the start. */
   /** Holds a gate open from now on. The scene calls this when he steps into the lift. */
   openGate(h: Hazard): void {
     h.spent = true;
   }
 
+  /** Where a fall puts Adorninho back: the last checkpoint passed, or the start. */
   respawnPoint(): { x: number; y: number } {
     if (this.checkpoint < 0) return { ...this.level.spawn };
     const x = this.level.checkpoints[this.checkpoint]!;

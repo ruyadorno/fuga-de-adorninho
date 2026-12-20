@@ -1,11 +1,20 @@
 import type Phaser from 'phaser';
 import type { Pickup } from '../game/sim';
 import type { View } from './greybox';
+import { DEPTH } from './objects';
 
-/** A pão de queijo or a hibiscus: bobs gently, and pops when taken. */
+/** How each pickup moves: bob speed and height, and how big it pops when taken. */
+const STYLE = {
+  pao: { texture: 'pao', bob: 4.5, rise: 1, pop: 1.4, ms: 220 },
+  hibiscus: { texture: 'hibiscus', bob: 3, rise: 2, pop: 1.8, ms: 420 },
+  life: { texture: 'life', bob: 2.4, rise: 2.5, pop: 2.2, ms: 520 },
+} as const;
+
+/** A pão de queijo, a hibiscus or an extra life: bobs gently, and pops when taken. */
 export function pickupView(scene: Phaser.Scene, p: Pickup, index: number): View {
-  const flower = p.def.kind === 'hibiscus';
-  const img = scene.add.image(p.def.x, p.def.y, flower ? 'hibiscus' : 'pao').setDepth(6);
+  const kind = p.def.kind;
+  const st = STYLE[kind];
+  const img = scene.add.image(p.def.x, p.def.y, st.texture).setDepth(DEPTH.pickup);
   let wasTaken = p.taken;
   img.setVisible(!p.taken);
   return {
@@ -13,7 +22,7 @@ export function pickupView(scene: Phaser.Scene, p: Pickup, index: number): View 
       if (p.taken !== wasTaken) {
         wasTaken = p.taken;
         if (p.taken) {
-          scene.tweens.add({ targets: img, y: p.def.y - 14, alpha: 0, scale: flower ? 1.8 : 1.4, duration: flower ? 420 : 220, ease: 'Quad.easeOut', onComplete: () => img.setVisible(false) });
+          scene.tweens.add({ targets: img, y: p.def.y - 14, alpha: 0, scale: st.pop, duration: st.ms, ease: 'Quad.easeOut', onComplete: () => img.setVisible(false) });
         } else {
           scene.tweens.killTweensOf(img);
           img.setVisible(true).setAlpha(1).setScale(1);
@@ -21,8 +30,9 @@ export function pickupView(scene: Phaser.Scene, p: Pickup, index: number): View 
       }
       if (!p.taken) {
         const t = scene.time.now / 1000;
-        img.y = p.def.y + Math.sin(t * (flower ? 3 : 4.5) + index * 0.9) * (flower ? 2 : 1);
-        if (flower) img.rotation = Math.sin(t * 2 + index) * 0.12;
+        img.y = p.def.y + Math.sin(t * st.bob + index * 0.9) * st.rise;
+        if (kind === 'hibiscus') img.rotation = Math.sin(t * 2 + index) * 0.12;
+        if (kind === 'life') img.setScale(1 + Math.sin(t * 5) * 0.06);
       }
     },
     destroy: () => img.destroy(),

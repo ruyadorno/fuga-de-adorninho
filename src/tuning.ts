@@ -47,6 +47,7 @@ export const TUNING = {
   scorePerTile: 10,
   scorePao: 100,
   scoreHibiscus: 1000,
+  scoreLife: 500,
   scoreTimeBonusPerSecond: 200, // for each second under the phase's par time
   scoreLifeBonus: 1000,
 

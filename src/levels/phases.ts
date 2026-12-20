@@ -1,0 +1,21 @@
+/** The phases of the game in the order they are played. The last one of a scenario is its boss. */
+export const PHASES = ['1-1', '1-3'] as const;
+
+export type PhaseId = (typeof PHASES)[number];
+
+/** The helicopter fight has no map: its street is built in code. */
+export const BOSS_PHASE: PhaseId = '1-3';
+
+/** Phases that load from a Tiled map in public/assets/levels. */
+export const MAP_PHASES: readonly PhaseId[] = PHASES.filter((p) => p !== BOSS_PHASE);
+
+/** The phase that follows, or nothing after the last one. */
+export function nextPhase(id: string): PhaseId | undefined {
+  const i = (PHASES as readonly string[]).indexOf(id);
+  return i < 0 ? undefined : PHASES[i + 1];
+}
+
+/** He leaves the office in shirt and tie, and tears them off on the way out of the door. */
+export function outfitFor(id: string): 'office' | 'aloha' {
+  return id === '1-1' ? 'office' : 'aloha';
+}

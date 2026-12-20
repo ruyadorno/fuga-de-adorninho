@@ -1,4 +1,4 @@
-"""Paints the backgrounds, obstacles and props of Scenario 1, Phase 1.
+"""Paints the backgrounds, obstacles and props of Scenario 1.
 
     python3 tools/art/build_scenery.py           # about half a minute
     python3 tools/art/build_scenery.py --sheet   # also writes an enlarged contact sheet for review
@@ -16,8 +16,13 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import corridor  # noqa: E402
 import objects  # noqa: E402
+import perches  # noqa: E402
 import scenery  # noqa: E402
+
+LAYERS = {**scenery.LAYERS, **corridor.LAYERS}
+OBJECTS = {**objects.ALL, **perches.ALL}
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 PAD = 2
@@ -25,12 +30,12 @@ SHEET_W = 512
 
 
 def render_object(name):
-    im, dx, dy = objects.ALL[name]()
+    im, dx, dy = OBJECTS[name]()
     return name, im, dx, dy
 
 
 def render_layer(name):
-    return name, scenery.LAYERS[name]()
+    return name, LAYERS[name]()
 
 
 if __name__ == '__main__':
@@ -38,8 +43,8 @@ if __name__ == '__main__':
     out_sprites = os.path.join(ROOT, 'public', 'assets', 'sprites')
     os.makedirs(out_layers, exist_ok=True)
     with Pool(os.cpu_count()) as pool:
-        layers = pool.map(render_layer, list(scenery.LAYERS), chunksize=1)
-        objs = pool.map(render_object, list(objects.ALL), chunksize=1)
+        layers = pool.map(render_layer, list(LAYERS), chunksize=1)
+        objs = pool.map(render_object, list(OBJECTS), chunksize=1)
     for name, im in layers:
         im.save(os.path.join(out_layers, name + '.png'), optimize=True)
 
@@ -65,6 +70,7 @@ if __name__ == '__main__':
         }
         anchors[name] = [dx, dy, im.width, im.height]
     sheet.save(os.path.join(out_sprites, 'objects.png'), optimize=True)
+    perches.life()[0].save(os.path.join(out_sprites, 'life.png'))
     with open(os.path.join(out_sprites, 'objects.json'), 'w') as f:
         json.dump({'frames': frames, 'meta': {'app': 'tools/art/build_scenery.py', 'image': 'objects.png', 'format': 'RGBA8888', 'size': {'w': sheet.width, 'h': sheet.height}, 'scale': '1'}}, f, indent=1)
     with open(os.path.join(ROOT, 'src', 'views', 'objects.json'), 'w') as f:

@@ -1,0 +1,6 @@
+{
+  "cabinet-low": [32, 24],
+  "bookcase": [48, 44],
+  "bookcase-tall": [48, 88],
+  "shelf": [48, 0]
+}

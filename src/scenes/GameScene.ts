@@ -14,6 +14,7 @@ import { bodyRect, isSprinting, poseOf } from '../game/player';
 import { type Pickup, Sim } from '../game/sim';
 import type { PlayerInput } from '../game/types';
 import { intents } from '../input/intents';
+import { BOSS_PHASE, PHASES, nextPhase, outfitFor } from '../levels/phases';
 import { buildTestTrack } from '../levels/testTrack';
 import { storage } from '../storage';
 import { STR } from '../strings';
@@ -29,7 +30,7 @@ import { type Outfit, PlayerView } from '../views/player';
 import { FlowerCounter, Tally } from '../views/tally';
 
 export interface GameSceneData {
-  /** A level id such as "1-1", "boss" for the helicopter, or "track" for the grey-box test track. */
+  /** A phase id such as "1-1" (see src/levels/phases.ts), or "track" for the grey-box test track. */
   levelId?: string;
   lives?: number;
   score?: number;
@@ -80,8 +81,11 @@ export class GameScene extends Phaser.Scene {
 
   create(data: GameSceneData): void {
     const params = new URLSearchParams(location.search);
-    this.levelId = data.levelId ?? (params.has('track') ? 'track' : params.has('boss') ? 'boss' : '1-1');
-    if (this.levelId === 'boss') {
+    // `?boss` and `?level=1-2` start somewhere else than the first phase.
+    const asked = params.get('level');
+    const wanted = params.has('track') ? 'track' : params.has('boss') ? BOSS_PHASE : asked && (PHASES as readonly string[]).includes(asked) ? asked : PHASES[0];
+    this.levelId = data.levelId ?? wanted;
+    if (this.levelId === BOSS_PHASE) {
       this.fight = new BossFight(data);
       this.sim = this.fight.sim;
       this.level = this.sim.level;
@@ -130,7 +134,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     const p = this.sim.player;
-    this.hero = new PlayerView(this, data.outfit ?? (this.fight ? 'aloha' : 'office'));
+    this.hero = new PlayerView(this, data.outfit ?? outfitFor(this.levelId));
     this.heli = this.fight ? new HelicopterView(this, this.fight) : undefined;
     if (DEBUG_DRAW) this.hitbox = this.add.rectangle(p.x, p.y, 12, 40).setOrigin(0.5, 1).setDepth(11).setStrokeStyle(1, 0x00ff88).setFillStyle(0x00ff88, 0.15);
     this.prevX = p.x;
@@ -216,7 +220,7 @@ export class GameScene extends Phaser.Scene {
         break;
       case 'pickup':
         this.pushHud();
-        sfx(e.kind === 'hibiscus' ? 'hibiscus' : 'pao');
+        if (e.kind !== 'life') sfx(e.kind === 'hibiscus' ? 'hibiscus' : 'pao'); // a life has its own jingle
         if (e.kind === 'hibiscus') this.flowers.show(e.found);
         break;
       case 'extraLife':
@@ -359,8 +363,11 @@ export class GameScene extends Phaser.Scene {
     if (intents.takePress('sprint') || tapped) {
       const total = this.sim.result().total;
       if (!this.tally.complete) this.tally.finish();
-      else if (this.levelId === '1-1') this.scene.start('Game', { levelId: 'boss', lives: this.sim.lives, score: total, coins: this.sim.coins, outfit: 'aloha' });
-      else this.scene.start('Initials', { score: total });
+      else {
+        const next = nextPhase(this.levelId);
+        if (next) this.scene.start('Game', { levelId: next, lives: this.sim.lives, score: total, coins: this.sim.coins });
+        else this.scene.start('Initials', { score: total });
+      }
     }
   }
 

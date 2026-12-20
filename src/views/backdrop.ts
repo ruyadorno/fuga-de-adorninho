@@ -13,6 +13,8 @@ export const LAYER_KEYS = [
   'office-wall',
   'office-cubicles',
   'office-floor',
+  'corridor-wall',
+  'corridor-floor',
   'lobby-wall',
   'lobby-floor',
   'street-mid',
@@ -45,6 +47,10 @@ const PLACES = {
       { key: 'office-cubicles', y: 120, factor: 0.8 },
     ],
     floor: 'office-floor',
+  },
+  corridor: {
+    layers: [{ key: 'corridor-wall', y: 0, factor: 0.8 }],
+    floor: 'corridor-floor',
   },
   lobby: {
     layers: [{ key: 'lobby-wall', y: 0, factor: 0.7 }],
@@ -80,18 +86,33 @@ interface Strip {
   storey?: 0 | 1;
 }
 
-/** Works out the stretches of a level from the things placed in it. */
+/** A scenery point named "place:street" starts that backdrop at its x. */
+const PLACE_PREFIX = 'place:';
+
+/**
+ * Works out the stretches of a level from the things placed in it. A level names its
+ * backdrops with "place:" points. Everything up to the lift is upstairs (storey 0);
+ * the first place after it is the floor the lift opens on.
+ */
 export function stretchesOf(level: Level): Stretch[] {
   const lift = level.hazards.find((h) => h.kind === 'elevator');
-  const doors = level.scenery.find((s) => s.name === 'glass-doors');
-  if (!lift) return [{ place: 'office', x0: -Infinity, x1: Infinity }];
-  const out = doors?.x ?? Infinity;
-  const stretches: Stretch[] = [
-    { place: 'office', x0: -Infinity, x1: lift.x + LIFT_WALL_RIGHT, storey: 0 },
-    { place: 'lobby', x0: lift.x - 160, x1: out, storey: 1 },
-  ];
-  if (doors) stretches.push({ place: 'street', x0: out, x1: Infinity });
-  return stretches;
+  const cuts = level.scenery.filter((s) => s.name.startsWith(PLACE_PREFIX)).map((s) => ({ place: s.name.slice(PLACE_PREFIX.length), x: s.x }));
+  cuts.sort((a, b) => a.x - b.x);
+  if (cuts.length === 0) return [{ place: 'office', x0: -Infinity, x1: Infinity }];
+  let landed = false;
+  return cuts.map((c, i) => {
+    if (!(c.place in PLACES)) throw new Error(`Unknown place "${c.place}". Known: ${Object.keys(PLACES).join(', ')}`);
+    const st: Stretch = { place: c.place as PlaceName, x0: i === 0 ? -Infinity : c.x, x1: cuts[i + 1]?.x ?? Infinity };
+    if (lift && c.x <= lift.x) {
+      st.storey = 0;
+      st.x1 = Math.min(st.x1, lift.x + LIFT_WALL_RIGHT);
+    } else if (lift && !landed) {
+      landed = true;
+      st.storey = 1;
+      st.x0 = lift.x - 160;
+    }
+    return st;
+  });
 }
 
 /** How far the lift's wall reaches right of the lift's left edge. */
@@ -138,10 +159,10 @@ export class Backdrop {
         .setDepth(4.5);
     }
     // Past the lift the corridor is closed off by a plain wall, until he has ridden down.
-    const office = stretches.find((s) => s.place === 'office' && s.storey === 0);
-    if (office && Number.isFinite(office.x1)) {
+    const upstairs = stretches.filter((s) => s.storey === 0).reduce((far, s) => Math.max(far, s.x1), -Infinity);
+    if (Number.isFinite(upstairs)) {
       const wall = scene.add.tileSprite(0, 0, VIEW, VIEW, 'objects', 'end-wall').setOrigin(0, 0).setDepth(20);
-      this.strips.push({ sprite: wall, x0: office.x1, x1: Infinity, factor: 1, storey: 0 });
+      this.strips.push({ sprite: wall, x0: upstairs, x1: Infinity, factor: 1, storey: 0 });
     }
   }
 

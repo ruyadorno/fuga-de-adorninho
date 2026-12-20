@@ -1,29 +1,33 @@
-// Scenario 1, Phase 1: office floor, lobby, then out the door to the street.
+// Scenario 1, Phase 1: out of the office. The open-plan floor, the back corridor,
+// the lift down, the lobby, and out through the glass doors.
 //
 //   node tools/levels/build-1-1.mjs
 //
 // Writes public/assets/levels/1-1.json, a Tiled map. This script seeded the level; from
 // here it can be edited either here or by hand in the Tiled editor (then stop running this).
 //
-// The phase teaches one move at a time: jumps only, then ducks only, then both mixed,
-// then the first sprint gate, then the street with a high route and a low route.
+// The phase teaches one move at a time: jumps only, then ducks only, then both mixed.
+// The corridor adds floors: furniture with a pale top can be climbed, and the best
+// things (the second hibiscus, the extra life) are up there.
 import { LevelBuilder } from './tiled.mjs';
 
-const L = new LevelBuilder('1-1', 7040, 62);
+const MID = 44; // the middle floor: bookcase tops and low shelves
+const TOP = 88; // the top floor
 
-// ---------- floor ----------
-L.floor(-64, 4640); // office and lobby
-L.floor(4664, 5800); // an open manhole, then the street
-L.floor(5900, 7200); // roadworks: a trench only a sprint jump clears
+const L = new LevelBuilder('1-1', 7200, 76);
+L.floor(-64, 7400);
 
 L.mark('spawn', 48);
-L.mark('lobby', 2900);
-L.mark('street', 4300);
-L.mark('finish', 6800);
-L.mark('checkpoint', 2912);
-L.mark('checkpoint', 4324);
+L.mark('finish', 6960);
+L.mark('checkpoint', 2676);
+L.mark('checkpoint', 4390);
+L.mark('checkpoint', 5482);
 
-// ================= OFFICE =================
+/** Pão de queijo along the top of something he can stand on. */
+const crumbs = (x, count, up) => L.paoRow(x, count, up + 14);
+
+// ================= OPEN-PLAN OFFICE =================
+L.place('office', 0);
 L.scenery('own-desk', 20);
 L.paoRow(140, 6);
 
@@ -42,6 +46,13 @@ L.hazard('lamp', 1100).paoRow(1084, 4, 8);
 L.hazard('cabinet', 1230).paoRow(1214, 5, 8);
 L.hazard('printer', 1380).paoRow(1370, 5, 8);
 
+// --- the first way up: a cabinet, a bookcase, a long shelf. It skips the rolling chair.
+L.perch('cabinet-low', 1476);
+L.perch('bookcase', 1522);
+L.perch('shelf', 1570, MID).perch('shelf', 1618, MID);
+L.paoRow(1482, 2, 24 + 14);
+crumbs(1530, 9, MID);
+
 // --- both mixed
 L.paoRow(1500, 4);
 L.hazard('rolling-chair', 1700).paoArc(1610, 50, 34, 4);
@@ -52,64 +63,81 @@ L.hazard('coworker-high', 2330).paoRow(2262, 4, 8);
 L.hazard('file-box', 2440).paoArc(2426, 44, 30, 4);
 L.hazard('lamp', 2560).paoRow(2544, 4, 8);
 
-// --- the first sprint gate: the elevator is closing
-L.scenery('sprint-sign', 2660, 44);
-L.scenery('exit-sign', 2760);
-L.paoRow(2700, 9, 14, 18);
-L.hazard('elevator', 2850);
+// ================= CORRIDOR =================
+L.scenery('partition', 2640);
+L.place('corridor', 2640);
+L.paoRow(2690, 5);
+
+// --- pairs: one answer straight after another
+L.hazard('file-box', 2800).paoArc(2786, 44, 30, 4);
+L.hazard('lamp', 2884).paoRow(2868, 4, 8);
+L.hazard('plant', 3010).paoArc(2992, 52, 42, 5);
+L.hazard('coworker-high', 3230).paoRow(3150, 4, 8);
+L.hazard('printer', 3310).paoRow(3300, 5, 8);
+L.hazard('rolling-chair', 3560).paoArc(3470, 50, 34, 4);
+
+// --- the archive: three floors. Low road, shelves in the middle, and a top shelf walk.
+L.perch('cabinet-low', 3600);
+L.perch('bookcase', 3650);
+L.perch('shelf', 3698, MID).perch('shelf', 3746, MID);
+L.perch('bookcase-tall', 3820); // a jump up from the end of the middle shelf
+L.perch('shelf', 3868, TOP).perch('shelf', 3916, TOP).perch('shelf', 3964, TOP);
+L.perch('shelf', 4052, TOP).perch('shelf', 4100, TOP); // after a gap to jump
+L.perch('shelf', 3900, MID).perch('shelf', 3948, MID); // a second way up for whoever missed the first
+L.paoRow(3606, 2, 24 + 14);
+crumbs(3658, 9, MID);
+crumbs(3828, 12, TOP);
+L.paoArc(4016, 32, 14, 3, TOP + 24);
+crumbs(4060, 6, TOP);
+crumbs(3908, 6, MID);
+L.life(4190, TOP + 58); // the extra life: a full jump off the very end of the top shelf
+// one more shelf further on, and the second hibiscus a full jump above it
+L.perch('shelf', 4216, MID);
+crumbs(4224, 3, MID);
+L.hibiscus(4240, MID + 70);
+// the low road under it all. Nothing stands where a drop from a shelf lands.
+L.hazard('file-box', 3690).paoRow(3716, 3);
+L.hazard('plant', 3770);
+L.hazard('coworker', 3990).paoArc(3906, 56, 46, 5);
+L.hazard('file-box', 4310).hazard('file-box', 4327).paoArc(4296, 62, 46, 5);
+
+// --- desk hopping, then the mixed run to the lift
+L.paoRow(4400, 4);
+L.hazard('desk', 4470).paoRow(4478, 3, 24 + 12);
+L.hazard('desk', 4552).paoRow(4560, 3, 24 + 12);
+L.paoArc(4508, 50, 24, 3, 24 + 22);
+L.hazard('cabinet', 4700).paoRow(4684, 5, 8);
+L.hazard('coworker', 4900).paoArc(4820, 56, 46, 5);
+L.hazard('coworker-high', 5060).paoRow(4990, 4, 8);
+L.hazard('file-box', 5120).paoArc(5106, 44, 30, 4);
+
+// --- the first sprint gate: the lift is closing
+L.scenery('sprint-sign', 5230, 44);
+L.scenery('exit-sign', 5330);
+L.paoRow(5270, 9, 14, 18);
+L.hazard('elevator', 5420);
 
 // ================= LOBBY =================
-L.paoRow(2960, 5);
-L.hazard('wet-sign', 3120).paoArc(3104, 44, 30, 4);
-L.hazard('plant', 3260).paoArc(3242, 52, 42, 5);
-L.scenery('sprint-sign', 3300, 44);
-L.paoRow(3340, 8, 14, 18);
-L.hazard('turnstile', 3490);
-L.hazard('coworker-high', 3680).paoRow(3610, 4, 8);
-// a sofa to land on, and the second hibiscus: a sprint jump off its far end
-L.hazard('sofa', 3790).paoRow(3800, 3, 20 + 12);
-L.paoArc(3850, 90, 62, 5, 40);
-L.hibiscus(3905, 108);
-L.hazard('wet-sign', 3990);
-L.scenery('sprint-sign', 3940, 44);
-L.paoRow(4010, 6, 14, 18);
-L.hazard('turnstile', 4130);
-L.scenery('glass-doors', 4270);
+L.place('lobby', 5460);
+L.paoRow(5530, 5);
+L.hazard('wet-sign', 5690).paoArc(5674, 44, 30, 4);
+L.hazard('plant', 5830).paoArc(5812, 52, 42, 5);
+L.scenery('sprint-sign', 5870, 44);
+L.paoRow(5910, 8, 14, 18);
+L.hazard('turnstile', 6060);
+L.hazard('coworker-high', 6250).paoRow(6180, 4, 8);
+// a sofa to land on, and the third hibiscus: a sprint jump off its far end
+L.hazard('sofa', 6360).paoRow(6370, 3, 20 + 12);
+L.paoArc(6420, 90, 62, 5, 40);
+L.hibiscus(6475, 108);
+L.hazard('wet-sign', 6560);
+L.scenery('sprint-sign', 6510, 44);
+L.paoRow(6580, 6, 14, 18);
+L.hazard('turnstile', 6700);
 
-// ================= STREET =================
-L.paoRow(4340, 4);
-L.hazard('cone', 4430).paoArc(4414, 40, 28, 4);
-L.hazard('cone', 4530).paoArc(4514, 40, 28, 4);
-L.scenery('manhole', 4652);
-L.paoArc(4624, 56, 30, 4);
-L.hazard('caramelo', 4920).paoArc(4790, 50, 34, 4);
-L.hazard('sign-board', 5010).paoRow(4996, 4, 8);
-L.scenery('sprint-sign', 5080, 44);
-L.hazard('vendor-table', 5170).paoArc(5146, 112, 44, 7);
-
-// --- a high route over the awnings and a low route under them
-L.block(5330, 24, 22, 'crate');
-L.platform(5380, 104, 50, 'awning');
-L.platform(5540, 104, 50, 'awning');
-L.paoRow(5392, 6, 50 + 14);
-L.paoRow(5552, 6, 50 + 14);
-L.hibiscus(5512, 112); // the third hibiscus: a jump from one awning to the next
-L.hazard('sign-board', 5430).paoRow(5416, 4, 8); // the low route
-L.hazard('cone', 5520);
-L.hazard('cone', 5610);
-
-// --- roadworks
-L.scenery('obras-sign', 5750);
-L.scenery('sprint-sign', 5700, 44);
-L.paoArc(5800, 108, 46, 7);
-
-// --- last stretch to the corner
-L.paoRow(5930, 4);
-L.hazard('vendor-table', 6060).paoArc(6036, 112, 44, 7);
-L.hazard('cone', 6230).paoArc(6214, 40, 28, 4);
-L.hazard('sign-board', 6330).paoRow(6316, 4, 8);
-L.hazard('caramelo', 6640).paoArc(6490, 50, 34, 4);
-L.paoRow(6660, 7);
-L.scenery('praia-sign', 6850);
+// ================= OUT OF THE DOOR =================
+L.scenery('glass-doors', 6840);
+L.place('street', 6840);
+L.paoRow(6870, 5);
 
 L.write(new URL('../../public/assets/levels/1-1.json', import.meta.url));

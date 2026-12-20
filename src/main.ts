@@ -80,7 +80,7 @@ app.onCommand((c) => {
   for (const s of game.scene.getScenes(true)) s.scene.stop();
   intents.flush();
   const playing = (game.scene.getScene('Game') as GameScene).levelId;
-  if (c === 'restart') game.scene.start('Game', { levelId: playing, outfit: playing === 'boss' ? 'aloha' : 'office' });
+  if (c === 'restart') game.scene.start('Game', { levelId: playing });
   else game.scene.start('Title');
 });
 window.addEventListener('keydown', (e) => {

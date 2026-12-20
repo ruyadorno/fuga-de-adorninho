@@ -38,9 +38,16 @@ python3 tools/art/bitmap_font.py     # the pixel fonts
 node tools/levels/build-1-1.mjs      # Scenario 1, Phase 1 as a Tiled map
 ```
 
-Levels are [Tiled](https://www.mapeditor.org) maps in `public/assets/levels/`. An obstacle is a rectangle named after its kind (`desk`, `lamp`, `caramelo`); `src/game/hazards-phase1.ts` holds its rules and `src/views/objects.ts` its picture.
+Levels are [Tiled](https://www.mapeditor.org) maps in `public/assets/levels/`, played in the order given in `src/levels/phases.ts`. In a map:
 
-Add `?debug` to the address for numbers and hit boxes, `?debug&x=3000` to start further along a level, `?track` for the grey-box test track, `?controls` for the controls test and `?boss` to go straight to the helicopter. `?debug&bot` lets the test bot play, which is handy for watching a phase.
+- An obstacle is a rectangle named after its kind (`desk`, `lamp`, `caramelo`). `src/game/hazards-phase1.ts` holds its rules and `src/views/objects.ts` its picture.
+- Something to stand on is a solid named after its picture (`bookcase`, `shelf`). Their sizes are in `src/game/platformSizes.json` and their pictures in `tools/art/perches.py`. They always have a pale top edge, which is how the player tells them from obstacles.
+- A pickup is a point named `pao`, `hibiscus` or `life`.
+- A scenery point named `place:corridor` changes the backdrop from there on. The places are listed in `src/views/backdrop.ts`.
+
+A level has floors: the ground, a middle floor 44 pixels up and a top floor 88 pixels up. The ground route must always be possible. Nothing that hurts may stand where a drop from the end of a shelf lands.
+
+Add `?debug` to the address for numbers and hit boxes, `?debug&x=3000` to start further along a level, `?track` for the grey-box test track, `?controls` for the controls test, `?level=1-2` to start at another phase and `?boss` to go straight to the helicopter. `?debug&bot` lets the test bot play, which is handy for watching a phase.
 
 The helicopter boss is a prototype: its rules are in `src/game/boss.ts`, its numbers in the `BOSS` block of `src/tuning.ts` and its pictures in `src/views/boss.ts`.
 

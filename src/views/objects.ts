@@ -222,6 +222,9 @@ export function sceneryView(scene: Phaser.Scene, s: SceneryDef): void {
       place(scene, 'exit-glow', s.x, s.y, DEPTH.back).setAlpha(0.7);
       place(scene, s.name, s.x, s.y, DEPTH.back + 0.1);
       break;
+    case 'partition':
+      place(scene, s.name, s.x, s.y, DEPTH.front);
+      break;
     case 'glass-doors':
       place(scene, s.name, s.x, s.y, DEPTH.front);
       scene.add.image(s.x + 4, s.y - 66 - 6, 'objects', 'glass-door').setOrigin(0, 0).setDepth(DEPTH.back);

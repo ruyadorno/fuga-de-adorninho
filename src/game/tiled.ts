@@ -42,9 +42,10 @@ function props(list: TiledProperty[] | undefined): Record<string, string | numbe
  * - solids: rectangles to stand on. Property `oneWay` makes a platform he can jump up through.
  * - hazards: rectangles named after an obstacle kind ("desk", "rolling-chair"). The rectangle is
  *   the obstacle's footprint; its bottom edge is the ground it stands on.
- * - pickups: points named "pao" or "hibiscus".
+ * - pickups: points named "pao", "hibiscus" or "life".
  * - marks: points named "spawn", "checkpoint", "finish", or anything else the scenery wants.
- * - scenery: points named after a decoration, drawn but never touched.
+ * - scenery: points named after a decoration, drawn but never touched. A point named
+ *   "place:street" changes the backdrop from there on (see src/views/backdrop.ts).
  */
 export function parseTiledLevel(map: TiledMap): Level {
   const layer = (name: string): TiledObject[] => map.layers.find((l) => l.name === name && l.type === 'objectgroup')?.objects ?? [];
@@ -66,7 +67,7 @@ export function parseTiledLevel(map: TiledMap): Level {
   hazards.sort((a, b) => a.x - b.x);
 
   const pickups: PickupDef[] = layer('pickups').map((o) => {
-    if (o.name !== 'pao' && o.name !== 'hibiscus') throw new Error(`Unknown pickup "${o.name}"`);
+    if (o.name !== 'pao' && o.name !== 'hibiscus' && o.name !== 'life') throw new Error(`Unknown pickup "${o.name}"`);
     return { kind: o.name, x: o.x, y: o.y };
   });
 

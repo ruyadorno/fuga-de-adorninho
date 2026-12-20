@@ -8,7 +8,8 @@ export interface HazardDef {
   props?: Readonly<Record<string, number | string | boolean>>;
 }
 
-export type PickupKind = 'pao' | 'hibiscus';
+/** `life` is an extra life, hidden somewhere hard to reach. */
+export type PickupKind = 'pao' | 'hibiscus' | 'life';
 
 /** A collectible. x and y are its centre. */
 export interface PickupDef {
