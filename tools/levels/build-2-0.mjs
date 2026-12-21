@@ -76,7 +76,7 @@ const plan = {
     { name: 'hatch:blue', lane: FAR, tag: 'far-4', beside: 'kombi', dx: -83 },
     { name: 'pickup+gas:silver', lane: NEAR, tag: 'near-5', beside: 'box-suv', dx: 102 },
     { name: 'square:green', lane: NEAR, tag: 'near-6', beside: 'lorry', dx: -111 },
-    { name: 'square:graphite', lane: FAR, tag: 'far-5', beside: 'mattress', dx: -118 },
+    { name: 'hatch:red', lane: FAR, tag: 'far-5', beside: 'mattress', dx: -110 },
     { name: 'pickup:white', lane: FAR, tag: 'far-6', beside: 'mattress', dx: 112 },
     { name: 'hatch:white', lane: NEAR, tag: 'near-7', beside: 'suv-2', dx: 99 },
     { name: 'hatch:red', lane: NEAR, tag: 'near-8', beside: 'crate-lorry-2', dx: 171 },

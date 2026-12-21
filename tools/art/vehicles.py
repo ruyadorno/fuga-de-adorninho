@@ -318,7 +318,8 @@ def lorry(tod, cab='green', cover='orange', band='green', phrase='PÉ NA ESTRADA
         wheel(P, x, cy, 9)
     E.gell((145.4, 50.6, 150, 55.4), [(0, C('#ffffff')), (1, C('#ffe890'))])
     E.grr((2.6, 55, 4.4, 59), 0.6, [(0, C('#ff7a6a')), (1, C('#d8202c'))])
-    decks = [(5, 100, 80)]
+    front = [(104, 128, 60), (136, 153, 43)]    # the cab roof and the long bonnet: steps down to the road ahead
+    decks = [(5, 100, 80)] + front
     if stack:                     # an extra crate roped on top of the load: the highest roof on the road
         P.grad(50, -29, 98, 3.6, ramp3('#f4c890', '#d8a060', '#a87038'))
         for k in range(6):
@@ -330,7 +331,7 @@ def lorry(tod, cab='green', cover='orange', band='green', phrase='PÉ NA ESTRADA
         P.rect(50, -29, 98, -26.6, C('#fff6d8'))
         for x in (60, 86):                                                   # the straps that hold it down
             P.rect(x, -29.4, x + 1.4, 20, C('#22262e'))
-        decks = [(5, 50, 80), (50, 98, 112)]
+        decks = [(5, 50, 80), (50, 98, 112)] + front
     im, info = finish(P, E, tod, 44, dict(top=112 if stack else 80, deck=(5, 100), decks=decks, lamps=[(149, 53 + up, 'head'), (3, 57 + up, 'tail')]))
     text(im, 53, 46 + up, phrase, (255, 238, 150, 255), center=True)
     if stack:
@@ -473,7 +474,9 @@ def suv(tod, paint='silver', load=None):
     E.gpoly([(70.6, 18.2), (77, 20.6), (77.6, 22), (71, 20)], [(0, C('#ffffff')), (1, C('#d8ecff'))])   # the slim lamp on top
     E.grr((75.4, 24, 78.6, 28.4), 0.8, [(0, C('#ffffff')), (1, C('#ffe890'))])                           # and the main one below
     E.gpoly([(2, 17.6), (6.6, 17), (7, 19.6), (2.2, 20.4)], [(0, C('#ff7a6a')), (1, C('#d8202c'))])
-    return finish(P, E, tod, 32, dict(top=top, deck=deck, spikes=load == 'bikes', lamps=[(77, 26 + up, 'head'), (3, 19 + up, 'tail')]))
+    bonnet = (60, 79, 29)
+    decks = [bonnet] if load == 'bikes' else [deck + (top,), bonnet]    # nobody stands among the bikes
+    return finish(P, E, tod, 32, dict(top=top, deck=deck, decks=decks, spikes=load == 'bikes', lamps=[(77, 26 + up, 'head'), (3, 19 + up, 'tail')]))
 
 
 def suv_box(tod, paint='graphite', roof='white'):
@@ -509,7 +512,7 @@ def suv_box(tod, paint='graphite', roof='white'):
     P_in = (79.6, 21.4, 82.8, 25.6)
     E.rect(*P_in, C('#2a3040'))
     E.grr((2, 17.4, 5, 27), 0.8, [(0, C('#ff7a6a')), (1, C('#d8202c'))])
-    return finish(P, E, tod, 32, dict(top=43, deck=(8, 54), lamps=[(81, 23, 'head'), (3, 22, 'tail')]))
+    return finish(P, E, tod, 32, dict(top=43, deck=(8, 54), decks=[(8, 54, 43), (64, 83, 30)], lamps=[(81, 23, 'head'), (3, 22, 'tail')]))
 
 
 def pickup(tod, paint='white', load=None):
@@ -538,14 +541,15 @@ def pickup(tod, paint='white', load=None):
     P.line([(5, 27), (98, 26)], C('#ffffff', 80), 0.6)
     for x in (19, 81):
         alloy(P, x, cy, 8)
-    decks = [(3, 37, 25), (40, 72, 40)]
+    bonnet = (80, 99, 28)
+    decks = [(3, 37, 25), (40, 72, 40), bonnet]
     if load == 'gas':             # gas bottles for somebody's kitchen, standing in the bed
         for k in range(5):
             x = 6 + k * 6.2
             P.grr((x, 9, x + 5.4, 20.6), 2, [(0, C('#d8e4f4')), (0.5, C('#6a9ad8')), (1, C('#2a4a8c'))], horizontal=True)
             P.rect(x + 1.6, 6.6, x + 3.8, 9.4, C('#8a98b0'))
             P.rect(x, 12.4, x + 5.4, 13.2, C('#ffffff', 140))
-        decks = [(40, 72, 40)]
+        decks = [(40, 72, 40), bonnet]
     E.grr((95.4, 20.6, 99.6, 28), 1, [(0, C('#ffffff')), (1, C('#d8ecff'))])                         # the bracket lamp
     E.rect(96.8, 22, 99.8, 26.6, C('#2a3040'))
     E.grr((2, 22.4, 4.4, 30), 0.8, [(0, C('#ff7a6a')), (1, C('#d8202c'))])

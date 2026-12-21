@@ -16,7 +16,7 @@ export const STR = {
     next: 'NEXT',
     skip: 'SKIP',
   },
-  game: { checkpoint: 'CHECKPOINT', extraLife: 'EXTRA LIFE!', gameOver: 'GAME OVER', pao: 'GRAB THE PÃO DE QUEIJO!' },
+  game: { checkpoint: 'CHECKPOINT', extraLife: 'EXTRA LIFE!', gameOver: 'GAME OVER', pao: 'COLLECT THE PÃO DE QUEIJO\nTO SCORE EXTRA POINTS!' },
   over: {
     title: 'GAME OVER',
     continue: 'CONTINUE',

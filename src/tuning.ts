@@ -57,7 +57,7 @@ export const TUNING = {
   scoreLifeBonus: 1000,
 
   // --- hints ---
-  paoHint: 4.5, // seconds the first phase names the pão de queijo
+  paoHint: 5.5, // seconds the first phase names the pão de queijo
 
   // --- simulation ---
   step: 1 / 120,
@@ -104,6 +104,8 @@ export const ROAD = {
   cameraLead: 72,
   /** Brake lights come on this long before a vehicle starts to slow. */
   brakeWarning: 0.5,
+  /** How hard a motoboy pulls away once he has had enough of a passenger, in pixels a second each second. */
+  riderAway: 520,
   /** How fast the road sweeps him back once he has fallen on to it. */
   sweptBack: 260,
 } as const;

@@ -928,11 +928,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 86,
-     "height": 47,
-     "name": "square:graphite",
-     "x": 1377.938,
-     "y": 164,
+     "width": 73,
+     "height": 37,
+     "name": "hatch:red",
+     "x": 1385.938,
+     "y": 174,
      "properties": [
       {
        "name": "lane",
@@ -1750,7 +1750,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 727.808,
+     "x": 720.586,
      "y": 125.85,
      "point": true,
      "properties": [

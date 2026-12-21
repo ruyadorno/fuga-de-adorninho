@@ -50,7 +50,6 @@ interface Car {
 }
 
 /** How long a rider takes to swerve out of the picture once he has had enough. */
-const SWERVE = 0.5;
 
 /**
  * The road of Scenario 2 on screen: the land going by in layers behind it, and the
@@ -109,17 +108,8 @@ export class RoadView {
     const p = this.sim.player;
     for (const car of this.cars) {
       const v = car.v;
-      let x = v.x - v.v * back;
-      let lift = 0;
-      let alpha = 1;
-      if (v.gone) {
-        // He has had enough: he pulls out, over to the far side, and is gone.
-        const u = Math.min(1, (clock - v.steppedAt! - v.kind.shy!) / SWERVE);
-        x += 40 * u * u;
-        lift = 10 * u;
-        alpha = 1 - u;
-      }
-      const shown = alpha > 0 && x + v.kind.w > camX - 70 && x < camX + VIEW + 10;
+      const x = v.x - v.v * back;
+      const shown = x + v.kind.w > camX - 70 && x < camX + VIEW + 10;
       car.body.setVisible(shown);
       car.shade.setVisible(shown);
       car.pool?.setVisible(shown);
@@ -127,13 +117,13 @@ export class RoadView {
       car.brake?.setVisible(shown && v.braking);
       if (!shown) continue;
       const wobble = v.steppedAt !== undefined && !v.gone ? Math.sin(clock * 60) * 0.6 : 0;
-      car.body.setPosition(Math.round(x), v.road + 1 - lift + wobble).setAlpha(alpha);
-      car.shade.setPosition(Math.round(x) + 3, v.road - 2 - lift).setAlpha(alpha);
+      car.body.setPosition(Math.round(x), v.road + 1 + wobble).setRotation(v.gone ? -0.12 : 0);
+      car.shade.setPosition(Math.round(x) + 3, v.road - 2);
       if (v.kind.head) {
-        car.pool!.setPosition(Math.round(x) + v.kind.head[0] + 3, v.road - 6 - lift).setAlpha(alpha);
-        car.flare!.setPosition(Math.round(x) + v.kind.head[0], v.road + 1 - v.kind.h + v.kind.head[1] - lift).setAlpha(alpha);
+        car.pool!.setPosition(Math.round(x) + v.kind.head[0] + 3, v.road - 6);
+        car.flare!.setPosition(Math.round(x) + v.kind.head[0], v.road + 1 - v.kind.h + v.kind.head[1]);
       }
-      if (v.kind.tail) car.brake!.setPosition(Math.round(x) + v.kind.tail[0], v.road + 1 - v.kind.h + v.kind.tail[1] - lift);
+      if (v.kind.tail) car.brake!.setPosition(Math.round(x) + v.kind.tail[0], v.road + 1 - v.kind.h + v.kind.tail[1]);
       car.roofs.forEach((r, i) => r.setPosition(v.solids[i]!.x - v.v * back, v.solids[i]!.y).setVisible(!v.gone));
       // Something in a nearer lane that covers him from head to foot.
       if (v.def.lane < p.lane && !v.gone && heroX - TUNING.bodyHalfWidth >= x + 2 && heroX + TUNING.bodyHalfWidth <= x + v.kind.w - 2 && heroY - TUNING.standHeight >= v.road - v.kind.h + 3) hiddenBy = car;

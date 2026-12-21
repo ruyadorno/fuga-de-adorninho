@@ -54,7 +54,7 @@ export interface VehicleKind {
   /** Where the tail lamp is in the picture, from its top left corner. */
   tail?: readonly [number, number];
   head?: readonly [number, number];
-  /** Seconds it puts up with being stood on before it swerves away: the motoboy. */
+  /** Seconds it puts up with being stood on before it speeds away: the motoboy. */
   shy?: number;
 }
 
@@ -132,7 +132,7 @@ export interface Vehicle {
   braking: boolean;
   /** When he first stood on it, for the ones that do not put up with that. */
   steppedAt?: number;
-  /** It has swerved away and is no longer something to stand on. */
+  /** It is speeding away and is no longer something to stand on. */
   gone: boolean;
   solids: Solid[];
 }
@@ -183,8 +183,14 @@ export class Traffic {
       const own = v.def.keys ?? [];
       v.x = v.def.x + travelled(this.laneKeys(v.def.lane), clock) + travelled(own, clock);
       v.v = this.speedOf(v, clock);
-      v.braking = own.length > 0 && (speedAt(own, clock + 0.05) < speedAt(own, clock) - 0.01 || speedAt(own, clock + ROAD.brakeWarning) < speedAt(own, clock) - 1);
       v.gone = v.steppedAt !== undefined && v.kind.shy !== undefined && clock - v.steppedAt >= v.kind.shy;
+      if (v.gone) {
+        // He has had enough: he opens the throttle and is off the right of the view in a moment.
+        const since = clock - v.steppedAt! - v.kind.shy!;
+        v.x += 0.5 * ROAD.riderAway * since * since;
+        v.v += ROAD.riderAway * since;
+      }
+      v.braking = own.length > 0 && (speedAt(own, clock + 0.05) < speedAt(own, clock) - 0.01 || speedAt(own, clock + ROAD.brakeWarning) < speedAt(own, clock) - 1);
       v.solids.forEach((s, i) => {
         const deck = v.kind.decks[i]!;
         s.x = v.x + deck.x0;

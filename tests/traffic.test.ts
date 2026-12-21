@@ -157,9 +157,14 @@ describe('a phase on the road', () => {
     s.traffic!.touch(rider);
     steps(s, 0.2);
     expect(rider.gone).toBe(false);
+    const before = rider.v;
     steps(s, 0.4);
+    // He is not something to stand on any more, and he does not vanish: he speeds off ahead.
     expect(rider.gone).toBe(true);
     expect(rider.solids[0]!.y).toBeGreaterThan(1000);
+    expect(rider.v).toBeGreaterThan(before + 50);
+    steps(s, 1);
+    expect(rider.x - s.viewX).toBeGreaterThan(240);
   });
 
   it('can be played ahead on a copy without the original noticing', () => {

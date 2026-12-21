@@ -1,4 +1,5 @@
 import { TUNING } from '../tuning';
+import { Bot } from './bot';
 import type { Level, PickupDef } from './level';
 import { Sim } from './sim';
 import { type RouteStep, type SpeedKey, type TrafficDef, type VehicleDef, laneRoad, travelled, vehicleKind } from './traffic';
@@ -281,5 +282,22 @@ export function layRoad(plan: RoadPlan): LaidRoad {
   const crowded = crowding(def, tags, final.clock + 3);
   if (crowded.length) throw new Error(`${plan.id}: vehicles drive through each other: ${crowded.join('; ')}.`);
   const level = roadLevel(plan.id, def, pickups, Math.ceil(final.clock + 4));
+
+  // A player is never as exact as the plan. The bot is not either: it must get through from the
+  // start and from every checkpoint, where the timing is a little different, without a fall.
+  for (let from = -1; from < def.checkpoints.length; from++) {
+    const run = new Sim(level, from < 0 ? { lives: 99 } : { lives: 99, checkpoint: from });
+    const bot = new Bot();
+    let on = '';
+    let lives = run.lives;
+    while (run.status === 'running' && run.lives >= lives && run.clock < final.clock + 30) {
+      lives = run.lives; // a hibiscus on the way may add one
+      on = tags[run.standingOn()?.index ?? -1] ?? on;
+      run.step(bot.decide(run, STEP), STEP);
+    }
+    if (run.status !== 'clear') {
+      throw new Error(`${plan.id}: the bot cannot follow the way from ${from < 0 ? 'the start' : `checkpoint ${from + 1}`}. It was last on ${on}, at ${run.clock.toFixed(1)}s. Something is too close to that jump.`);
+    }
+  }
   return { level, landings, tags, seconds: final.clock };
 }

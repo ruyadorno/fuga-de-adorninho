@@ -11,13 +11,17 @@ export class Hint {
   constructor(scene: Phaser.Scene, text: string, picture: string, seconds: number, y = 92) {
     this.left = seconds;
     this.ui = new Layer(scene, 44);
-    const label = scene.add.bitmapText(0, y + 5, 'arcade', text).setTint(INK.yellow);
-    const icon = scene.add.image(0, y + 9, picture);
+    // The text may run over two lines: the band grows with it and the picture stays level with its middle.
+    const label = scene.add.bitmapText(0, y + 5, 'arcade', text).setTint(INK.yellow).setCenterAlign();
+    const lines = text.split('\n').length;
+    const height = 18 + (lines - 1) * 11;
+    label.setLineSpacing(3);
+    const icon = scene.add.image(0, y + Math.round(height / 2), picture);
     const width = icon.width + 5 + label.width;
     const x = Math.round((VIEW - width) / 2);
     icon.x = x + icon.width / 2;
     label.x = x + icon.width + 5;
-    this.parts = [this.ui.add(scene.add.rectangle(0, y, VIEW, 18, INK.dark, 0.78).setOrigin(0, 0), 43.5), this.ui.add(icon), this.ui.add(label)];
+    this.parts = [this.ui.add(scene.add.rectangle(0, y, VIEW, height, INK.dark, 0.78).setOrigin(0, 0), 43.5), this.ui.add(icon), this.ui.add(label)];
   }
 
   update(dt: number, camX: number): void {

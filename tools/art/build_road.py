@@ -47,8 +47,6 @@ FLEET = {
     'motoboy': {p: (lambda t, p=p: V.motoboy(t, p)) for p in ('red', 'yellow')},
 }
 
-# Roofs that cannot be stood on: what is strapped to them is in the way.
-NO_DECK = {'suv+bikes'}
 # Seconds a rider puts up with a passenger on his box before he swerves away.
 SHY = {'motoboy': 0.45}
 
@@ -117,7 +115,7 @@ if __name__ == '__main__':
             for paint, fn in paints.items():
                 im, info = fn(tod)
                 items.append(('%s:%s' % (kind, paint), im))
-                decks = [] if kind in NO_DECK else [list(d) for d in (info.get('decks') or [tuple(info['deck']) + (info['top'],)])]
+                decks = [list(d) for d in (info.get('decks') or [tuple(info['deck']) + (info['top'],)])]
                 size = {'w': im.width, 'h': im.height, 'decks': decks}
                 for x, y, lamp in info.get('lamps', []):
                     size[lamp] = [x, y]
