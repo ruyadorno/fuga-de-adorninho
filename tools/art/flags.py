@@ -37,14 +37,12 @@ def sao_paulo():
 
 
 def minas_gerais():
-    """White, a red triangle in the middle, and the motto around it."""
+    """White with a red triangle in the middle, and nothing else: at this size the motto is left out.
+    The triangle has three equal sides: six rows tall and seven pixels across its foot."""
     im, d = _blank((120, 120, 132))
     d.rectangle([1, 1, FW - 2, FH - 2], fill=(252, 252, 248, 255))
-    for row, half in ((4, 0), (5, 1), (6, 2), (7, 3)):
+    for row, half in ((3, 0), (4, 0), (5, 1), (6, 2), (7, 2), (8, 3)):
         d.line([(8 - half, row), (8 + half, row)], fill=(216, 40, 44, 255))
-    letters = (128, 128, 142, 255)
-    d.point([(3, 7), (4, 5), (5, 3), (7, 2), (9, 2), (11, 3), (12, 5), (13, 7)], fill=letters)   # LIBERTAS QUÆ SERA
-    d.point([(6, 9), (8, 9), (10, 9)], fill=letters)                                              # TAMEN
     return im
 
 

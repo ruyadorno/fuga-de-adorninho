@@ -182,13 +182,14 @@ def partition():
 
 def life():
     """An extra life: a glossy heart."""
-    P = Painter(15, 14)
+    k = 19 / 15   # a little larger than first drawn, so it is spotted from the floor below
+    P = Painter(19, 18)
     red = ramp3('#ff9a8a', '#ee3340', '#9a1030')
-    P.gell((1.5, 1.5, 8.2, 8.2), red)
-    P.gell((6.8, 1.5, 13.5, 8.2), red)
-    P.gpoly([(1.9, 6.2), (13.1, 6.2), (7.5, 12.6)], [(0, C('#ee3340')), (1, C('#9a1030'))])
-    P.rect(4, 4.4, 11, 7, C('#ee3340'))
-    P.ell((3.2, 2.8, 5.8, 5), C('#ffffff', 230))
+    P.gell((1.5 * k, 1.5 * k, 8.2 * k, 8.2 * k), red)
+    P.gell((6.8 * k, 1.5 * k, 13.5 * k, 8.2 * k), red)
+    P.gpoly([(1.9 * k, 6.2 * k), (13.1 * k, 6.2 * k), (7.5 * k, 12.6 * k)], [(0, C('#ee3340')), (1, C('#9a1030'))])
+    P.rect(4 * k, 4.4 * k, 11 * k, 7 * k, C('#ee3340'))
+    P.ell((3.2 * k, 2.8 * k, 5.8 * k, 5 * k), C('#ffffff', 230))
     return outline(pixels(P, colors=10), strength=0.3), 0, 0
 
 
