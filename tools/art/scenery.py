@@ -10,6 +10,7 @@ import random
 
 from PIL import Image, ImageDraw
 
+import flags
 from paint import C, Painter, mix, pixels, ramp3, recede, text, text_width
 
 FLOOR_Y = 196  # where the wall meets the floor
@@ -183,12 +184,7 @@ def office_cubicles():
     P.grr((325, y - 6, 335, y), 1, [(0, C('#ffffff')), (1, C('#b8c4d8'))])
     im = pixels(P, colors=64)
     d = ImageDraw.Draw(im)
-    # pin-ups: the flag, a beach postcard, sticky notes, a calendar
-    fy = 147 - TOP
-    d.rectangle([10, fy, 26, fy + 11], fill=(20, 60, 30, 255))
-    d.rectangle([11, fy + 1, 25, fy + 10], fill=(40, 176, 80, 255))
-    d.polygon([(18, fy + 2), (24, fy + 5.5), (18, fy + 9), (12, fy + 5.5)], fill=(255, 220, 60, 255))
-    d.ellipse([16, fy + 3, 20, fy + 8], fill=(40, 90, 210, 255))
+    # pin-ups: a beach postcard, sticky notes, a calendar (the flags go on afterwards)
     x, y0 = 102, 146 - TOP
     d.rectangle([x, y0, x + 15, y0 + 12], fill=(255, 255, 255, 255))
     d.rectangle([x + 1, y0 + 1, x + 14, y0 + 6], fill=(96, 208, 255, 255))
@@ -197,7 +193,7 @@ def office_cubicles():
     d.ellipse([x + 9, y0 + 2, x + 12, y0 + 5], fill=(255, 240, 120, 255))
     d.line([(x + 4, y0 + 9), (x + 4, y0 + 4)], fill=(120, 70, 30, 255))
     d.point([(x + 3, y0 + 4), (x + 5, y0 + 4), (x + 2, y0 + 5), (x + 6, y0 + 5), (x + 4, y0 + 3)], fill=(40, 160, 70, 255))
-    for (sx, sy, c) in ((40, 148, (255, 232, 110)), (48, 153, (255, 150, 190)), (150, 146, (190, 255, 150)), (210, 150, (255, 232, 110)), (300, 147, (150, 220, 255)), (308, 152, (255, 170, 120))):
+    for (sx, sy, c) in ((58, 148, (255, 232, 110)), (66, 153, (255, 150, 190)), (150, 146, (190, 255, 150)), (222, 151, (255, 232, 110)), (300, 147, (150, 220, 255)), (308, 152, (255, 170, 120))):
         d.rectangle([sx, sy - TOP, sx + 5, sy - TOP + 5], fill=c + (255,))
         d.line([(sx, sy - TOP + 5), (sx + 5, sy - TOP + 5)], fill=tuple(int(v * 0.75) for v in c) + (255,))
     cx, cy = 236, 146 - TOP   # calendar
@@ -206,7 +202,15 @@ def office_cubicles():
     for j in range(3):
         for i in range(4):
             d.point([(cx + 2 + i * 3, cy + 6 + j * 3)], fill=(90, 100, 130, 255))
-    return im
+    # Two runs of partitions side by side, so the flags pinned to them can differ: Brazil
+    # with São Paulo, Minas Gerais alone, then Minas Gerais with Brazil, São Paulo alone.
+    wide = Image.new('RGBA', (W * 2, H), (0, 0, 0, 0))
+    wide.alpha_composite(im, (0, 0))
+    wide.alpha_composite(im, (W, 0))
+    fy = 147 - TOP
+    for name, fx in (('br', 8), ('sp', 28), ('mg', 200), ('mg', W + 8), ('br', W + 28), ('sp', W + 200), ('br', W + 340)):
+        flags.pin(wide, name, fx, fy)
+    return wide
 
 
 def office_floor():
@@ -327,6 +331,9 @@ def lobby_wall():
     P.grr((bx - 12.5, 147, bx + 12.5, 152), 1.5, [(0, C('#ffffff')), (1, C('#a8b0c4'))])
     im = pixels(P, colors=72)
     text(im, 230, 112, 'RECEPÇÃO', (138, 90, 16, 255), 'tiny', shadow=(255, 244, 190, 255), center=True, scale=2)
+    # the three flags every reception has: the country in the middle and highest, the two states beside it
+    for name, fx, top in (('sp', 112, 112), ('br', 135, 106), ('mg', 158, 112)):
+        flags.on_pole(im, name, fx, top, FLOOR_Y - 1)
     for k, ex in enumerate((350, 396)):
         text(im, ex + 17, 101, ('12', '07')[k], (255, 170, 40, 255), 'tiny', center=True)
     return im

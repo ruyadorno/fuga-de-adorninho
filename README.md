@@ -51,6 +51,8 @@ Levels are [Tiled](https://www.mapeditor.org) maps in `public/assets/levels/`, p
 
 A level has floors: the ground, a middle floor 44 pixels up and a top floor 88 pixels up. The ground route must always be possible. Nothing on a lower floor may reach a runner on a higher one, and nothing that hurts may stand where a drop from the end of a shelf lands: `tests/levels-fair.test.ts` checks both for every level.
 
+The office flies three flags, drawn in `tools/art/flags.py`: Brazil, the state of São Paulo and the state of Minas Gerais. They are pinned to the partitions alone and in pairs, and stand together on poles in the lobby.
+
 Things in the street lane are drawn with a dark outline all round (`bold` in `tools/art/objects.py`) and the shop fronts are pushed back with a little haze (`recede` in `tools/art/paint.py`), so an obstacle never melts into the background.
 
 Add `?debug` to the address for numbers and hit boxes, `?debug&x=3000` to start further along a level, `?track` for the grey-box test track, `?controls` for the controls test, `?level=1-2` to start at another phase and `?boss` to go straight to the helicopter. `?debug&bot` lets the test bot play, which is handy for watching a phase.

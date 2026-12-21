@@ -8,6 +8,7 @@ import random
 
 from PIL import ImageDraw
 
+import flags
 from paint import C, Painter, mix, pixels, ramp3, text
 
 FLOOR_Y = 196
@@ -147,6 +148,9 @@ def corridor_wall():
     text(im, (dx0 + dx1) / 2, 86, 'RH', (255, 244, 190, 255), 'tiny', center=True)
     text(im, (kx0 + kx1) / 2, 105, 'CAFÉ', (138, 30, 36, 255), 'tiny', center=True)
     text(im, px0 + 18, 98, 'FOCO', (42, 42, 90, 255), 'tiny', center=True)
+    # two flags pinned over the water cooler: Brazil and Minas Gerais
+    flags.pin(im, 'br', 211, 94)
+    flags.pin(im, 'mg', 231, 94)
     return im
 
 
