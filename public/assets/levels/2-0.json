@@ -4,12 +4,12 @@
  "tiledversion": "1.11.0",
  "orientation": "orthogonal",
  "renderorder": "right-down",
- "width": 201,
+ "width": 200,
  "height": 15,
  "tilewidth": 16,
  "tileheight": 16,
  "infinite": false,
- "nextlayerid": 3,
+ "nextlayerid": 4,
  "nextobjectid": 126,
  "tilesets": [],
  "properties": [
@@ -56,7 +56,7 @@
   {
    "name": "route",
    "type": "string",
-   "value": "hatch:full@6 suv:full@6 square:full@6 pickup:full@6 pickup.1:hop@12.2 fusca:full@6 hidden-suv:hop@6 hiding-coach:full@118 crate-lorry:hop@6 crate-lorry.1:full@33.8 checkpoint-coach:full@6 braking-lorry:full@6 fusca-2:full@6 motoboy:hop@6 square-2:full@6 box-suv:full@6 kombi:full@6 hatch-2:full@6 lorry:full@6 suv-2:full@6 mattress:full@6 crate-lorry-2:full@6 crate-lorry-2.1:full@32 coach-3:full@6 fusca-3:full@6 hatch-3:full@6 suv-3:full@6 last-coach:full@6"
+   "value": "hatch:full@6~1.99 suv:full@6~2.84 square:full@6~3.74 pickup:full@6~4.65 pickup.1:hop@12.2~5.1 fusca:full@6~5.98 hidden-suv:hop@6~6.77 hiding-coach:full@118~7.57 crate-lorry:hop@6~8.34 crate-lorry.1:full@33.8~9.1 checkpoint-coach:full@6~9.98 braking-lorry:full@6~12.19 fusca-2:full@6~13.75 motoboy:hop@6~14.49 square-2:full@6~15.29 box-suv:full@6~16.31 kombi:full@6~17.12 hatch-2:full@6~18.22 lorry:full@6~18.97 suv-2:full@6~20.68 crate-lorry-2:full@6~22.36 crate-lorry-2.1:full@32~23.12 coach-3:full@6~24 fusca-3:full@6~25.92 hatch-3:full@6~26.74 suv-3:full@6~27.52 last-coach:full@6~28.32"
   }
  ],
  "layers": [
@@ -558,7 +558,7 @@
      "width": 154,
      "height": 117,
      "name": "lorry+crate:pe-na-estrada",
-     "x": 2424.51,
+     "x": 2422.127,
      "y": 110,
      "properties": [
       {
@@ -581,7 +581,7 @@
      "width": 180,
      "height": 84,
      "name": "coach:expresso",
-     "x": 1747.961,
+     "x": 1745.034,
      "y": 127,
      "properties": [
       {
@@ -604,7 +604,7 @@
      "width": 74,
      "height": 38,
      "name": "fusca-bare:yellow",
-     "x": 2686.214,
+     "x": 2684.422,
      "y": 189,
      "properties": [
       {
@@ -627,7 +627,7 @@
      "width": 73,
      "height": 37,
      "name": "hatch:graphite",
-     "x": 2780.614,
+     "x": 2778.822,
      "y": 190,
      "properties": [
       {
@@ -650,7 +650,7 @@
      "width": 82,
      "height": 45,
      "name": "suv:white",
-     "x": 2133.714,
+     "x": 2130.789,
      "y": 166,
      "properties": [
       {
@@ -673,7 +673,7 @@
      "width": 180,
      "height": 84,
      "name": "coach:litoral",
-     "x": 2908.614,
+     "x": 2906.822,
      "y": 143,
      "properties": [
       {
@@ -882,11 +882,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 102,
-     "height": 55,
-     "name": "pickup+gas:silver",
-     "x": 1841.508,
-     "y": 172,
+     "width": 73,
+     "height": 37,
+     "name": "hatch:blue",
+     "x": 1857.508,
+     "y": 190,
      "properties": [
       {
        "name": "lane",
@@ -1000,7 +1000,7 @@
      "width": 73,
      "height": 37,
      "name": "hatch:red",
-     "x": 2595.51,
+     "x": 2593.127,
      "y": 190,
      "properties": [
       {
@@ -1023,7 +1023,7 @@
      "width": 74,
      "height": 38,
      "name": "fusca-bare:cream",
-     "x": 1967.714,
+     "x": 1964.789,
      "y": 173,
      "properties": [
       {
@@ -1046,7 +1046,7 @@
      "width": 73,
      "height": 37,
      "name": "hatch:white",
-     "x": 2275.714,
+     "x": 2272.789,
      "y": 174,
      "properties": [
       {
@@ -1069,7 +1069,7 @@
      "width": 82,
      "height": 45,
      "name": "suv:silver",
-     "x": 3118.614,
+     "x": 3116.822,
      "y": 182,
      "properties": [
       {
@@ -2187,8 +2187,8 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 1548.697,
-     "y": 104.266,
+     "x": 1533.583,
+     "y": 83.695,
      "point": true,
      "properties": [
       {
@@ -2206,8 +2206,8 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 1566.751,
-     "y": 87.873,
+     "x": 1555.05,
+     "y": 60.507,
      "point": true,
      "properties": [
       {
@@ -2225,8 +2225,8 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 1584.266,
-     "y": 94.679,
+     "x": 1577.789,
+     "y": 72.582,
      "point": true,
      "properties": [
       {
@@ -2244,7 +2244,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2530.372,
+     "x": 2527.989,
      "y": 62.815,
      "point": true,
      "properties": [
@@ -2263,7 +2263,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2545.222,
+     "x": 2542.839,
      "y": 45.725,
      "point": true,
      "properties": [
@@ -2282,7 +2282,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2559.846,
+     "x": 2557.463,
      "y": 45.231,
      "point": true,
      "properties": [
@@ -2301,7 +2301,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2574.244,
+     "x": 2571.862,
      "y": 67.808,
      "point": true,
      "properties": [
@@ -2320,7 +2320,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 1777.961,
+     "x": 1775.034,
      "y": 116,
      "point": true,
      "properties": [
@@ -2339,7 +2339,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 1791.961,
+     "x": 1789.034,
      "y": 116,
      "point": true,
      "properties": [
@@ -2358,7 +2358,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 1805.961,
+     "x": 1803.034,
      "y": 116,
      "point": true,
      "properties": [
@@ -2377,7 +2377,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 1819.961,
+     "x": 1817.034,
      "y": 116,
      "point": true,
      "properties": [
@@ -2396,7 +2396,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 1833.961,
+     "x": 1831.034,
      "y": 116,
      "point": true,
      "properties": [
@@ -2415,7 +2415,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 1873.197,
+     "x": 1870.272,
      "y": 75.058,
      "point": true,
      "properties": [
@@ -2434,7 +2434,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 1890.797,
+     "x": 1887.872,
      "y": 59.635,
      "point": true,
      "properties": [
@@ -2453,7 +2453,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 1907.597,
+     "x": 1904.672,
      "y": 67.73,
      "point": true,
      "properties": [
@@ -2472,7 +2472,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 1925.197,
+     "x": 1922.272,
      "y": 108.156,
      "point": true,
      "properties": [
@@ -2491,7 +2491,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2741.014,
+     "x": 2739.222,
      "y": 138.894,
      "point": true,
      "properties": [
@@ -2510,7 +2510,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2758.614,
+     "x": 2756.822,
      "y": 124.441,
      "point": true,
      "properties": [
@@ -2529,7 +2529,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2777.014,
+     "x": 2775.222,
      "y": 136.295,
      "point": true,
      "properties": [
@@ -2548,7 +2548,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2821.814,
+     "x": 2820.022,
      "y": 142.519,
      "point": true,
      "properties": [
@@ -2567,7 +2567,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2837.814,
+     "x": 2836.022,
      "y": 125.852,
      "point": true,
      "properties": [
@@ -2586,7 +2586,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2853.014,
+     "x": 2851.222,
      "y": 127.446,
      "point": true,
      "properties": [
@@ -2605,7 +2605,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2178.514,
+     "x": 2175.589,
      "y": 116.519,
      "point": true,
      "properties": [
@@ -2624,7 +2624,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2194.514,
+     "x": 2191.589,
      "y": 99.852,
      "point": true,
      "properties": [
@@ -2643,7 +2643,7 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2210.514,
+     "x": 2207.589,
      "y": 102.156,
      "point": true,
      "properties": [
@@ -2655,6 +2655,17 @@
      ]
     }
    ]
+  },
+  {
+   "id": 3,
+   "name": "things",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": []
   }
  ]
 }

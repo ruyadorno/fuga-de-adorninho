@@ -56,9 +56,11 @@ export interface VehicleKind {
   head?: readonly [number, number];
   /** Seconds it puts up with being stood on before it speeds away: the motoboy. */
   shy?: number;
+  /** Its roof throws him up again: the Kombi with a mattress. */
+  bouncy?: boolean;
 }
 
-type RawKind = { w: number; h: number; decks: number[][]; tail?: number[]; head?: number[]; shy?: number };
+type RawKind = { w: number; h: number; decks: number[][]; tail?: number[]; head?: number[]; shy?: number; bouncy?: boolean };
 
 /** Every vehicle the road knows, by kind: "hatch", "suv+box", "lorry+crate". */
 export const VEHICLES: Readonly<Record<string, VehicleKind>> = Object.fromEntries(
@@ -67,6 +69,7 @@ export const VEHICLES: Readonly<Record<string, VehicleKind>> = Object.fromEntrie
     if (k.tail) kind.tail = [k.tail[0]!, k.tail[1]!];
     if (k.head) kind.head = [k.head[0]!, k.head[1]!];
     if (k.shy !== undefined) kind.shy = k.shy;
+    if (k.bouncy) kind.bouncy = true;
     return [name, kind];
   }),
 );
@@ -88,6 +91,8 @@ export interface VehicleDef {
   x: number;
   /** Its own speed on top of its lane's: braking, catching up, overtaking. */
   keys?: SpeedKey[];
+  /** The moment it leaves the road at an exit, indicator blinking beforehand. Near lane only. */
+  exit?: number;
 }
 
 /** The moving road of a phase. Where everything is depends only on the phase clock. */
@@ -114,10 +119,12 @@ export interface TrafficDef {
 export interface RouteStep {
   vehicle: number;
   deck?: number;
-  jump?: 'full' | 'hop';
+  jump?: 'full' | 'hop' | 'walk';
   sprint?: boolean;
   /** How far past the start of the deck the way comes down. Sooner than that is too soon to jump. */
   land?: number;
+  /** When the way comes down there, by the phase clock. A roof that brakes can offer the same landing twice. */
+  at?: number;
 }
 
 export interface Vehicle {
@@ -134,6 +141,12 @@ export interface Vehicle {
   steppedAt?: number;
   /** It is speeding away and is no longer something to stand on. */
   gone: boolean;
+  /** Its indicator is blinking: it is about to leave the road, or is leaving. */
+  indicator: boolean;
+  /** How far it has slid toward the verge on its way out, in pixels down the view. */
+  drop: number;
+  /** It has left the road for good. */
+  away: boolean;
   solids: Solid[];
 }
 
@@ -155,9 +168,10 @@ export class Traffic {
     this.vehicles = def.vehicles.map((d, index) => {
       const kind = vehicleKind(d.kind);
       const road = laneRoad(def.road, d.lane);
-      const v: Vehicle = { def: d, kind, index, x: d.x, v: 0, road, braking: false, gone: false, solids: [] };
+      const v: Vehicle = { def: d, kind, index, x: d.x, v: 0, road, braking: false, gone: false, indicator: false, drop: 0, away: false, solids: [] };
       for (const deck of kind.decks) {
         const s: Solid = { x: d.x + deck.x0, y: road - deck.top, w: deck.x1 - deck.x0, h: 6, oneWay: true, name: d.kind, vx: 0, lane: d.lane };
+        if (kind.bouncy) s.bounce = true;
         v.solids.push(s);
         this.solids.push(s);
         this.owner.set(s, v);
@@ -179,10 +193,26 @@ export class Traffic {
   /** Puts every vehicle where it is at this moment of the clock. */
   set(clock: number): void {
     this.clock = clock;
+    const lanes = [travelled(this.def.lanes[0], clock), travelled(this.def.lanes[1], clock)];
+    const speeds = [speedAt(this.def.lanes[0], clock), speedAt(this.def.lanes[1], clock)];
     for (const v of this.vehicles) {
       const own = v.def.keys ?? [];
-      v.x = v.def.x + travelled(this.laneKeys(v.def.lane), clock) + travelled(own, clock);
-      v.v = this.speedOf(v, clock);
+      const lane = v.def.lane === 0 ? 0 : v.def.lane === 1 ? 1 : -1;
+      v.x = v.def.x + (lane < 0 ? 0 : lanes[lane]!) + (own.length ? travelled(own, clock) : 0);
+      v.v = (lane < 0 ? 0 : speeds[lane]!) + (own.length ? speedAt(own, clock) : 0);
+      const exit = v.def.exit;
+      v.indicator = exit !== undefined && clock >= exit - ROAD.exitWarning;
+      v.drop = 0;
+      v.away = false;
+      if (exit !== undefined && clock > exit) {
+        // Off at the exit: toward the verge, which is toward us, and slower all the time.
+        const since = clock - exit;
+        const u = Math.min(1, since / ROAD.exitTime);
+        v.drop = ROAD.exitDrop * u * u;
+        v.x -= ROAD.exitBack * since * since;
+        v.v -= 2 * ROAD.exitBack * since;
+        v.away = u >= 1;
+      }
       v.gone = v.steppedAt !== undefined && v.kind.shy !== undefined && clock - v.steppedAt >= v.kind.shy;
       if (v.gone) {
         // He has had enough: he opens the throttle and is off the right of the view in a moment.
@@ -194,7 +224,7 @@ export class Traffic {
       v.solids.forEach((s, i) => {
         const deck = v.kind.decks[i]!;
         s.x = v.x + deck.x0;
-        s.y = v.gone ? AWAY : v.road - deck.top;
+        s.y = v.gone || v.away ? AWAY : v.road + v.drop - deck.top;
         s.vx = v.v;
       });
     }

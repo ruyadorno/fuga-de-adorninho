@@ -29,7 +29,7 @@ export async function writeRoad(plan, light, url) {
   const { level, tags, landings } = laid;
   const traffic = level.traffic;
   const L = new LevelBuilder(plan.id, 0, level.parTime);
-  L.layers = { traffic: [], pickups: [] };
+  L.layers = { traffic: [], pickups: [], things: [] };
   traffic.vehicles.forEach((v, i) => {
     const kind = kinds[v.kind];
     const properties = [
@@ -37,6 +37,7 @@ export async function writeRoad(plan, light, url) {
       { name: 'tag', type: 'string', value: tags[i] },
     ];
     if (v.keys?.length) properties.push({ name: 'keys', type: 'string', value: keysText(v.keys) });
+    if (v.exit !== undefined) properties.push({ name: 'exit', type: 'float', value: round(v.exit) });
     if (i === traffic.start) properties.push({ name: 'role', type: 'string', value: 'start' });
     if (i === traffic.finish) properties.push({ name: 'role', type: 'string', value: 'finish' });
     const cp = traffic.checkpoints.find((c) => c.vehicle === i);
@@ -45,6 +46,13 @@ export async function writeRoad(plan, light, url) {
   });
   for (const p of level.pickups) {
     L.obj('pickups', { name: p.kind, x: round(traffic.vehicles[p.on].x + p.x), y: round(p.y), point: true, properties: [{ name: 'on', type: 'string', value: tags[p.on] }] });
+  }
+  for (const h of level.hazards) {
+    const properties = Object.entries(h.props ?? {}).map(([name, value]) =>
+      name === 'on' ? { name, type: 'string', value: tags[value] } : typeof value === 'number' ? { name, type: 'float', value: round(value) } : { name, type: 'string', value: String(value) },
+    );
+    const on = traffic.vehicles[h.props?.on];
+    L.obj('things', { name: h.kind, x: round(h.x || (on ? on.x + (h.props?.dx ?? 0) : 0)), y: round(h.y), point: true, properties });
   }
   const xs = traffic.vehicles.map((v) => v.x + kinds[v.kind].w);
   L.width = Math.ceil(Math.max(...xs) / 16) * 16;
@@ -59,13 +67,13 @@ export async function writeRoad(plan, light, url) {
     { name: 'laneFar', type: 'string', value: keysText(traffic.lanes[1]) },
     {
       name: 'route', type: 'string',
-      value: traffic.route.map((s) => `${tags[s.vehicle]}${s.deck === undefined ? '' : `.${s.deck}`}${s.jump ? `:${s.jump}` : ''}${s.sprint ? '!' : ''}${s.land === undefined ? '' : `@${s.land}`}`).join(' '),
+      value: traffic.route.map((s) => `${tags[s.vehicle]}${s.deck === undefined ? '' : `.${s.deck}`}${s.jump ? `:${s.jump}` : ''}${s.sprint ? '!' : ''}${s.land === undefined ? '' : `@${s.land}`}${s.at === undefined ? '' : `~${s.at}`}`).join(' '),
     },
   );
   const { writeFileSync } = await import('node:fs');
   writeFileSync(fileURLToPath(url), JSON.stringify(map, null, 1) + '\n');
   const fresh = traffic.vehicles.filter((v) => !['fusca', 'fusca-bare', 'kombi', 'kombi+mattress', 'lorry', 'lorry+crate', 'coach', 'motoboy'].includes(v.kind)).length;
   const cars = traffic.vehicles.filter((v) => v.kind !== 'motoboy').length;
-  console.log(`${plan.id}: ${laid.seconds.toFixed(1)}s, ${traffic.vehicles.length} vehicles (${Math.round((100 * fresh) / cars)}% new), ${traffic.route.length} jumps, ${level.pickups.length} pickups`);
+  console.log(`${plan.id}: ${laid.seconds.toFixed(1)}s, ${traffic.vehicles.length} vehicles (${Math.round((100 * fresh) / cars)}% new), ${traffic.route.length} jumps, ${level.pickups.length} pickups, ${level.hazards.length} things`);
   console.log('landings: ' + landings.map((t, i) => `${tags[traffic.route[i].vehicle]} ${t.toFixed(1)}`).join(', '));
 }

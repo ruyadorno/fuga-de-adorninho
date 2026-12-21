@@ -1,0 +1,5119 @@
+{
+ "type": "map",
+ "version": "1.10",
+ "tiledversion": "1.11.0",
+ "orientation": "orthogonal",
+ "renderorder": "right-down",
+ "width": 359,
+ "height": 15,
+ "tilewidth": 16,
+ "tileheight": 16,
+ "infinite": false,
+ "nextlayerid": 4,
+ "nextobjectid": 233,
+ "tilesets": [],
+ "properties": [
+  {
+   "name": "id",
+   "type": "string",
+   "value": "2-1"
+  },
+  {
+   "name": "parTime",
+   "type": "float",
+   "value": 56
+  },
+  {
+   "name": "light",
+   "type": "string",
+   "value": "night"
+  },
+  {
+   "name": "road",
+   "type": "int",
+   "value": 226
+  },
+  {
+   "name": "pace",
+   "type": "float",
+   "value": 54
+  },
+  {
+   "name": "roadSpeed",
+   "type": "float",
+   "value": 480
+  },
+  {
+   "name": "laneNear",
+   "type": "string",
+   "value": "0:-10 9:-10 12:-16 42:-16 45:20"
+  },
+  {
+   "name": "laneFar",
+   "type": "string",
+   "value": "0:-10 9:-10 12:22 42:22 45:-14"
+  },
+  {
+   "name": "route",
+   "type": "string",
+   "value": "town-lorry:full@6~2.02 town-coach:full@6~3.66 swap-suv:full@6~5.78 swap-kombi:full@6~6.73 swap-hatch:full@6~7.83 far-coach:full@6~8.63 brake-lorry:full@6~10.34 safe-coach:full@6~11.64 brake-suv:full@6~13.54 quick-fusca:full@6~14.47 quick-hatch:full@6~15.45 convoy-1:full@6~16.23 convoy-2:full@6~17.87 bats-coach:full@6~19.52 bats-coach.0:full@85.2~20.34 checkpoint-coach:full@6~21.7 hidden-fusca:full@6~23.84 hidden-hatch:hop@6~24.62 hidden-pickup:hop@6~25.37 hiding-coach:full@118~26.1 bed-lorry:full@6~27.16 bed-lorry.1:walk@21.4~28.35 bed-lorry.2:walk@15.8~28.62 bed-pickup:walk@6~28.9 bed-pickup.1:hop@12.2~29.35 crate-lorry:full@6~30.05 crate-lorry.1:full@32.2~30.79 leaving-suv:full@6~31.85 after-exit:full@6~32.84 long-a:full@6~33.72 motoboy:full@6~35.43 long-b:full@6~36.08 combo-coach:full@6~38.2 tyre-lorry:full@6~40.22 last-fusca:full@6~41.92 last-hatch:full@6~42.83 swap-lorry:full@6~43.62 swap-lorry.1:full@29.8~44.36 swap-kombi-2:full@6~45.35 swap-square:full@6~46.32 swap-pickup.1:full@6~47.34 tyres-coach:full@6~48.1 last-suv:full@6~50.32 last-coach:full@6~51.15"
+  }
+ ],
+ "layers": [
+  {
+   "id": 1,
+   "name": "traffic",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 1,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 180,
+     "height": 84,
+     "name": "coach:litoral",
+     "x": 0,
+     "y": 143,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "first-coach"
+      },
+      {
+       "name": "role",
+       "type": "string",
+       "value": "start"
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 154,
+     "height": 84,
+     "name": "lorry:pe-na-estrada",
+     "x": 196.6,
+     "y": 143,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "town-lorry"
+      }
+     ]
+    },
+    {
+     "id": 3,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 180,
+     "height": 84,
+     "name": "coach:serra-mar",
+     "x": 355.2,
+     "y": 143,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "town-coach"
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 45,
+     "name": "suv:silver",
+     "x": 553.2,
+     "y": 166,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "swap-suv"
+      }
+     ]
+    },
+    {
+     "id": 5,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 53,
+     "name": "kombi:green",
+     "x": 645.4,
+     "y": 158,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "swap-kombi"
+      }
+     ]
+    },
+    {
+     "id": 6,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 73,
+     "height": 37,
+     "name": "hatch:red",
+     "x": 752,
+     "y": 174,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "swap-hatch"
+      }
+     ]
+    },
+    {
+     "id": 7,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 180,
+     "height": 84,
+     "name": "coach:expresso",
+     "x": 832.8,
+     "y": 127,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "far-coach"
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 154,
+     "height": 84,
+     "name": "lorry:saudade",
+     "x": 1003.763,
+     "y": 143,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "brake-lorry"
+      },
+      {
+       "name": "keys",
+       "type": "string",
+       "value": "10.642:0 11.142:-70 12.142:-70 12.942:0"
+      }
+     ]
+    },
+    {
+     "id": 9,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 180,
+     "height": 84,
+     "name": "coach:litoral",
+     "x": 1050.336,
+     "y": 127,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "safe-coach"
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 86,
+     "height": 47,
+     "name": "square:red",
+     "x": 1344.304,
+     "y": 180,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "brake-suv"
+      },
+      {
+       "name": "keys",
+       "type": "string",
+       "value": "13.642:0 14.042:-84 14.842:-84 15.642:0"
+      }
+     ]
+    },
+    {
+     "id": 11,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 74,
+     "height": 38,
+     "name": "fusca:blue",
+     "x": 1261.223,
+     "y": 173,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "quick-fusca"
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 73,
+     "height": 37,
+     "name": "hatch:white",
+     "x": 1358.823,
+     "y": 174,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "quick-hatch"
+      }
+     ]
+    },
+    {
+     "id": 13,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 154,
+     "height": 84,
+     "name": "lorry:pe-na-estrada",
+     "x": 1654.889,
+     "y": 143,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "convoy-1"
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 154,
+     "height": 84,
+     "name": "lorry:saudade",
+     "x": 1812.489,
+     "y": 143,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "convoy-2"
+      }
+     ]
+    },
+    {
+     "id": 15,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 180,
+     "height": 84,
+     "name": "coach:litoral",
+     "x": 1971.089,
+     "y": 143,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "bats-coach"
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 180,
+     "height": 84,
+     "name": "coach:serra-mar",
+     "x": 2180.689,
+     "y": 143,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "checkpoint-coach"
+      },
+      {
+       "name": "checkpoint",
+       "type": "float",
+       "value": 21.7
+      }
+     ]
+    },
+    {
+     "id": 17,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 74,
+     "height": 38,
+     "name": "fusca:cream",
+     "x": 1871.306,
+     "y": 173,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "hidden-fusca"
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 73,
+     "height": 37,
+     "name": "hatch:graphite",
+     "x": 1949.706,
+     "y": 174,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "hidden-hatch"
+      }
+     ]
+    },
+    {
+     "id": 19,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 102,
+     "height": 45,
+     "name": "pickup:red",
+     "x": 2027.506,
+     "y": 166,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "hidden-pickup"
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 180,
+     "height": 84,
+     "name": "coach:expresso",
+     "x": 2576.906,
+     "y": 143,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "hiding-coach"
+      }
+     ]
+    },
+    {
+     "id": 21,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 154,
+     "height": 84,
+     "name": "lorry:saudade",
+     "x": 2789.506,
+     "y": 143,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "bed-lorry"
+      }
+     ]
+    },
+    {
+     "id": 22,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 102,
+     "height": 45,
+     "name": "pickup:white",
+     "x": 2958.706,
+     "y": 182,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "bed-pickup"
+      }
+     ]
+    },
+    {
+     "id": 23,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 154,
+     "height": 117,
+     "name": "lorry+crate:pe-na-estrada",
+     "x": 3067.106,
+     "y": 110,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "crate-lorry"
+      }
+     ]
+    },
+    {
+     "id": 24,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 86,
+     "height": 47,
+     "name": "square:green",
+     "x": 3236.906,
+     "y": 180,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "leaving-suv"
+      },
+      {
+       "name": "exit",
+       "type": "float",
+       "value": 33.35
+      }
+     ]
+    },
+    {
+     "id": 25,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 53,
+     "name": "kombi:red",
+     "x": 2482.123,
+     "y": 158,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "after-exit"
+      }
+     ]
+    },
+    {
+     "id": 26,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 154,
+     "height": 84,
+     "name": "lorry:pe-na-estrada",
+     "x": 2570.923,
+     "y": 127,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "long-a"
+      }
+     ]
+    },
+    {
+     "id": 27,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 46,
+     "height": 40,
+     "name": "motoboy:red",
+     "x": 1552.523,
+     "y": 179,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0.5
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "motoboy"
+      },
+      {
+       "name": "keys",
+       "type": "string",
+       "value": "0:46"
+      }
+     ]
+    },
+    {
+     "id": 28,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 180,
+     "height": 84,
+     "name": "coach:serra-mar",
+     "x": 3786.089,
+     "y": 143,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "long-b"
+      },
+      {
+       "name": "checkpoint",
+       "type": "float",
+       "value": 36.083
+      }
+     ]
+    },
+    {
+     "id": 29,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 180,
+     "height": 84,
+     "name": "coach:expresso",
+     "x": 3989.289,
+     "y": 143,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "combo-coach"
+      }
+     ]
+    },
+    {
+     "id": 30,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 154,
+     "height": 84,
+     "name": "lorry:saudade",
+     "x": 4181.889,
+     "y": 143,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "tyre-lorry"
+      }
+     ]
+    },
+    {
+     "id": 31,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 74,
+     "height": 38,
+     "name": "fusca:yellow",
+     "x": 3144.256,
+     "y": 173,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "last-fusca"
+      }
+     ]
+    },
+    {
+     "id": 32,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 73,
+     "height": 37,
+     "name": "hatch:blue",
+     "x": 3239.786,
+     "y": 174,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "last-hatch"
+      }
+     ]
+    },
+    {
+     "id": 33,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 154,
+     "height": 117,
+     "name": "lorry+crate:devagar",
+     "x": 4547.47,
+     "y": 110,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "swap-lorry"
+      }
+     ]
+    },
+    {
+     "id": 34,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 53,
+     "name": "kombi:red",
+     "x": 3512.406,
+     "y": 158,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "swap-kombi-2"
+      }
+     ]
+    },
+    {
+     "id": 35,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 86,
+     "height": 47,
+     "name": "square:graphite",
+     "x": 3607.006,
+     "y": 164,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "swap-square"
+      }
+     ]
+    },
+    {
+     "id": 36,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 102,
+     "height": 45,
+     "name": "pickup:silver",
+     "x": 4795.989,
+     "y": 182,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "swap-pickup"
+      }
+     ]
+    },
+    {
+     "id": 37,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 180,
+     "height": 84,
+     "name": "coach:serra-mar",
+     "x": 4904.789,
+     "y": 143,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "tyres-coach"
+      }
+     ]
+    },
+    {
+     "id": 38,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 45,
+     "name": "suv:navy",
+     "x": 4090.439,
+     "y": 166,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "last-suv"
+      }
+     ]
+    },
+    {
+     "id": 39,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 180,
+     "height": 84,
+     "name": "coach:litoral",
+     "x": 5169.539,
+     "y": 143,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "last-coach"
+      },
+      {
+       "name": "role",
+       "type": "string",
+       "value": "finish"
+      }
+     ]
+    },
+    {
+     "id": 40,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 52,
+     "name": "suv+box:white",
+     "x": -220.656,
+     "y": 175,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-39"
+      }
+     ]
+    },
+    {
+     "id": 41,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 45,
+     "name": "suv:red",
+     "x": -107.359,
+     "y": 182,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-40"
+      }
+     ]
+    },
+    {
+     "id": 42,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 45,
+     "name": "suv:red",
+     "x": 561.398,
+     "y": 182,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-41"
+      }
+     ]
+    },
+    {
+     "id": 43,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 45,
+     "name": "suv:red",
+     "x": 692.514,
+     "y": 182,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-42"
+      }
+     ]
+    },
+    {
+     "id": 44,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 73,
+     "height": 37,
+     "name": "hatch:white",
+     "x": 1490.763,
+     "y": 190,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-43"
+      }
+     ]
+    },
+    {
+     "id": 45,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 86,
+     "height": 47,
+     "name": "square:graphite",
+     "x": 2411.727,
+     "y": 180,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-44"
+      }
+     ]
+    },
+    {
+     "id": 46,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 102,
+     "height": 45,
+     "name": "pickup:silver",
+     "x": 3355.884,
+     "y": 182,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-45"
+      }
+     ]
+    },
+    {
+     "id": 47,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 102,
+     "height": 45,
+     "name": "pickup:red",
+     "x": 3523.643,
+     "y": 182,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-46"
+      }
+     ]
+    },
+    {
+     "id": 48,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 73,
+     "height": 37,
+     "name": "hatch:graphite",
+     "x": 3676.227,
+     "y": 190,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-47"
+      }
+     ]
+    },
+    {
+     "id": 49,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 73,
+     "height": 37,
+     "name": "hatch:blue",
+     "x": 4367.001,
+     "y": 190,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-48"
+      }
+     ]
+    },
+    {
+     "id": 50,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 102,
+     "height": 55,
+     "name": "pickup+gas:silver",
+     "x": 5380.282,
+     "y": 172,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-49"
+      }
+     ]
+    },
+    {
+     "id": 51,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 60,
+     "name": "suv+bikes:black",
+     "x": 5509.858,
+     "y": 167,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-50"
+      }
+     ]
+    },
+    {
+     "id": 52,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 45,
+     "name": "suv:silver",
+     "x": 5660.297,
+     "y": 182,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-51"
+      }
+     ]
+    },
+    {
+     "id": 53,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 102,
+     "height": 45,
+     "name": "pickup:white",
+     "x": -239.333,
+     "y": 166,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-52"
+      }
+     ]
+    },
+    {
+     "id": 54,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 86,
+     "height": 47,
+     "name": "square:green",
+     "x": -76.979,
+     "y": 164,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-53"
+      }
+     ]
+    },
+    {
+     "id": 55,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 45,
+     "name": "suv:navy",
+     "x": 47.206,
+     "y": 166,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-54"
+      }
+     ]
+    },
+    {
+     "id": 56,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 52,
+     "name": "suv+box:white",
+     "x": 157.32,
+     "y": 159,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-55"
+      }
+     ]
+    },
+    {
+     "id": 57,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 45,
+     "name": "suv:silver",
+     "x": 297.778,
+     "y": 166,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-56"
+      }
+     ]
+    },
+    {
+     "id": 58,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 73,
+     "height": 37,
+     "name": "hatch:graphite",
+     "x": 416.244,
+     "y": 174,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-57"
+      }
+     ]
+    },
+    {
+     "id": 59,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 73,
+     "height": 37,
+     "name": "hatch:white",
+     "x": 1472.753,
+     "y": 174,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-58"
+      }
+     ]
+    },
+    {
+     "id": 60,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 73,
+     "height": 37,
+     "name": "hatch:white",
+     "x": 1598.655,
+     "y": 174,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-59"
+      }
+     ]
+    },
+    {
+     "id": 61,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 73,
+     "height": 37,
+     "name": "hatch:white",
+     "x": 1724.374,
+     "y": 174,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-60"
+      }
+     ]
+    },
+    {
+     "id": 62,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 86,
+     "height": 47,
+     "name": "square:red",
+     "x": 2300.677,
+     "y": 164,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-61"
+      }
+     ]
+    },
+    {
+     "id": 63,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 86,
+     "height": 47,
+     "name": "square:graphite",
+     "x": 2780.949,
+     "y": 164,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-62"
+      }
+     ]
+    },
+    {
+     "id": 64,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 86,
+     "height": 47,
+     "name": "square:graphite",
+     "x": 2926.491,
+     "y": 164,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-63"
+      }
+     ]
+    },
+    {
+     "id": 65,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 73,
+     "height": 37,
+     "name": "hatch:red",
+     "x": 3350.939,
+     "y": 174,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-64"
+      }
+     ]
+    },
+    {
+     "id": 66,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 45,
+     "name": "suv:black",
+     "x": 3748.485,
+     "y": 166,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-65"
+      }
+     ]
+    },
+    {
+     "id": 67,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 74,
+     "height": 38,
+     "name": "fusca:cream",
+     "x": 3898.471,
+     "y": 173,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-66"
+      }
+     ]
+    },
+    {
+     "id": 68,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 45,
+     "name": "suv:navy",
+     "x": 4194.27,
+     "y": 166,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-67"
+      }
+     ]
+    },
+    {
+     "id": 69,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 73,
+     "height": 37,
+     "name": "hatch:blue",
+     "x": 4322.955,
+     "y": 174,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-68"
+      }
+     ]
+    },
+    {
+     "id": 70,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 74,
+     "height": 38,
+     "name": "fusca:blue",
+     "x": 4435.066,
+     "y": 173,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-69"
+      }
+     ]
+    },
+    {
+     "id": 71,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 102,
+     "height": 45,
+     "name": "pickup:silver",
+     "x": 4535.069,
+     "y": 166,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-70"
+      }
+     ]
+    },
+    {
+     "id": 72,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 53,
+     "name": "kombi:red",
+     "x": 4705.881,
+     "y": 158,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-71"
+      }
+     ]
+    },
+    {
+     "id": 73,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 52,
+     "name": "suv+box:white",
+     "x": 4852.466,
+     "y": 159,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-72"
+      }
+     ]
+    },
+    {
+     "id": 74,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 45,
+     "name": "suv:navy",
+     "x": 4979.001,
+     "y": 166,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-73"
+      }
+     ]
+    },
+    {
+     "id": 75,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 74,
+     "height": 38,
+     "name": "fusca:blue",
+     "x": 5098.348,
+     "y": 173,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-74"
+      }
+     ]
+    },
+    {
+     "id": 76,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 86,
+     "height": 47,
+     "name": "square:green",
+     "x": 5204.147,
+     "y": 164,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-75"
+      }
+     ]
+    },
+    {
+     "id": 77,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 53,
+     "name": "kombi:red",
+     "x": 5332.078,
+     "y": 158,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-76"
+      }
+     ]
+    },
+    {
+     "id": 78,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 102,
+     "height": 45,
+     "name": "pickup:red",
+     "x": 5432.349,
+     "y": 166,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-77"
+      }
+     ]
+    },
+    {
+     "id": 79,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 45,
+     "name": "suv:black",
+     "x": 5588.132,
+     "y": 166,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-78"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "pickups",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 80,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 154,
+     "y": 89.894,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "first-coach"
+      }
+     ]
+    },
+    {
+     "id": 81,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 171.6,
+     "y": 75.441,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "first-coach"
+      }
+     ]
+    },
+    {
+     "id": 82,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 190,
+     "y": 87.295,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "first-coach"
+      }
+     ]
+    },
+    {
+     "id": 83,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 311.6,
+     "y": 89.894,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "town-lorry"
+      }
+     ]
+    },
+    {
+     "id": 84,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 329.2,
+     "y": 75.441,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "town-lorry"
+      }
+     ]
+    },
+    {
+     "id": 85,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 347.6,
+     "y": 87.295,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "town-lorry"
+      }
+     ]
+    },
+    {
+     "id": 86,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 385.2,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "town-coach"
+      }
+     ]
+    },
+    {
+     "id": 87,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 399.2,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "town-coach"
+      }
+     ]
+    },
+    {
+     "id": 88,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 413.2,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "town-coach"
+      }
+     ]
+    },
+    {
+     "id": 89,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 427.2,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "town-coach"
+      }
+     ]
+    },
+    {
+     "id": 90,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 441.2,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "town-coach"
+      }
+     ]
+    },
+    {
+     "id": 91,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 510.8,
+     "y": 88.774,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "town-coach"
+      }
+     ]
+    },
+    {
+     "id": 92,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 530.8,
+     "y": 75.106,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "town-coach"
+      }
+     ]
+    },
+    {
+     "id": 93,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 550,
+     "y": 94.603,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "town-coach"
+      }
+     ]
+    },
+    {
+     "id": 94,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 607.6,
+     "y": 114.058,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-suv"
+      }
+     ]
+    },
+    {
+     "id": 95,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 625.2,
+     "y": 98.635,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-suv"
+      }
+     ]
+    },
+    {
+     "id": 96,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 642.8,
+     "y": 107.85,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-suv"
+      }
+     ]
+    },
+    {
+     "id": 97,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 709.2,
+     "y": 106.774,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-kombi"
+      }
+     ]
+    },
+    {
+     "id": 98,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 728.4,
+     "y": 93.123,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-kombi"
+      }
+     ]
+    },
+    {
+     "id": 99,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 746.8,
+     "y": 109.475,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-kombi"
+      }
+     ]
+    },
+    {
+     "id": 100,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 809.2,
+     "y": 125.266,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-hatch"
+      }
+     ]
+    },
+    {
+     "id": 101,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 826,
+     "y": 109.155,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-hatch"
+      }
+     ]
+    },
+    {
+     "id": 102,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 862.8,
+     "y": 116,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "far-coach"
+      }
+     ]
+    },
+    {
+     "id": 103,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 876.8,
+     "y": 116,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "far-coach"
+      }
+     ]
+    },
+    {
+     "id": 104,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 890.8,
+     "y": 116,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "far-coach"
+      }
+     ]
+    },
+    {
+     "id": 105,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 904.8,
+     "y": 116,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "far-coach"
+      }
+     ]
+    },
+    {
+     "id": 106,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 918.8,
+     "y": 116,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "far-coach"
+      }
+     ]
+    },
+    {
+     "id": 107,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 949.744,
+     "y": 72.774,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "far-coach"
+      }
+     ]
+    },
+    {
+     "id": 108,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 968.287,
+     "y": 59.123,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "far-coach"
+      }
+     ]
+    },
+    {
+     "id": 109,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 985.656,
+     "y": 75.475,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "far-coach"
+      }
+     ]
+    },
+    {
+     "id": 110,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1092.529,
+     "y": 92.266,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "brake-lorry"
+      }
+     ]
+    },
+    {
+     "id": 111,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1114.305,
+     "y": 76.155,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "brake-lorry"
+      }
+     ]
+    },
+    {
+     "id": 112,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1135.119,
+     "y": 80.78,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "brake-lorry"
+      }
+     ]
+    },
+    {
+     "id": 113,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1080.336,
+     "y": 116,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "safe-coach"
+      }
+     ]
+    },
+    {
+     "id": 114,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1094.336,
+     "y": 116,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "safe-coach"
+      }
+     ]
+    },
+    {
+     "id": 115,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1108.336,
+     "y": 116,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "safe-coach"
+      }
+     ]
+    },
+    {
+     "id": 116,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1122.336,
+     "y": 116,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "safe-coach"
+      }
+     ]
+    },
+    {
+     "id": 117,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1179.521,
+     "y": 69.679,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "safe-coach"
+      }
+     ]
+    },
+    {
+     "id": 118,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1200.321,
+     "y": 59.622,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "safe-coach"
+      }
+     ]
+    },
+    {
+     "id": 119,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1221.921,
+     "y": 91.705,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "safe-coach"
+      }
+     ]
+    },
+    {
+     "id": 120,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1400.656,
+     "y": 128.058,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "brake-suv"
+      }
+     ]
+    },
+    {
+     "id": 121,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1427.125,
+     "y": 112.873,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "brake-suv"
+      }
+     ]
+    },
+    {
+     "id": 122,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1455.954,
+     "y": 120.73,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "brake-suv"
+      }
+     ]
+    },
+    {
+     "id": 123,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1318.423,
+     "y": 117.894,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "quick-fusca"
+      }
+     ]
+    },
+    {
+     "id": 124,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1336.823,
+     "y": 103.291,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "quick-fusca"
+      }
+     ]
+    },
+    {
+     "id": 125,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1354.423,
+     "y": 115.295,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "quick-fusca"
+      }
+     ]
+    },
+    {
+     "id": 126,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1403.223,
+     "y": 127.815,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "quick-hatch"
+      }
+     ]
+    },
+    {
+     "id": 127,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1418.423,
+     "y": 110.725,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "quick-hatch"
+      }
+     ]
+    },
+    {
+     "id": 128,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1432.823,
+     "y": 109.726,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "quick-hatch"
+      }
+     ]
+    },
+    {
+     "id": 129,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1769.889,
+     "y": 89.894,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "convoy-1"
+      }
+     ]
+    },
+    {
+     "id": 130,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1787.489,
+     "y": 75.441,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "convoy-1"
+      }
+     ]
+    },
+    {
+     "id": 131,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1805.889,
+     "y": 87.295,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "convoy-1"
+      }
+     ]
+    },
+    {
+     "id": 132,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1927.489,
+     "y": 89.894,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "convoy-2"
+      }
+     ]
+    },
+    {
+     "id": 133,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1945.089,
+     "y": 75.441,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "convoy-2"
+      }
+     ]
+    },
+    {
+     "id": 134,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1963.489,
+     "y": 87.295,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "convoy-2"
+      }
+     ]
+    },
+    {
+     "id": 135,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "life",
+     "x": 2027.489,
+     "y": 61.106,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "bats-coach"
+      }
+     ]
+    },
+    {
+     "id": 136,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2137.089,
+     "y": 89.894,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "bats-coach"
+      }
+     ]
+    },
+    {
+     "id": 137,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2154.689,
+     "y": 75.441,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "bats-coach"
+      }
+     ]
+    },
+    {
+     "id": 138,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2173.089,
+     "y": 87.295,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "bats-coach"
+      }
+     ]
+    },
+    {
+     "id": 139,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2210.689,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "checkpoint-coach"
+      }
+     ]
+    },
+    {
+     "id": 140,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2224.689,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "checkpoint-coach"
+      }
+     ]
+    },
+    {
+     "id": 141,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2238.689,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "checkpoint-coach"
+      }
+     ]
+    },
+    {
+     "id": 142,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2252.689,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "checkpoint-coach"
+      }
+     ]
+    },
+    {
+     "id": 143,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2266.689,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "checkpoint-coach"
+      }
+     ]
+    },
+    {
+     "id": 144,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2337.089,
+     "y": 87.698,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "checkpoint-coach"
+      }
+     ]
+    },
+    {
+     "id": 145,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2357.089,
+     "y": 75.132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "checkpoint-coach"
+      }
+     ]
+    },
+    {
+     "id": 146,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2376.289,
+     "y": 96.27,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "checkpoint-coach"
+      }
+     ]
+    },
+    {
+     "id": 147,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hibiscus",
+     "x": 1975.706,
+     "y": 151,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "hidden-hatch"
+      }
+     ]
+    },
+    {
+     "id": 148,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2606.906,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "hiding-coach"
+      }
+     ]
+    },
+    {
+     "id": 149,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2620.906,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "hiding-coach"
+      }
+     ]
+    },
+    {
+     "id": 150,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2746.906,
+     "y": 89.894,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "hiding-coach"
+      }
+     ]
+    },
+    {
+     "id": 151,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2764.506,
+     "y": 75.441,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "hiding-coach"
+      }
+     ]
+    },
+    {
+     "id": 152,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2782.906,
+     "y": 87.295,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "hiding-coach"
+      }
+     ]
+    },
+    {
+     "id": 153,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hibiscus",
+     "x": 2978.706,
+     "y": 185,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "bed-pickup"
+      }
+     ]
+    },
+    {
+     "id": 154,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3036.506,
+     "y": 136.155,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "bed-pickup"
+      }
+     ]
+    },
+    {
+     "id": 155,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3050.106,
+     "y": 119.365,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "bed-pickup"
+      }
+     ]
+    },
+    {
+     "id": 156,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3064.506,
+     "y": 115.622,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "bed-pickup"
+      }
+     ]
+    },
+    {
+     "id": 157,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3179.706,
+     "y": 59.058,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "crate-lorry"
+      }
+     ]
+    },
+    {
+     "id": 158,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3197.306,
+     "y": 43.635,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "crate-lorry"
+      }
+     ]
+    },
+    {
+     "id": 159,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3215.706,
+     "y": 54.038,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "crate-lorry"
+      }
+     ]
+    },
+    {
+     "id": 160,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3233.306,
+     "y": 97.471,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "crate-lorry"
+      }
+     ]
+    },
+    {
+     "id": 161,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hibiscus",
+     "x": 3278.906,
+     "y": 163,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "leaving-suv"
+      }
+     ]
+    },
+    {
+     "id": 162,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3297.306,
+     "y": 129.266,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "leaving-suv"
+      }
+     ]
+    },
+    {
+     "id": 163,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3313.306,
+     "y": 113.481,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "leaving-suv"
+      }
+     ]
+    },
+    {
+     "id": 164,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3330.106,
+     "y": 117.78,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "leaving-suv"
+      }
+     ]
+    },
+    {
+     "id": 165,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2537.923,
+     "y": 112.815,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "after-exit"
+      }
+     ]
+    },
+    {
+     "id": 166,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2552.323,
+     "y": 96.228,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "after-exit"
+      }
+     ]
+    },
+    {
+     "id": 167,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2567.523,
+     "y": 94.726,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "after-exit"
+      }
+     ]
+    },
+    {
+     "id": 168,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2601.923,
+     "y": 116,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "long-a"
+      }
+     ]
+    },
+    {
+     "id": 169,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2615.923,
+     "y": 116,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "long-a"
+      }
+     ]
+    },
+    {
+     "id": 170,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2629.923,
+     "y": 116,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "long-a"
+      }
+     ]
+    },
+    {
+     "id": 171,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1580.323,
+     "y": 137.155,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "motoboy"
+      }
+     ]
+    },
+    {
+     "id": 172,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1593.923,
+     "y": 120.365,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "motoboy"
+      }
+     ]
+    },
+    {
+     "id": 173,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1607.438,
+     "y": 116.622,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "motoboy"
+      }
+     ]
+    },
+    {
+     "id": 174,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3816.089,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "long-b"
+      }
+     ]
+    },
+    {
+     "id": 175,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3830.089,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "long-b"
+      }
+     ]
+    },
+    {
+     "id": 176,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3844.089,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "long-b"
+      }
+     ]
+    },
+    {
+     "id": 177,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3858.089,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "long-b"
+      }
+     ]
+    },
+    {
+     "id": 178,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3945.689,
+     "y": 89.894,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "long-b"
+      }
+     ]
+    },
+    {
+     "id": 179,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3963.289,
+     "y": 75.441,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "long-b"
+      }
+     ]
+    },
+    {
+     "id": 180,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3981.689,
+     "y": 87.295,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "long-b"
+      }
+     ]
+    },
+    {
+     "id": 181,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4139.289,
+     "y": 89.894,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "combo-coach"
+      }
+     ]
+    },
+    {
+     "id": 182,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4156.889,
+     "y": 75.441,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "combo-coach"
+      }
+     ]
+    },
+    {
+     "id": 183,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4175.289,
+     "y": 87.295,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "combo-coach"
+      }
+     ]
+    },
+    {
+     "id": 184,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4296.889,
+     "y": 87.698,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "tyre-lorry"
+      }
+     ]
+    },
+    {
+     "id": 185,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4316.889,
+     "y": 75.132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "tyre-lorry"
+      }
+     ]
+    },
+    {
+     "id": 186,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4336.089,
+     "y": 96.27,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "tyre-lorry"
+      }
+     ]
+    },
+    {
+     "id": 187,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3196.099,
+     "y": 117.894,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "last-fusca"
+      }
+     ]
+    },
+    {
+     "id": 188,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3215.18,
+     "y": 103.291,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "last-fusca"
+      }
+     ]
+    },
+    {
+     "id": 189,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3233.843,
+     "y": 115.295,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "last-fusca"
+      }
+     ]
+    },
+    {
+     "id": 190,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3284.36,
+     "y": 127.815,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "last-hatch"
+      }
+     ]
+    },
+    {
+     "id": 191,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3300.027,
+     "y": 110.725,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "last-hatch"
+      }
+     ]
+    },
+    {
+     "id": 192,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3315.147,
+     "y": 109.726,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "last-hatch"
+      }
+     ]
+    },
+    {
+     "id": 193,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4655.051,
+     "y": 60.266,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-lorry"
+      }
+     ]
+    },
+    {
+     "id": 194,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4671.282,
+     "y": 44.155,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-lorry"
+      }
+     ]
+    },
+    {
+     "id": 195,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4687.146,
+     "y": 49.695,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-lorry"
+      }
+     ]
+    },
+    {
+     "id": 196,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4702.826,
+     "y": 84.695,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-lorry"
+      }
+     ]
+    },
+    {
+     "id": 197,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3566.606,
+     "y": 107.894,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-kombi-2"
+      }
+     ]
+    },
+    {
+     "id": 198,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3585.006,
+     "y": 93.291,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-kombi-2"
+      }
+     ]
+    },
+    {
+     "id": 199,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3602.606,
+     "y": 105.295,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-kombi-2"
+      }
+     ]
+    },
+    {
+     "id": 200,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3661.006,
+     "y": 109.774,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-square"
+      }
+     ]
+    },
+    {
+     "id": 201,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3680.206,
+     "y": 96.123,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-square"
+      }
+     ]
+    },
+    {
+     "id": 202,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3699.406,
+     "y": 114.005,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-square"
+      }
+     ]
+    },
+    {
+     "id": 203,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4873.189,
+     "y": 136.155,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-pickup"
+      }
+     ]
+    },
+    {
+     "id": 204,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4886.789,
+     "y": 119.365,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-pickup"
+      }
+     ]
+    },
+    {
+     "id": 205,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4901.189,
+     "y": 115.622,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "swap-pickup"
+      }
+     ]
+    },
+    {
+     "id": 206,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5069.989,
+     "y": 88.774,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "tyres-coach"
+      }
+     ]
+    },
+    {
+     "id": 207,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5089.989,
+     "y": 75.106,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "tyres-coach"
+      }
+     ]
+    },
+    {
+     "id": 208,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5109.189,
+     "y": 94.603,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "tyres-coach"
+      }
+     ]
+    },
+    {
+     "id": 209,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4137.639,
+     "y": 116.519,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "last-suv"
+      }
+     ]
+    },
+    {
+     "id": 210,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4153.639,
+     "y": 99.852,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "last-suv"
+      }
+     ]
+    },
+    {
+     "id": 211,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4169.639,
+     "y": 102.156,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "last-suv"
+      }
+     ]
+    },
+    {
+     "id": 212,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5199.539,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "last-coach"
+      }
+     ]
+    },
+    {
+     "id": 213,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5213.539,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "last-coach"
+      }
+     ]
+    },
+    {
+     "id": 214,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5227.539,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "last-coach"
+      }
+     ]
+    },
+    {
+     "id": 215,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5241.539,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "last-coach"
+      }
+     ]
+    },
+    {
+     "id": 216,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5255.539,
+     "y": 132,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "last-coach"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "things",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 217,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "sign",
+     "x": 324.433,
+     "y": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "town-lorry"
+      },
+      {
+       "name": "dx",
+       "type": "float",
+       "value": 150
+      },
+      {
+       "name": "top",
+       "type": "float",
+       "value": 80
+      },
+      {
+       "name": "at",
+       "type": "float",
+       "value": 2.217
+      },
+      {
+       "name": "text",
+       "type": "string",
+       "value": "praia-180"
+      }
+     ]
+    },
+    {
+     "id": 218,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "owl",
+     "x": 1834.889,
+     "y": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "convoy-1"
+      },
+      {
+       "name": "dx",
+       "type": "float",
+       "value": 180
+      },
+      {
+       "name": "top",
+       "type": "float",
+       "value": 80
+      },
+      {
+       "name": "at",
+       "type": "float",
+       "value": 15.083
+      }
+     ]
+    },
+    {
+     "id": 219,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "can",
+     "x": 1970.489,
+     "y": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "convoy-2"
+      },
+      {
+       "name": "dx",
+       "type": "float",
+       "value": 158
+      },
+      {
+       "name": "top",
+       "type": "float",
+       "value": 80
+      },
+      {
+       "name": "at",
+       "type": "float",
+       "value": 16.975
+      }
+     ]
+    },
+    {
+     "id": 220,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "bat",
+     "x": 2177.089,
+     "y": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "bats-coach"
+      },
+      {
+       "name": "dx",
+       "type": "float",
+       "value": 206
+      },
+      {
+       "name": "top",
+       "type": "float",
+       "value": 80
+      },
+      {
+       "name": "at",
+       "type": "float",
+       "value": 18.617
+      }
+     ]
+    },
+    {
+     "id": 221,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "bat",
+     "x": 2201.089,
+     "y": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "bats-coach"
+      },
+      {
+       "name": "dx",
+       "type": "float",
+       "value": 230
+      },
+      {
+       "name": "top",
+       "type": "float",
+       "value": 80
+      },
+      {
+       "name": "at",
+       "type": "float",
+       "value": 18.617
+      },
+      {
+       "name": "phase",
+       "type": "float",
+       "value": 1.3
+      }
+     ]
+    },
+    {
+     "id": 222,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "bat",
+     "x": 2225.089,
+     "y": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "bats-coach"
+      },
+      {
+       "name": "dx",
+       "type": "float",
+       "value": 254
+      },
+      {
+       "name": "top",
+       "type": "float",
+       "value": 80
+      },
+      {
+       "name": "at",
+       "type": "float",
+       "value": 18.617
+      },
+      {
+       "name": "phase",
+       "type": "float",
+       "value": 2.6
+      }
+     ]
+    },
+    {
+     "id": 223,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "fireflies",
+     "x": 1959.706,
+     "y": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "hidden-hatch"
+      },
+      {
+       "name": "dx",
+       "type": "float",
+       "value": 10
+      },
+      {
+       "name": "top",
+       "type": "float",
+       "value": 31
+      },
+      {
+       "name": "at",
+       "type": "float",
+       "value": 24.617
+      }
+     ]
+    },
+    {
+     "id": 224,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "sign",
+     "x": 2887.839,
+     "y": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "crate-lorry"
+      },
+      {
+       "name": "dx",
+       "type": "float",
+       "value": 260
+      },
+      {
+       "name": "top",
+       "type": "float",
+       "value": 112
+      },
+      {
+       "name": "at",
+       "type": "float",
+       "value": 31.392
+      },
+      {
+       "name": "text",
+       "type": "string",
+       "value": "saida"
+      }
+     ]
+    },
+    {
+     "id": 225,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "tyre",
+     "x": 4046.089,
+     "y": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "long-b"
+      },
+      {
+       "name": "dx",
+       "type": "float",
+       "value": 260
+      },
+      {
+       "name": "top",
+       "type": "float",
+       "value": 80
+      },
+      {
+       "name": "at",
+       "type": "float",
+       "value": 36.183
+      }
+     ]
+    },
+    {
+     "id": 226,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "can",
+     "x": 4147.289,
+     "y": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "combo-coach"
+      },
+      {
+       "name": "dx",
+       "type": "float",
+       "value": 158
+      },
+      {
+       "name": "top",
+       "type": "float",
+       "value": 80
+      },
+      {
+       "name": "at",
+       "type": "float",
+       "value": 37.3
+      }
+     ]
+    },
+    {
+     "id": 227,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "owl",
+     "x": 4211.289,
+     "y": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "combo-coach"
+      },
+      {
+       "name": "dx",
+       "type": "float",
+       "value": 222
+      },
+      {
+       "name": "top",
+       "type": "float",
+       "value": 80
+      },
+      {
+       "name": "at",
+       "type": "float",
+       "value": 37.26
+      }
+     ]
+    },
+    {
+     "id": 228,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "tyre",
+     "x": 4331.889,
+     "y": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "tyre-lorry"
+      },
+      {
+       "name": "dx",
+       "type": "float",
+       "value": 150
+      },
+      {
+       "name": "top",
+       "type": "float",
+       "value": 80
+      },
+      {
+       "name": "at",
+       "type": "float",
+       "value": 39.117
+      }
+     ]
+    },
+    {
+     "id": 229,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "tyre",
+     "x": 5054.789,
+     "y": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "tyres-coach"
+      },
+      {
+       "name": "dx",
+       "type": "float",
+       "value": 150
+      },
+      {
+       "name": "top",
+       "type": "float",
+       "value": 80
+      },
+      {
+       "name": "at",
+       "type": "float",
+       "value": 47
+      }
+     ]
+    },
+    {
+     "id": 230,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "tyre",
+     "x": 5109.789,
+     "y": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "tyres-coach"
+      },
+      {
+       "name": "dx",
+       "type": "float",
+       "value": 205
+      },
+      {
+       "name": "top",
+       "type": "float",
+       "value": 80
+      },
+      {
+       "name": "at",
+       "type": "float",
+       "value": 47.6
+      },
+      {
+       "name": "phase",
+       "type": "float",
+       "value": 1.5
+      }
+     ]
+    },
+    {
+     "id": 231,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "gas",
+     "x": 5383.282,
+     "y": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "fill-49"
+      },
+      {
+       "name": "dx",
+       "type": "float",
+       "value": 3
+      },
+      {
+       "name": "top",
+       "type": "float",
+       "value": 25
+      }
+     ]
+    },
+    {
+     "id": 232,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "bikes",
+     "x": 5519.858,
+     "y": 0,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "fill-50"
+      },
+      {
+       "name": "dx",
+       "type": "float",
+       "value": 10
+      },
+      {
+       "name": "top",
+       "type": "float",
+       "value": 41
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

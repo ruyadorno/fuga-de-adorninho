@@ -20,6 +20,8 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import road  # noqa: E402
+import road_things as T  # noqa: E402
+import truck as K  # noqa: E402
 import vehicles as V  # noqa: E402
 from paint import C, Painter, pixels  # noqa: E402
 
@@ -46,6 +48,20 @@ FLEET = {
     'coach': {'litoral': lambda t: V.coach(t), 'expresso': lambda t: V.coach(t, ('red', 'navy'), 'EXPRESSO'), 'serra-mar': lambda t: V.coach(t, ('green', 'yellow'), 'SERRA MAR')},
     'motoboy': {p: (lambda t, p=p: V.motoboy(t, p)) for p in ('red', 'yellow')},
 }
+
+# The signs on the far verge, by the name the levels call them.
+SIGNS = {'praia-180': ('LITORAL', 'PRAIA 180 km'), 'saida': ('SAÍDA',), 'praia-90': ('LITORAL', 'PRAIA 90 km'), 'pedagio': ('PEDÁGIO',)}
+
+
+def moonlit(im):
+    """The same picture under the moon: a little darker and bluer, the outline untouched."""
+    import numpy as np
+    a = np.array(im).astype(float)
+    a[..., 0] *= 0.74
+    a[..., 1] *= 0.80
+    a[..., 2] = np.minimum(255, a[..., 2] * 1.02 + 6)
+    return Image.fromarray(a.astype('uint8'), 'RGBA')
+
 
 # Seconds a rider puts up with a passenger on his box before he swerves away.
 SHY = {'motoboy': 0.45}
@@ -119,11 +135,26 @@ if __name__ == '__main__':
                 size = {'w': im.width, 'h': im.height, 'decks': decks}
                 for x, y, lamp in info.get('lamps', []):
                     size[lamp] = [x, y]
+                if info.get('bouncy'):
+                    size['bouncy'] = True
                 if kind in SHY:
                     size['shy'] = SHY[kind]
                 if kind in sizes and sizes[kind] != size:
                     raise SystemExit('%s:%s is not the size of the other paints of its kind: %r against %r' % (kind, paint, size, sizes[kind]))
                 sizes[kind] = size
+        # What lives on the road goes in a sheet of its own. It is painted once; the night only dims it.
+        things = [(name, fn()) for name, fn in sorted(T.ALL.items())]
+        things += [('tyre-0', K.tyre(0)), ('tyre-1', K.tyre(1)), ('spanner', K.spanner()), ('puff', K.puff(9)), ('soot', K.puff(12, True)), ('star', K.star())]
+        if tod == 'night':
+            things = [(name, moonlit(im)) for name, im in things]
+        for name, lines in SIGNS.items():
+            things.append(('sign-' + name, road.sign(tod, lines)))
+        for state in ('drive', 'throw', 'hit'):
+            things.append(('boss-truck:' + state, K.boss_truck(tod, state)[0]))
+        tsheet, tframes = pack(things)
+        tsheet.save(os.path.join(out_sprites, 'road-things-%s.png' % tod))
+        with open(os.path.join(out_sprites, 'road-things-%s.json' % tod), 'w') as f:
+            json.dump({'frames': tframes, 'meta': {'app': 'tools/art/build_road.py', 'image': 'road-things-%s.png' % tod, 'format': 'RGBA8888', 'size': {'w': tsheet.width, 'h': tsheet.height}, 'scale': '1'}}, f, indent=1)
         sheet, frames = pack(items)
         sheet.save(os.path.join(out_sprites, 'vehicles-%s.png' % tod))
         with open(os.path.join(out_sprites, 'vehicles-%s.json' % tod), 'w') as f:

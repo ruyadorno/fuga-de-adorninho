@@ -475,7 +475,7 @@ def suv(tod, paint='silver', load=None):
     E.grr((75.4, 24, 78.6, 28.4), 0.8, [(0, C('#ffffff')), (1, C('#ffe890'))])                           # and the main one below
     E.gpoly([(2, 17.6), (6.6, 17), (7, 19.6), (2.2, 20.4)], [(0, C('#ff7a6a')), (1, C('#d8202c'))])
     bonnet = (60, 79, 29)
-    decks = [bonnet] if load == 'bikes' else [deck + (top,), bonnet]    # nobody stands among the bikes
+    decks = [deck + (top,), bonnet]    # the roof is there under the bikes, but the game makes them hurt
     return finish(P, E, tod, 32, dict(top=top, deck=deck, decks=decks, spikes=load == 'bikes', lamps=[(77, 26 + up, 'head'), (3, 19 + up, 'tail')]))
 
 
@@ -549,7 +549,7 @@ def pickup(tod, paint='white', load=None):
             P.grr((x, 9, x + 5.4, 20.6), 2, [(0, C('#d8e4f4')), (0.5, C('#6a9ad8')), (1, C('#2a4a8c'))], horizontal=True)
             P.rect(x + 1.6, 6.6, x + 3.8, 9.4, C('#8a98b0'))
             P.rect(x, 12.4, x + 5.4, 13.2, C('#ffffff', 140))
-        decks = [(40, 72, 40), bonnet]
+        pass                      # the bed is still there under the bottles, but the game makes them hurt
     E.grr((95.4, 20.6, 99.6, 28), 1, [(0, C('#ffffff')), (1, C('#d8ecff'))])                         # the bracket lamp
     E.rect(96.8, 22, 99.8, 26.6, C('#2a3040'))
     E.grr((2, 22.4, 4.4, 30), 0.8, [(0, C('#ff7a6a')), (1, C('#d8202c'))])

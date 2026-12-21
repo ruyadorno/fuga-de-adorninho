@@ -1,8 +1,8 @@
-import { TUNING, type Tuning, derived } from '../tuning';
+import { ROAD, TUNING, type Tuning, derived } from '../tuning';
 import type { PlayerInput, Rect, Solid } from './types';
 
 export type Pose = 'run' | 'sprint' | 'jump' | 'fall' | 'slide' | 'low' | 'hit';
-export type PlayerEvent = 'jump' | 'land' | 'slide' | 'drop' | 'bump';
+export type PlayerEvent = 'jump' | 'land' | 'slide' | 'drop' | 'bump' | 'bounce';
 
 /** Adorninho's body. x is the centre of his feet, y is the ground under them. */
 export interface PlayerState {
@@ -216,7 +216,16 @@ export function stepPlayer(p: PlayerState, input: PlayerInput, dt: number, solid
       }
     }
   }
-  if (ground !== undefined && p.vy >= 0) {
+  if (ground?.bounce && !wasGrounded && p.vy >= 0) {
+    // A mattress: he does not land, he is thrown up again, higher than a jump goes.
+    p.y = ground.y;
+    p.vy = -d.jumpSpeed * Math.sqrt(ROAD.mattressBounce);
+    p.carry = ground.vx ?? 0;
+    p.lane = ground.lane ?? 0;
+    p.jumping = false;
+    p.fastFall = false;
+    events.push('bounce');
+  } else if (ground !== undefined && p.vy >= 0) {
     p.y = ground.y;
     p.vy = 0;
     if (!wasGrounded) {

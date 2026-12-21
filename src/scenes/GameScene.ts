@@ -359,6 +359,8 @@ export class GameScene extends Phaser.Scene {
         this.hazardViews.delete(h);
       }
     }
+    // What lives on the road is drawn with the road, by the road's own view.
+    if (this.sim.traffic) return;
     for (const h of this.sim.hazards) {
       if (!this.hazardViews.has(h)) this.hazardViews.set(h, hazardView(this, h));
     }

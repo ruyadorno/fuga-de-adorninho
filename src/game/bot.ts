@@ -1,7 +1,7 @@
 import { TUNING, type Tuning, derived } from '../tuning';
 import type { Sim } from './sim';
 import type { RouteStep } from './traffic';
-import { NO_INPUT, type PlayerInput, type Rect } from './types';
+import { NO_INPUT, type PlayerInput, type Rect, type Solid } from './types';
 
 /**
  * A simple player that reads the obstacles ahead and answers each one the way the
@@ -13,6 +13,7 @@ export class Bot {
   private wasJump = false;
   private wasDuck = false;
   private wasSprint = false;
+  private dodger = new Dodger();
 
   constructor(private readonly t: Tuning = TUNING) {}
 
@@ -139,7 +140,8 @@ export class Bot {
   /**
    * On the road the bot follows the phase's intended route. Standing on a roof, it tries
    * the next jump on a copy of the phase and takes it at the moment it lands on the next
-   * vehicle of the route where the route means to.
+   * vehicle of the route where the route means to. Between jumps it keeps out of the way
+   * of whatever flies, rolls or sits on the roof.
    */
   private onTheRoad(sim: Sim, dt: number): PlayerInput {
     const p = sim.player;
@@ -149,15 +151,18 @@ export class Bot {
     let sprint = this.wasSprint && !p.grounded;
     if (on && this.jumpHold <= 0) {
       const roof = sim.roofUnder();
-      const next = nextOnRoute(sim.traffic!.def.route, on.index, roof ? on.solids.indexOf(roof) : 0);
+      const next = nextOnRoute(sim.traffic!.def.route, on.index, roof ? on.solids.indexOf(roof) : 0, sim.clock);
       if (next) {
         sprint = next.sprint === true;
-        const kinds: ReadonlyArray<'full' | 'hop'> = next.jump ? [next.jump] : ['full', 'hop'];
+        // A step that is walked needs no button: he runs off the edge and comes down on it.
+        const kinds: ReadonlyArray<'full' | 'hop'> = next.jump === 'walk' ? [] : next.jump ? [next.jump] : ['full', 'hop'];
         for (const kind of kinds) {
           const land = tryJump(sim, kind, sprint, dt);
           if (!land || land.vehicle !== next.vehicle || (next.deck !== undefined && land.deck !== next.deck)) continue;
           // Where the way says to come down, when it says: the next roof may be pulling away, so sooner is not safer.
           if (next.land !== undefined && Math.abs(land.behind - next.land - 0.5) > 2) continue;
+          // A roof that brakes can come by the same spot twice. The way means one of the two.
+          if (next.at !== undefined && Math.abs(land.clock - next.at) > ROUTE_SLACK) continue;
           if (land.behind < 4 || land.ahead < 3) continue;
           pressed = true;
           this.jumpHold = kind === 'full' ? FULL_HOLD : 0;
@@ -166,8 +171,139 @@ export class Bot {
       }
     }
     this.wasSprint = sprint;
-    return { ...NO_INPUT, jumpPressed: pressed, jumpHeld: pressed || this.jumpHold > 0, sprintHeld: sprint };
+    if (pressed) {
+      this.dodger.reset();
+      return { ...NO_INPUT, jumpPressed: true, jumpHeld: true, sprintHeld: sprint };
+    }
+    if (this.jumpHold > 0) return { ...NO_INPUT, jumpHeld: true, sprintHeld: sprint };
+    const dodge = this.dodger.decide(sim, dt);
+    return { ...dodge, sprintHeld: sprint || dodge.sprintHeld };
   }
+}
+
+type Dodge = 'none' | 'duck' | 'hop' | 'full' | 'sprint';
+
+/** How far ahead a way out of trouble is played to see whether it works. */
+const FORESIGHT = 0.8;
+
+/**
+ * What he can do about something coming, and how long before it would hit him he does it.
+ * A slide is under it at once. A jump has to be at its height when the thing goes by, so it
+ * starts sooner, but not so soon that he is back down before it arrives.
+ */
+const WAYS_OUT: ReadonlyArray<{ doing: Exclude<Dodge, 'none'>; lead: number }> = [
+  { doing: 'duck', lead: 0.22 },
+  { doing: 'hop', lead: 0.3 },
+  { doing: 'full', lead: 0.36 },
+  { doing: 'sprint', lead: 0.5 },
+];
+
+/**
+ * Keeps him out of the way of what lives on the road: under the owl, over the tyre. It
+ * does not know what anything is. Whenever something is near, it plays the next moment on
+ * a copy of the phase doing nothing, and if that gets him hurt, each thing he could do
+ * instead, as late as a player would. The bot uses it between the jumps of the route, and
+ * so does the planner that lays a road out, so both answer the same way.
+ */
+export class Dodger {
+  private doing: Dodge = 'none';
+  private hold = 0;
+  private skip = 0;
+
+  reset(): void {
+    this.doing = 'none';
+    this.hold = 0;
+    this.skip = 0;
+  }
+
+  decide(sim: Sim, dt: number): PlayerInput {
+    const p = sim.player;
+    this.hold = Math.max(0, this.hold - dt);
+    if (sim.status !== 'running' || !sim.traffic) return NO_INPUT;
+    if (!p.grounded) return { ...NO_INPUT, jumpHeld: this.hold > 0 };
+    if (!somethingNear(sim)) {
+      this.doing = 'none';
+      return NO_INPUT;
+    }
+    let pressed = false;
+    if (--this.skip <= 0) {
+      this.skip = 2;
+      const on = sim.standingOn()?.index;
+      const hit = hitIn(sim, dt);
+      // Whatever he is doing, stopping it is the first thing to try.
+      if (hit === undefined) this.doing = 'none';
+      else if (this.doing === 'none' || !works(sim, this.doing, on, dt, hit)) {
+        // The first that works is the one a player would pick: staying low before jumping. Until its moment he waits.
+        const way = WAYS_OUT.find((w) => works(sim, w.doing, on, dt, hit));
+        this.doing = way && hit <= way.lead ? way.doing : 'none';
+        if (this.doing === 'hop' || this.doing === 'full') {
+          pressed = true;
+          this.hold = this.doing === 'full' ? FULL_HOLD : 0;
+          this.doing = 'none';
+        }
+      }
+    }
+    return { ...NO_INPUT, jumpPressed: pressed, jumpHeld: pressed || this.hold > 0, duckHeld: this.doing === 'duck', sprintHeld: this.doing === 'sprint' };
+  }
+}
+
+/** Seconds until something hits him if he does nothing, looking as far as the foresight goes. Nothing if nothing does. */
+function hitIn(sim: Sim, step: number): number | undefined {
+  const copy = sim.fork();
+  for (let time = 0; time < FORESIGHT; time += step) {
+    if (copy.step(NO_INPUT, step).some((e) => e.type === 'hit')) return time;
+    if (copy.status !== 'running') return undefined;
+  }
+  return undefined;
+}
+
+/** Is there anything that hurts close enough to matter in the next moment? */
+function somethingNear(sim: Sim): boolean {
+  const x = sim.player.x;
+  for (const h of sim.hazards) {
+    if (h.spent || !h.data.live || h.kind.answer === 'none') continue;
+    // What crosses the road comes at the speed of the land: it is near by the clock, not by the distance.
+    if (h.data.until !== undefined ? h.data.until < FORESIGHT : Math.abs(h.x + h.kind.w / 2 - x) < 150) return true;
+  }
+  return false;
+}
+
+/**
+ * Plays the next moment on a copy with one way of behaving, and says whether he comes through
+ * unhurt and still on his roof. `hit` is when the thing would have reached him: a jump that is
+ * back down before then has not answered it.
+ */
+function works(sim: Sim, doing: Dodge, on: number | undefined, step: number, hit: number): boolean {
+  const copy = sim.fork();
+  const jump = doing === 'hop' || doing === 'full';
+  const roof = sim.roofUnder();
+  let hold = doing === 'full' ? FULL_HOLD : 0;
+  let first = true;
+  let landed: number | undefined;
+  for (let time = 0; time < (jump ? 1.6 : FORESIGHT); time += step) {
+    const down = landed !== undefined;
+    const events = copy.step(down ? NO_INPUT : { ...NO_INPUT, jumpPressed: jump && first, jumpHeld: jump && (first || hold > 0), duckHeld: doing === 'duck', sprintHeld: doing === 'sprint' }, step);
+    hold -= step;
+    if (events.some((e) => e.type === 'hit')) return false;
+    // Running off the end of the roof is the route's business, not this one's. A jump on the spot has to come down where it left.
+    if (copy.status !== 'running') return down || (!jump && doing !== 'sprint');
+    if (down) {
+      if (time > Math.max(landed! + 0.25, hit + 0.2)) return true;
+    } else if (jump && !first && copy.player.grounded) {
+      if (copy.standingOn()?.index !== on || !sameRoof(sim, roof, copy)) return false;
+      landed = time;
+    }
+    first = false;
+  }
+  return !jump || landed !== undefined;
+}
+
+/** A jump out of the way comes down on the roof it left, not a deck further on: that would be a step of the way. */
+function sameRoof(sim: Sim, roof: Solid | undefined, copy: Sim): boolean {
+  const on = sim.standingOn();
+  const now = copy.standingOn();
+  const under = copy.roofUnder();
+  return on !== undefined && now !== undefined && roof !== undefined && under !== undefined && on.solids.indexOf(roof) === now.solids.indexOf(under);
 }
 
 /** Where a jump tried on a copy of the phase came down. */
@@ -177,24 +313,30 @@ interface Landing {
   /** Pixels of roof behind his heels and ahead of his toes: how much room the landing had. */
   behind: number;
   ahead: number;
+  /** When, by the phase clock. */
+  clock: number;
 }
+
+/** How far from the moment the way comes down on a roof the bot may come down on it, in seconds. */
+const ROUTE_SLACK = 0.3;
 
 const FULL_HOLD = 0.5;
 
-/** Plays a jump on a copy of the phase, pressed now. Nothing if it ends on the road. */
+/** Plays a jump on a copy of the phase, pressed now. Nothing if it ends on the road, or hurts. */
 function tryJump(sim: Sim, kind: 'full' | 'hop', sprint: boolean, step: number): Landing | undefined {
   const copy = sim.fork();
   let hold = kind === 'full' ? FULL_HOLD : 0;
   let first = true;
-  for (let time = 0; time < 1.8; time += step) {
-    copy.step({ ...NO_INPUT, jumpPressed: first, jumpHeld: first || hold > 0, sprintHeld: sprint }, step);
+  for (let time = 0; time < 3.2; time += step) {
+    const events = copy.step({ ...NO_INPUT, jumpPressed: first, jumpHeld: first || hold > 0, sprintHeld: sprint }, step);
     hold -= step;
     if (copy.status !== 'running' && copy.status !== 'clear') return undefined;
+    if (events.some((e) => e.type === 'hit')) return undefined;
     if (!first && copy.player.grounded) {
       const on = copy.standingOn();
       const roof = copy.roofUnder();
       if (!on || !roof) return undefined;
-      return { vehicle: on.index, deck: on.solids.indexOf(roof), behind: copy.player.x - roof.x, ahead: roof.x + roof.w - copy.player.x };
+      return { vehicle: on.index, deck: on.solids.indexOf(roof), behind: copy.player.x - roof.x, ahead: roof.x + roof.w - copy.player.x, clock: copy.clock };
     }
     first = false;
   }
@@ -202,10 +344,12 @@ function tryJump(sim: Sim, kind: 'full' | 'hop', sprint: boolean, step: number):
 }
 
 /** The step of the route that comes after the roof he is on. */
-export function nextOnRoute(route: readonly RouteStep[], vehicle: number, deck: number): RouteStep | undefined {
+export function nextOnRoute(route: readonly RouteStep[], vehicle: number, deck: number, clock = Infinity): RouteStep | undefined {
   let at = -1;
   route.forEach((s, i) => {
-    if (s.vehicle === vehicle && (s.deck === undefined || s.deck === deck)) at = i;
+    if (s.vehicle !== vehicle || (s.deck !== undefined && s.deck !== deck)) return;
+    // The way can come down on one roof twice, with a jump along it in between: the clock says which time this is.
+    if (at < 0 || s.at === undefined || s.at <= clock + ROUTE_SLACK) at = i;
   });
   return route[at + 1];
 }

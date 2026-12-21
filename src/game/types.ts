@@ -16,6 +16,8 @@ export interface Solid extends Rect {
   vx?: number;
   /** Which lane of the road it is in: 0 is the near one, 1 the far one, drawn behind it. */
   lane?: number;
+  /** Landing on it throws him up again, higher than he can jump: the mattress on a Kombi. */
+  bounce?: boolean;
 }
 
 export interface PlayerInput {

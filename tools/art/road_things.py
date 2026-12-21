@@ -99,16 +99,81 @@ def litter(kind):
     return pop(pixels(P, colors=8), ink=(26, 16, 36))
 
 
+def pizza():
+    """A pizza box off a motoboy's rack. It sails back flat: stay under it, or hop over it when it skims low."""
+    P = Painter(20, 9)
+    P.gpoly([(1.6, 3), (17, 1.6), (18.4, 5.6), (3, 7.4)], [(0, C('#fff6e0')), (1, C('#e8c890'))])
+    P.poly([(3, 7.4), (18.4, 5.6), (18.4, 7), (3, 8.6)], C('#b8874a'))
+    P.ell((7.4, 2.8, 12.6, 6.2), C('#e8453a'))
+    P.ell((8.8, 3.6, 11.2, 5.4), C('#fff6e0'))
+    return pop(pixels(P, colors=8), ink=(26, 16, 36))
+
+
+def caramelo():
+    """The caramel street dog of every Brazilian town, riding in a pickup bed and guarding it."""
+    P = Painter(34, 24)
+    CAR = [(0, C('#f8cc84')), (0.5, C('#d89548')), (1, C('#94582a'))]
+    P.gell((3, 11, 23, 23.6), CAR)                                      # the body, sitting
+    P.gpoly([(2, 16), (0.6, 9), (2.4, 8.4), (5, 15)], CAR)               # tail up
+    P.gpoly([(17, 14), (20, 6), (27, 5.4), (29, 13), (24, 17)], CAR)     # neck and head
+    P.gell((19, 3, 29.4, 12.4), CAR)
+    P.poly([(20, 4.6), (19, 0.6), (23, 3.2)], C('#94582a'))             # ears
+    P.poly([(26, 3.6), (28.6, 0.4), (29, 4.8)], C('#94582a'))
+    P.gpoly([(27, 7), (33.4, 8), (33.4, 10.4), (27, 12)], [(0, C('#f8dcb0')), (1, C('#d8a868'))])   # muzzle
+    P.rect(32.2, 7.6, 33.6, 9, C(INK))                                  # nose
+    P.poly([(28, 11), (33, 10.6), (31, 13.4)], C('#e8453a'))            # barking
+    P.rect(25, 6, 26.4, 7.6, C(INK))                                    # eye
+    P.gell((14, 17, 20, 23.6), [(0, C('#f8dcb0')), (1, C('#d8a868'))])   # front paw
+    P.rect(19.6, 12.4, 26, 13.6, C('#2a7ac8'))                          # a blue collar
+    return pop(pixels(P, colors=10), ink=(26, 16, 36))
+
+
+def bridge():
+    """A footbridge seen end on, as it comes over the road: the slab, its underside and the two railings."""
+    P = Painter(26, 40)
+    P.grad(2, 14, 24, 20, [(0, C('#e8e4dc')), (1, C('#a8a4a0'))])                    # the edge of the slab
+    P.grad(2, 20, 24, 38, [(0, C('#5a5866')), (1, C('#2a2834'))])                    # its underside, going away over the lanes
+    for x in (2, 22):
+        P.grad(x, 1, x + 2, 14, [(0, C('#ffe27a')), (1, C('#c89a2a'))])               # yellow railings
+    P.rect(2, 1, 24, 2.6, C('#ffe27a'))
+    P.rect(2, 7, 24, 8, C('#c89a2a'))
+    for k in range(4):                                                               # black and yellow, so it reads as "mind your head"
+        P.poly([(3 + k * 6, 20), (6 + k * 6, 20), (4 + k * 6, 23.4), (1 + k * 6 + 1, 23.4)], C('#ffd23a'))
+    return pop(pixels(P, colors=12), ink=(26, 16, 36))
+
+
+def bunting():
+    """A string of festa junina flags across the street, from the far side to the near one."""
+    P = Painter(12, 40)
+    P.line([(2, 2), (9, 37)], C('#f4f0e8'), 0.8)
+    cols = ('#e8453a', '#ffd23a', '#2a9a8a', '#2a7ac8', '#f08a2a', '#9a5ac8')
+    for k in range(6):
+        y = 4 + k * 5.6
+        x = 2.4 + k * 1.16
+        P.poly([(x - 1.6, y), (x + 3.6, y + 0.6), (x + 1.4, y + 5.2)], C(cols[k]))
+    return pop(pixels(P, colors=10), ink=(26, 16, 36))
+
+
+def warn():
+    """The sign that something low is coming across the road: mind your head."""
+    P = Painter(15, 14)
+    P.poly([(7.5, 0.8), (14.2, 12.8), (0.8, 12.8)], C('#ffd23a'))
+    P.rect(6.7, 4.6, 8.3, 9, C(INK))
+    P.rect(6.7, 10, 8.3, 11.6, C(INK))
+    return pop(pixels(P, colors=4), ink=(26, 16, 36))
+
+
 ALL = {'suindara-0': lambda: suindara(0), 'suindara-1': lambda: suindara(1), 'bat-0': lambda: bat(0), 'bat-1': lambda: bat(1),
        'quero-quero-0': lambda: quero_quero(0), 'quero-quero-1': lambda: quero_quero(1), 'urubu': urubu,
-       'can': lambda: litter('can'), 'coco': lambda: litter('coco'), 'bag': lambda: litter('bag')}
+       'can': lambda: litter('can'), 'coco': lambda: litter('coco'), 'bag': lambda: litter('bag'),
+       'pizza': pizza, 'caramelo': caramelo, 'bridge': bridge, 'bunting': bunting, 'warn': warn}
 
 if __name__ == '__main__':
     import sys
-    sheet = Image.new('RGBA', (250, 30), (50, 70, 120, 255))
+    sheet = Image.new('RGBA', (380, 44), (50, 70, 120, 255))
     x = 2
     for fn in ALL.values():
         im = fn()
-        sheet.alpha_composite(im, (x, 26 - im.height))
+        sheet.alpha_composite(im, (x, 42 - im.height))
         x += im.width + 3
     sheet.resize((sheet.width * 4, sheet.height * 4), Image.NEAREST).save(sys.argv[1])

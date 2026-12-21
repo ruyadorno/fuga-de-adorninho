@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { DEBUG } from '../app';
 import { MAP_PHASES, SIDE_MAPS } from '../levels/phases';
 import { LAYER_KEYS } from '../views/backdrop';
-import { LIGHTS, roadLayerKeys, vehicleAtlas } from '../views/road';
+import { LIGHTS, roadLayerKeys, thingAtlas, vehicleAtlas } from '../views/road';
 import { STORY_PICTURES } from './StoryScene';
 
 /** Loads what every other scene needs, then hands over. */
@@ -27,6 +27,7 @@ export class BootScene extends Phaser.Scene {
     for (const light of LIGHTS) {
       for (const key of roadLayerKeys(light)) this.load.image(key, `scenery/${key}.png`);
       this.load.atlas(vehicleAtlas(light), `sprites/${vehicleAtlas(light)}.png`, `sprites/${vehicleAtlas(light)}.json`);
+      this.load.atlas(thingAtlas(light), `sprites/${thingAtlas(light)}.png`, `sprites/${thingAtlas(light)}.json`);
     }
   }
 

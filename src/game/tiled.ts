@@ -1,3 +1,4 @@
+import './roadThings';
 import { hazardKind } from './hazards';
 import type { HazardDef, Level, PickupDef, SceneryDef } from './level';
 import { type RouteStep, type SpeedKey, type TrafficDef, type VehicleDef, laneRoad, vehicleKind } from './traffic';
@@ -72,6 +73,15 @@ export function parseTiledLevel(map: TiledMap): Level {
   hazards.sort((a, b) => a.x - b.x);
 
   const road = parseTraffic(layer('traffic'), mapProps);
+  if (road) {
+    // What lives on the road: each thing names the vehicle it goes with by its tag.
+    for (const o of layer('things')) {
+      hazardKind(o.name);
+      const p = { ...props(o.properties) };
+      if (p.on !== undefined) p.on = road.index(String(p.on));
+      hazards.push({ kind: o.name, x: o.x, y: o.y, props: p });
+    }
+  }
 
   const pickups: PickupDef[] = layer('pickups').map((o) => {
     if (o.name !== 'pao' && o.name !== 'hibiscus' && o.name !== 'life') throw new Error(`Unknown pickup "${o.name}"`);
@@ -146,11 +156,15 @@ function parseKeys(text: unknown): SpeedKey[] {
  * - keys: its own speed over time, on top of its lane's ("4:0 5:-60 8:0")
  * - role: "start" or "finish"
  * - checkpoint: landing on it saves his place; the value is the clock a fall goes back to
+ * - exit: the moment of the clock it leaves the road
+ *
+ * The `things` layer holds what lives on the road (see roadThings.ts), each named by its
+ * kind, with `on` set to the tag of the vehicle it goes with.
  *
  * Properties of the map: road (the near lane's road line), pace, roadSpeed, laneNear and
  * laneFar (speed keys), and route, the intended way as tags in order. A step of the route
  * can name a deck ("lorry.1"), the jump ("car:hop"), a sprint ("car!") and how far along
- * the roof the way comes down ("coach@118").
+ * the roof the way comes down ("coach@118") and when by the clock ("coach~12.5").
  */
 function parseTraffic(objects: TiledObject[], mapProps: Record<string, string | number | boolean>): { def: TrafficDef; index(tag: string): number } | undefined {
   if (objects.length === 0) return undefined;
@@ -171,6 +185,7 @@ function parseTraffic(objects: TiledObject[], mapProps: Record<string, string | 
     const v: VehicleDef = { kind, paint: paint ?? '', lane: Number(p.lane ?? 0), x: o.x };
     const keys = parseKeys(p.keys);
     if (keys.length) v.keys = keys;
+    if (p.exit !== undefined) v.exit = Number(p.exit);
     vehicles.push(v);
     if (p.tag !== undefined) tags.set(String(p.tag), i);
     if (p.role === 'start') start = i;
@@ -184,13 +199,14 @@ function parseTraffic(objects: TiledObject[], mapProps: Record<string, string | 
     .split(/\s+/)
     .filter(Boolean)
     .map((token) => {
-      const m = /^([^.:!@]+)(?:\.(\d+))?(?::(full|hop))?(!)?(?:@([\d.]+))?$/.exec(token);
+      const m = /^([^.:!@~]+)(?:\.(\d+))?(?::(full|hop|walk))?(!)?(?:@([\d.]+))?(?:~([\d.]+))?$/.exec(token);
       if (!m) throw new Error(`Bad route step "${token}"`);
       const step: RouteStep = { vehicle: index(m[1]!) };
       if (m[2] !== undefined) step.deck = Number(m[2]);
-      if (m[3] === 'full' || m[3] === 'hop') step.jump = m[3];
+      if (m[3] === 'full' || m[3] === 'hop' || m[3] === 'walk') step.jump = m[3];
       if (m[4]) step.sprint = true;
       if (m[5] !== undefined) step.land = Number(m[5]);
+      if (m[6] !== undefined) step.at = Number(m[6]);
       return step;
     });
   const def: TrafficDef = {

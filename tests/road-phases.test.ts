@@ -1,0 +1,117 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { Bot } from '../src/game/bot';
+import { OLD } from '../src/game/roadPlan';
+import { Sim } from '../src/game/sim';
+import { laneRoad } from '../src/game/traffic';
+import { bodyHeight } from '../src/game/player';
+import { hasVehicle } from '../src/views/road';
+import { TUNING as T } from '../src/tuning';
+import { loadLevel } from './helpers';
+
+/** The phases of the road, and the light each is seen in. */
+const ROADS: Array<[string, 'night' | 'dawn']> = [['2-1', 'night']];
+
+/** Kinds of things that are drawn as part of something else, or as dots of light. */
+const NO_PICTURE = ['bikes', 'gas', 'fireflies'];
+const PICTURE: Record<string, string[]> = {
+  owl: ['suindara-0', 'suindara-1'],
+  bat: ['bat-0', 'bat-1'],
+  tyre: ['tyre-0', 'tyre-1'],
+  quero: ['quero-quero-0', 'quero-quero-1'],
+  'caramelo-bed': ['caramelo'],
+};
+
+interface Played {
+  sim: Sim;
+  /** The longest he was out of sight behind a near-lane vehicle, in seconds. */
+  hidden: number;
+  hits: number;
+}
+
+/** The bot plays the phase. On the way it notes how long he could not be seen at all. */
+function play(sim: Sim, seconds = 120): Played {
+  const bot = new Bot();
+  let hidden = 0;
+  let run = 0;
+  let hits = 0;
+  for (let time = 0; time < seconds && sim.status !== 'clear' && sim.status !== 'over'; time += T.step) {
+    hits += sim.step(bot.decide(sim, T.step), T.step).filter((e) => e.type === 'hit' || e.type === 'fall').length;
+    const p = sim.player;
+    const head = p.y - bodyHeight(p, T);
+    const covered =
+      p.lane === 1 &&
+      sim.traffic!.vehicles.some((v) => {
+        if (v.def.lane !== 0 || v.away || v.gone) return false;
+        const top = laneRoad(sim.traffic!.def.road, 0) + v.drop - Math.max(...v.kind.decks.map((d) => d.top));
+        return v.x <= p.x - T.bodyHalfWidth && v.x + v.kind.w >= p.x + T.bodyHalfWidth && top <= head;
+      });
+    run = covered ? run + T.step : 0;
+    hidden = Math.max(hidden, run);
+  }
+  return { sim, hidden, hits };
+}
+
+describe.each(ROADS)('the road, phase %s', (id, light) => {
+  const level = loadLevel(id);
+  const traffic = level.traffic!;
+  const frames = Object.keys((JSON.parse(readFileSync(new URL(`../public/assets/sprites/road-things-${light}.json`, import.meta.url), 'utf8')) as { frames: Record<string, unknown> }).frames);
+  const whole = play(new Sim(level));
+
+  it('is a road with a way through it, saved along the way', () => {
+    expect(traffic.route.at(-1)?.vehicle).toBe(traffic.finish);
+    expect(traffic.checkpoints.length).toBeGreaterThanOrEqual(2);
+    expect(level.parTime).toBeGreaterThan(45);
+  });
+
+  it('has a picture for every vehicle and for everything that lives on it', () => {
+    expect(traffic.vehicles.filter((v) => !hasVehicle(v.kind, v.paint)).map((v) => `${v.kind}:${v.paint}`)).toEqual([]);
+    const wanted = level.hazards
+      .filter((h) => !NO_PICTURE.includes(h.kind))
+      .flatMap((h) => (h.kind === 'sign' ? [`sign-${String(h.props?.text)}`] : (PICTURE[h.kind] ?? [h.kind])));
+    expect(wanted.filter((f) => !frames.includes(f))).toEqual([]);
+  });
+
+  it('mixes about six new cars with four old ones', () => {
+    const cars = traffic.vehicles.filter((v) => v.kind !== 'motoboy');
+    const fresh = cars.filter((v) => !OLD.includes(v.kind)).length / cars.length;
+    expect(fresh).toBeGreaterThanOrEqual(0.55);
+    expect(fresh).toBeLessThanOrEqual(0.65);
+  });
+
+  it('has three hibiscus and one heart to find', () => {
+    expect(level.pickups.filter((p) => p.kind === 'hibiscus').length).toBe(3);
+    expect(level.pickups.filter((p) => p.kind === 'life').length).toBe(1);
+  });
+
+  it('can be finished by the bot without a knock or a fall, with everything hidden on it found', () => {
+    expect(whole.sim.status).toBe('clear');
+    expect(whole.hits).toBe(0);
+    expect(whole.sim.hibiscus).toBe(whole.sim.hibiscusTotal);
+    // One life for the heart and one for all the hibiscus.
+    expect(whole.sim.lives).toBe(T.startLives + 2);
+    expect(whole.sim.time).toBeLessThan(level.parTime);
+  });
+
+  it('can be finished from each checkpoint', () => {
+    traffic.checkpoints.forEach((_, i) => {
+      const from = play(new Sim(level, { checkpoint: i }));
+      expect(from.sim.status).toBe('clear');
+      expect(from.hits).toBe(0);
+    });
+  });
+
+  it('never hides him whole behind the near lane for longer than a second', () => {
+    expect(whole.hidden).toBeLessThan(1);
+  });
+
+  it('puts nothing that hurts where a lorry or a coach hides it', () => {
+    // What rides or flies with a far-lane vehicle lower than the tall ones can be behind one of them.
+    const low = level.hazards.filter((h) => {
+      if (NO_PICTURE.includes(h.kind) || typeof h.props?.on !== 'number') return false;
+      const v = traffic.vehicles[h.props.on]!;
+      return v.lane === 1 && Number(h.props.top ?? 0) < 60;
+    });
+    expect(low.map((h) => h.kind)).toEqual([]);
+  });
+});

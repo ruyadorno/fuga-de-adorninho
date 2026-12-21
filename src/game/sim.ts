@@ -1,6 +1,6 @@
 import { TILE } from '../config';
 import { ROAD, TUNING, type Tuning } from '../tuning';
-import { type Hazard, createHazard } from './hazards';
+import { type Hazard, type HazardContext, createHazard } from './hazards';
 import { type Level, type PickupDef, countPickups } from './level';
 import { type PlayerEvent, type PlayerState, bodyRect, createPlayer, hurt, stepPlayer } from './player';
 import { Traffic, type Vehicle, laneRoad } from './traffic';
@@ -308,10 +308,11 @@ export class Sim {
 
     // obstacles
     const body = bodyRect(p, this.t);
-    const ctx = { playerX: p.x, playerSpeed: p.vx };
+    const ctx: HazardContext = this.traffic ? { playerX: p.x, playerSpeed: p.vx, traffic: this.traffic, clock: this.clock, lane: p.lane } : { playerX: p.x, playerSpeed: p.vx };
     for (const h of this.hazards) {
       if (!h.awake) {
-        if (h.x - p.x > WAKE_DISTANCE) continue;
+        // On the road everything is awake: where a thing is depends on the clock alone.
+        if (!this.traffic && h.x - p.x > WAKE_DISTANCE) continue;
         h.awake = true;
       }
       h.age += dt;
@@ -456,6 +457,8 @@ export class Sim {
     if (this.traffic) {
       this.putOnRoad(this.checkpoint);
       this.player.invulnerable = this.t.respawnInvulnerable;
+      // The clock went back, and what lives on the road goes by the clock: all of it starts over.
+      this.hazards = this.level.hazards.map(createHazard);
       // Flowers picked since the checkpoint go back. Flowers picked before it stay picked.
       for (const pk of this.pickups) {
         if (pk.taken && pk.def.kind === 'hibiscus' && pk.takenAt >= this.checkpoint) {

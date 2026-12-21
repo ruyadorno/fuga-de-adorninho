@@ -1,4 +1,5 @@
 import type { HazardDef } from './level';
+import type { Traffic } from './traffic';
 import type { Rect } from './types';
 
 /** A live obstacle in a running phase. x is its left edge and y its bottom, like its def. */
@@ -19,10 +20,14 @@ export interface Hazard {
 export interface HazardContext {
   playerX: number;
   playerSpeed: number;
+  /** On the road: the traffic and its clock, which is all that the things of the road depend on, and his lane. */
+  traffic?: Traffic;
+  clock?: number;
+  lane?: number;
 }
 
 /** What the player is expected to do about an obstacle. Used by docs, tests and the bot. */
-export type Answer = 'jump' | 'duck' | 'sprint' | 'sprint-jump' | 'stomp';
+export type Answer = 'jump' | 'duck' | 'sprint' | 'sprint-jump' | 'stomp' | 'avoid' | 'none';
 
 /**
  * Obstacles by name. A level places "rolling-chair" and the code looks the behaviour

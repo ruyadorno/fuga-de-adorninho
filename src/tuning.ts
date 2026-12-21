@@ -108,6 +108,24 @@ export const ROAD = {
   riderAway: 520,
   /** How fast the road sweeps him back once he has fallen on to it. */
   sweptBack: 260,
+  /** A fast vehicle coming up from behind flashes its lights at the left edge from this far out of the view. */
+  overtakeCue: 170,
+  /** A mattress throws him this many times as high as a full jump. */
+  mattressBounce: 1.5,
+  /** A vehicle about to leave the road blinks its indicator this long before it goes. */
+  exitWarning: 2.6,
+  /** Leaving takes this long: it slides off toward the verge, this many pixels down the view, and drops behind. */
+  exitTime: 1.2,
+  exitDrop: 76,
+  exitBack: 50,
+  /** Something that crosses the whole road (a footbridge) is announced this long before it arrives. */
+  landWarning: 1.4,
+  /** Room under a footbridge, above the road of each lane: a slide on a lorry fits, standing does not. */
+  bridgeClearance: 106,
+  /** A lapwing hangs over its spot this long, then takes this long to come down on it, and sits this long. */
+  queroHover: 1.2,
+  queroDive: 0.3,
+  queroSit: 0.6,
 } as const;
 
 /** Values worked out from the ones above. */
