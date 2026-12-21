@@ -67,8 +67,9 @@ registerHazard({
 
 export type BossEvent =
   | SimEvent
-  | { type: 'bossThrow'; kind: 'stapler' | 'folder' }
+  | { type: 'bossThrow'; kind: 'stapler' | 'folder' | 'tyre' | 'spanner' }
   | { type: 'bossClaw' }
+  | { type: 'bossBrake' }
   | { type: 'bossStuck' }
   | { type: 'bossMiss' }
   | { type: 'bossHit'; hp: number }

@@ -150,7 +150,10 @@ if __name__ == '__main__':
         for name, lines in SIGNS.items():
             things.append(('sign-' + name, road.sign(tod, lines)))
         for state in ('drive', 'throw', 'hit'):
-            things.append(('boss-truck:' + state, K.boss_truck(tod, state)[0]))
+            im, info = K.boss_truck(tod, state)
+            things.append(('boss-truck:' + state, im))
+            # The boss's lorry is a vehicle like the others for the rules: it has roofs. Its picture is with the things.
+            sizes['boss-truck'] = {'w': im.width, 'h': im.height, 'decks': [list(d) for d in info['decks']], **{lamp: [x, y] for x, y, lamp in info['lamps']}}
         tsheet, tframes = pack(things)
         tsheet.save(os.path.join(out_sprites, 'road-things-%s.png' % tod))
         with open(os.path.join(out_sprites, 'road-things-%s.json' % tod), 'w') as f:

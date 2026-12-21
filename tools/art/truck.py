@@ -14,14 +14,16 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from paint import C, Painter, pixels, pop, ramp3, text
-from vehicles import CHROME, DARK, LIGHT, both, finish, gfill, glass, smooth, wheel
+from vehicles import CHROME, DARK, LIGHT, Lifted, both, finish, gfill, glass, smooth, wheel
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RED = ramp3('#ff8a70', '#e2332c', '#98142c')
 NAVY = ramp3('#4a5788', '#262e4a', '#10141f')
 BOX_TOP = 80      # the roof of the box, above the road
-CAP_TOP = 89      # the cap of the exhaust stack
+CAP_TOP = 104     # the cap of the exhaust stack: higher than the roof of a coach in the far lane beside it
 CAP_X = (92, 106)
+UP = 14           # rows above the cab's roof line, for the stack
+CAB_TOP = 75      # the cab roof, under the air horns
 WINDOW = (109, 23, 133, 47)   # the cab window he leans out of, in picture pixels
 
 
@@ -69,7 +71,7 @@ def arm(up=True):
 
 def boss_truck(tod, state='throw'):
     Wd, H = 158, 94
-    P, E = Painter(Wd, H), Painter(Wd, H)
+    P, E = Lifted(Wd, H, UP), Lifted(Wd, H, UP)
     g = H - 0.5
     cy = g - 9
     top = g - BOX_TOP
@@ -98,6 +100,8 @@ def boss_truck(tod, state='throw'):
     P.rect(97, cap + 2, 98, 76, C('#ffffff'))
     for y in (22, 30):                                                       # the clamps that hold it to the box
         P.rect(94, y, 103, y + 1.6, C('#4a5468'))
+    for y in (-2, 6):                                                        # heat rings up the bare pipe
+        P.rect(95.4, y, 102.6, y + 1, C('#6a7890'))
     P.grr((94.6, 36, 103.4, 66), 1.4, [(0, C('#7a849c')), (0.35, C('#3a4258')), (1, C('#1c2234'))], horizontal=True)
     for k in range(7):
         for x in (96.4, 99, 101.4):
@@ -134,16 +138,18 @@ def boss_truck(tod, state='throw'):
     E.rect(0.8, 66, 2.6, 71, C('#e2332c'))
     for x in (112, 124, 136):
         E.rect(x, 18.6, x + 2.4, 19.8, C('#ffb030'))
-    im, info = finish(P, E, tod, 44, dict(top=BOX_TOP, deck=(2, 94), cap=(CAP_X[0], CAP_X[1], CAP_TOP), lamps=[(151, 65, 'head'), (1, 68, 'tail')]))
-    text(im, 48, int(top) + 9, 'EXPRESSO', (38, 46, 74, 255), center=True)
-    text(im, 48, int(top) + 18, 'HORA EXTRA', (226, 51, 44, 255), name='arcade', center=True)
+    # What can be stood on: the box, the cap of the stack (a little wider than it looks, to be fair), the cab roof.
+    decks = [(2, 94, BOX_TOP), (CAP_X[0] - 3, CAP_X[1] + 3, CAP_TOP), (100, 145, CAB_TOP)]
+    im, info = finish(P, E, tod, 44, dict(top=BOX_TOP, deck=(2, 94), decks=decks, cap=(CAP_X[0], CAP_X[1], CAP_TOP), lamps=[(151, 65 + UP, 'head'), (1, 68 + UP, 'tail')]))
+    text(im, 48, int(top) + 9 + UP, 'EXPRESSO', (38, 46, 74, 255), center=True)
+    text(im, 48, int(top) + 18 + UP, 'HORA EXTRA', (226, 51, 44, 255), name='arcade', center=True)
     # the boss, leaning out
     b = bust()
     if state == 'hit':
         b = sooty(b)
-    im.alpha_composite(b, (WINDOW[0] + 1, WINDOW[3] - b.height + 1))
+    im.alpha_composite(b, (WINDOW[0] + 1, WINDOW[3] - b.height + 1 + UP))
     a = arm(state == 'throw')
-    im.alpha_composite(a, (WINDOW[0] + 13, WINDOW[3] - 38) if state == 'throw' else (WINDOW[0] - 12, WINDOW[3] - 34))
+    im.alpha_composite(a, (WINDOW[0] + 13, WINDOW[3] - 38 + UP) if state == 'throw' else (WINDOW[0] - 12, WINDOW[3] - 34 + UP))
     return im, info
 
 
@@ -208,7 +214,7 @@ if __name__ == '__main__':
     sheet = Image.new('RGBA', (360, 200), (60, 110, 96, 255))
     for row, (tod, st) in enumerate((('dawn', 'throw'), ('dawn', 'hit'))):
         im, info = boss_truck(tod, st)
-        sheet.alpha_composite(im, (4 + row * 170, 98 - im.height))
+        sheet.alpha_composite(im, (4 + row * 170, 108 - im.height))
     x = 4
     for im in (tyre(0), tyre(1), spanner(), puff(8), puff(12), puff(13, True), star()):
         sheet.alpha_composite(im, (x, 110))

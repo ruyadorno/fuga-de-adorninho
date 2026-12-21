@@ -190,8 +190,13 @@ export class Sim {
     this.player = createPlayer(roof.x + Math.min(10, roof.w / 2), roof.y, this.t);
     this.player.carry = v.v;
     this.player.lane = v.def.lane;
-    this.viewX = this.player.x - ROAD.cameraLead;
+    this.viewX = this.player.x - this.roadLead();
     this.ridePickups();
+  }
+
+  /** How far from the left edge of the view he sits on this road. */
+  roadLead(): number {
+    return this.traffic?.def.lead ?? ROAD.cameraLead;
   }
 
   /** Moves the pickups that ride on vehicles along with them. */
@@ -216,7 +221,8 @@ export class Sim {
     this.clock += dt;
     traffic.set(this.clock);
     this.ridePickups();
-    const ride = this.status === 'clear' ? traffic.vehicles[traffic.def.finish]!.v : traffic.def.pace;
+    // A road with no last roof (a boss) ends wherever he is standing.
+    const ride = this.status === 'clear' ? (traffic.vehicles[traffic.def.finish]?.v ?? this.player.carry) : traffic.def.pace;
     if (this.status === 'clear') this.player.x += ride * dt;
     this.viewX += ride * dt;
   }
@@ -401,7 +407,7 @@ export class Sim {
       const under = this.surfaceBelow(p.x, p.y);
       if (under) p.lane = under.lane ?? 0;
     }
-    this.viewX = Math.max(this.viewX + def.pace * dt, p.x - ROAD.cameraLead);
+    this.viewX = Math.max(this.viewX + def.pace * dt, p.x - this.roadLead());
     if (p.y >= laneRoad(def.road, p.lane) - 0.5) {
       p.y = laneRoad(def.road, p.lane);
       p.vy = 0;

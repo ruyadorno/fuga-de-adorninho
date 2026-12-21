@@ -31,6 +31,7 @@ export const STR = {
     next: 'NEXT',
   },
   boss: { name: 'BOSS', dodge: 'DODGE WHAT HE THROWS', stomp: 'JUMP ON THE CLAW!', again: 'AGAIN!' },
+  truck: { dodge: 'DODGE WHAT HE THROWS', stomp: 'JUMP ON THE EXHAUST CAP!' },
   tally: { title: 'PHASE CLEAR!', bossTitle: 'BOSS DOWN!', time: 'TIME', timeBonus: 'TIME BONUS', lifeBonus: 'LIVES', lifeReward: 'EXTRA LIFE', flowers: 'HIBISCUS', total: 'TOTAL', next: 'NEXT' },
   initials: { title: 'ENTER YOUR NAME', score: 'SCORE', letter: 'LETTER', ok: 'OK' },
   scores: { title: 'BEST RUNS', empty: 'NO RUNS YET', back: 'OK' },

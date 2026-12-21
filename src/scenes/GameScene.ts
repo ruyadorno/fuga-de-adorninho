@@ -5,6 +5,7 @@ import { type SfxName, sfx } from '../audio/sfx';
 import { SURF } from '../audio/songs';
 import { VIEW } from '../config';
 import { type BossEvent, BossFight } from '../game/boss';
+import { TruckBot, TruckFight } from '../game/bossRoad';
 import { Bot } from '../game/bot';
 import type { Hazard } from '../game/hazards';
 import '../game/hazards-phase1';
@@ -14,7 +15,7 @@ import { bodyRect, isSprinting, poseOf } from '../game/player';
 import { type Pickup, Sim, type SimStart } from '../game/sim';
 import type { PlayerInput } from '../game/types';
 import { intents } from '../input/intents';
-import { BOSS_PHASE, PHASES, SIDE_MAPS, livesAfter, nextPhase, outfitFor } from '../levels/phases';
+import { BOSS_PHASE, PHASES, ROAD_BOSS_PHASE, SIDE_PHASES, livesAfter, nextPhase, outfitFor } from '../levels/phases';
 import { buildTestTrack } from '../levels/testTrack';
 import { storage } from '../storage';
 import { STR } from '../strings';
@@ -23,6 +24,7 @@ import { hud } from '../ui/hud';
 import { type ViewCamera, fitCamera } from '../view';
 import { Backdrop, remixStretches } from '../views/backdrop';
 import { HelicopterView } from '../views/boss';
+import { TruckView } from '../views/bossRoad';
 import { ContinueMenu } from '../views/continue';
 import type { View } from '../views/greybox';
 import { Hint } from '../views/hint';
@@ -47,8 +49,11 @@ export class GameScene extends Phaser.Scene {
   private sim!: Sim;
   private fight?: BossFight;
   private heli?: HelicopterView;
+  /** The lorry fight of Scenario 2, when the phase is that one. */
+  private truck?: TruckFight;
+  private truckView?: TruckView;
   /** `?debug&bot` lets the test bot play, for watching a phase without playing it. */
-  private bot?: Bot;
+  private bot?: Bot | TruckBot;
   private level!: Level;
   /** The level being played. The pause menu reads it to restart the right one. */
   levelId = '1-1';
@@ -89,19 +94,24 @@ export class GameScene extends Phaser.Scene {
     const params = new URLSearchParams(location.search);
     // `?boss` and `?level=1-2` start somewhere else than the first phase.
     const asked = params.get('level');
-    const known = asked && ((PHASES as readonly string[]).includes(asked) || SIDE_MAPS.includes(asked));
+    const known = asked && ((PHASES as readonly string[]).includes(asked) || SIDE_PHASES.includes(asked));
     const wanted = params.has('track') ? 'track' : params.has('boss') ? BOSS_PHASE : known ? asked : PHASES[0];
     this.levelId = data.levelId ?? wanted;
+    this.fight = undefined;
+    this.truck = undefined;
     if (this.levelId === BOSS_PHASE) {
       this.fight = new BossFight(data);
       this.sim = this.fight.sim;
       this.level = this.sim.level;
+    } else if (this.levelId === ROAD_BOSS_PHASE) {
+      this.truck = new TruckFight(data);
+      this.sim = this.truck.sim;
+      this.level = this.sim.level;
     } else {
-      this.fight = undefined;
       this.level = this.levelId === 'track' ? buildTestTrack() : parseTiledLevel(this.cache.json.get(`level-${this.levelId}`) as TiledMap);
       this.sim = new Sim(this.level, data);
     }
-    this.bot = DEBUG && params.has('bot') ? new Bot() : undefined;
+    this.bot = DEBUG && params.has('bot') ? (this.truck ? new TruckBot() : new Bot()) : undefined;
     this.acc = 0;
     this.tally = undefined;
     this.over = undefined;
@@ -162,6 +172,7 @@ export class GameScene extends Phaser.Scene {
     if (this.road?.light === 'night') this.hero.setLight(0xe6eeff);
     this.prevView = this.sim.viewX;
     this.heli = this.fight ? new HelicopterView(this, this.fight) : undefined;
+    this.truckView = this.truck && this.road ? new TruckView(this, this.truck, this.road) : undefined;
     if (DEBUG_DRAW) this.hitbox = this.add.rectangle(p.x, p.y, 12, 40).setOrigin(0.5, 1).setDepth(11).setStrokeStyle(1, 0x00ff88).setFillStyle(0x00ff88, 0.15);
     this.prevX = p.x;
     this.prevY = p.y;
@@ -213,7 +224,7 @@ export class GameScene extends Phaser.Scene {
       this.prevView = this.sim.viewX;
       const stepInput = this.bot ? this.bot.decide(this.sim, TUNING.step) : first ? input : { ...input, jumpPressed: false, duckPressed: false, sprintPressed: false };
       first = false;
-      const events: BossEvent[] = this.fight ? this.fight.step(stepInput, TUNING.step) : this.sim.step(stepInput, TUNING.step);
+      const events: BossEvent[] = (this.fight ?? this.truck)?.step(stepInput, TUNING.step) ?? this.sim.step(stepInput, TUNING.step);
       for (const e of events) this.onEvent(e);
       if (this.shouldBoardLift()) {
         this.ride = 0;
@@ -228,7 +239,7 @@ export class GameScene extends Phaser.Scene {
   private onEvent(e: BossEvent): void {
     const sounds: Partial<Record<BossEvent['type'], SfxName>> = {
       jump: 'jump', land: 'land', slide: 'slide', hit: 'hit', fall: 'fall', checkpoint: 'checkpoint', extraLife: 'extraLife', over: 'over',
-      bossThrow: 'blip', bossClaw: 'door', bossStuck: 'gate', bossHit: 'hit', bossDown: 'fall',
+      bossThrow: 'blip', bossClaw: 'door', bossBrake: 'door', bossStuck: 'gate', bossHit: 'hit', bossDown: 'fall',
     };
     const sound = sounds[e.type];
     if (sound) sfx(sound);
@@ -270,9 +281,11 @@ export class GameScene extends Phaser.Scene {
         break;
       case 'bossMiss':
         this.heli?.miss();
+        this.truckView?.miss();
         break;
       case 'bossHit':
         this.heli?.hurt();
+        this.truckView?.hurt();
         this.cameras.main.shake(200, 0.006);
         this.pushHud();
         break;
@@ -301,6 +314,7 @@ export class GameScene extends Phaser.Scene {
       // On the road the view belongs to the rules: it keeps its pace whatever he does.
       this.camX = this.prevView + (this.sim.viewX - this.prevView) * alpha;
       this.road.update(this.camX, this.back(), x, y);
+      this.truckView?.update(dt, this.camX, this.back());
       this.hero.setDepth(heroDepth(p.lane));
     } else if (this.sim.status !== 'falling') {
       this.camX = Phaser.Math.Clamp(x - this.lead, 0, this.level.width - VIEW);
@@ -340,11 +354,13 @@ export class GameScene extends Phaser.Scene {
   /** After the end of a phase on the road: the traffic and the land keep moving behind the count-up. */
   private coast(dt: number): void {
     if (!this.road) return;
-    this.sim.coast(dt);
+    if (this.truck) this.truck.coast(dt);
+    else this.sim.coast(dt);
     const p = this.sim.player;
     this.camX = this.sim.viewX;
     this.view.lookAt(this.camX, 0);
     this.road.update(this.camX, 0, p.x, p.y);
+    this.truckView?.update(dt, this.camX, 0);
     if (this.sim.status === 'clear') this.hero.moveTo(p.x, p.y);
     for (const v of this.pickupViews) v.sync();
     this.tally?.ui.follow(this.camX);
@@ -425,7 +441,7 @@ export class GameScene extends Phaser.Scene {
       hud.set({ score: result.total });
       // A phase cleared is worth a life for the next one. It shows on the frame as its line appears.
       const lives = livesAfter(this.levelId, this.sim.lives);
-      this.tally = new Tally(this, result, this.fight ? STR.tally.bossTitle : STR.tally.title, lives - this.sim.lives);
+      this.tally = new Tally(this, result, this.fight || this.truck ? STR.tally.bossTitle : STR.tally.title, lives - this.sim.lives);
       this.tally.onReward = () => hud.set({ lives });
       this.tally.ui.follow(this.camX);
       intents.flush();
@@ -439,7 +455,7 @@ export class GameScene extends Phaser.Scene {
       else {
         const next = nextPhase(this.levelId);
         // A map that is not part of the game yet has nothing after it: it starts again.
-        if (SIDE_MAPS.includes(this.levelId)) this.scene.start('Game', { levelId: this.levelId });
+        if (SIDE_PHASES.includes(this.levelId)) this.scene.start('Game', { levelId: this.levelId });
         else if (next) this.scene.start('Game', { levelId: next, lives: livesAfter(this.levelId, this.sim.lives), score: total, coins: this.sim.coins });
         else this.scene.start('Initials', { score: total });
       }

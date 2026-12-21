@@ -334,7 +334,7 @@ function sameRoof(sim: Sim, roof: Solid | undefined, copy: Sim): boolean {
 }
 
 /** Where a jump tried on a copy of the phase came down. */
-interface Landing {
+export interface Landing {
   vehicle: number;
   deck: number;
   /** Pixels of roof behind his heels and ahead of his toes: how much room the landing had. */
@@ -350,10 +350,10 @@ const LAST_CHANCE = 3;
 /** How far from the moment the way comes down on a roof the bot may come down on it, in seconds, once its own lateness is taken off. */
 const ROUTE_SLACK = 0.3;
 
-const FULL_HOLD = 0.5;
+export const FULL_HOLD = 0.5;
 
 /** Plays a jump on a copy of the phase, pressed now. Nothing if it ends on the road, or hurts. */
-function tryJump(sim: Sim, kind: 'full' | 'hop', sprint: boolean, step: number): Landing | undefined {
+export function tryJump(sim: Sim, kind: 'full' | 'hop', sprint: boolean, step: number): Landing | undefined {
   const copy = sim.fork();
   let hold = kind === 'full' ? FULL_HOLD : 0;
   let first = true;

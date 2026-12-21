@@ -128,6 +128,65 @@ export const ROAD = {
   queroSit: 0.6,
 } as const;
 
+/**
+ * The lorry boss of Scenario 2. He drives in the near lane, just ahead. A line of coaches
+ * in the far lane is the floor: their roofs are a little higher than his box, and the cap
+ * of his exhaust stack stands a little higher than their roofs.
+ */
+export const TRUCK = {
+  hp: 3,
+  /** Both lanes against the average of the traffic. He runs forward along roofs that fall back, so the view creeps ahead. */
+  laneSpeed: -56,
+  /** Road between one coach and the next. */
+  coachGap: 6,
+  /** How many coaches the line has: enough for ten minutes without a fall. */
+  coaches: 300,
+  /** The coach he starts on, with a few behind it for the view. */
+  startCoach: 3,
+  pace: 30,
+  /** How fast the land goes by, for the scenery. */
+  roadSpeed: 480,
+  /** He sits further left in this fight, to leave room for the lorry. */
+  cameraLead: 34,
+  /** How far ahead of him the lorry's tail keeps while he throws, and how stiffly it keeps it. */
+  ahead: 50,
+  follow: 5,
+  intro: 2.4,
+  /** After a fall the fight picks up again this soon. */
+  again: 1.2,
+  /** When it brakes it falls back past him this fast, until its cap is this far behind him. Then it gives up. */
+  drift: 54,
+  giveUp: 46,
+  /** Where on a coach roof the cap should come level with him, from the start of the roof: he needs roof to jump from. */
+  capMeets: [64, 104],
+  /** How fast it pulls ahead again, after a hit or a miss. */
+  recover: 96,
+  /** Seconds it reels after a hit before it throws again. */
+  reel: 1.8,
+  /** A hit throws him up this hard, as a share of a full jump's take-off, and he comes down on a coach roof with this much room. */
+  bounce: 0.8,
+  landRoom: [18, 30],
+  /** Where thrown things leave his hand: from the lorry's tail, and above the near lane's road. */
+  hand: [126, 82],
+  /** Seconds a thrown thing takes to reach the height it flies at. It cannot hurt on the way. */
+  throwRise: 0.32,
+  /** How high a tyre bounces off the roofs, and how high over them a spanner flies: a slide fits under it, a run does not. */
+  tyreBounce: 4,
+  spannerUp: 28,
+  /** Where on a coach roof a thrown thing may reach him, from the start of the roof: never at a gap, where he has to jump. */
+  meets: { tyre: [34, 70], spanner: [26, 100] },
+  /** What is thrown in each round, the least seconds between throws, and how fast it comes back along the roofs. */
+  rounds: [
+    { throws: ['tyre', 'spanner', 'tyre'], gap: 1.3, speed: 72 },
+    { throws: ['spanner', 'tyre', 'spanner', 'tyre'], gap: 1.1, speed: 92 },
+    { throws: ['tyre', 'spanner', 'spanner', 'tyre', 'spanner'], gap: 0.62, speed: 112 },
+  ],
+  /** Once beaten it loses this much speed each second, and slides this far toward the verge. */
+  stall: 90,
+  pullOver: 14,
+  scoreOpening: 2000,
+} as const;
+
 /** Values worked out from the ones above. */
 export function derived(t: Tuning = TUNING): { gravity: number; jumpSpeed: number; jumpCutSpeed: number } {
   const gravity = (2 * t.jumpHeight) / (t.jumpRiseTime * t.jumpRiseTime);

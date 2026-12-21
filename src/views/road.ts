@@ -66,6 +66,10 @@ const FLAP: Record<string, [string, string, number]> = {
 };
 /** Things whose picture has another name than they do. */
 const PICTURE: Record<string, string> = { 'caramelo-bed': 'caramelo' };
+/** What the boss throws from his lorry is the same tyre and the same spanner as on the road. */
+const THROWN = 'thrown-';
+/** The boss's lorry is a vehicle whose pictures are on the sheet of things, one for each thing he is doing. */
+export const BOSS_LORRY = 'boss-truck';
 /** Things that are part of their vehicle's picture already, and have none of their own. */
 const UNSEEN = ['bikes', 'gas'];
 /** Where the underside of something that crosses the road is drawn: over the far lane, and over the near one. */
@@ -78,6 +82,7 @@ class ThingView {
   private sign?: Phaser.GameObjects.Image;
   private dots: Phaser.GameObjects.Arc[] = [];
   private kind: string;
+  private thrown: boolean;
 
   constructor(
     scene: Phaser.Scene,
@@ -85,7 +90,8 @@ class ThingView {
     atlas: string,
     private order: number,
   ) {
-    this.kind = h.kind.name;
+    this.thrown = h.kind.name.startsWith(THROWN);
+    this.kind = this.thrown ? h.kind.name.slice(THROWN.length) : h.kind.name;
     const name = this.kind;
     if (UNSEEN.includes(name)) return;
     if (name === 'fireflies') {
@@ -140,7 +146,8 @@ class ThingView {
     if (name === 'quero') frame = h.data.stage === 1 ? frame : 1;
     if (flap) img.setFrame(flap[frame]!);
     const lane = v?.def.lane ?? 0;
-    img.setPosition(Math.round(x + h.kind.w / 2), Math.round(h.y) + 1).setDepth(laneDepth(lane) + 0.5);
+    // What he throws leaves his hand on our side of the lorry, and stays in front of it.
+    img.setPosition(Math.round(x + h.kind.w / 2), Math.round(h.y) + 1).setDepth(this.thrown ? ROAD_DEPTH.near + 0.5 : laneDepth(lane) + 0.5);
     if (name === 'can' || name === 'spanner') img.setRotation(-clock * 9).setOrigin(0.5, 0.5).setY(Math.round(h.y - h.kind.h / 2));
     if (name === 'pizza' || name === 'bag') img.setRotation(Math.sin(clock * 5 + this.order) * 0.12);
   }
@@ -183,7 +190,7 @@ export class RoadView {
       const car: Car = {
         v,
         shade: scene.add.rectangle(0, v.road - 2, v.kind.w - 6, 6, 0x0a0c22, 0.45).setOrigin(0, 0).setDepth(glow),
-        body: scene.add.image(0, v.road + 1, atlas, `${v.def.kind}:${v.def.paint}`).setOrigin(0, 1).setDepth(depth + v.index * 0.0001),
+        body: scene.add.image(0, v.road + 1, v.def.kind === BOSS_LORRY ? thingAtlas(light) : atlas, `${v.def.kind}:${v.def.paint}`).setOrigin(0, 1).setDepth(depth + v.index * 0.0001),
         roofs: [],
       };
       if (v.kind.head) {
@@ -199,6 +206,12 @@ export class RoadView {
     }
     this.marker = scene.add.triangle(0, 0, 0, 0, 9, 0, 4.5, 7, 0xffd23a).setStrokeStyle(1, 0x140c2c).setDepth(ROAD_DEPTH.marker).setVisible(false);
     this.cue = scene.add.image(0, 0, atlas, 'glow-flare').setDepth(ROAD_DEPTH.marker).setVisible(false);
+  }
+
+  /** Changes the picture of a vehicle that has more than one: the boss's lorry. */
+  paint(index: number, paint: string): void {
+    const car = this.cars[index];
+    if (car) car.body.setFrame(`${car.v.def.kind}:${paint}`);
   }
 
   /**

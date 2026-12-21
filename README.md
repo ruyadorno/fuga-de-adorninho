@@ -73,6 +73,15 @@ The road (Scenario 2) has no ground: every roof is a vehicle that moves, and the
 - The view is `src/views/road.ts`. A vehicle in the near lane hides whatever is behind it in the far lane, him included.
 - `?level=2-0` opens the test road, `?level=2-1` the road at night and `?level=2-2` the road at dawn.
 
+The lorry boss (`?level=2-3`): its rules are in `src/game/bossRoad.ts`, its numbers in the `TRUCK` block of `src/tuning.ts`, its view in `src/views/bossRoad.ts` and its art in `tools/art/truck.py`. It has no map: the road is a line of coaches in the far lane and the lorry alone in the near one.
+
+- The lorry answers him, so it is not a function of the clock like the rest of the traffic. The fight takes its wheel each step with `Traffic.drive`, and a copy of the phase made to look ahead keeps it at the speed it had.
+- The coach roofs are 16 pixels higher than the lorry's box, and the cap of its exhaust stack is 8 pixels higher than the coach roofs. That order matters: he lands on the highest roof under his feet, so the cap has to be the highest thing where it is. Landing on it is the hit.
+- A thing is only thrown when it will reach him on a roof (`meets` in `TRUCK`), and the lorry only brakes when its cap will come level with him on a roof (`capMeets`). Nothing asks for a jump and a slide at the same gap.
+- A hit throws him up, and the fight chooses where he comes down: the nearest spot with roof before and after it (`safeSpot`).
+- A fall starts the round again from the first coach. The hits already scored stay scored.
+- `TruckBot` plays it for the tests and for `?level=2-3&debug&bot`. It follows no route: it jumps each gap, lets the same `Dodger` as on the roads answer what is thrown, and makes any jump that a copy of the fight says comes down on the cap.
+
 The helicopter boss: its rules are in `src/game/boss.ts`, its numbers in the `BOSS` block of `src/tuning.ts`, its view in `src/views/boss.ts` and its art in `tools/art/boss.py`. The fight explains itself: a line of text until the first landing on the claw, and an arrow over the claw's flat top every time it sticks. The street behind the fight is the buildings of the street and the avenue in a shuffled order (`remixStretches` in `src/views/backdrop.ts`), so it never settles into a loop. If a building is added to a facade, add where it starts to that place's `blocks`.
 
 ## Stack

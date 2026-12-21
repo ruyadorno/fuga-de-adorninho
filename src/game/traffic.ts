@@ -113,6 +113,8 @@ export interface TrafficDef {
   checkpoints: Array<{ vehicle: number; at: number }>;
   /** The intended way through, vehicle by vehicle, for the bot and the fairness tests. */
   route: RouteStep[];
+  /** How far from the left edge he sits, when the phase wants another place than the road's own: a boss needs the room. */
+  lead?: number;
 }
 
 /** One jump of the intended way: the vehicle to land on, which of its decks, and how. */
@@ -147,6 +149,11 @@ export interface Vehicle {
   drop: number;
   /** It has left the road for good. */
   away: boolean;
+  /**
+   * Somebody else is at the wheel: a boss fight says where it is and how fast it goes, as
+   * of a moment of the clock. From then on it keeps that speed until it is told otherwise.
+   */
+  driven?: { x: number; v: number; at: number; braking: boolean; drop: number };
   solids: Solid[];
 }
 
@@ -202,6 +209,20 @@ export class Traffic {
     const speeds = [speedAt(this.def.lanes[0], clock), speedAt(this.def.lanes[1], clock)];
     const slowing = this.def.lanes.map((keys) => isSlowing(keys, clock));
     for (const v of this.vehicles) {
+      if (v.driven) {
+        const d = v.driven;
+        v.x = d.x + d.v * (clock - d.at);
+        v.v = d.v;
+        v.braking = d.braking;
+        v.drop = d.drop;
+        v.solids.forEach((s, i) => {
+          const deck = v.kind.decks[i]!;
+          s.x = v.x + deck.x0;
+          s.y = v.road + v.drop - deck.top;
+          s.vx = v.v;
+        });
+        continue;
+      }
       const own = v.def.keys ?? [];
       const lane = v.def.lane === 0 ? 0 : v.def.lane === 1 ? 1 : -1;
       v.x = v.def.x + (lane < 0 ? 0 : lanes[lane]!) + (own.length ? travelled(own, clock) : 0);
@@ -248,6 +269,14 @@ export class Traffic {
     return this.owner.get(s);
   }
 
+  /**
+   * Takes the wheel of a vehicle: from this moment of the clock it is at x and moves at v,
+   * whatever its lane does. How a boss fight moves its lorry.
+   */
+  drive(index: number, x: number, v: number, at: number, braking = false, drop = 0): void {
+    this.vehicles[index]!.driven = { x, v, at, braking, drop };
+  }
+
   /** Notes that he is standing on a vehicle. Some do not like it. */
   touch(v: Vehicle): void {
     if (v.steppedAt === undefined) v.steppedAt = this.clock;
@@ -258,6 +287,7 @@ export class Traffic {
     const copy = new Traffic(this.def);
     this.vehicles.forEach((v, i) => {
       copy.vehicles[i]!.steppedAt = v.steppedAt;
+      if (v.driven) copy.vehicles[i]!.driven = { ...v.driven };
     });
     copy.set(this.clock);
     return copy;

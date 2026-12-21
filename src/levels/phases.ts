@@ -17,6 +17,12 @@ export const MAP_PHASES: readonly PhaseId[] = PHASES.filter((p) => p !== BOSS_PH
  */
 export const SIDE_MAPS: readonly string[] = ['2-0', '2-1', '2-2'];
 
+/** The lorry fight that ends Scenario 2. Like the helicopter's, its road is built in code. */
+export const ROAD_BOSS_PHASE = '2-3';
+
+/** Everything that opens by address only (`?level=2-3`) and starts again when it is cleared. */
+export const SIDE_PHASES: readonly string[] = [...SIDE_MAPS, ROAD_BOSS_PHASE];
+
 /** The phase that follows, or nothing after the last one. */
 export function nextPhase(id: string): PhaseId | undefined {
   const i = (PHASES as readonly string[]).indexOf(id);
