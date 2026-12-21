@@ -19,13 +19,14 @@ sys.path.insert(0, HERE)
 import avenue  # noqa: E402
 import boss  # noqa: E402
 import corridor  # noqa: E402
+import flags  # noqa: E402
 import objects  # noqa: E402
 import perches  # noqa: E402
 import scenery  # noqa: E402
 import walks  # noqa: E402
 
 LAYERS = {**scenery.LAYERS, **corridor.LAYERS, **avenue.LAYERS, **walks.LAYERS}
-OBJECTS = {**objects.ALL, **perches.ALL, **boss.ALL}
+OBJECTS = {**objects.ALL, **perches.ALL, **boss.ALL, 'flag-pair': flags.pair}
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 PAD = 2

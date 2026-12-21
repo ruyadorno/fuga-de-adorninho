@@ -120,6 +120,7 @@ L.hazard('elevator', 5420);
 // ================= LOBBY =================
 L.place('lobby', 5460);
 L.paoRow(5530, 5);
+L.scenery('flag-pair', 5610, 7); // the one pair of flags in the building, on poles against the wall
 L.hazard('wet-sign', 5690).paoArc(5674, 44, 30, 4);
 L.hazard('plant', 5830).paoArc(5812, 52, 42, 5);
 L.scenery('sprint-sign', 5870, 44);

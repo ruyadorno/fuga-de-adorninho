@@ -1,5 +1,7 @@
 """The three flags of the office, small enough to pin to a partition: Brazil, the state of
 São Paulo and the state of Minas Gerais. Each is 17 by 12 pixels with a one pixel edge.
+They are used sparingly: one pinned flag at a time along the partitions, and a single
+pair on poles in the lobby (`pair`, placed once by the level as the scenery "flag-pair").
 
     python3 tools/art/flags.py out.png   # an enlarged look at the three
 """
@@ -71,6 +73,16 @@ def on_pole(im, name, x, top, foot, lean=0):
             r, g, b, a = px[fx, fy]
             px[fx, fy] = (int(r * 0.82), int(g * 0.82), int(b * 0.82), a)
     im.alpha_composite(flag, (x + 2, top + lean))
+
+
+def pair():
+    """The one place in the office where two flags stand together: Brazil and São Paulo on poles
+    in the lobby. Returns (image, dx, dy) from the middle of its foot, like objects.py."""
+    w, h = 46, 94
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    on_pole(im, 'br', 6, 4, h - 1)
+    on_pole(im, 'sp', 26, 10, h - 1)
+    return im, -w // 2, -h
 
 
 if __name__ == '__main__':
