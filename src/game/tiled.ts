@@ -46,6 +46,7 @@ function props(list: TiledProperty[] | undefined): Record<string, string | numbe
  * - marks: points named "spawn", "checkpoint", "finish", or anything else the scenery wants.
  * - scenery: points named after a decoration, drawn but never touched. A point named
  *   "place:street" changes the backdrop from there on (see src/views/backdrop.ts).
+ *   "floor:wave" changes the pavement from there on: "sp", "wave" or "concrete".
  */
 export function parseTiledLevel(map: TiledMap): Level {
   const layer = (name: string): TiledObject[] => map.layers.find((l) => l.name === name && l.type === 'objectgroup')?.objects ?? [];

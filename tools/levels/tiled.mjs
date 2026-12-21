@@ -83,6 +83,11 @@ export class LevelBuilder {
     return this.obj('scenery', { name: `place:${name}`, x, y: G, point: true });
   }
 
+  /** From x on, the pavement is this kind: "sp", "wave" or "concrete". It lasts until the next change. */
+  pavement(name, x) {
+    return this.obj('scenery', { name: `floor:${name}`, x, y: G, point: true });
+  }
+
   mark(name, x, y = G) {
     return this.obj('marks', { name, x, y, point: true });
   }

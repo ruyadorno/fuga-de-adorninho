@@ -21,7 +21,7 @@ import { STR } from '../strings';
 import { BOSS, TUNING } from '../tuning';
 import { hud } from '../ui/hud';
 import { type ViewCamera, fitCamera } from '../view';
-import { Backdrop } from '../views/backdrop';
+import { Backdrop, remixStretches } from '../views/backdrop';
 import { HelicopterView } from '../views/boss';
 import { ContinueMenu } from '../views/continue';
 import type { View } from '../views/greybox';
@@ -107,7 +107,8 @@ export class GameScene extends Phaser.Scene {
     this.ride = undefined;
     this.rodeLift = false;
 
-    this.backdrop = this.fight ? new Backdrop(this, this.level, [{ place: 'street', x0: -Infinity, x1: Infinity }]) : new Backdrop(this, this.level);
+    // The fight runs down a street that never repeats itself: the city's buildings, shuffled.
+    this.backdrop = this.fight ? new Backdrop(this, this.level, remixStretches(['street', 'avenue'], BOSS.streetLength)) : new Backdrop(this, this.level);
     for (const s of this.level.solids) {
       if (s.name === 'floor' || solidView(this, s)) continue;
       if (s.y + s.h >= VIEW) continue; // a floor without a name

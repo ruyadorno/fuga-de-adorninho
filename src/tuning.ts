@@ -90,6 +90,8 @@ export const BOSS = {
   ],
   /** Room under a folder: a slide fits, a run does not. */
   duckClearance: 26,
+  /** Game pixels of shuffled street behind the fight: five minutes of running before it settles into one place. */
+  streetLength: 30_000,
   scoreOpening: 2000,
 } as const;
 

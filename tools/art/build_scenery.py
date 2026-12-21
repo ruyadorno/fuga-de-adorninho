@@ -22,8 +22,9 @@ import corridor  # noqa: E402
 import objects  # noqa: E402
 import perches  # noqa: E402
 import scenery  # noqa: E402
+import walks  # noqa: E402
 
-LAYERS = {**scenery.LAYERS, **corridor.LAYERS, **avenue.LAYERS}
+LAYERS = {**scenery.LAYERS, **corridor.LAYERS, **avenue.LAYERS, **walks.LAYERS}
 OBJECTS = {**objects.ALL, **perches.ALL, **boss.ALL}
 
 ROOT = os.path.dirname(os.path.dirname(HERE))

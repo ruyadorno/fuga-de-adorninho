@@ -20,7 +20,9 @@ export const LAYER_KEYS = [
   'street-mid',
   'street-facade',
   'avenue-facade',
-  'street-floor',
+  'walk-sp',
+  'walk-wave',
+  'walk-concrete',
   'pit-manhole',
   'pit-trench',
 ] as const;
@@ -37,7 +39,18 @@ interface LayerDef {
 interface PlaceDef {
   layers: LayerDef[];
   floor: LayerKey;
+  /**
+   * Where one building ends and the next begins in the place's front layer, in picture
+   * columns from 0 to the picture's width. A remix shows the buildings in another order.
+   * Keep in step with the walls painted in tools/art/scenery.py and avenue.py.
+   */
+  blocks?: readonly number[];
 }
+
+/** The pavements of the city. A level switches between them with "floor:" points. */
+const FLOORS = { sp: 'walk-sp', wave: 'walk-wave', concrete: 'walk-concrete' } as const satisfies Record<string, LayerKey>;
+
+export type FloorName = keyof typeof FLOORS;
 
 const PLACES = {
   office: {
@@ -64,7 +77,8 @@ const PLACES = {
       { key: 'street-mid', y: 30, factor: 0.35 },
       { key: 'street-facade', y: 0, factor: 1 },
     ],
-    floor: 'street-floor',
+    floor: 'walk-sp',
+    blocks: [0, 120, 240, 360, 480, 600, 720],
   },
   avenue: {
     layers: [
@@ -73,7 +87,8 @@ const PLACES = {
       { key: 'street-mid', y: 30, factor: 0.35 },
       { key: 'avenue-facade', y: 0, factor: 1 },
     ],
-    floor: 'street-floor',
+    floor: 'walk-wave',
+    blocks: [0, 120, 250, 410, 510, 610, 720],
   },
 } satisfies Record<string, PlaceDef>;
 
@@ -86,18 +101,27 @@ export interface Stretch {
   x1: number;
   /** Shown only while the scene is on this storey. Leave out to show always. */
   storey?: 0 | 1;
+  /** The pavement here, when it is not the place's own. */
+  floor?: FloorName;
+  /** The picture column of the front layer that sits at x0, to show a chosen building here. */
+  from?: number;
 }
 
 interface Strip {
   sprite: Phaser.GameObjects.TileSprite;
+  key: string;
   x0: number;
   x1: number;
   factor: number;
   storey?: 0 | 1;
+  /** Added to the picture column, for a strip that shows a chosen part of its picture. */
+  shift: number;
 }
 
 /** A scenery point named "place:street" starts that backdrop at its x. */
 const PLACE_PREFIX = 'place:';
+/** A scenery point named "floor:wave" changes the pavement from its x on, whatever the place. */
+const FLOOR_PREFIX = 'floor:';
 
 /**
  * Works out the stretches of a level from the things placed in it. A level names its
@@ -110,7 +134,7 @@ export function stretchesOf(level: Level): Stretch[] {
   cuts.sort((a, b) => a.x - b.x);
   if (cuts.length === 0) return [{ place: 'office', x0: -Infinity, x1: Infinity }];
   let landed = false;
-  return cuts.map((c, i) => {
+  const stretches = cuts.map((c, i) => {
     if (!(c.place in PLACES)) throw new Error(`Unknown place "${c.place}". Known: ${Object.keys(PLACES).join(', ')}`);
     const st: Stretch = { place: c.place as PlaceName, x0: i === 0 ? -Infinity : c.x, x1: cuts[i + 1]?.x ?? Infinity };
     if (lift && c.x <= lift.x) {
@@ -123,6 +147,77 @@ export function stretchesOf(level: Level): Stretch[] {
     }
     return st;
   });
+  return withFloors(stretches, level);
+}
+
+/** Cuts the stretches again wherever the level changes the pavement. */
+function withFloors(stretches: Stretch[], level: Level): Stretch[] {
+  const floors = level.scenery.filter((s) => s.name.startsWith(FLOOR_PREFIX)).map((s) => ({ floor: s.name.slice(FLOOR_PREFIX.length), x: s.x }));
+  if (floors.length === 0) return stretches;
+  floors.sort((a, b) => a.x - b.x);
+  for (const f of floors) if (!(f.floor in FLOORS)) throw new Error(`Unknown floor "${f.floor}". Known: ${Object.keys(FLOORS).join(', ')}`);
+  const out: Stretch[] = [];
+  for (const st of stretches) {
+    // The pavement in force where the stretch starts, then one piece for each change inside it.
+    // The level begins on its first pavement, wherever that point was put.
+    const edges = [st.x0, ...floors.slice(1).map((f) => f.x).filter((x) => x > st.x0 && x < st.x1), st.x1];
+    for (let i = 0; i + 1 < edges.length; i++) {
+      const x0 = edges[i]!;
+      const current = floors.filter((f) => f.x <= x0).at(-1) ?? floors[0]!;
+      out.push({ ...st, x0, x1: edges[i + 1]!, floor: current.floor as FloorName });
+    }
+  }
+  return out;
+}
+
+/** A small repeatable random number generator, so a remix is the same on every visit. */
+function rng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * A long street made of the buildings of several places in a shuffled order, with the
+ * pavement changing every few buildings. No building comes back before most of the
+ * others have gone by, so the eye finds no loop. After `length` the last place goes on.
+ */
+export function remixStretches(places: readonly PlaceName[], length: number, seed = 7): Stretch[] {
+  const buildings: Array<{ place: PlaceName; from: number; width: number }> = [];
+  for (const place of places) {
+    const blocks = (PLACES[place] as PlaceDef).blocks;
+    if (!blocks) throw new Error(`The place "${place}" has no buildings to remix.`);
+    for (let i = 0; i + 1 < blocks.length; i++) buildings.push({ place, from: blocks[i]!, width: blocks[i + 1]! - blocks[i]! });
+  }
+  const random = rng(seed);
+  const floors = Object.keys(FLOORS) as FloorName[];
+  const recent: number[] = [];
+  const keepApart = Math.max(1, Math.floor(buildings.length * 0.6));
+  const out: Stretch[] = [];
+  let x = 0;
+  let floor = 0;
+  let untilNextFloor = 0;
+  while (x < length) {
+    let pick = Math.floor(random() * buildings.length);
+    while (recent.includes(pick)) pick = (pick + 1) % buildings.length;
+    recent.push(pick);
+    if (recent.length > keepApart) recent.shift();
+    if (untilNextFloor <= 0) {
+      floor = (floor + 1 + Math.floor(random() * (floors.length - 1))) % floors.length;
+      untilNextFloor = 2 + Math.floor(random() * 3);
+    }
+    untilNextFloor--;
+    const b = buildings[pick]!;
+    out.push({ place: b.place, x0: x, x1: x + b.width, from: b.from, floor: floors[floor]! });
+    x += b.width;
+  }
+  out.push({ place: places[places.length - 1]!, x0: x, x1: Infinity });
+  return out;
 }
 
 /** How far the lift's wall reaches right of the lift's left edge. */
@@ -150,11 +245,14 @@ export class Backdrop {
     floors.sort((a, b) => a.x - b.x);
     for (const st of stretches) {
       const place: PlaceDef = PLACES[st.place];
-      place.layers.forEach((l, i) => this.addStrip(l.key, l.y, i, st.x0, st.x1, l.factor, st.storey));
+      // Only the front layer takes a chosen building: the layers behind it run on unbroken.
+      const shift = st.from === undefined ? 0 : st.from - st.x0;
+      place.layers.forEach((l, i) => this.addStrip(l.key, l.y, i, st.x0, st.x1, l.factor, st.storey, l.factor === 1 ? shift : 0));
+      const floor = st.floor ? FLOORS[st.floor] : place.floor;
       for (const f of floors) {
         const x0 = Math.max(st.x0, f.x);
         const x1 = Math.min(st.x1, f.x + f.w);
-        if (x1 > x0) this.addStrip(place.floor, FLOOR_Y, 5, x0, x1, 1, st.storey);
+        if (x1 > x0) this.addStrip(floor, FLOOR_Y, 5, x0, x1, 1, st.storey);
       }
     }
     // What shows in the gaps between floors.
@@ -172,14 +270,20 @@ export class Backdrop {
     const upstairs = stretches.filter((s) => s.storey === 0).reduce((far, s) => Math.max(far, s.x1), -Infinity);
     if (Number.isFinite(upstairs)) {
       const wall = scene.add.tileSprite(0, 0, VIEW, VIEW, 'objects', 'end-wall').setOrigin(0, 0).setDepth(20);
-      this.strips.push({ sprite: wall, x0: upstairs, x1: Infinity, factor: 1, storey: 0 });
+      this.strips.push({ sprite: wall, key: 'end-wall', x0: upstairs, x1: Infinity, factor: 1, storey: 0, shift: 0 });
     }
   }
 
-  private addStrip(key: string, y: number, depth: number, x0: number, x1: number, factor: number, storey?: 0 | 1): void {
+  private addStrip(key: string, y: number, depth: number, x0: number, x1: number, factor: number, storey?: 0 | 1, shift = 0): void {
+    // The same picture carrying straight on from the strip before it is one strip, not two.
+    const before = this.strips.find((s) => s.key === key && s.x1 === x0 && s.factor === factor && s.storey === storey && s.shift === shift && s.sprite.y === y && s.sprite.depth === depth);
+    if (before) {
+      before.x1 = x1;
+      return;
+    }
     const height = this.scene.textures.get(key).getSourceImage().height;
     const sprite = this.scene.add.tileSprite(0, y, VIEW, height, key).setOrigin(0, 0).setDepth(depth);
-    this.strips.push({ sprite, x0, x1, factor, storey });
+    this.strips.push({ sprite, key, x0, x1, factor, storey, shift });
   }
 
   /** One place going on for ever, for the title screen and the menus. */
@@ -204,7 +308,7 @@ export class Backdrop {
       s.sprite.setPosition(left, s.sprite.y);
       s.sprite.setSize(right - left, s.sprite.height);
       // The picture's column under world x is x - (1 - factor) * camX, wherever the window sits.
-      s.sprite.tilePositionX = left - (1 - s.factor) * camX;
+      s.sprite.tilePositionX = left - (1 - s.factor) * camX + s.shift;
     }
   }
 }

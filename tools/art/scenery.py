@@ -1,4 +1,5 @@
 """Backgrounds for Scenario 1: the office floor, the lobby and the street outside.
+The pavements of the street are in walks.py.
 
 Each function returns one layer as pixel art. Layers repeat sideways, so everything is
 drawn three times (the tile and a copy on each side) to make the seams line up.
@@ -622,34 +623,6 @@ def street_facade():
     return recede(im)
 
 
-def street_floor():
-    W, H = 240, V - FLOOR_Y
-    P = Painter(W, H, (0, 0, 0, 255))
-    kerb = 226 - FLOOR_Y
-    P.grad(0, 0, W, kerb, [(0, C('#c8c0b8')), (0.4, C('#e4dcd0')), (1, C('#d0c4b4'))])
-    P.grad(0, 0, W, 5, [(0, C('#3a1c3a', 80)), (1, C('#3a1c3a', 0))])
-    P.grad(0, kerb, W, kerb + 4, [(0, C('#ffffff')), (0.3, C('#c8c8c8')), (1, C('#7a7a80'))])
-    P.grad(0, kerb + 4, W, H, [(0, C('#3a3a48')), (1, C('#22222c'))])
-    for x in range(0, W, 30):
-        P.rect(x, kerb, x + 0.6, kerb + 4, C('#5a5a60'))
-    for x in range(10, W, 60):
-        P.rect(x, H - 5, x + 30, H - 3.4, C('#ffd23a'))
-    im = pixels(P, colors=24)
-    # the black and white pavement mosaic, stamped pixel by pixel
-    d = ImageDraw.Draw(im)
-    dark, white = (58, 56, 70, 255), (250, 248, 240, 255)
-    motif = ['.##..', '.#...', '##.#.', '...#.', '..##.']   # a stepped S, after the São Paulo pavement tile
-    for row, (y0, scale) in enumerate(((3, 1), (10, 1), (18, 2))):
-        for k in range(W // 12):
-            ox = k * 12 + (row * 5) % 12
-            for j, line in enumerate(motif):
-                for i, ch in enumerate(line):
-                    if ch == '#':
-                        x = (ox + i * 2 * (1 if scale == 1 else 1)) % W
-                        d.rectangle([x, y0 + j * scale, min(x + 1, W - 1), y0 + j * scale + scale - 1], fill=dark if (k + row) % 2 == 0 else white)
-    return im
-
-
 def pit(width, kind):
     """What shows in a gap in the ground: 'manhole' or 'trench'. Row 0 is world y 196."""
     H = V - FLOOR_Y
@@ -681,7 +654,7 @@ LAYERS = {
     'sky': sky, 'skyline': skyline,
     'office-wall': office_wall, 'office-cubicles': office_cubicles, 'office-floor': office_floor,
     'lobby-wall': lobby_wall, 'lobby-floor': lobby_floor,
-    'street-mid': street_mid, 'street-facade': street_facade, 'street-floor': street_floor,
+    'street-mid': street_mid, 'street-facade': street_facade,
     'pit-manhole': lambda: pit(24, 'manhole'), 'pit-trench': lambda: pit(100, 'trench'),
 }
 

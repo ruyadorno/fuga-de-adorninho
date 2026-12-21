@@ -47,6 +47,7 @@ Levels are [Tiled](https://www.mapeditor.org) maps in `public/assets/levels/`, p
 - Something to stand on is a solid named after its picture (`bookcase`, `shelf`). Their sizes are in `src/game/platformSizes.json` and their pictures in `tools/art/perches.py`. They always have a pale top edge, which is how the player tells them from obstacles.
 - A pickup is a point named `pao`, `hibiscus` or `life`.
 - A scenery point named `place:corridor` changes the backdrop from there on. The places are listed in `src/views/backdrop.ts`.
+- A scenery point named `floor:wave` changes the pavement from there on, whatever the place: `sp` (the black and white São Paulo tile), `wave` (Portuguese stone in waves) or `concrete`. They are painted in `tools/art/walks.py`. The city changes pavement every few buildings, as a real street does, and keeps the plain concrete for its busiest stretches.
 
 A level has floors: the ground, a middle floor 44 pixels up and a top floor 88 pixels up. The ground route must always be possible. Nothing on a lower floor may reach a runner on a higher one, and nothing that hurts may stand where a drop from the end of a shelf lands: `tests/levels-fair.test.ts` checks both for every level.
 
@@ -54,7 +55,7 @@ Things in the street lane are drawn with a dark outline all round (`bold` in `to
 
 Add `?debug` to the address for numbers and hit boxes, `?debug&x=3000` to start further along a level, `?track` for the grey-box test track, `?controls` for the controls test, `?level=1-2` to start at another phase and `?boss` to go straight to the helicopter. `?debug&bot` lets the test bot play, which is handy for watching a phase.
 
-The helicopter boss: its rules are in `src/game/boss.ts`, its numbers in the `BOSS` block of `src/tuning.ts`, its view in `src/views/boss.ts` and its art in `tools/art/boss.py`. The fight explains itself: a line of text until the first landing on the claw, and an arrow over the claw's flat top every time it sticks.
+The helicopter boss: its rules are in `src/game/boss.ts`, its numbers in the `BOSS` block of `src/tuning.ts`, its view in `src/views/boss.ts` and its art in `tools/art/boss.py`. The fight explains itself: a line of text until the first landing on the claw, and an arrow over the claw's flat top every time it sticks. The street behind the fight is the buildings of the street and the avenue in a shuffled order (`remixStretches` in `src/views/backdrop.ts`), so it never settles into a loop. If a building is added to a facade, add where it starts to that place's `blocks`.
 
 ## Stack
 

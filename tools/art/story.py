@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import objects  # noqa: E402
 import scenery  # noqa: E402
+import walks  # noqa: E402
 from paint import C, Painter, outline, pixels, text  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -154,7 +155,7 @@ def shot_road():
     full.alpha_composite(tile(scenery.skyline(), cam * 0.15, 22))
     full.alpha_composite(tile(scenery.street_mid(), cam * 0.35, 30))
     full.alpha_composite(tile(scenery.street_facade(), cam, 0))
-    full.alpha_composite(tile(scenery.street_floor(), cam, 196))
+    full.alpha_composite(tile(walks.walk_wave(), cam, 196))
     sign, dx, dy = objects.praia_sign()
     put(full, sign, 176, 204, dx, dy)
     d = ImageDraw.Draw(full, 'RGBA')

@@ -31,6 +31,16 @@ const crumbs = (x, count, up) => L.paoRow(x, count, up + 14);
 
 // ================= THE STREET OUTSIDE =================
 L.place('street', 0);
+
+// The pavement changes from one frontage to the next, as it does on a real São Paulo
+// street: the black and white São Paulo tile, Portuguese stone in waves, plain concrete.
+// The busiest stretches and both building sites get the concrete, where nothing competes
+// with the obstacles; the waves lead the last run down toward the beach.
+const PAVEMENT = [
+  ['sp', 0], ['concrete', 840], ['wave', 1440], ['concrete', 2160], ['sp', 2640], ['concrete', 3040],
+  ['wave', 3700], ['sp', 4320], ['concrete', 5040], ['wave', 5900], ['sp', 6480], ['wave', 6900],
+];
+for (const [kind, x] of PAVEMENT) L.pavement(kind, x);
 L.paoRow(140, 6);
 L.hazard('cone', 300).paoArc(284, 40, 28, 4);
 L.hazard('cone', 400).paoArc(384, 40, 28, 4);
