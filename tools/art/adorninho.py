@@ -55,7 +55,7 @@ DEFAULT = dict(
     far_foot=(0.2, 2.4, 0.0),
     tie='hang',         # 'hang' or 'fly'
     tie_flap=0.0,       # moves the flying tie's tip up and down
-    face='smile',       # 'smile', 'ouch', 'blink', 'grit'
+    face='smile',       # 'smile', 'ouch', 'blink', 'grit', 'sad'; with a moustache also 'shout'
     stance=3.0,         # half the distance between the feet, across the body
 )
 
@@ -307,6 +307,12 @@ def face(im, S, matpx, info, shift=0.0):
             for i in range(wide):
                 put(x0 + i, y0 + 3, DARK)
             continue
+        if mode == 'sad':       # looking at the floor: heavy lids over half an eye
+            for i in range(wide):
+                put(x0 + i, y0 + 2, (150, 86, 62))
+                put(x0 + i, y0 + 3, DARK)
+                put(x0 + i, y0 + 4, DARK)
+            continue
         for j in range(5):
             for i in range(wide):
                 if wide == 3 and j in (0, 4) and i in (0, 2):
@@ -342,8 +348,20 @@ def face(im, S, matpx, info, shift=0.0):
             put(x0 + i, y0, dark if 0 <= i < wd else light)
         put(x0 - 2, y0, light)
         put(x1 + 2, y0, light)
+        if mode == 'shout':     # bellowing: the mouth wide open under it
+            for j in (1, 2, 3):
+                for i in range(1, wd - 1):
+                    put(x0 + i, y0 + j, (236, 110, 100) if j == 3 and 1 < i < wd - 2 else (110, 20, 30))
+            return
         for i in range(1, wd - 1):
             put(x0 + i, y0 + 2, (110, 20, 30))
+        return
+    if mode == 'sad':           # a small mouth, corners down
+        cx = (x0 + x1) // 2
+        for i in (-1, 0, 1):
+            put(cx + i, y0 + 1, (110, 20, 30))
+        put(cx - 2, y0 + 2, (150, 70, 50))
+        put(cx + 2, y0 + 2, (150, 70, 50))
         return
     if mode == 'ouch':          # a small round shout
         cx = (x0 + x1) // 2
@@ -351,11 +369,13 @@ def face(im, S, matpx, info, shift=0.0):
             for i in range(3):
                 put(cx - 1 + i, y0 + j, (110, 20, 30) if (i, j) != (1, 1) else (236, 110, 100))
         return
-    if mode == 'grit':          # teeth together, for effort
-        for i in range(wd):
-            put(x0 + i, y0, (255, 255, 255))
-            put(x0 + i, y0 + 1, (214, 220, 236) if i % 2 else (255, 255, 255))
-            put(x0 + i, y0 + 2, (110, 20, 30))
+    if mode == 'grit':          # effort: a firm, closed mouth, set in a half smile
+        for i in range(1, wd - 1):
+            put(x0 + i, y0 + 1, (110, 20, 30))
+        put(x0, y0, (110, 20, 30))
+        put(x1, y0, (110, 20, 30))
+        for i in range(2, wd - 2):
+            put(x0 + i, y0 + 2, (207, 127, 85))   # the lip's shadow
         return
     for j, (off, n, kind) in enumerate([(0, wd, 'teeth'), (0, wd, 'dark'), (1, wd - 2, 'tongue'), (2, wd - 4, 'dark2')]):
         for i in range(max(n, 0)):
