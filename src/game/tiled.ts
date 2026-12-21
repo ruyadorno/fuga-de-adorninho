@@ -79,6 +79,7 @@ export function parseTiledLevel(map: TiledMap): Level {
       hazardKind(o.name);
       const p = { ...props(o.properties) };
       if (p.on !== undefined) p.on = road.index(String(p.on));
+      if (p.cue !== undefined) p.cue = road.index(String(p.cue));
       hazards.push({ kind: o.name, x: o.x, y: o.y, props: p });
     }
   }
@@ -159,7 +160,8 @@ function parseKeys(text: unknown): SpeedKey[] {
  * - exit: the moment of the clock it leaves the road
  *
  * The `things` layer holds what lives on the road (see roadThings.ts), each named by its
- * kind, with `on` set to the tag of the vehicle it goes with.
+ * kind, with `on` set to the tag of the vehicle it goes with (and `cue` to the tag of the one
+ * whose roof he has to touch to set it off, if it waits for that).
  *
  * Properties of the map: road (the near lane's road line), pace, roadSpeed, laneNear and
  * laneFar (speed keys), and route, the intended way as tags in order. A step of the route

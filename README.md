@@ -42,6 +42,7 @@ python3 tools/art/build_road.py      # Scenario 2: the road's layers, night and 
 node tools/levels/build-1-2.mjs      # Scenario 1, Phase 2 (the city)
 node tools/levels/build-2-0.mjs      # Scenario 2, the test road
 node tools/levels/build-2-1.mjs      # Scenario 2, Phase 1 (the road at night)
+node tools/levels/build-2-2.mjs      # Scenario 2, Phase 2 (the road at dawn)
 ```
 
 Levels are [Tiled](https://www.mapeditor.org) maps in `public/assets/levels/`, played in the order given in `src/levels/phases.ts`. In a map:
@@ -66,10 +67,11 @@ The road (Scenario 2) has no ground: every roof is a vehicle that moves, and the
 - A road is written as the way through it, in `tools/levels/build-2-0.mjs`: which roof he jumps to next, after how long, and how. `src/game/roadPlan.ts` plays that way with the game's own rules, works out where each vehicle has to start, and stops with a message when a jump cannot land, a vehicle gets in the way of an earlier jump, two vehicles would drive through each other, or the bot cannot follow the way from the start and from every checkpoint. The rest of the traffic is placed beside vehicles of the way (`fillers`), or fills what is left of both lanes by itself (`fill`): a car that would change the way through, or trip the bot, is left out.
 - In the map the vehicles are objects in a layer called `traffic`, named `kind:paint`. Their sizes and the roofs he can stand on are in `src/game/vehicleSizes.json`, written by `tools/art/build_road.py` from the painters in `tools/art/vehicles.py`.
 - What lives on the road besides the traffic is in `src/game/roadThings.ts`: birds and bats, what falls off the vehicles ahead, what is strapped to a roof, and what crosses the whole road (a footbridge, a sign). Each is an obstacle like any other, but where it is depends only on the clock and on the vehicle it goes with, so a fall rewinds it with the traffic. In a plan they are a step's `things`; in the map they are a layer called `things`. Their pictures are painted in `tools/art/road_things.py`.
-- A vehicle can leave at an exit (`exit`: it indicates, slides off toward the verge and is gone), a mattress on a roof throws him higher than he can jump, and a step of the way can be walked (`jump: 'walk'`: he runs off the edge of a roof and comes down on the next, as down the cab and bonnet of a lorry).
+- A thing that appears at a moment (an owl, a pizza box, a lapwing) is set off by his first touch of the roof he was on when the plan had it appear, so it meets him the same way however early or late he is. What crosses the road keeps the clock's time.
+- A vehicle can overtake (`overtake` in a plan: it comes up an empty lane from behind and settles again), a whole lane can slow down (its speed keys), and a vehicle can leave at an exit (`exit`: it indicates, slides off toward the verge and is gone), a mattress on a roof throws him higher than he can jump, and a step of the way can be walked (`jump: 'walk'`: he runs off the edge of a roof and comes down on the next, as down the cab and bonnet of a lorry).
 - The bot follows the way of the phase and keeps out of the way of things with `Dodger` (`src/game/bot.ts`): it knows nothing about owls or tyres, it plays the next moment on a copy of the phase and picks the simplest thing that gets him through. The planner uses the same one, so a road is laid out the way the bot will play it.
 - The view is `src/views/road.ts`. A vehicle in the near lane hides whatever is behind it in the far lane, him included.
-- `?level=2-0` opens the test road and `?level=2-1` the road at night. `&light=dawn` shows either at dawn.
+- `?level=2-0` opens the test road, `?level=2-1` the road at night and `?level=2-2` the road at dawn.
 
 The helicopter boss: its rules are in `src/game/boss.ts`, its numbers in the `BOSS` block of `src/tuning.ts`, its view in `src/views/boss.ts` and its art in `tools/art/boss.py`. The fight explains itself: a line of text until the first landing on the claw, and an arrow over the claw's flat top every time it sticks. The street behind the fight is the buildings of the street and the avenue in a shuffled order (`remixStretches` in `src/views/backdrop.ts`), so it never settles into a loop. If a building is added to a facade, add where it starts to that place's `blocks`.
 

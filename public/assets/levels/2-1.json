@@ -4623,7 +4623,12 @@
       {
        "name": "at",
        "type": "float",
-       "value": 15.083
+       "value": 0.608
+      },
+      {
+       "name": "cue",
+       "type": "string",
+       "value": "quick-fusca"
       }
      ]
     },
@@ -4657,7 +4662,12 @@
       {
        "name": "at",
        "type": "float",
-       "value": 16.975
+       "value": 0.742
+      },
+      {
+       "name": "cue",
+       "type": "string",
+       "value": "convoy-1"
       }
      ]
     },
@@ -4691,7 +4701,12 @@
       {
        "name": "at",
        "type": "float",
-       "value": 18.617
+       "value": 0.742
+      },
+      {
+       "name": "cue",
+       "type": "string",
+       "value": "convoy-2"
       }
      ]
     },
@@ -4725,7 +4740,12 @@
       {
        "name": "at",
        "type": "float",
-       "value": 18.617
+       "value": 0.742
+      },
+      {
+       "name": "cue",
+       "type": "string",
+       "value": "convoy-2"
       },
       {
        "name": "phase",
@@ -4764,7 +4784,12 @@
       {
        "name": "at",
        "type": "float",
-       "value": 18.617
+       "value": 0.742
+      },
+      {
+       "name": "cue",
+       "type": "string",
+       "value": "convoy-2"
       },
       {
        "name": "phase",
@@ -4803,7 +4828,12 @@
       {
        "name": "at",
        "type": "float",
-       "value": 24.617
+       "value": 0
+      },
+      {
+       "name": "cue",
+       "type": "string",
+       "value": "hidden-hatch"
       }
      ]
     },
@@ -4876,7 +4906,12 @@
       {
        "name": "at",
        "type": "float",
-       "value": 36.183
+       "value": 0.1
+      },
+      {
+       "name": "cue",
+       "type": "string",
+       "value": "long-b"
       }
      ]
     },
@@ -4910,7 +4945,12 @@
       {
        "name": "at",
        "type": "float",
-       "value": 37.3
+       "value": 1.217
+      },
+      {
+       "name": "cue",
+       "type": "string",
+       "value": "long-b"
       }
      ]
     },
@@ -4944,7 +4984,12 @@
       {
        "name": "at",
        "type": "float",
-       "value": 37.26
+       "value": 1.177
+      },
+      {
+       "name": "cue",
+       "type": "string",
+       "value": "long-b"
       }
      ]
     },
@@ -4978,7 +5023,12 @@
       {
        "name": "at",
        "type": "float",
-       "value": 39.117
+       "value": 0.917
+      },
+      {
+       "name": "cue",
+       "type": "string",
+       "value": "combo-coach"
       }
      ]
     },
@@ -5012,7 +5062,12 @@
       {
        "name": "at",
        "type": "float",
-       "value": 47
+       "value": 0.675
+      },
+      {
+       "name": "cue",
+       "type": "string",
+       "value": "swap-square"
       }
      ]
     },
@@ -5046,7 +5101,12 @@
       {
        "name": "at",
        "type": "float",
-       "value": 47.6
+       "value": 0.258
+      },
+      {
+       "name": "cue",
+       "type": "string",
+       "value": "swap-pickup"
       },
       {
        "name": "phase",

@@ -152,6 +152,11 @@ export interface Vehicle {
 
 const AWAY = 100_000;
 
+/** Is whatever follows these speed keys slowing now, or about to? Brake lights come on a moment before. */
+function isSlowing(keys: readonly SpeedKey[], clock: number): boolean {
+  return keys.length > 0 && (speedAt(keys, clock + 0.05) < speedAt(keys, clock) - 0.01 || speedAt(keys, clock + ROAD.brakeWarning) < speedAt(keys, clock) - 1);
+}
+
 /** The road line of a lane: the far lane is drawn higher, and its roofs are higher with it. */
 export function laneRoad(road: number, lane: number): number {
   return road - lane * ROAD.farLane;
@@ -195,6 +200,7 @@ export class Traffic {
     this.clock = clock;
     const lanes = [travelled(this.def.lanes[0], clock), travelled(this.def.lanes[1], clock)];
     const speeds = [speedAt(this.def.lanes[0], clock), speedAt(this.def.lanes[1], clock)];
+    const slowing = this.def.lanes.map((keys) => isSlowing(keys, clock));
     for (const v of this.vehicles) {
       const own = v.def.keys ?? [];
       const lane = v.def.lane === 0 ? 0 : v.def.lane === 1 ? 1 : -1;
@@ -220,7 +226,8 @@ export class Traffic {
         v.x += 0.5 * ROAD.riderAway * since * since;
         v.v += ROAD.riderAway * since;
       }
-      v.braking = own.length > 0 && (speedAt(own, clock + 0.05) < speedAt(own, clock) - 0.01 || speedAt(own, clock + ROAD.brakeWarning) < speedAt(own, clock) - 1);
+      // Its own brakes, or its whole lane's: when a lane slows, every tail light in it comes on.
+      v.braking = (own.length > 0 && isSlowing(own, clock)) || (lane >= 0 && slowing[lane]!);
       v.solids.forEach((s, i) => {
         const deck = v.kind.decks[i]!;
         s.x = v.x + deck.x0;

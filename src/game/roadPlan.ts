@@ -34,8 +34,14 @@ export interface Change {
  */
 export interface PlanThing {
   kind: string;
-  /** Seconds after he lands on the vehicle that it appears (or, for what crosses the road, arrives). */
+  /**
+   * Seconds after he lands on the vehicle that it appears (or, for what crosses the road,
+   * arrives). Below zero it is already on its way when he lands. In play it keeps its time
+   * from the roof he was on when it appeared, so it meets him the same way however early or
+   * late he is.
+   */
   after?: number;
+
   /** Pixels ahead of the vehicle's tail: where it sits, where it starts from, or where it crosses. */
   dx?: number;
   /** Which deck of the vehicle it goes by, if not the one he lands on. */
@@ -62,6 +68,12 @@ export interface PlanVehicle {
   speed?: number;
   /** It leaves the road at an exit, this many seconds after he lands on it (for a filler: on the vehicle it is beside). */
   exit?: number;
+  /**
+   * It overtakes: it comes up from behind this much faster than its lane, from `lead` seconds
+   * before he lands on it until `ride` seconds after, and then settles into its lane again.
+   * Its lane has to be empty where it passes.
+   */
+  overtake?: { speed: number; lead: number; ride: number };
   things?: PlanThing[];
 }
 
@@ -121,7 +133,15 @@ export interface RoadPlan {
    * proportion asked for, with gaps between them from `gap[0]` to `gap[1]` pixels. One that
    * would be in the way of the way through is left out.
    */
-  fill?: { fresh: string[]; old: string[]; share: number; gap: [number, number]; seed: number };
+  fill?: {
+    fresh: string[];
+    old: string[];
+    share: number;
+    gap: [number, number];
+    seed: number;
+    /** Stretches of a lane to leave empty: from `from` to `to` pixels ahead of the tagged vehicle's tail, as he lands on it. */
+    clear?: Array<{ beside: string; lane: number; from: number; to: number }>;
+  };
 }
 
 export interface LaidRoad {
@@ -221,6 +241,8 @@ export function layRoad(plan: RoadPlan): LaidRoad {
   const landings: number[] = [];
   /** When he first comes down on each vehicle of the way. */
   const landedAt = new Map<number, number>([[0, 0]]);
+  /** The same, in the order of the way. */
+  const touches: Array<{ index: number; clock: number }> = [{ index: 0, clock: 0 }];
   let where = `The start of ${plan.id}`;
   let doing = 'on the roof';
 
@@ -243,6 +265,12 @@ export function layRoad(plan: RoadPlan): LaidRoad {
     for (const t of things ?? []) {
       const at = landed + (t.after ?? 0);
       const props: Record<string, number | string> = { on, dx: t.dx ?? 0, top: kind.decks[t.deck ?? deck]?.top ?? 0, at };
+      // The roof he is on at that moment sets it off, and its time counts from his first touch of it.
+      const cue = CROSSINGS.includes(t.kind) ? undefined : touches.filter((c) => c.clock <= at).pop();
+      if (cue) {
+        props.cue = cue.index;
+        props.at = at - cue.clock;
+      }
       if (t.v !== undefined) props.v = t.v;
       if (t.up !== undefined) props.up = t.up;
       if (t.phase !== undefined) props.phase = t.phase;
@@ -313,6 +341,15 @@ export function layRoad(plan: RoadPlan): LaidRoad {
       }
       withChange(made, step.change, found.clock, step.speed ?? 0);
       if (step.exit !== undefined) made.exit = found.clock + step.exit;
+      if (step.overtake) {
+        const o = step.overtake;
+        made.keys = [
+          { at: found.clock - o.lead - 0.5, v: 0 },
+          { at: found.clock - o.lead, v: o.speed },
+          { at: found.clock + o.ride, v: o.speed },
+          { at: found.clock + o.ride + 0.5, v: 0 },
+        ];
+      }
       made.x = startFor(made, plan.lanes, found.x - (step.land ?? 6) - deck.x0, found.clock);
       def.vehicles.push(made);
       tags.push(step.tag ?? `v${def.vehicles.length - 1}`);
@@ -367,7 +404,10 @@ export function layRoad(plan: RoadPlan): LaidRoad {
       def.route.push(routeStep);
       if (step.checkpoint) def.checkpoints.push({ vehicle: target, at: sim.clock });
     }
-    if (!landedAt.has(target)) landedAt.set(target, sim.clock);
+    if (!landedAt.has(target)) {
+      landedAt.set(target, sim.clock);
+      touches.push({ index: target, clock: sim.clock });
+    }
 
     // Pão de queijo along the jump ride with the roof he left. The arc was measured from that
     // roof as it moved, so seen from it the arc holds still.
@@ -444,6 +484,17 @@ export function layRoad(plan: RoadPlan): LaidRoad {
         }
         if (v.exit !== undefined) lo -= 260;
         taken.push([v.x + lo, v.x + vehicleKind(v.kind).w + hi]);
+      }
+      for (const c of fill.clear ?? []) {
+        if (c.lane !== lane) continue;
+        const beside = tags.indexOf(c.beside);
+        const at = landedAt.get(beside);
+        if (beside < 0 || at === undefined) throw new Error(`${plan.id}: no vehicle of the way is tagged "${c.beside}".`);
+        const there = new Traffic(def);
+        there.set(at);
+        // Where that stretch is in the lane's own frame, in which its vehicles are placed.
+        const base = there.vehicles[beside]!.x - travelled(plan.lanes[lane as 0 | 1], at);
+        taken.push([base + c.from, base + c.to]);
       }
       taken.sort((a, b) => a[0] - b[0]);
       let x = from;
@@ -538,8 +589,9 @@ export function layRoad(plan: RoadPlan): LaidRoad {
       for (let k = hazards.length - 1; k >= 0; k--) {
         const h = hazards[k]!;
         const on = Number(h.props?.on ?? -1);
+        const cue = Number(h.props?.cue ?? -1);
         if (on === gone) hazards.splice(k, 1);
-        else if (on > gone) hazards[k] = { ...h, props: { ...h.props, on: on - 1 } };
+        else if (on > gone || cue > gone) hazards[k] = { ...h, props: { ...h.props, ...(on > gone ? { on: on - 1 } : {}), ...(cue > gone ? { cue: cue - 1 } : {}) } };
       }
       for (const pk of pickups) if (pk.on !== undefined) pk.on = shift(pk.on);
       for (const r of def.route) r.vehicle = shift(r.vehicle);

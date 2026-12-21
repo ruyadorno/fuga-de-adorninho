@@ -14,6 +14,12 @@ export class Bot {
   private wasDuck = false;
   private wasSprint = false;
   private dodger = new Dodger();
+  /** The step of the way he has jumped for, and how late he is against the way's own times (early, below zero). */
+  private target?: RouteStep;
+  private late = 0;
+  private lastClock = 0;
+  /** How far off the mark the last jump he tried would have come down, and for which step of the way. */
+  private aim?: { step: RouteStep; off: number };
 
   constructor(private readonly t: Tuning = TUNING) {}
 
@@ -147,11 +153,19 @@ export class Bot {
     const p = sim.player;
     const on = sim.standingOn();
     this.jumpHold = Math.max(0, this.jumpHold - dt);
+    // A fall takes the clock back to a checkpoint, where he is on the way's time again.
+    if (sim.clock < this.lastClock) this.late = 0;
+    this.lastClock = sim.clock;
+    // Down on the roof he jumped for: how far he now is ahead of the way's time, or behind it.
+    if (on && this.target && on.index === this.target.vehicle) {
+      if (this.target.at !== undefined) this.late = sim.clock - this.target.at;
+      this.target = undefined;
+    }
     let pressed = false;
     let sprint = this.wasSprint && !p.grounded;
     if (on && this.jumpHold <= 0) {
       const roof = sim.roofUnder();
-      const next = nextOnRoute(sim.traffic!.def.route, on.index, roof ? on.solids.indexOf(roof) : 0, sim.clock);
+      const next = nextOnRoute(sim.traffic!.def.route, on.index, roof ? on.solids.indexOf(roof) : 0, sim.clock - this.late);
       if (next) {
         sprint = next.sprint === true;
         // A step that is walked needs no button: he runs off the edge and comes down on it.
@@ -160,11 +174,24 @@ export class Bot {
           const land = tryJump(sim, kind, sprint, dt);
           if (!land || land.vehicle !== next.vehicle || (next.deck !== undefined && land.deck !== next.deck)) continue;
           // Where the way says to come down, when it says: the next roof may be pulling away, so sooner is not safer.
-          if (next.land !== undefined && Math.abs(land.behind - next.land - 0.5) > 2) continue;
+          // The spot a jump would reach creeps along the roof as he waits. He goes when it is on the mark, or as near as it gets.
+          if (next.land !== undefined) {
+            const off = land.behind - next.land - 0.5;
+            const before = this.aim?.step === next ? this.aim.off : undefined;
+            this.aim = { step: next, off };
+            // At the very end of his roof there is nothing left to wait for: any landing on the right roof will do.
+            const lastChance = roof !== undefined && roof.x + roof.w + this.t.bodyHalfWidth - p.x < LAST_CHANCE;
+            if (!lastChance) {
+              if (Math.abs(off) > 2) continue;
+              const onTheMark = Math.abs(off) <= 0.5 || (before !== undefined && (Math.sign(before) !== Math.sign(off) || Math.abs(off) >= Math.abs(before)));
+              if (!onTheMark) continue;
+            }
+          }
           // A roof that brakes can come by the same spot twice. The way means one of the two.
-          if (next.at !== undefined && Math.abs(land.clock - next.at) > ROUTE_SLACK) continue;
+          if (next.at !== undefined && Math.abs(land.clock - this.late - next.at) > ROUTE_SLACK) continue;
           if (land.behind < 4 || land.ahead < 3) continue;
           pressed = true;
+          this.target = next;
           this.jumpHold = kind === 'full' ? FULL_HOLD : 0;
           break;
         }
@@ -317,7 +344,10 @@ interface Landing {
   clock: number;
 }
 
-/** How far from the moment the way comes down on a roof the bot may come down on it, in seconds. */
+/** With less roof than this left under him, in pixels, the bot stops waiting for the right moment. */
+const LAST_CHANCE = 3;
+
+/** How far from the moment the way comes down on a roof the bot may come down on it, in seconds, once its own lateness is taken off. */
 const ROUTE_SLACK = 0.3;
 
 const FULL_HOLD = 0.5;

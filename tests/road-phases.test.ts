@@ -10,8 +10,12 @@ import { TUNING as T } from '../src/tuning';
 import { loadLevel } from './helpers';
 
 /** The phases of the road, and the light each is seen in. */
-const ROADS: Array<[string, 'night' | 'dawn']> = [['2-1', 'night']];
+const ROADS: Array<[string, 'night' | 'dawn']> = [
+  ['2-1', 'night'],
+  ['2-2', 'dawn'],
+];
 
+const CROSSES = ['bridge', 'bunting', 'sign'];
 /** Kinds of things that are drawn as part of something else, or as dots of light. */
 const NO_PICTURE = ['bikes', 'gas', 'fireflies'];
 const PICTURE: Record<string, string[]> = {
@@ -108,7 +112,8 @@ describe.each(ROADS)('the road, phase %s', (id, light) => {
   it('puts nothing that hurts where a lorry or a coach hides it', () => {
     // What rides or flies with a far-lane vehicle lower than the tall ones can be behind one of them.
     const low = level.hazards.filter((h) => {
-      if (NO_PICTURE.includes(h.kind) || typeof h.props?.on !== 'number') return false;
+      // What crosses the road stands on the land: the vehicle it names only says when it comes.
+      if (NO_PICTURE.includes(h.kind) || CROSSES.includes(h.kind) || typeof h.props?.on !== 'number') return false;
       const v = traffic.vehicles[h.props.on]!;
       return v.lane === 1 && Number(h.props.top ?? 0) < 60;
     });

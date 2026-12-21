@@ -16,6 +16,8 @@ import type { Rect } from './types';
  * - top: the height above the road of the roof it is on, or flies along
  * - at: the moment of the clock it appears (things that fly, dive or cross)
  * - v: its speed along the roof, for things that fly: below zero is toward him
+ * - cue: a vehicle whose roof he has to touch first. `at` then counts from that touch, not
+ *   from the start of the clock, so the thing answers him however early or late he is.
  */
 
 function num(h: Hazard, key: string, fallback = 0): number {
@@ -25,6 +27,14 @@ function num(h: Hazard, key: string, fallback = 0): number {
 
 function vehicleOf(h: Hazard, ctx: HazardContext): Vehicle | undefined {
   return ctx.traffic?.vehicles[num(h, 'on', -1)];
+}
+
+/** How long a thing that appears at a moment has been there. Below zero it is not there yet. */
+function ageOf(h: Hazard, ctx: HazardContext): number {
+  const cue = num(h, 'cue', -1);
+  if (cue < 0) return (ctx.clock ?? 0) - num(h, 'at');
+  const touched = ctx.traffic?.vehicles[cue]?.steppedAt;
+  return touched === undefined ? -1 : (ctx.clock ?? 0) - touched - num(h, 'at');
 }
 
 /** h.data.live is 1 while the thing is in play. The view shows it then, and the bot looks out for it. */
@@ -64,7 +74,7 @@ function flyer(name: string, answer: Answer, w: number, h: number, f: Flight): v
     h,
     update: (hz, _dt, ctx) => {
       const v = vehicleOf(hz, ctx);
-      const age = (ctx.clock ?? 0) - num(hz, 'at');
+      const age = ageOf(hz, ctx);
       const life = num(hz, 'life', f.life);
       setLive(hz, v !== undefined && age >= 0 && age <= life);
       if (!v) return;
@@ -168,7 +178,7 @@ registerHazard({
   h: 16,
   update: (hz, _dt, ctx) => {
     const v = vehicleOf(hz, ctx);
-    const age = (ctx.clock ?? 0) - num(hz, 'at');
+    const age = ageOf(hz, ctx);
     const end = ROAD.queroHover + ROAD.queroDive + ROAD.queroSit;
     setLive(hz, v !== undefined && age >= 0 && age <= end + 1);
     if (!v) return;

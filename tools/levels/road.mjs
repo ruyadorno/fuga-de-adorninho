@@ -49,7 +49,7 @@ export async function writeRoad(plan, light, url) {
   }
   for (const h of level.hazards) {
     const properties = Object.entries(h.props ?? {}).map(([name, value]) =>
-      name === 'on' ? { name, type: 'string', value: tags[value] } : typeof value === 'number' ? { name, type: 'float', value: round(value) } : { name, type: 'string', value: String(value) },
+      name === 'on' || name === 'cue' ? { name, type: 'string', value: tags[value] } : typeof value === 'number' ? { name, type: 'float', value: round(value) } : { name, type: 'string', value: String(value) },
     );
     const on = traffic.vehicles[h.props?.on];
     L.obj('things', { name: h.kind, x: round(h.x || (on ? on.x + (h.props?.dx ?? 0) : 0)), y: round(h.y), point: true, properties });
