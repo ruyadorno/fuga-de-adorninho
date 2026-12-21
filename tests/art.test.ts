@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import '../src/game/hazards-phase1';
-import { MAP_PHASES } from '../src/levels/phases';
+import { MAP_PHASES, isRoad } from '../src/levels/phases';
 import { remixStretches, stretchesOf } from '../src/views/backdrop';
 import { hasPicture } from '../src/views/objects';
 import { loadLevel } from './helpers';
@@ -8,7 +8,8 @@ import { loadLevel } from './helpers';
 /** Obstacles drawn from several pictures: the name of one of them. */
 const PARTS: Record<string, string> = { elevator: 'elevator-wall', turnstile: 'gate-post', caramelo: 'caramelo-0', 'coworker-high': 'coworker-high-0', bola: 'bola-0' };
 
-describe.each(MAP_PHASES)('art for phase %s', (id) => {
+// The road's pictures are checked with its phases, in tests/road-phases.test.ts.
+describe.each(MAP_PHASES.filter((p) => !isRoad(p)))('art for phase %s', (id) => {
   const level = loadLevel(id);
 
   it('has a picture for every obstacle in the level', () => {

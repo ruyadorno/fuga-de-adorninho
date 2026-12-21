@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { DEBUG, DEBUG_DRAW, app } from '../app';
 import { music } from '../audio/music';
 import { type SfxName, sfx } from '../audio/sfx';
-import { SURF } from '../audio/songs';
+import { songFor } from '../audio/songs';
 import { VIEW } from '../config';
 import { type BossEvent, BossFight } from '../game/boss';
 import { TruckBot, TruckFight } from '../game/bossRoad';
@@ -15,7 +15,7 @@ import { bodyRect, isSprinting, poseOf } from '../game/player';
 import { type Pickup, Sim, type SimStart } from '../game/sim';
 import type { PlayerInput } from '../game/types';
 import { intents } from '../input/intents';
-import { BOSS_PHASE, PHASES, ROAD_BOSS_PHASE, SIDE_PHASES, livesAfter, nextPhase, outfitFor } from '../levels/phases';
+import { BOSS_PHASE, PHASES, ROAD_BOSS_PHASE, SIDE_MAPS, livesAfter, nextPhase, outfitFor } from '../levels/phases';
 import { buildTestTrack } from '../levels/testTrack';
 import { storage } from '../storage';
 import { STR } from '../strings';
@@ -94,7 +94,7 @@ export class GameScene extends Phaser.Scene {
     const params = new URLSearchParams(location.search);
     // `?boss` and `?level=1-2` start somewhere else than the first phase.
     const asked = params.get('level');
-    const known = asked && ((PHASES as readonly string[]).includes(asked) || SIDE_PHASES.includes(asked));
+    const known = asked && ((PHASES as readonly string[]).includes(asked) || SIDE_MAPS.includes(asked));
     const wanted = params.has('track') ? 'track' : params.has('boss') ? BOSS_PHASE : known ? asked : PHASES[0];
     this.levelId = data.levelId ?? wanted;
     this.fight = undefined;
@@ -196,7 +196,7 @@ export class GameScene extends Phaser.Scene {
     if (app.paused) return;
     const dt = Math.min(deltaMs / 1000, 0.1);
 
-    music.play(SURF);
+    music.play(songFor(this.levelId));
     if (this.ending !== undefined) {
       this.endPhase(dt);
       return;
@@ -454,8 +454,8 @@ export class GameScene extends Phaser.Scene {
       if (!this.tally.complete) this.tally.finish();
       else {
         const next = nextPhase(this.levelId);
-        // A map that is not part of the game yet has nothing after it: it starts again.
-        if (SIDE_PHASES.includes(this.levelId)) this.scene.start('Game', { levelId: this.levelId });
+        // A map that is not part of the game has nothing after it: it starts again.
+        if (SIDE_MAPS.includes(this.levelId)) this.scene.start('Game', { levelId: this.levelId });
         else if (next) this.scene.start('Game', { levelId: next, lives: livesAfter(this.levelId, this.sim.lives), score: total, coins: this.sim.coins });
         else this.scene.start('Initials', { score: total });
       }

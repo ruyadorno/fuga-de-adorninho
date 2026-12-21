@@ -2,7 +2,7 @@
 
 A mobile browser runner. Adorninho quits his office job in a big Brazilian city and runs all the way to the beach.
 
-This repository holds the proof of concept: Scenario 1, Phase 1 (office, lobby, street) and a first pass at the helicopter boss.
+This repository holds the first two scenarios of four. Scenario 1 is the city: the office (1-1), the streets (1-2) and the boss in his helicopter (1-3). Scenario 2 is the road: across the roofs of the traffic by night (2-1) and at dawn (2-2), and the boss again in the company lorry (2-3).
 
 More at [ruyadorno.com](https://ruyadorno.com).
 
@@ -59,7 +59,7 @@ The office flies three flags, drawn in `tools/art/flags.py`: Brazil, the state o
 
 Things in the street lane are drawn with a dark outline all round (`bold` in `tools/art/objects.py`) and the shop fronts are pushed back with a little haze (`recede` in `tools/art/paint.py`), so an obstacle never melts into the background.
 
-Add `?debug` to the address for numbers and hit boxes, `?debug&x=3000` to start further along a level, `?track` for the grey-box test track, `?controls` for the controls test, `?level=1-2` to start at another phase and `?boss` to go straight to the helicopter. `?debug&bot` lets the test bot play, which is handy for watching a phase.
+Add `?debug` to the address for numbers and hit boxes, `?debug&x=3000` to start further along a level, `?track` for the grey-box test track, `?controls` for the controls test, `?level=1-2` to start at another phase (`?level=2-1` is the road) and `?boss` to go straight to the helicopter. `?debug&bot` lets the test bot play, which is handy for watching a phase.
 
 The road (Scenario 2) has no ground: every roof is a vehicle that moves, and the road is a script of traffic that depends only on the phase clock.
 
@@ -71,7 +71,7 @@ The road (Scenario 2) has no ground: every roof is a vehicle that moves, and the
 - A vehicle can overtake (`overtake` in a plan: it comes up an empty lane from behind and settles again), a whole lane can slow down (its speed keys), and a vehicle can leave at an exit (`exit`: it indicates, slides off toward the verge and is gone), a mattress on a roof throws him higher than he can jump, and a step of the way can be walked (`jump: 'walk'`: he runs off the edge of a roof and comes down on the next, as down the cab and bonnet of a lorry).
 - The bot follows the way of the phase and keeps out of the way of things with `Dodger` (`src/game/bot.ts`): it knows nothing about owls or tyres, it plays the next moment on a copy of the phase and picks the simplest thing that gets him through. The planner uses the same one, so a road is laid out the way the bot will play it.
 - The view is `src/views/road.ts`. A vehicle in the near lane hides whatever is behind it in the far lane, him included.
-- `?level=2-0` opens the test road, `?level=2-1` the road at night and `?level=2-2` the road at dawn.
+- `?level=2-0` opens the test road, which is not part of the game. `?level=2-1` is the road at night and `?level=2-2` the road at dawn.
 
 The lorry boss (`?level=2-3`): its rules are in `src/game/bossRoad.ts`, its numbers in the `TRUCK` block of `src/tuning.ts`, its view in `src/views/bossRoad.ts` and its art in `tools/art/truck.py`. It has no map: the road is a line of coaches in the far lane and the lorry alone in the near one.
 
@@ -101,7 +101,7 @@ The helicopter boss: its rules are in `src/game/boss.ts`, its numbers in the `BO
 | `src/scenes/` | Phaser scenes |
 | `src/views/` | What draws the game: Adorninho, obstacles, pickups and the scrolling backgrounds |
 | `src/ui/` | The HTML frame: HUD displays and buttons |
-| `src/audio/` | Sound effects and music, synthesized in the browser. A song is a list of notes in `src/audio/songs/` |
+| `src/audio/` | Sound effects and music, synthesized in the browser. A song is a list of notes in `src/audio/songs/`, and `songFor` there says which phase plays which: the running theme in the city, a faster one on the road, and the same again quicker for the lorry |
 | `src/storage.ts` | What is kept between visits: the board, the last initials, sound settings |
 | `public/assets/` | Sprites, backgrounds, levels and audio |
 | `tools/` | Scripts that generate art and levels |

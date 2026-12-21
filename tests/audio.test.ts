@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { noteToFreq, parseMelody } from '../src/audio/notes';
+import { ROAD_BOSS_SONG, ROAD_SONG, SURF, songFor } from '../src/audio/songs';
+import { buildRoad } from '../src/audio/songs/road';
 import { buildSurf } from '../src/audio/songs/surf';
 
 describe('notes', () => {
@@ -18,8 +20,11 @@ describe('notes', () => {
   });
 });
 
-describe('the surf theme', () => {
-  const song = buildSurf();
+describe.each([
+  ['surf', buildSurf],
+  ['road', buildRoad],
+])('the %s theme', (_name, build) => {
+  const song = build();
 
   it('is sixteen full bars', () => {
     expect(song.steps).toBe(256);
@@ -38,5 +43,21 @@ describe('the surf theme', () => {
         expect(e.freq).toBeLessThan(1400);
       }
     }
+  });
+});
+
+describe('the music of each phase', () => {
+  it('is the running theme in the city and the road theme on the road', () => {
+    for (const id of ['1-1', '1-2', '1-3', 'track']) expect(songFor(id)).toBe(SURF);
+    for (const id of ['2-0', '2-1', '2-2']) expect(songFor(id)).toBe(ROAD_SONG);
+  });
+
+  it('is faster on the road than in the city, and faster again for the lorry', () => {
+    expect(songFor('2-3')).toBe(ROAD_BOSS_SONG);
+    expect(ROAD_SONG.bpm).toBeGreaterThan(SURF.bpm);
+    expect(ROAD_BOSS_SONG.bpm).toBeGreaterThan(ROAD_SONG.bpm);
+    expect(ROAD_BOSS_SONG.events).toBe(ROAD_SONG.events);
+    // The player tells songs apart by name: the boss's has to have its own, or the tempo would not change.
+    expect(new Set([SURF.name, ROAD_SONG.name, ROAD_BOSS_SONG.name]).size).toBe(3);
   });
 });

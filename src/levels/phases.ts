@@ -1,27 +1,32 @@
 import { TUNING } from '../tuning';
 
-/** The phases of the game in the order they are played. The last one of a scenario is its boss. */
-export const PHASES = ['1-1', '1-2', '1-3'] as const;
+/**
+ * The phases of the game in the order they are played: the city, then the road. The last
+ * one of a scenario is its boss.
+ */
+export const PHASES = ['1-1', '1-2', '1-3', '2-1', '2-2', '2-3'] as const;
 
 export type PhaseId = (typeof PHASES)[number];
 
 /** The helicopter fight has no map: its street is built in code. */
 export const BOSS_PHASE: PhaseId = '1-3';
 
+/** The lorry fight that ends Scenario 2. Like the helicopter's, its road is built in code. */
+export const ROAD_BOSS_PHASE: PhaseId = '2-3';
+
 /** Phases that load from a Tiled map in public/assets/levels. */
-export const MAP_PHASES: readonly PhaseId[] = PHASES.filter((p) => p !== BOSS_PHASE);
+export const MAP_PHASES: readonly PhaseId[] = PHASES.filter((p) => p !== BOSS_PHASE && p !== ROAD_BOSS_PHASE);
+
+/** Scenario 2 has no ground: its phases are moving traffic, and have rules and tests of their own. */
+export function isRoad(id: string): boolean {
+  return id.startsWith('2-');
+}
 
 /**
- * Maps that are not part of the game yet and open by address only (`?level=2-0`):
- * the test road of Scenario 2.
+ * Maps that are not part of the game and open by address only (`?level=2-0`): the test
+ * road of Scenario 2. Cleared, they start again.
  */
-export const SIDE_MAPS: readonly string[] = ['2-0', '2-1', '2-2'];
-
-/** The lorry fight that ends Scenario 2. Like the helicopter's, its road is built in code. */
-export const ROAD_BOSS_PHASE = '2-3';
-
-/** Everything that opens by address only (`?level=2-3`) and starts again when it is cleared. */
-export const SIDE_PHASES: readonly string[] = [...SIDE_MAPS, ROAD_BOSS_PHASE];
+export const SIDE_MAPS: readonly string[] = ['2-0'];
 
 /** The phase that follows, or nothing after the last one. */
 export function nextPhase(id: string): PhaseId | undefined {
