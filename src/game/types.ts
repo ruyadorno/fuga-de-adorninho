@@ -12,6 +12,10 @@ export interface Solid extends Rect {
   oneWay?: boolean;
   /** What it is, for the scene that draws it: "floor", "crate", "awning". */
   name?: string;
+  /** Pixels a second it moves sideways: the roof of a vehicle. Whoever stands on it is carried along. */
+  vx?: number;
+  /** Which lane of the road it is in: 0 is the near one, 1 the far one, drawn behind it. */
+  lane?: number;
 }
 
 export interface PlayerInput {

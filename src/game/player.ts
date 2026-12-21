@@ -8,8 +8,13 @@ export type PlayerEvent = 'jump' | 'land' | 'slide' | 'drop' | 'bump';
 export interface PlayerState {
   x: number;
   y: number;
+  /** His own running speed, measured against whatever he stands on. */
   vx: number;
   vy: number;
+  /** The speed of what he stands on, or last stood on: in the air he keeps it. */
+  carry: number;
+  /** The lane of the road he is in, which only decides what is drawn in front of him. */
+  lane: number;
   grounded: boolean;
   /** Sliding or staying low: the short hitbox. */
   low: boolean;
@@ -32,6 +37,8 @@ export function createPlayer(x: number, y: number, t: Tuning = TUNING): PlayerSt
     y,
     vx: t.runSpeed,
     vy: 0,
+    carry: 0,
+    lane: 0,
     grounded: true,
     low: false,
     jumping: false,
@@ -176,7 +183,7 @@ export function stepPlayer(p: PlayerState, input: PlayerInput, dt: number, solid
   // --- move along x, stopping at walls ---
   const h = bodyHeight(p, t);
   const prevRight = p.x + t.bodyHalfWidth;
-  p.x += p.vx * dt;
+  p.x += (p.vx + p.carry) * dt;
   for (const s of solids) {
     if (s.oneWay) continue;
     const top = p.y - h;
@@ -194,11 +201,11 @@ export function stepPlayer(p: PlayerState, input: PlayerInput, dt: number, solid
   if (!p.grounded) p.y += p.vy * dt;
   const left = p.x - t.bodyHalfWidth;
   const right = p.x + t.bodyHalfWidth;
-  let ground: number | undefined;
+  let ground: Solid | undefined;
   for (const s of solids) {
     if (!spanOverlap(left, right, s)) continue;
     if (p.vy >= 0 && prevY <= s.y + 2.001 && p.y >= s.y - (wasGrounded ? 0.5 : 0)) {
-      if (ground === undefined || s.y < ground) ground = s.y;
+      if (ground === undefined || s.y < ground.y) ground = s;
     } else if (p.vy < 0 && !s.oneWay) {
       const prevHead = prevY - h;
       const head = p.y - h;
@@ -210,12 +217,16 @@ export function stepPlayer(p: PlayerState, input: PlayerInput, dt: number, solid
     }
   }
   if (ground !== undefined && p.vy >= 0) {
-    p.y = ground;
+    p.y = ground.y;
     p.vy = 0;
     if (!wasGrounded) {
       events.push('land');
       p.fastFall = false;
     }
+    // On a roof he runs at his own speed against it at once, whatever he jumped from: every
+    // jump from a roof is the same length, which is what lets a player learn the road.
+    p.carry = ground.vx ?? 0;
+    p.lane = ground.lane ?? 0;
     p.grounded = true;
   } else if (wasGrounded) {
     // Ran off a ledge: a moment of grace for a late jump.
