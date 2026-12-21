@@ -1,3 +1,5 @@
+import { TUNING } from '../tuning';
+
 /** The phases of the game in the order they are played. The last one of a scenario is its boss. */
 export const PHASES = ['1-1', '1-2', '1-3'] as const;
 
@@ -13,6 +15,14 @@ export const MAP_PHASES: readonly PhaseId[] = PHASES.filter((p) => p !== BOSS_PH
 export function nextPhase(id: string): PhaseId | undefined {
   const i = (PHASES as readonly string[]).indexOf(id);
   return i < 0 ? undefined : PHASES[i + 1];
+}
+
+/**
+ * The lives taken into the phase after `id`: the ones left, plus the reward for clearing
+ * it. The last phase has nothing after it, so it rewards nothing.
+ */
+export function livesAfter(id: string, lives: number): number {
+  return nextPhase(id) ? lives + TUNING.clearLives : lives;
 }
 
 /** He leaves the office in shirt and tie, and tears them off on the way out of the door. */

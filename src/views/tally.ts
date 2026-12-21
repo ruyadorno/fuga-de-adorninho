@@ -16,14 +16,18 @@ export class Tally {
   readonly ui: Layer;
   private lines: Array<Array<Phaser.GameObjects.GameObject & { setVisible(v: boolean): unknown }>> = [];
   private shown = 0;
+  private rewardLine = -1;
+  /** Called when the line for the extra life appears, so the scene can count it on the frame. */
+  onReward?: () => void;
   private timer = 0.2;
 
-  constructor(scene: Phaser.Scene, r: PhaseResult, title: string = STR.tally.title) {
+  /** `reward` is the number of lives handed over for clearing the phase: it gets a line of its own. */
+  constructor(scene: Phaser.Scene, r: PhaseResult, title: string = STR.tally.title, reward = 0) {
     const ui = new Layer(scene, 48);
     this.ui = ui;
     const x0 = 34;
     const x1 = 206;
-    ui.panel(24, 34, 192, 142);
+    ui.panel(24, 34, 192, reward > 0 ? 156 : 142);
     ui.text(120, 44, title, INK.yellow);
     const line = (y: number, label: string, value: string, tint: number = INK.white): void => {
       this.lines.push([ui.text(x0, y, label, tint, 'arcade', 0), ui.text(x1, y, value, tint, 'arcade', 1)]);
@@ -41,7 +45,12 @@ export class Tally {
     // A boss fight has no flowers to count.
     if (r.hibiscusTotal > 0) this.lines.push(flowers);
     else flowers[0]!.setVisible(false);
-    line(r.hibiscusTotal > 0 ? 142 : 124, STR.tally.total, String(r.total), INK.yellow);
+    const totalY = r.hibiscusTotal > 0 ? 142 : 124;
+    line(totalY, STR.tally.total, String(r.total), INK.yellow);
+    if (reward > 0) {
+      this.rewardLine = this.lines.length;
+      this.lines.push([ui.text(x0, totalY + 18, STR.tally.lifeReward, INK.pink, 'arcade', 0), ui.text(x1, totalY + 18, `+${reward}`, INK.pink, 'arcade', 1)]);
+    }
     ui.legend([{ intents: ['sprint'], text: STR.tally.next }]);
     for (const l of this.lines) for (const o of l) o.setVisible(false);
   }
@@ -66,8 +75,10 @@ export class Tally {
 
   private reveal(): void {
     for (const o of this.lines[this.shown]!) o.setVisible(true);
+    const rewarded = this.shown === this.rewardLine;
     this.shown++;
-    sfx(this.complete ? 'confirm' : 'tick');
+    if (rewarded) this.onReward?.();
+    sfx(rewarded ? 'extraLife' : this.complete ? 'confirm' : 'tick');
   }
 }
 

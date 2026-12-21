@@ -14,7 +14,7 @@ import { bodyRect, isSprinting, poseOf } from '../game/player';
 import { type Pickup, Sim, type SimStart } from '../game/sim';
 import type { PlayerInput } from '../game/types';
 import { intents } from '../input/intents';
-import { BOSS_PHASE, PHASES, nextPhase, outfitFor } from '../levels/phases';
+import { BOSS_PHASE, PHASES, livesAfter, nextPhase, outfitFor } from '../levels/phases';
 import { buildTestTrack } from '../levels/testTrack';
 import { storage } from '../storage';
 import { STR } from '../strings';
@@ -371,7 +371,10 @@ export class GameScene extends Phaser.Scene {
       const result = this.sim.result();
       storage.saveFlowers(this.level.id, result.hibiscus);
       hud.set({ score: result.total });
-      this.tally = new Tally(this, result, this.fight ? STR.tally.bossTitle : STR.tally.title);
+      // A phase cleared is worth a life for the next one. It shows on the frame as its line appears.
+      const lives = livesAfter(this.levelId, this.sim.lives);
+      this.tally = new Tally(this, result, this.fight ? STR.tally.bossTitle : STR.tally.title, lives - this.sim.lives);
+      this.tally.onReward = () => hud.set({ lives });
       this.tally.ui.follow(this.camX);
       intents.flush();
     }
@@ -383,7 +386,7 @@ export class GameScene extends Phaser.Scene {
       if (!this.tally.complete) this.tally.finish();
       else {
         const next = nextPhase(this.levelId);
-        if (next) this.scene.start('Game', { levelId: next, lives: this.sim.lives, score: total, coins: this.sim.coins });
+        if (next) this.scene.start('Game', { levelId: next, lives: livesAfter(this.levelId, this.sim.lives), score: total, coins: this.sim.coins });
         else this.scene.start('Initials', { score: total });
       }
     }

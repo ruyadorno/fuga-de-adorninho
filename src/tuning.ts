@@ -34,6 +34,7 @@ export const TUNING = {
 
   // --- getting hit ---
   startLives: 5,
+  clearLives: 1, // lives handed over at the end of each phase, on top of the ones kept
   hitInvulnerable: 1.5,
   hitStun: 0.22, // he staggers this long before running again
   respawnInvulnerable: 1.2,

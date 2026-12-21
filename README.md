@@ -10,7 +10,7 @@ More at [ruyadorno.com](https://ruyadorno.com).
 
 The three buttons under the play view are Duck, Sprint and Jump. On a keyboard they are **A**, **S** and **D**.
 
-A game starts with five lives. Lives left at the end of a phase pay a bonus that grows with each one (1, 3, 6, 10, 15 thousand for one to five), so a clean phase is worth far more than a scraped one. After a game over the game can be continued from the last checkpoint of the same phase, with fresh lives and the score back at zero: anyone can see the story through, and a place on the board has to be earned in one go. Ending the game instead keeps the score for the board.
+A game starts with five lives, and every phase cleared gives one more. Lives left at the end of a phase pay a bonus that grows with each one (1, 3, 6, 10, 15 thousand for one to five), so a clean phase is worth far more than a scraped one. After a game over the game can be continued from the last checkpoint of the same phase, with fresh lives and the score back at zero: anyone can see the story through, and a place on the board has to be earned in one go. Ending the game instead keeps the score for the board.
 
 ## Develop
 
@@ -51,7 +51,7 @@ Levels are [Tiled](https://www.mapeditor.org) maps in `public/assets/levels/`, p
 
 A level has floors: the ground, a middle floor 44 pixels up and a top floor 88 pixels up. The ground route must always be possible. Nothing on a lower floor may reach a runner on a higher one, and nothing that hurts may stand where a drop from the end of a shelf lands: `tests/levels-fair.test.ts` checks both for every level.
 
-The office flies three flags, drawn in `tools/art/flags.py`: Brazil, the state of São Paulo and the state of Minas Gerais. They are pinned to the partitions alone and in pairs, and stand together on poles in the lobby.
+The office flies three flags, drawn in `tools/art/flags.py`: Brazil, the state of São Paulo and the state of Minas Gerais. They are used sparingly: one pinned to a partition at a time, and a single pair (Brazil and São Paulo) on poles in the lobby, placed once by the level as the scenery `flag-pair`.
 
 Things in the street lane are drawn with a dark outline all round (`bold` in `tools/art/objects.py`) and the shop fronts are pushed back with a little haze (`recede` in `tools/art/paint.py`), so an obstacle never melts into the background.
 
