@@ -6,6 +6,7 @@ import { HOME_URL, VIEW } from '../config';
 import { intents } from '../input/intents';
 import { storage } from '../storage';
 import { STR } from '../strings';
+import { TUNING } from '../tuning';
 import { hud } from '../ui/hud';
 import { type ViewCamera, fitCamera } from '../view';
 import { Backdrop } from '../views/backdrop';
@@ -36,7 +37,7 @@ export class TitleScene extends Phaser.Scene {
     this.backdrop = Backdrop.endless(this, 'street');
     this.camX = 4400;
     this.selected = 0;
-    hud.set({ score: 0, lives: 3, stage: '1-1', coins: 0 });
+    hud.set({ score: 0, lives: TUNING.startLives, stage: '1-1', coins: 0 });
 
     createAdorninhoAnims(this);
     this.shadow = this.add.ellipse(0, 205, 26, 6, 0x000000, 0.28).setDepth(9);
@@ -68,7 +69,8 @@ export class TitleScene extends Phaser.Scene {
     this.logo.y = 50 + Math.sin(time / 500) * 2;
     this.cursor.alpha = Math.floor(time / 240) % 2 === 0 ? 1 : 0.5;
 
-    const step = (intents.takePress('jump') ? 1 : 0) - (intents.takePress('duck') ? 1 : 0);
+    // The buttons move the way their arrows point: Duck goes down the list, Jump goes up.
+    const step = (intents.takePress('duck') ? 1 : 0) - (intents.takePress('jump') ? 1 : 0);
     if (step !== 0) {
       this.selected = (this.selected + step + ITEMS.length) % ITEMS.length;
       sfx('blip');

@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import { DEBUG } from '../app';
 import { MAP_PHASES } from '../levels/phases';
-import { STR } from '../strings';
 import { LAYER_KEYS } from '../views/backdrop';
+import { STORY_PICTURES } from './StoryScene';
 
 /** Loads what every other scene needs, then hands over. */
 export class BootScene extends Phaser.Scene {
@@ -21,7 +21,7 @@ export class BootScene extends Phaser.Scene {
     this.load.atlas('objects', 'sprites/objects.png', 'sprites/objects.json');
     for (const key of LAYER_KEYS) this.load.image(key, `scenery/${key}.png`);
     this.load.image('title-logo', 'scenery/title-logo.png');
-    for (let i = 1; i <= STR.story.captions.length; i++) this.load.image(`story-${i}`, `scenery/story-${i}.png`);
+    for (const key of STORY_PICTURES) this.load.image(key, `scenery/${key}.png`);
     for (const id of MAP_PHASES) this.load.json(`level-${id}`, `levels/${id}.json`);
   }
 

@@ -2,7 +2,8 @@
 
     python3 tools/art/story.py
 
-Writes public/assets/scenery/title-logo.png and story-1.png to story-5.png.
+Writes public/assets/scenery/title-logo.png, story-1.png to story-5.png, and story-over.png
+for the end of a game given up in the city.
 The pictures are put together from the same layers and sprites as the game.
 """
 import json
@@ -164,6 +165,57 @@ def shot_road():
     return full.crop((0, 40, W, 40 + H))
 
 
+# He walks back to his desk looking at the floor; the boss bellows and points the way.
+SAD_WALK = dict(pitch=10, head_pitch=34, head_tilt=-0.1, root=(0, 13.2), near_foot=(4.5, 2.4, 0), far_foot=(-4.0, 2.8, -18),
+                near_arm=(8, 14), far_arm=(-8, 2), tie='hang', face='sad')
+
+
+def figure(tag, outfit, pose):
+    """A one-off pose of the model, rendered once and kept in tools/art/.cache."""
+    import build_sprites
+    os.makedirs(build_sprites.CACHE, exist_ok=True)
+    return Image.open(build_sprites.render((tag, outfit, pose, 0, 0))).convert('RGBA')
+
+
+def shot_over():
+    """Game over in the city: back to the desk, with the boss shouting after him."""
+    import boss
+    yell = dict(boss.BOSS_LOOK)
+    yell.update(face='shout', pitch=12, near_arm=[(0, 23, 6.0), (9.0, 25.0, 7.0), (19.5, 29.0, 6.0)], far_arm=(-35, 30),
+                near_foot=(3.5, 2.4, 0), far_foot=(-3.0, 2.4, 0))
+    full = office(cam=130)
+    desk, dx, dy = objects.own_desk()
+    put(full, desk, 14, 204, dx, dy)
+    box, bx, by = objects.file_box()
+    for x, up in ((70, 0), (88, 0), (79, 14), (79, 28)):
+        shadow(full, x + 8, 20)
+        put(full, box, x, 204 - up, bx, by)
+    # the day has gone grey: everything behind the two of them sinks into shadow
+    P = Painter(W, 240)
+    P.rect(0, 0, W, 240, C('#1a1440', 96))
+    P.grad(0, 0, W, 240, [(0, C('#0a0618', 110)), (0.5, C('#0a0618', 0)), (1, C('#0a0618', 90))])
+    full.alpha_composite(pixels(P, colors=8, hard=False, alpha_steps=8))
+    shadow(full, 128, 26)
+    put_hero(full, figure('over-hero', 'office', SAD_WALK).transpose(Image.FLIP_LEFT_RIGHT), 128)
+    shadow(full, 196, 28)
+    put_hero(full, figure('over-boss', 'office', yell).transpose(Image.FLIP_LEFT_RIGHT), 196)
+    # the shout: a jagged burst over the boss, pointing at Adorninho
+    P = Painter(W, 240)
+    cx, cy = 176, 118
+    pts = []
+    for k in range(18):
+        a = math.radians(k * 20)
+        r = (15, 9)[k % 2]
+        pts.append((cx + math.cos(a) * r * 1.5, cy + math.sin(a) * r))
+    P.poly([(x + 1.5, y + 1.5) for x, y in pts], C('#140c2c', 200))
+    P.poly(pts, C('#ffffff'))
+    P.poly([(cx - 4, cy + 9), (cx + 8, cy + 9), (cx + 12, cy + 22)], C('#ffffff'))
+    burst = pixels(P, colors=4)
+    text(burst, cx, cy - 4, '!!!', (216, 40, 50, 255), 'arcade', center=True)
+    full.alpha_composite(burst)
+    return full.crop((0, 40, W, 40 + H))
+
+
 def logo():
     """Adorninho's Escape, in fat script letters with a sunrise in them."""
     S = 4
@@ -203,6 +255,9 @@ if __name__ == '__main__':
     shots = [shot_city(), shot_desk(), shot_desk(dream=True), shot_today(), shot_road()]
     for i, im in enumerate(shots):
         im.convert('RGB').save(os.path.join(OUT, 'story-%d.png' % (i + 1)), optimize=True)
+    over = shot_over()
+    over.convert('RGB').save(os.path.join(OUT, 'story-over.png'), optimize=True)
+    shots.append(over)
     lg = logo()
     lg.save(os.path.join(OUT, 'title-logo.png'), optimize=True)
     if len(sys.argv) > 1:

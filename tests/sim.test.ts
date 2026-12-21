@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { botRun } from '../src/game/bot';
 import type { Level } from '../src/game/level';
-import { Sim, type SimEvent } from '../src/game/sim';
+import { Sim, type SimEvent, lifeBonus } from '../src/game/sim';
 import { NO_INPUT } from '../src/game/types';
 import { GROUND_Y, buildTestTrack, floor } from '../src/levels/testTrack';
 import { TUNING as T } from '../src/tuning';
@@ -39,7 +39,7 @@ describe('a phase', () => {
   });
 
   it('ends the game when the lives run out', () => {
-    const hazards = [0, 1, 2].map((i) => ({ kind: 'box', x: 100 + i * 260, y: GROUND_Y }));
+    const hazards = Array.from({ length: T.startLives }, (_, i) => ({ kind: 'box', x: 100 + i * 200, y: GROUND_Y }));
     const sim = new Sim(tiny({ hazards }));
     const events = runIdle(sim, 12);
     expect(sim.status).toBe('over');
@@ -97,8 +97,57 @@ describe('a phase', () => {
     expect(sim.status).toBe('clear');
     const r = sim.result();
     expect(r.timeBonus).toBeGreaterThan(0);
-    expect(r.lifeBonus).toBe(T.startLives * T.scoreLifeBonus);
+    expect(r.lifeBonus).toBe(lifeBonus(T.startLives));
     expect(r.total).toBe(r.score + r.timeBonus + r.lifeBonus);
+  });
+
+  it('pays far more for a phase ended with every life than with one', () => {
+    expect(lifeBonus(0)).toBe(0);
+    expect(lifeBonus(1)).toBe(T.scoreLifeBonus);
+    expect(lifeBonus(5)).toBeGreaterThanOrEqual(10 * lifeBonus(1));
+    for (let n = 1; n < 9; n++) expect(lifeBonus(n + 1) - lifeBonus(n)).toBeGreaterThan(lifeBonus(n) - lifeBonus(n - 1));
+  });
+});
+
+describe('a game continued after a game over', () => {
+  const level = tiny({
+    checkpoints: [200, 700],
+    pickups: [
+      { kind: 'hibiscus', x: 100, y: GROUND_Y - 14 },
+      { kind: 'hibiscus', x: 500, y: GROUND_Y - 14 },
+      { kind: 'hibiscus', x: 900, y: GROUND_Y - 14 },
+    ],
+    hazards: [{ kind: 'box', x: 760, y: GROUND_Y }],
+  });
+
+  it('starts at the last checkpoint with the score at zero and the flowers found before it', () => {
+    const first = new Sim(level, { lives: 1 });
+    const events = runIdle(first, 9);
+    expect(events.some((e) => e.type === 'over')).toBe(true);
+    expect(first.checkpoint).toBe(1);
+    expect(first.flowersKept()).toEqual([0, 1]);
+
+    const again = new Sim(level, { checkpoint: first.checkpoint, flowers: first.flowersKept() });
+    expect(again.player.x).toBe(700);
+    expect(again.score).toBe(0);
+    expect(again.lives).toBe(T.startLives);
+    expect(again.hibiscus).toBe(2);
+    expect(again.player.invulnerable).toBeGreaterThan(0);
+    // Par for the road already covered is on the clock, so no time bonus is handed out for it.
+    expect(again.time).toBeCloseTo((level.parTime * (700 - level.spawn.x)) / (level.finishX - level.spawn.x));
+  });
+
+  it('still gives the extra life when the last flower is found after continuing', () => {
+    const again = new Sim(level, { checkpoint: 1, flowers: [0, 1], lives: 9 });
+    const events = runIdle(again, 4);
+    expect(events.filter((e) => e.type === 'extraLife')).toHaveLength(1);
+    expect(again.hibiscus).toBe(3);
+  });
+
+  it('starts from the beginning when no checkpoint was reached', () => {
+    const again = new Sim(level, { checkpoint: -1 });
+    expect(again.player.x).toBe(level.spawn.x);
+    expect(again.time).toBe(0);
   });
 });
 

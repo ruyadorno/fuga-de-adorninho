@@ -37,8 +37,10 @@ describe('Scenario 1, Phase 2: the city', () => {
 
   it('cannot be finished by running and never pressing a button', () => {
     const sim = new Sim(loadLevel('1-2'));
-    for (let time = 0; time < 120 && sim.status === 'running'; time += T.step) sim.step(NO_INPUT, T.step);
-    expect(sim.status).toBe('over');
+    // He runs out of lives, or ends up standing against the first crate: either way he gets nowhere.
+    for (let time = 0; time < 120 && sim.status !== 'over'; time += T.step) sim.step(NO_INPUT, T.step);
+    expect(sim.status).not.toBe('clear');
+    expect(sim.player.x).toBeLessThan(sim.level.finishX / 2);
   });
 
   it('gives the first hibiscus to a jump from one awning to the next', () => {

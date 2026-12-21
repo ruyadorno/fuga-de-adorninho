@@ -12,12 +12,34 @@ import { INK, Layer } from '../views/ui';
 
 const LETTERS_PER_SECOND = 34;
 
+/** A tale is a run of still pictures with a line each. */
+const TALES = {
+  /** The opening story. Shown before the first game, and from the title after that. */
+  intro: { pictures: STR.story.captions.map((_, i) => `story-${i + 1}`), captions: STR.story.captions as readonly string[] },
+  /** The end of a game given up in the city: the boss has him back at his desk. */
+  over: { pictures: STR.over.captions.map(() => 'story-over'), captions: STR.over.captions as readonly string[] },
+} as const;
+
+export type Tale = keyof typeof TALES;
+
+/** Every picture a tale can show, for the loader. */
+export const STORY_PICTURES: readonly string[] = [...new Set(Object.values(TALES).flatMap((t) => t.pictures))];
+
+export interface StorySceneData {
+  tale?: Tale;
+  /** Where the opening story leads. */
+  next?: 'Game' | 'Title';
+  /** The score the ended game takes to the board. */
+  score?: number;
+}
+
 /**
- * The opening story: five still pictures with a line each. Any press moves on,
- * Duck skips to the end. Shown before the first game, and from the title after that.
+ * Still pictures with a line each. Any press moves on, Duck skips to the end.
  */
 export class StoryScene extends Phaser.Scene {
   private next: 'Game' | 'Title' = 'Game';
+  private tale: Tale = 'intro';
+  private score = 0;
   private index = 0;
   private picture!: Phaser.GameObjects.Image;
   private caption!: Phaser.GameObjects.BitmapText;
@@ -29,19 +51,25 @@ export class StoryScene extends Phaser.Scene {
     super('Story');
   }
 
-  create(data: { next?: 'Game' | 'Title' }): void {
+  create(data: StorySceneData): void {
     this.next = data.next ?? 'Game';
+    this.tale = data.tale ?? 'intro';
+    this.score = data.score ?? 0;
     this.index = 0;
     fitCamera(this).setBackgroundColor('#0a0618');
-    this.picture = this.add.image(0, 6, 'story-1').setOrigin(0, 0);
+    this.picture = this.add.image(0, 6, TALES[this.tale].pictures[0]!).setOrigin(0, 0);
     this.add.rectangle(0, 6, VIEW, 176).setOrigin(0, 0).setStrokeStyle(1, 0x8a7ad8);
     this.caption = this.add.bitmapText(VIEW / 2, 190, 'arcade', '').setOrigin(0.5, 0).setCenterAlign().setLineSpacing(5).setTint(INK.white);
     this.shade = this.add.rectangle(0, 0, VIEW, VIEW, 0x0a0618).setOrigin(0, 0).setDepth(40);
     const ui = new Layer(this);
-    ui.legend([
-      { intents: ['duck'], text: STR.story.skip },
-      { intents: ['sprint', 'jump'], text: STR.story.next },
-    ]);
+    if (this.tale === 'intro') {
+      ui.legend([
+        { intents: ['duck'], text: STR.story.skip },
+        { intents: ['sprint', 'jump'], text: STR.story.next },
+      ]);
+    } else {
+      ui.legend([{ intents: ['sprint'], text: STR.over.next }]);
+    }
     this.show(0);
     audio.setDucked(true);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => audio.setDucked(false));
@@ -50,7 +78,7 @@ export class StoryScene extends Phaser.Scene {
 
   private show(index: number): void {
     this.index = index;
-    this.picture.setTexture(`story-${index + 1}`);
+    this.picture.setTexture(TALES[this.tale].pictures[index]!);
     this.caption.setText('');
     this.typed = 0;
     this.fade = 1;
@@ -62,7 +90,8 @@ export class StoryScene extends Phaser.Scene {
     this.fade = Math.max(0, this.fade - dt * 3.5);
     this.shade.setAlpha(this.fade);
 
-    const line = STR.story.captions[this.index]!;
+    const tale = TALES[this.tale];
+    const line = tale.captions[this.index]!;
     const before = Math.floor(this.typed);
     this.typed = Math.min(line.length, this.typed + dt * LETTERS_PER_SECOND);
     if (Math.floor(this.typed) !== before) {
@@ -78,7 +107,7 @@ export class StoryScene extends Phaser.Scene {
     if (this.typed < line.length) {
       this.typed = line.length;
       this.caption.setText(line);
-    } else if (this.index + 1 < STR.story.captions.length) {
+    } else if (this.index + 1 < tale.captions.length) {
       sfx('blip');
       this.show(this.index + 1);
     } else {
@@ -87,8 +116,12 @@ export class StoryScene extends Phaser.Scene {
   }
 
   private finish(): void {
-    storage.saveSeenStory();
     sfx('confirm');
+    if (this.tale === 'over') {
+      this.scene.start('Initials', { score: this.score });
+      return;
+    }
+    storage.saveSeenStory();
     if (this.next === 'Game') this.scene.start('Game', { levelId: '1-1' });
     else this.scene.start('Title');
   }

@@ -29,11 +29,33 @@ export interface PhaseResult {
   score: number;
   time: number;
   timeBonus: number;
+  /** Lives left when the phase ended. */
+  lives: number;
   lifeBonus: number;
   total: number;
   hibiscus: number;
   hibiscusTotal: number;
   allHibiscus: boolean;
+}
+
+/** Where a phase picks up from. Everything left out means a fresh start. */
+export interface SimStart {
+  lives?: number;
+  score?: number;
+  coins?: number;
+  /** Start at this checkpoint of the level instead of its beginning: a game continued after a game over. */
+  checkpoint?: number;
+  /** Which pickups (by their place in the level's list) were hibiscus already found before that checkpoint. */
+  flowers?: readonly number[];
+}
+
+/**
+ * The bonus for lives left at the end of a phase. Each life is worth more than the one
+ * before it: five lives pay fifteen times what one does.
+ */
+export function lifeBonus(lives: number, t: Tuning = TUNING): number {
+  const n = Math.max(0, lives);
+  return (t.scoreLifeBonus * n * (n + 1)) / 2;
 }
 
 const WAKE_DISTANCE = 15 * TILE; // obstacles start moving one view width ahead
@@ -63,7 +85,7 @@ export class Sim {
   private farthest: number;
   private extraLifeGiven = false;
 
-  constructor(level: Level, start: { lives?: number; score?: number; coins?: number } = {}, t: Tuning = TUNING) {
+  constructor(level: Level, start: SimStart = {}, t: Tuning = TUNING) {
     this.level = level;
     this.t = t;
     this.lives = start.lives ?? t.startLives;
@@ -81,6 +103,37 @@ export class Sim {
         this.solids.push({ x: h.x, y: h.y - h.kind.top, w: h.kind.w, h: h.kind.top, oneWay: true });
       }
     }
+    if (start.checkpoint !== undefined && start.checkpoint >= 0) this.startAt(start.checkpoint, start.flowers ?? []);
+  }
+
+  /** Picks the phase up at a checkpoint: the road behind it is done with, the road ahead is untouched. */
+  private startAt(checkpoint: number, flowers: readonly number[]): void {
+    const level = this.level;
+    this.checkpoint = Math.min(checkpoint, level.checkpoints.length - 1);
+    if (this.checkpoint < 0) return;
+    const at = this.respawnPoint();
+    this.player = createPlayer(at.x, at.y, this.t);
+    this.player.invulnerable = this.t.respawnInvulnerable;
+    this.farthest = at.x;
+    // The clock starts where a run on par would be by now, so the time bonus is only for the road ahead.
+    this.time = (level.parTime * (at.x - level.spawn.x)) / Math.max(1, level.finishX - level.spawn.x);
+    for (const i of flowers) {
+      const pk = this.pickups[i];
+      if (!pk || pk.taken || pk.def.kind !== 'hibiscus' || pk.def.x > at.x) continue;
+      pk.taken = true;
+      this.hibiscus++;
+    }
+    this.extraLifeGiven = this.hibiscusTotal > 0 && this.hibiscus === this.hibiscusTotal;
+  }
+
+  /** The hibiscus that stay found if the phase is picked up again from the last checkpoint. */
+  flowersKept(): number[] {
+    const at = this.respawnPoint();
+    const kept: number[] = [];
+    this.pickups.forEach((pk, i) => {
+      if (pk.taken && pk.def.kind === 'hibiscus' && this.checkpoint >= 0 && pk.def.x <= at.x) kept.push(i);
+    });
+    return kept;
   }
 
   /** Advances the phase by dt seconds. */
@@ -209,13 +262,14 @@ export class Sim {
 
   result(): PhaseResult {
     const timeBonus = Math.max(0, Math.ceil(this.level.parTime - this.time)) * this.t.scoreTimeBonusPerSecond;
-    const lifeBonus = this.lives * this.t.scoreLifeBonus;
+    const lives = lifeBonus(this.lives, this.t);
     return {
       score: this.score,
       time: this.time,
       timeBonus,
-      lifeBonus,
-      total: this.score + timeBonus + lifeBonus,
+      lives: this.lives,
+      lifeBonus: lives,
+      total: this.score + timeBonus + lives,
       hibiscus: this.hibiscus,
       hibiscusTotal: this.hibiscusTotal,
       allHibiscus: this.hibiscusTotal > 0 && this.hibiscus === this.hibiscusTotal,

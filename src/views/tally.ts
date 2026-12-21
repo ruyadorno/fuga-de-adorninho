@@ -30,7 +30,7 @@ export class Tally {
     };
     line(66, STR.tally.time, clock(r.time));
     line(82, STR.tally.timeBonus, String(r.timeBonus));
-    line(98, STR.tally.lifeBonus, String(r.lifeBonus));
+    line(98, `${STR.tally.lifeBonus} x${r.lives}`, String(r.lifeBonus));
     const flowers = [ui.text(x0, 116, STR.tally.flowers, INK.pink, 'arcade', 0)];
     for (let i = 0; i < r.hibiscusTotal; i++) {
       const found = i < r.hibiscus;

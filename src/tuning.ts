@@ -33,7 +33,7 @@ export const TUNING = {
   lowHeight: 18,
 
   // --- getting hit ---
-  startLives: 3,
+  startLives: 5,
   hitInvulnerable: 1.5,
   hitStun: 0.22, // he staggers this long before running again
   respawnInvulnerable: 1.2,
@@ -49,7 +49,14 @@ export const TUNING = {
   scoreHibiscus: 1000,
   scoreLife: 500,
   scoreTimeBonusPerSecond: 200, // for each second under the phase's par time
+  // Lives left at the end of a phase pay 1, 3, 6, 10, 15... times this (see lifeBonus in
+  // src/game/sim.ts), so a clean phase is worth far more than a scraped one. A game
+  // continued after a game over starts its score again from zero: finishing the story is
+  // always possible, a place on the board has to be earned in one go.
   scoreLifeBonus: 1000,
+
+  // --- hints ---
+  paoHint: 4.5, // seconds the first phase names the pão de queijo
 
   // --- simulation ---
   step: 1 / 120,

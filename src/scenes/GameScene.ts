@@ -11,7 +11,7 @@ import '../game/hazards-phase1';
 import type { Level } from '../game/level';
 import { type TiledMap, parseTiledLevel } from '../game/tiled';
 import { bodyRect, isSprinting, poseOf } from '../game/player';
-import { type Pickup, Sim } from '../game/sim';
+import { type Pickup, Sim, type SimStart } from '../game/sim';
 import type { PlayerInput } from '../game/types';
 import { intents } from '../input/intents';
 import { BOSS_PHASE, PHASES, nextPhase, outfitFor } from '../levels/phases';
@@ -23,18 +23,18 @@ import { hud } from '../ui/hud';
 import { type ViewCamera, fitCamera } from '../view';
 import { Backdrop } from '../views/backdrop';
 import { HelicopterView } from '../views/boss';
+import { ContinueMenu } from '../views/continue';
 import type { View } from '../views/greybox';
+import { Hint } from '../views/hint';
 import { DEPTH, LiftView, hazardView, sceneryView, solidView } from '../views/objects';
 import { pickupView } from '../views/pickups';
 import { type Outfit, PlayerView } from '../views/player';
 import { FlowerCounter, Tally } from '../views/tally';
 
-export interface GameSceneData {
+/** Where to start: which phase, and what is carried into it. A checkpoint means a game continued after a game over. */
+export interface GameSceneData extends SimStart {
   /** A phase id such as "1-1" (see src/levels/phases.ts), or "track" for the grey-box test track. */
   levelId?: string;
-  lives?: number;
-  score?: number;
-  coins?: number;
   outfit?: Outfit;
 }
 
@@ -71,6 +71,8 @@ export class GameScene extends Phaser.Scene {
   private toastTimer = 0;
   private flowers!: FlowerCounter;
   private tally?: Tally;
+  private over?: ContinueMenu;
+  private hint?: Hint;
   /** Seconds since the phase ended, one way or the other. */
   private ending?: number;
   private wasSprinting = false;
@@ -97,6 +99,7 @@ export class GameScene extends Phaser.Scene {
     this.bot = DEBUG && params.has('bot') ? new Bot() : undefined;
     this.acc = 0;
     this.tally = undefined;
+    this.over = undefined;
     this.ending = undefined;
     this.wasSprinting = false;
     this.lead = this.fight ? BOSS.cameraLead : TUNING.cameraLead;
@@ -122,15 +125,15 @@ export class GameScene extends Phaser.Scene {
     this.syncHazardViews();
 
     // `?debug&x=3000` starts further along, for looking at one part of a level.
-    const startX = DEBUG ? Number(new URLSearchParams(location.search).get('x')) : 0;
-    if (startX > 0) {
-      this.sim.player.x = startX;
-      const lift = this.lift();
-      if (lift && startX > lift.x) {
-        this.sim.openGate(lift);
-        this.rodeLift = true;
-        this.backdrop.setStorey(1);
-      }
+    const continued = data.checkpoint !== undefined && data.checkpoint >= 0;
+    const startX = DEBUG && !continued ? Number(params.get('x')) : 0;
+    if (startX > 0) this.sim.player.x = startX;
+    // Starting past the lift, he has already ridden it down.
+    const lift = this.lift();
+    if (lift && this.sim.player.x > lift.x) {
+      this.sim.openGate(lift);
+      this.rodeLift = true;
+      this.backdrop.setStorey(1);
     }
 
     const p = this.sim.player;
@@ -143,6 +146,9 @@ export class GameScene extends Phaser.Scene {
     this.toast = this.add.bitmapText(0, 60, 'arcade', '').setOrigin(0.5).setDepth(50).setVisible(false);
     if (DEBUG_DRAW) this.debugText = this.add.bitmapText(0, 4, 'tiny', '').setDepth(60);
     this.flowers = new FlowerCounter(this, this.sim.hibiscusTotal);
+    // The very first thing a new game says: what the golden things are.
+    const fresh = this.levelId === PHASES[0] && !continued && startX <= 0;
+    this.hint = fresh ? new Hint(this, STR.game.pao, 'pao', TUNING.paoHint) : undefined;
 
     intents.flush();
     this.pushHud();
@@ -273,6 +279,7 @@ export class GameScene extends Phaser.Scene {
     this.backdrop.update(this.camX);
     this.shade.setPosition(this.camX, 0);
     this.flowers.update(dt, this.camX);
+    this.hint?.update(dt, this.camX);
     this.heli?.update(dt, this.camX);
 
     this.hero.sync(p, x, y, this.sim.status === 'falling' ? undefined : this.sim.groundAt(x), dt);
@@ -318,7 +325,8 @@ export class GameScene extends Phaser.Scene {
 
   /**
    * After the last step of a phase. Cleared: he tears the shirt and tie off, then the
-   * count-up, then on to the board. Out of lives: a moment on GAME OVER, then the board.
+   * count-up, then on to the next phase. Out of lives: a moment on GAME OVER, then the
+   * choice between going on from the last checkpoint and ending the game.
    */
   private endPhase(dt: number): void {
     const before = this.ending!;
@@ -329,7 +337,13 @@ export class GameScene extends Phaser.Scene {
 
     this.heli?.update(dt, this.camX);
     if (this.sim.status === 'over') {
-      if (t >= 2.4) this.scene.start('Initials', { score: this.sim.score });
+      if (at(1.6)) {
+        this.toast.setVisible(false);
+        this.over = new ContinueMenu(this, this.sim.checkpoint >= 0);
+        this.over.ui.follow(this.camX);
+        intents.flush();
+      }
+      if (this.over) this.chooseAfterGameOver(this.over);
       return;
     }
 
@@ -371,6 +385,26 @@ export class GameScene extends Phaser.Scene {
         if (next) this.scene.start('Game', { levelId: next, lives: this.sim.lives, score: total, coins: this.sim.coins });
         else this.scene.start('Initials', { score: total });
       }
+    }
+  }
+
+  private chooseAfterGameOver(menu: ContinueMenu): void {
+    menu.update(this.time.now);
+    const duck = intents.takePress('duck');
+    const jump = intents.takePress('jump');
+    if (duck !== jump) {
+      menu.move();
+      sfx('blip');
+    }
+    const tapped = intents.takeTap();
+    if (!intents.takePress('sprint') && !tapped) return;
+    sfx('confirm');
+    if (menu.choice === 'continue') {
+      // Fresh lives, the same phase from its last checkpoint, and the score starts over.
+      const again: GameSceneData = { levelId: this.levelId, checkpoint: this.sim.checkpoint, flowers: this.sim.flowersKept() };
+      this.scene.start('Game', again);
+    } else {
+      this.scene.start('Story', { tale: 'over', score: this.sim.score });
     }
   }
 

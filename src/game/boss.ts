@@ -2,7 +2,7 @@ import { BOSS, TUNING, type Tuning, derived } from '../tuning';
 import { type Hazard, type HazardKind, createHazard, groundBox, registerHazard } from './hazards';
 import type { Level } from './level';
 import { bodyRect } from './player';
-import { Sim, type SimEvent } from './sim';
+import { Sim, type SimEvent, type SimStart } from './sim';
 import type { PlayerInput } from './types';
 
 /**
@@ -105,7 +105,7 @@ export class BossFight {
   private thrownCount = 0;
   private t: Tuning;
 
-  constructor(start: { lives?: number; score?: number; coins?: number } = {}, t: Tuning = TUNING) {
+  constructor(start: SimStart = {}, t: Tuning = TUNING) {
     this.t = t;
     this.sim = new Sim(buildBossLevel(), start, t);
   }

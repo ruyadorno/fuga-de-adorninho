@@ -1,0 +1,29 @@
+import type Phaser from 'phaser';
+import { VIEW } from '../config';
+import { INK, Layer } from './ui';
+
+/** A line of advice on a dark band, with a small picture of what it is about. It goes away by itself. */
+export class Hint {
+  private ui: Layer;
+  private parts: Array<{ setVisible(v: boolean): unknown }> = [];
+  private left: number;
+
+  constructor(scene: Phaser.Scene, text: string, picture: string, seconds: number, y = 92) {
+    this.left = seconds;
+    this.ui = new Layer(scene, 44);
+    const label = scene.add.bitmapText(0, y + 5, 'arcade', text).setTint(INK.yellow);
+    const icon = scene.add.image(0, y + 9, picture);
+    const width = icon.width + 5 + label.width;
+    const x = Math.round((VIEW - width) / 2);
+    icon.x = x + icon.width / 2;
+    label.x = x + icon.width + 5;
+    this.parts = [this.ui.add(scene.add.rectangle(0, y, VIEW, 18, INK.dark, 0.78).setOrigin(0, 0), 43.5), this.ui.add(icon), this.ui.add(label)];
+  }
+
+  update(dt: number, camX: number): void {
+    if (this.left <= 0) return;
+    this.left -= dt;
+    this.ui.follow(camX);
+    if (this.left <= 0) for (const p of this.parts) p.setVisible(false);
+  }
+}
