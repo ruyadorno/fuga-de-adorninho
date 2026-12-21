@@ -552,7 +552,51 @@ def pickup(tod, paint='white', load=None):
     return finish(P, E, tod, 32, dict(top=40, deck=(40, 72), decks=decks, lamps=[(98, 24 + up, 'head'), (3, 26 + up, 'tail')]))
 
 
-ALL = {'fusca': fusca, 'kombi': kombi, 'lorry': lorry, 'coach': coach, 'hatch': hatch, 'suv': suv, 'suv-box': suv_box, 'pickup': pickup}
+# ------------------------------------------------------------------ the motoboy
+
+def motoboy(tod, paint='red'):
+    """A delivery rider on a small motorbike. The box behind him is the smallest roof on the road."""
+    Wd, H = 46, 40
+    P, E = Painter(Wd, H), Painter(Wd, H)
+    g = H - 0.5
+    cy = g - 6
+    hi, midc, lo = PAINT[paint]
+    # the bike: mudguard, frame, engine, tank, forks
+    P.line([(3, cy - 4), (9, cy - 9.4), (15, cy - 6)], C('#2a3040'), 1.6)
+    P.line([(37, cy), (33.4, 20.4), (31.4, 17)], C('#c8d4e4'), 1.5)                       # the fork
+    P.line([(9, cy), (20, cy - 2), (30, 24)], C('#2a3040'), 2.2)
+    P.grr((16.6, 26.4, 26, 33.4), 2, [(0, C('#aab6c8')), (1, C('#4a5468'))])               # the engine
+    P.line([(17, 33), (5, 33.6)], C('#8a94a8'), 1.6)                                       # the exhaust
+    tank = P.pmask(pts=smooth([(22, 21.6), (26, 19.4), (31.4, 20), (32.6, 24), (23, 25)], 1))
+    gfill(P, tank, [(0, C(hi)), (0.5, C(midc)), (1, C(lo))])
+    P.rr((11, 21.4, 24, 24), 1.2, C('#1c2030'))                                            # the seat
+    P.line([(30, 17.4), (33.4, 16)], C('#1c2030'), 1.4)                                    # the handlebar
+    P.poly([(36, 30), (41.6, 28.4), (42.6, 30.6)], C(lo))                                  # front mudguard
+    for x in (9, 37):
+        wheel(P, x, cy, 6, hub=0.5)
+    # the rider: jeans, jacket, an open-face helmet with a visor
+    P.line([(19, 22), (25.4, 25), (23.4, 31.6)], C('#3a5a94'), 3.2)                        # the leg
+    P.rr((21.4, 31, 26.6, 33.4), 1, C('#1c2030'))                                          # the boot
+    body = P.pmask(pts=smooth([(15.4, 22.6), (16.6, 13), (20.4, 9.4), (25.6, 10.4), (26.4, 14), (23.4, 22.6)], 1))
+    gfill(P, body, [(0, C('#5a6478')), (1, C('#262c3c'))])
+    P.fill(both(body, P.pmask(pts=[(14, 15.6), (28, 14), (28, 16.4), (14, 18)])), C('#f4e860'))   # the reflective band
+    P.line([(23.6, 12.4), (28.6, 17.2), (32, 16.6)], C('#4a5468'), 2.6)                    # the arm
+    P.ell((30.6, 15, 33.6, 18), C('#e8b890'))
+    P.gell((19.6, 1.4, 28.6, 10.4), [(0, C('#ffffff')), (0.5, C('#d8e0ee')), (1, C('#8a94a8'))])  # the helmet
+    P.poly([(25, 4.6), (28.8, 5), (28.6, 8), (25.4, 8.6)], C('#1a2238'))
+    P.line([(25.4, 4.4), (29.4, 4.8)], C('#1c2030'), 0.8)
+    # the delivery box, with a pale lid to land on
+    P.grr((1.4, 9, 17, 22.4), 1.2, [(0, C(hi)), (0.35, C(midc)), (1, C(lo))])
+    P.rect(1.4, 9, 17, 11, C('#fffdf0'))
+    P.ell((5.6, 12.6, 12.8, 19.8), C('#fffdf0'))                                           # somebody's pizzeria
+    P.poly([(9.2, 13.6), (12, 18.4), (6.6, 18.4)], C(midc))
+    P.rect(13.4, 22.4, 15.4, 25, C('#2a3040'))                                             # the rack it sits on
+    E.gell((33.4, 17.4, 37, 21), [(0, C('#ffffff')), (1, C('#ffe890'))])
+    E.rect(1, 23, 3, 25, C('#ff5a4a'))
+    return finish(P, E, tod, 30, dict(top=31, deck=(1, 17), lamps=[(36, 19, 'head'), (2, 24, 'tail')]))
+
+
+ALL = {'fusca': fusca, 'kombi': kombi, 'lorry': lorry, 'coach': coach, 'hatch': hatch, 'suv': suv, 'suv-box': suv_box, 'pickup': pickup, 'motoboy': motoboy}
 
 if __name__ == '__main__':
     import sys

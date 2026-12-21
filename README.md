@@ -38,7 +38,9 @@ python3 tools/art/story.py           # the title logo, the opening story and the
 python3 tools/art/frame.py           # leather, logo and button textures of the frame
 python3 tools/art/bitmap_font.py     # the pixel fonts
 node tools/levels/build-1-1.mjs      # Scenario 1, Phase 1 (the office) as a Tiled map
+python3 tools/art/build_road.py      # Scenario 2: the road's layers, night and dawn, and every vehicle (a few seconds)
 node tools/levels/build-1-2.mjs      # Scenario 1, Phase 2 (the city)
+node tools/levels/build-2-0.mjs      # Scenario 2, the test road
 ```
 
 Levels are [Tiled](https://www.mapeditor.org) maps in `public/assets/levels/`, played in the order given in `src/levels/phases.ts`. In a map:
@@ -56,6 +58,14 @@ The office flies three flags, drawn in `tools/art/flags.py`: Brazil, the state o
 Things in the street lane are drawn with a dark outline all round (`bold` in `tools/art/objects.py`) and the shop fronts are pushed back with a little haze (`recede` in `tools/art/paint.py`), so an obstacle never melts into the background.
 
 Add `?debug` to the address for numbers and hit boxes, `?debug&x=3000` to start further along a level, `?track` for the grey-box test track, `?controls` for the controls test, `?level=1-2` to start at another phase and `?boss` to go straight to the helicopter. `?debug&bot` lets the test bot play, which is handy for watching a phase.
+
+The road (Scenario 2) has no ground: every roof is a vehicle that moves, and the road is a script of traffic that depends only on the phase clock.
+
+- The rules are in `src/game/traffic.ts` and the road part of `src/game/sim.ts`, the numbers in the `ROAD` block of `src/tuning.ts`. He runs at his run speed measured against the roof he is on, and keeps that roof's speed while he is in the air. There are two lanes and no lane button: he lands on the first roof under his feet. The far lane is 16 pixels higher and drawn behind. Falling on the road, or being left behind by the view on the left, costs a life.
+- A road is written as the way through it, in `tools/levels/build-2-0.mjs`: which roof he jumps to next, after how long, and how. `src/game/roadPlan.ts` plays that way with the game's own rules, works out where each vehicle has to start, and stops with a message when a jump cannot land, a vehicle gets in the way of an earlier jump, or two vehicles would drive through each other. The rest of the traffic (`fillers`) is placed beside vehicles of the way.
+- In the map the vehicles are objects in a layer called `traffic`, named `kind:paint`. Their sizes and the roofs he can stand on are in `src/game/vehicleSizes.json`, written by `tools/art/build_road.py` from the painters in `tools/art/vehicles.py`.
+- The view is `src/views/road.ts`. A vehicle in the near lane hides whatever is behind it in the far lane, him included.
+- `?level=2-0` opens the test road. It is not part of the game: nothing in the menus leads to it. `?level=2-0&light=dawn` shows it at dawn.
 
 The helicopter boss: its rules are in `src/game/boss.ts`, its numbers in the `BOSS` block of `src/tuning.ts`, its view in `src/views/boss.ts` and its art in `tools/art/boss.py`. The fight explains itself: a line of text until the first landing on the claw, and an arrow over the claw's flat top every time it sticks. The street behind the fight is the buildings of the street and the avenue in a shuffled order (`remixStretches` in `src/views/backdrop.ts`), so it never settles into a loop. If a building is added to a facade, add where it starts to that place's `blocks`.
 

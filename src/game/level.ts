@@ -1,3 +1,4 @@
+import type { TrafficDef } from './traffic';
 import type { Solid } from './types';
 
 /** An obstacle placed in a level. x is its left edge, y the ground it stands on (its bottom). */
@@ -16,6 +17,8 @@ export interface PickupDef {
   kind: PickupKind;
   x: number;
   y: number;
+  /** On the road: the vehicle it rides with. Then x is measured from that vehicle's tail. */
+  on?: number;
 }
 
 /** A decoration placed by the level. x is its centre, y its bottom. */
@@ -43,6 +46,13 @@ export interface Level {
   /** Named x positions the scenery or the scene can use, such as where the lobby begins. */
   marks: Record<string, number>;
   scenery: SceneryDef[];
+  /**
+   * The road of Scenario 2. With it the phase has no ground: he starts on a vehicle, the
+   * vehicles' roofs are the only solids, and it ends on the last vehicle, not at an x.
+   */
+  traffic?: TrafficDef;
+  /** The hour the road is painted in: "night" or "dawn". */
+  light?: string;
 }
 
 export function countPickups(level: Level, kind: PickupKind): number {

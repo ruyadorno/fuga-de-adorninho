@@ -11,6 +11,12 @@ export const BOSS_PHASE: PhaseId = '1-3';
 /** Phases that load from a Tiled map in public/assets/levels. */
 export const MAP_PHASES: readonly PhaseId[] = PHASES.filter((p) => p !== BOSS_PHASE);
 
+/**
+ * Maps that are not part of the game yet and open by address only (`?level=2-0`):
+ * the test road of Scenario 2.
+ */
+export const SIDE_MAPS: readonly string[] = ['2-0'];
+
 /** The phase that follows, or nothing after the last one. */
 export function nextPhase(id: string): PhaseId | undefined {
   const i = (PHASES as readonly string[]).indexOf(id);

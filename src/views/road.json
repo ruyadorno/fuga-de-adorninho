@@ -1,0 +1,123 @@
+{
+ "layers": [
+  {
+   "name": "sky",
+   "y": 0,
+   "factor": 0,
+   "w": 240,
+   "h": 184
+  },
+  {
+   "name": "hills-far",
+   "y": 96,
+   "factor": 0.03,
+   "w": 480,
+   "h": 88
+  },
+  {
+   "name": "hills-mid",
+   "y": 104,
+   "factor": 0.125,
+   "w": 480,
+   "h": 80
+  },
+  {
+   "name": "hills-near",
+   "y": 112,
+   "factor": 0.25,
+   "w": 960,
+   "h": 72
+  },
+  {
+   "name": "trees",
+   "y": 84,
+   "factor": 0.5,
+   "w": 960,
+   "h": 96
+  },
+  {
+   "name": "roadside",
+   "y": 160,
+   "factor": 1.0,
+   "w": 480,
+   "h": 24
+  },
+  {
+   "name": "road",
+   "y": 180,
+   "factor": 1.0,
+   "w": 480,
+   "h": 60
+  }
+ ],
+ "paints": {
+  "coach": [
+   "expresso",
+   "litoral",
+   "serra-mar"
+  ],
+  "fusca": [
+   "blue",
+   "cream",
+   "yellow"
+  ],
+  "fusca-bare": [
+   "cream",
+   "yellow"
+  ],
+  "hatch": [
+   "blue",
+   "graphite",
+   "red",
+   "white"
+  ],
+  "kombi": [
+   "green",
+   "red"
+  ],
+  "kombi+mattress": [
+   "blue"
+  ],
+  "lorry": [
+   "pe-na-estrada",
+   "saudade"
+  ],
+  "lorry+crate": [
+   "devagar",
+   "pe-na-estrada"
+  ],
+  "motoboy": [
+   "red",
+   "yellow"
+  ],
+  "pickup": [
+   "red",
+   "silver",
+   "white"
+  ],
+  "pickup+gas": [
+   "silver",
+   "white"
+  ],
+  "square": [
+   "graphite",
+   "green",
+   "red"
+  ],
+  "suv": [
+   "black",
+   "navy",
+   "red",
+   "silver",
+   "white"
+  ],
+  "suv+bikes": [
+   "black",
+   "navy"
+  ],
+  "suv+box": [
+   "silver",
+   "white"
+  ]
+ }
+}

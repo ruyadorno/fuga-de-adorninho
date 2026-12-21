@@ -33,7 +33,7 @@ export function greyBoxHazard(scene: Phaser.Scene, h: Hazard): View {
 
 export function greyBoxPickup(scene: Phaser.Scene, p: Pickup): View {
   const flower = p.def.kind === 'hibiscus';
-  const c = scene.add.circle(p.def.x, p.def.y, flower ? 7 : 4, flower ? 0xff5fa2 : 0xffd23f).setDepth(6);
+  const c = scene.add.circle(p.x, p.y, flower ? 7 : 4, flower ? 0xff5fa2 : 0xffd23f).setDepth(6);
   if (flower) c.setStrokeStyle(1.5, 0xffffff);
   return {
     sync: () => c.setVisible(!p.taken),

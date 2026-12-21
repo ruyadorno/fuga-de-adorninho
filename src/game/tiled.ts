@@ -1,5 +1,6 @@
 import { hazardKind } from './hazards';
 import type { HazardDef, Level, PickupDef, SceneryDef } from './level';
+import { type RouteStep, type SpeedKey, type TrafficDef, type VehicleDef, laneRoad, vehicleKind } from './traffic';
 import type { Solid } from './types';
 
 /** The parts of a Tiled JSON map this game reads. Levels open and edit in the Tiled editor. */
@@ -47,6 +48,9 @@ function props(list: TiledProperty[] | undefined): Record<string, string | numbe
  * - scenery: points named after a decoration, drawn but never touched. A point named
  *   "place:street" changes the backdrop from there on (see src/views/backdrop.ts).
  *   "floor:wave" changes the pavement from there on: "sp", "wave" or "concrete".
+ *
+ * A map with a `traffic` layer is a road of Scenario 2 (see parseTraffic below). It has
+ * no solids and no marks: he starts on a vehicle and the phase ends on one.
  */
 export function parseTiledLevel(map: TiledMap): Level {
   const layer = (name: string): TiledObject[] => map.layers.find((l) => l.name === name && l.type === 'objectgroup')?.objects ?? [];
@@ -67,9 +71,18 @@ export function parseTiledLevel(map: TiledMap): Level {
   });
   hazards.sort((a, b) => a.x - b.x);
 
+  const road = parseTraffic(layer('traffic'), mapProps);
+
   const pickups: PickupDef[] = layer('pickups').map((o) => {
     if (o.name !== 'pao' && o.name !== 'hibiscus' && o.name !== 'life') throw new Error(`Unknown pickup "${o.name}"`);
-    return { kind: o.name, x: o.x, y: o.y };
+    const def: PickupDef = { kind: o.name, x: o.x, y: o.y };
+    const on = props(o.properties).on;
+    if (road && on !== undefined) {
+      // It rides on a vehicle: the map shows where it is when the clock starts.
+      def.on = road.index(String(on));
+      def.x = o.x - road.def.vehicles[def.on]!.x;
+    }
+    return def;
   });
 
   const marks: Record<string, number> = {};
@@ -82,13 +95,19 @@ export function parseTiledLevel(map: TiledMap): Level {
     else if (o.name === 'finish') finishX = o.x;
     else marks[o.name] = o.x;
   }
+  if (road) {
+    const first = road.def.vehicles[road.def.start]!;
+    const roof = vehicleKind(first.kind).decks[0]!;
+    spawn = { x: first.x + roof.x0, y: laneRoad(road.def.road, first.lane) - roof.top };
+    finishX = Infinity;
+  }
   if (!spawn) throw new Error('The level has no "spawn" mark');
   if (finishX === undefined) throw new Error('The level has no "finish" mark');
   checkpoints.sort((a, b) => a - b);
 
   const scenery: SceneryDef[] = layer('scenery').map((o) => ({ name: o.name, x: o.x, y: o.y }));
 
-  return {
+  const level: Level = {
     id: String(mapProps.id ?? '?'),
     width: map.width * map.tilewidth,
     height: map.height * map.tileheight,
@@ -102,4 +121,88 @@ export function parseTiledLevel(map: TiledMap): Level {
     marks,
     scenery,
   };
+  if (road) level.traffic = road.def;
+  if (mapProps.light !== undefined) level.light = String(mapProps.light);
+  return level;
+}
+
+/** "0:-14 12:-30" is a speed of -14 from the start, changing evenly to -30 by second 12. */
+function parseKeys(text: unknown): SpeedKey[] {
+  return String(text ?? '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((pair) => {
+      const [at, v] = pair.split(':').map(Number);
+      if (at === undefined || v === undefined || Number.isNaN(at) || Number.isNaN(v)) throw new Error(`Bad speed key "${pair}"`);
+      return { at, v };
+    });
+}
+
+/**
+ * Reads the `traffic` layer: one rectangle per vehicle, named "<kind>:<paint>" and placed
+ * where it is when the clock starts. Properties of a vehicle:
+ * - lane: 0 near, 1 far, 0.5 the corridor between them
+ * - tag: the name other things call it by
+ * - keys: its own speed over time, on top of its lane's ("4:0 5:-60 8:0")
+ * - role: "start" or "finish"
+ * - checkpoint: landing on it saves his place; the value is the clock a fall goes back to
+ *
+ * Properties of the map: road (the near lane's road line), pace, roadSpeed, laneNear and
+ * laneFar (speed keys), and route, the intended way as tags in order. A step of the route
+ * can name a deck ("lorry.1"), the jump ("car:hop"), a sprint ("car!") and how far along
+ * the roof the way comes down ("coach@118").
+ */
+function parseTraffic(objects: TiledObject[], mapProps: Record<string, string | number | boolean>): { def: TrafficDef; index(tag: string): number } | undefined {
+  if (objects.length === 0) return undefined;
+  const tags = new Map<string, number>();
+  const index = (tag: string): number => {
+    const i = tags.get(tag);
+    if (i === undefined) throw new Error(`No vehicle is tagged "${tag}"`);
+    return i;
+  };
+  const vehicles: VehicleDef[] = [];
+  const checkpoints: TrafficDef['checkpoints'] = [];
+  let start: number | undefined;
+  let finish: number | undefined;
+  objects.forEach((o, i) => {
+    const [kind, paint] = o.name.split(':') as [string, string | undefined];
+    vehicleKind(kind); // throws on a vehicle the game does not know
+    const p = props(o.properties);
+    const v: VehicleDef = { kind, paint: paint ?? '', lane: Number(p.lane ?? 0), x: o.x };
+    const keys = parseKeys(p.keys);
+    if (keys.length) v.keys = keys;
+    vehicles.push(v);
+    if (p.tag !== undefined) tags.set(String(p.tag), i);
+    if (p.role === 'start') start = i;
+    if (p.role === 'finish') finish = i;
+    if (p.checkpoint !== undefined) checkpoints.push({ vehicle: i, at: Number(p.checkpoint) });
+  });
+  if (start === undefined) throw new Error('No vehicle has the role "start"');
+  if (finish === undefined) throw new Error('No vehicle has the role "finish"');
+  checkpoints.sort((a, b) => a.at - b.at);
+  const route: RouteStep[] = String(mapProps.route ?? '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((token) => {
+      const m = /^([^.:!@]+)(?:\.(\d+))?(?::(full|hop))?(!)?(?:@([\d.]+))?$/.exec(token);
+      if (!m) throw new Error(`Bad route step "${token}"`);
+      const step: RouteStep = { vehicle: index(m[1]!) };
+      if (m[2] !== undefined) step.deck = Number(m[2]);
+      if (m[3] === 'full' || m[3] === 'hop') step.jump = m[3];
+      if (m[4]) step.sprint = true;
+      if (m[5] !== undefined) step.land = Number(m[5]);
+      return step;
+    });
+  const def: TrafficDef = {
+    road: Number(mapProps.road ?? 226),
+    lanes: [parseKeys(mapProps.laneNear), parseKeys(mapProps.laneFar)],
+    vehicles,
+    pace: Number(mapProps.pace ?? 0),
+    roadSpeed: Number(mapProps.roadSpeed ?? 480),
+    start,
+    finish,
+    checkpoints,
+    route,
+  };
+  return { def, index };
 }

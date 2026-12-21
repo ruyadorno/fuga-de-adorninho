@@ -96,6 +96,18 @@ export const BOSS = {
   scoreOpening: 2000,
 } as const;
 
+/** The road of Scenario 2: two lanes of moving traffic, and a view that keeps a pace. */
+export const ROAD = {
+  /** The far lane is drawn this much higher, and its roofs are this much higher with it. */
+  farLane: 16,
+  /** Adorninho sits this far from the left edge while he keeps up with the traffic. */
+  cameraLead: 72,
+  /** Brake lights come on this long before a vehicle starts to slow. */
+  brakeWarning: 0.5,
+  /** How fast the road sweeps him back once he has fallen on to it. */
+  sweptBack: 260,
+} as const;
+
 /** Values worked out from the ones above. */
 export function derived(t: Tuning = TUNING): { gravity: number; jumpSpeed: number; jumpCutSpeed: number } {
   const gravity = (2 * t.jumpHeight) / (t.jumpRiseTime * t.jumpRiseTime);

@@ -14,7 +14,7 @@ import { bodyRect, isSprinting, poseOf } from '../game/player';
 import { type Pickup, Sim, type SimStart } from '../game/sim';
 import type { PlayerInput } from '../game/types';
 import { intents } from '../input/intents';
-import { BOSS_PHASE, PHASES, livesAfter, nextPhase, outfitFor } from '../levels/phases';
+import { BOSS_PHASE, PHASES, SIDE_MAPS, livesAfter, nextPhase, outfitFor } from '../levels/phases';
 import { buildTestTrack } from '../levels/testTrack';
 import { storage } from '../storage';
 import { STR } from '../strings';
@@ -29,6 +29,7 @@ import { Hint } from '../views/hint';
 import { DEPTH, LiftView, hazardView, sceneryView, solidView } from '../views/objects';
 import { pickupView } from '../views/pickups';
 import { type Outfit, PlayerView } from '../views/player';
+import { type Light, ROAD_DEPTH, RoadView, heroDepth } from '../views/road';
 import { FlowerCounter, Tally } from '../views/tally';
 
 /** Where to start: which phase, and what is carried into it. A checkpoint means a game continued after a game over. */
@@ -59,7 +60,10 @@ export class GameScene extends Phaser.Scene {
   private camX = 0;
   private hero!: PlayerView;
   private hitbox?: Phaser.GameObjects.Rectangle;
-  private backdrop!: Backdrop;
+  private backdrop?: Backdrop;
+  /** The road of Scenario 2 and its traffic, when the phase is one. */
+  private road?: RoadView;
+  private prevView = 0;
   private shade!: Phaser.GameObjects.Rectangle;
   /** Seconds into the lift ride, while it lasts. */
   private ride?: number;
@@ -85,7 +89,8 @@ export class GameScene extends Phaser.Scene {
     const params = new URLSearchParams(location.search);
     // `?boss` and `?level=1-2` start somewhere else than the first phase.
     const asked = params.get('level');
-    const wanted = params.has('track') ? 'track' : params.has('boss') ? BOSS_PHASE : asked && (PHASES as readonly string[]).includes(asked) ? asked : PHASES[0];
+    const known = asked && ((PHASES as readonly string[]).includes(asked) || SIDE_MAPS.includes(asked));
+    const wanted = params.has('track') ? 'track' : params.has('boss') ? BOSS_PHASE : known ? asked : PHASES[0];
     this.levelId = data.levelId ?? wanted;
     if (this.levelId === BOSS_PHASE) {
       this.fight = new BossFight(data);
@@ -107,8 +112,18 @@ export class GameScene extends Phaser.Scene {
     this.ride = undefined;
     this.rodeLift = false;
 
-    // The fight runs down a street that never repeats itself: the city's buildings, shuffled.
-    this.backdrop = this.fight ? new Backdrop(this, this.level, remixStretches(['street', 'avenue'], BOSS.streetLength)) : new Backdrop(this, this.level);
+    // On the road the scenery and the traffic are one view. `?light=dawn` repaints a road, for comparing.
+    this.road = undefined;
+    this.backdrop = undefined;
+    if (this.sim.traffic) {
+      const light = params.get('light') ?? this.level.light;
+      this.road = new RoadView(this, this.sim, (light === 'dawn' ? 'dawn' : 'night') satisfies Light, DEBUG_DRAW);
+    } else if (this.fight) {
+      // The fight runs down a street that never repeats itself: the city's buildings, shuffled.
+      this.backdrop = new Backdrop(this, this.level, remixStretches(['street', 'avenue'], BOSS.streetLength));
+    } else {
+      this.backdrop = new Backdrop(this, this.level);
+    }
     for (const s of this.level.solids) {
       if (s.name === 'floor' || solidView(this, s)) continue;
       if (s.y + s.h >= VIEW) continue; // a floor without a name
@@ -116,29 +131,36 @@ export class GameScene extends Phaser.Scene {
       this.add.rectangle(s.x, s.y, s.w, 2, 0x9aa7b4).setOrigin(0, 0).setDepth(DEPTH.behind);
     }
     for (const s of this.level.scenery) sceneryView(this, s);
-    if (DEBUG_DRAW) {
+    if (DEBUG_DRAW && !this.sim.traffic) {
       for (const x of this.level.checkpoints) this.add.rectangle(x, 0, 1, 240, 0x3fa7ff, 0.35).setOrigin(0, 0).setDepth(40);
       this.add.rectangle(this.level.finishX, 0, 4, 240, 0xffffff, 0.6).setOrigin(0, 0).setDepth(40);
     }
     this.shade = this.add.rectangle(0, 0, VIEW, VIEW, 0x000000).setOrigin(0, 0).setDepth(45).setAlpha(0);
 
-    this.pickupViews = this.sim.pickups.map((p: Pickup, i: number) => pickupView(this, p, i));
+    this.pickupViews = this.sim.pickups.map((p: Pickup, i: number) => {
+      const ride = p.def.on === undefined ? undefined : this.sim.traffic?.vehicles[p.def.on];
+      // A pickup on a vehicle is drawn with its lane, and at the same moment as the vehicle.
+      return ride ? pickupView(this, p, i, p.lane >= 1 ? ROAD_DEPTH.farPickup : ROAD_DEPTH.nearPickup, () => -ride.v * this.back()) : pickupView(this, p, i);
+    });
     this.syncHazardViews();
 
     // `?debug&x=3000` starts further along, for looking at one part of a level.
     const continued = data.checkpoint !== undefined && data.checkpoint >= 0;
-    const startX = DEBUG && !continued ? Number(params.get('x')) : 0;
+    const startX = DEBUG && !continued && !this.sim.traffic ? Number(params.get('x')) : 0;
     if (startX > 0) this.sim.player.x = startX;
     // Starting past the lift, he has already ridden it down.
     const lift = this.lift();
     if (lift && this.sim.player.x > lift.x) {
       this.sim.openGate(lift);
       this.rodeLift = true;
-      this.backdrop.setStorey(1);
+      this.backdrop?.setStorey(1);
     }
 
     const p = this.sim.player;
     this.hero = new PlayerView(this, data.outfit ?? outfitFor(this.levelId));
+    // Moonlight is a little blue, but he stays the brightest thing on the road.
+    if (this.road?.light === 'night') this.hero.setLight(0xe6eeff);
+    this.prevView = this.sim.viewX;
     this.heli = this.fight ? new HelicopterView(this, this.fight) : undefined;
     if (DEBUG_DRAW) this.hitbox = this.add.rectangle(p.x, p.y, 12, 40).setOrigin(0.5, 1).setDepth(11).setStrokeStyle(1, 0x00ff88).setFillStyle(0x00ff88, 0.15);
     this.prevX = p.x;
@@ -188,6 +210,7 @@ export class GameScene extends Phaser.Scene {
       this.acc -= TUNING.step;
       this.prevX = this.sim.player.x;
       this.prevY = this.sim.player.y;
+      this.prevView = this.sim.viewX;
       const stepInput = this.bot ? this.bot.decide(this.sim, TUNING.step) : first ? input : { ...input, jumpPressed: false, duckPressed: false, sprintPressed: false };
       first = false;
       const events: BossEvent[] = this.fight ? this.fight.step(stepInput, TUNING.step) : this.sim.step(stepInput, TUNING.step);
@@ -224,6 +247,7 @@ export class GameScene extends Phaser.Scene {
         this.syncHazardViews();
         this.prevX = this.sim.player.x;
         this.prevY = this.sim.player.y;
+        this.prevView = this.sim.viewX;
         break;
       case 'pickup':
         this.pushHud();
@@ -273,17 +297,23 @@ export class GameScene extends Phaser.Scene {
     this.wasSprinting = sprinting;
     const wantLead = this.fight ? BOSS.cameraLead : sprinting ? TUNING.cameraSprintLead : TUNING.cameraLead;
     this.lead += (wantLead - this.lead) * Math.min(1, TUNING.cameraEase * dt);
-    if (this.sim.status !== 'falling') {
+    if (this.road) {
+      // On the road the view belongs to the rules: it keeps its pace whatever he does.
+      this.camX = this.prevView + (this.sim.viewX - this.prevView) * alpha;
+      this.road.update(this.camX, this.back(), x, y);
+      this.hero.setDepth(heroDepth(p.lane));
+    } else if (this.sim.status !== 'falling') {
       this.camX = Phaser.Math.Clamp(x - this.lead, 0, this.level.width - VIEW);
     }
     this.view.lookAt(this.camX, 0);
-    this.backdrop.update(this.camX);
+    this.backdrop?.update(this.camX);
     this.shade.setPosition(this.camX, 0);
     this.flowers.update(dt, this.camX);
     this.hint?.update(dt, this.camX);
     this.heli?.update(dt, this.camX);
 
-    this.hero.sync(p, x, y, this.sim.status === 'falling' ? undefined : this.sim.groundAt(x), dt);
+    const under = this.road ? this.sim.surfaceBelow(x, y)?.y : this.sim.groundAt(x);
+    this.hero.sync(p, x, y, this.sim.status === 'falling' ? undefined : under, dt);
     if (this.hitbox) {
       const r = bodyRect(p);
       this.hitbox.setPosition(x, y).setSize(r.w, r.h).setOrigin(0.5, 1);
@@ -300,6 +330,25 @@ export class GameScene extends Phaser.Scene {
     this.debugText
       ?.setPosition(this.camX + 4, 4)
       .setText(`${poseOf(p)} vx ${p.vx.toFixed(0)} vy ${p.vy.toFixed(0)}\nx ${p.x.toFixed(0)} t ${this.sim.time.toFixed(1)}`);
+  }
+
+  /** How many seconds before the Sim's last step the frame being drawn shows. */
+  private back(): number {
+    return this.ending === undefined ? (1 - this.acc / TUNING.step) * TUNING.step : 0;
+  }
+
+  /** After the end of a phase on the road: the traffic and the land keep moving behind the count-up. */
+  private coast(dt: number): void {
+    if (!this.road) return;
+    this.sim.coast(dt);
+    const p = this.sim.player;
+    this.camX = this.sim.viewX;
+    this.view.lookAt(this.camX, 0);
+    this.road.update(this.camX, 0, p.x, p.y);
+    if (this.sim.status === 'clear') this.hero.moveTo(p.x, p.y);
+    for (const v of this.pickupViews) v.sync();
+    this.tally?.ui.follow(this.camX);
+    this.over?.ui.follow(this.camX);
   }
 
   private syncHazardViews(): void {
@@ -334,6 +383,7 @@ export class GameScene extends Phaser.Scene {
     const t = before + dt;
     this.ending = t;
     const at = (when: number): boolean => before < when && t >= when;
+    if (before > 0) this.coast(dt);
     this.toast.setPosition(this.camX + VIEW / 2, 60);
 
     this.heli?.update(dt, this.camX);
@@ -350,7 +400,7 @@ export class GameScene extends Phaser.Scene {
 
     const p = this.sim.player;
     if (before === 0) {
-      const ground = this.sim.groundAt(p.x) ?? p.y;
+      const ground = this.road ? p.y : (this.sim.groundAt(p.x) ?? p.y);
       this.hero.sync(p, p.x, ground, ground, 0);
       this.hero.act('idle');
       this.toast.setVisible(false);
@@ -386,7 +436,9 @@ export class GameScene extends Phaser.Scene {
       if (!this.tally.complete) this.tally.finish();
       else {
         const next = nextPhase(this.levelId);
-        if (next) this.scene.start('Game', { levelId: next, lives: livesAfter(this.levelId, this.sim.lives), score: total, coins: this.sim.coins });
+        // A map that is not part of the game yet has nothing after it: it starts again.
+        if (SIDE_MAPS.includes(this.levelId)) this.scene.start('Game', { levelId: this.levelId });
+        else if (next) this.scene.start('Game', { levelId: next, lives: livesAfter(this.levelId, this.sim.lives), score: total, coins: this.sim.coins });
         else this.scene.start('Initials', { score: total });
       }
     }
@@ -453,8 +505,8 @@ export class GameScene extends Phaser.Scene {
     this.shade.setAlpha(ramp(1.2, 1.4) - ramp(1.5, 1.7));
     if (before < 1.45 && t >= 1.45) {
       this.rodeLift = true;
-      this.backdrop.setStorey(1);
-      this.backdrop.update(this.camX);
+      this.backdrop?.setStorey(1);
+      this.backdrop?.update(this.camX);
     }
     if (t >= 1.75) view.doors = 1 - ramp(1.75, 2.1);
     if (t >= 2.3) {

@@ -1,8 +1,9 @@
 import { TILE } from '../config';
-import { TUNING, type Tuning } from '../tuning';
+import { ROAD, TUNING, type Tuning } from '../tuning';
 import { type Hazard, createHazard } from './hazards';
 import { type Level, type PickupDef, countPickups } from './level';
 import { type PlayerEvent, type PlayerState, bodyRect, createPlayer, hurt, stepPlayer } from './player';
+import { Traffic, type Vehicle, laneRoad } from './traffic';
 import { type PlayerInput, type Solid, overlaps } from './types';
 
 export type SimStatus = 'running' | 'falling' | 'clear' | 'over';
@@ -20,6 +21,11 @@ export type SimEvent =
 
 export interface Pickup {
   def: PickupDef;
+  /** Where its centre is now. Only the ones riding on a vehicle ever move. */
+  x: number;
+  y: number;
+  /** The lane of the vehicle it rides on, for what is drawn in front of it. */
+  lane: number;
   taken: boolean;
   /** The checkpoint that was current when it was taken, to give hibiscus back after a fall. */
   takenAt: number;
@@ -81,6 +87,12 @@ export class Sim {
   checkpoint = -1;
   hibiscus = 0;
   readonly hibiscusTotal: number;
+  /** The road of Scenario 2, when the phase is one. */
+  traffic?: Traffic;
+  /** The moment of the traffic. It runs with the phase and goes back with him after a fall. */
+  clock = 0;
+  /** The left edge of the view on the road, which the rules need: out of it on the left is a life lost. */
+  viewX = 0;
   private fallTimer = 0;
   private farthest: number;
   private extraLifeGiven = false;
@@ -94,7 +106,7 @@ export class Sim {
     this.player = createPlayer(level.spawn.x, level.spawn.y, t);
     this.farthest = level.spawn.x;
     this.hazards = level.hazards.map(createHazard);
-    this.pickups = level.pickups.map((def) => ({ def, taken: false, takenAt: -1 }));
+    this.pickups = level.pickups.map((def) => ({ def, x: def.x, y: def.y, lane: 0, taken: false, takenAt: -1 }));
     this.hibiscusTotal = countPickups(level, 'hibiscus');
     // Obstacles with a flat top are also something to stand on.
     this.solids = [...level.solids];
@@ -103,12 +115,34 @@ export class Sim {
         this.solids.push({ x: h.x, y: h.y - h.kind.top, w: h.kind.w, h: h.kind.top, oneWay: true });
       }
     }
+    if (level.traffic) {
+      this.traffic = new Traffic(level.traffic);
+      this.solids = this.traffic.solids;
+      this.putOnRoad(-1);
+      this.farthest = this.player.x;
+    }
     if (start.checkpoint !== undefined && start.checkpoint >= 0) this.startAt(start.checkpoint, start.flowers ?? []);
   }
 
   /** Picks the phase up at a checkpoint: the road behind it is done with, the road ahead is untouched. */
   private startAt(checkpoint: number, flowers: readonly number[]): void {
     const level = this.level;
+    if (this.traffic) {
+      this.checkpoint = Math.min(checkpoint, this.traffic.def.checkpoints.length - 1);
+      if (this.checkpoint < 0) return;
+      this.putOnRoad(this.checkpoint);
+      this.player.invulnerable = this.t.respawnInvulnerable;
+      this.farthest = this.player.x;
+      this.time = this.clock;
+      for (const i of flowers) {
+        const pk = this.pickups[i];
+        if (!pk || pk.taken || pk.def.kind !== 'hibiscus') continue;
+        pk.taken = true;
+        this.hibiscus++;
+      }
+      this.extraLifeGiven = this.hibiscusTotal > 0 && this.hibiscus === this.hibiscusTotal;
+      return;
+    }
     this.checkpoint = Math.min(checkpoint, level.checkpoints.length - 1);
     if (this.checkpoint < 0) return;
     const at = this.respawnPoint();
@@ -128,12 +162,102 @@ export class Sim {
 
   /** The hibiscus that stay found if the phase is picked up again from the last checkpoint. */
   flowersKept(): number[] {
-    const at = this.respawnPoint();
     const kept: number[] = [];
+    if (this.traffic) {
+      this.pickups.forEach((pk, i) => {
+        if (pk.taken && pk.def.kind === 'hibiscus' && pk.takenAt < this.checkpoint) kept.push(i);
+      });
+      return kept;
+    }
+    const at = this.respawnPoint();
     this.pickups.forEach((pk, i) => {
       if (pk.taken && pk.def.kind === 'hibiscus' && this.checkpoint >= 0 && pk.def.x <= at.x) kept.push(i);
     });
     return kept;
+  }
+
+  /**
+   * Stands him on the vehicle of a checkpoint (or on the first one, for -1) at the moment
+   * that checkpoint keeps, with the traffic put back to that moment.
+   */
+  private putOnRoad(checkpoint: number): void {
+    const traffic = this.traffic!;
+    const cp = checkpoint >= 0 ? traffic.def.checkpoints[checkpoint] : undefined;
+    this.clock = cp?.at ?? 0;
+    traffic.rewind(this.clock);
+    const v = traffic.vehicles[cp?.vehicle ?? traffic.def.start]!;
+    const roof = v.solids[0]!;
+    this.player = createPlayer(roof.x + Math.min(10, roof.w / 2), roof.y, this.t);
+    this.player.carry = v.v;
+    this.player.lane = v.def.lane;
+    this.viewX = this.player.x - ROAD.cameraLead;
+    this.ridePickups();
+  }
+
+  /** Moves the pickups that ride on vehicles along with them. */
+  private ridePickups(): void {
+    const traffic = this.traffic;
+    if (!traffic) return;
+    for (const pk of this.pickups) {
+      if (pk.def.on === undefined) continue;
+      const v = traffic.vehicles[pk.def.on]!;
+      pk.x = v.x + pk.def.x;
+      pk.lane = v.def.lane;
+    }
+  }
+
+  /**
+   * After the phase has ended on the road: the traffic rolls on, and if he has won he
+   * rides the last roof standing still on it.
+   */
+  coast(dt: number): void {
+    const traffic = this.traffic;
+    if (!traffic) return;
+    this.clock += dt;
+    traffic.set(this.clock);
+    this.ridePickups();
+    const ride = this.status === 'clear' ? traffic.vehicles[traffic.def.finish]!.v : traffic.def.pace;
+    if (this.status === 'clear') this.player.x += ride * dt;
+    this.viewX += ride * dt;
+  }
+
+  /** The roof he stands on, if he stands on one. */
+  roofUnder(): Solid | undefined {
+    const p = this.player;
+    if (!this.traffic || !p.grounded) return undefined;
+    for (const s of this.solids) {
+      if (Math.abs(s.y - p.y) < 0.01 && p.x + this.t.bodyHalfWidth > s.x && p.x - this.t.bodyHalfWidth < s.x + s.w) return s;
+    }
+    return undefined;
+  }
+
+  /** The vehicle whose roof he stands on, if he stands on one. */
+  standingOn(): Vehicle | undefined {
+    const roof = this.roofUnder();
+    return roof && this.traffic!.ownerOf(roof);
+  }
+
+  /** The top of the highest thing at or under a point: where a fall from there would end. */
+  surfaceBelow(x: number, y: number): Solid | undefined {
+    let best: Solid | undefined;
+    for (const s of this.solids) {
+      if (x >= s.x && x <= s.x + s.w && s.y >= y - 0.5 && (!best || s.y < best.y)) best = s;
+    }
+    return best;
+  }
+
+  /** A copy that can be played ahead without the original noticing: how the bot tries a jump before making it. */
+  fork(): Sim {
+    const copy = Object.create(Sim.prototype) as Sim;
+    Object.assign(copy, this);
+    copy.player = { ...this.player };
+    copy.pickups = this.pickups.map((pk) => ({ ...pk }));
+    copy.hazards = this.hazards.map((h) => ({ ...h, data: { ...h.data } }));
+    if (this.traffic) {
+      copy.traffic = this.traffic.fork();
+      copy.solids = copy.traffic.solids;
+    }
+    return copy;
   }
 
   /** Advances the phase by dt seconds. */
@@ -143,14 +267,29 @@ export class Sim {
 
     if (this.status === 'falling') {
       this.fallTimer -= dt;
-      this.player.y += this.player.vy * dt;
+      if (this.traffic) {
+        // The traffic goes on without him while the road sweeps him back.
+        this.clock += dt;
+        this.traffic.set(this.clock);
+        this.ridePickups();
+        this.player.x -= ROAD.sweptBack * dt;
+        this.viewX += this.traffic.def.pace * dt;
+      } else {
+        this.player.y += this.player.vy * dt;
+      }
       if (this.fallTimer <= 0) this.respawn(events);
       return events;
     }
 
     this.time += dt;
     const p = this.player;
+    if (this.traffic) {
+      this.clock += dt;
+      this.traffic.set(this.clock);
+      this.ridePickups();
+    }
     for (const e of stepPlayer(p, input, dt, this.solids, this.t)) events.push({ type: e });
+    const lost = this.traffic ? this.roadStep(dt, events) : p.y > this.level.height + 24;
 
     // distance score
     if (p.x > this.farthest) {
@@ -161,7 +300,7 @@ export class Sim {
     }
 
     // checkpoints
-    const cps = this.level.checkpoints;
+    const cps = this.traffic ? [] : this.level.checkpoints;
     while (this.checkpoint + 1 < cps.length && p.x >= cps[this.checkpoint + 1]!) {
       this.checkpoint++;
       events.push({ type: 'checkpoint', index: this.checkpoint });
@@ -193,23 +332,23 @@ export class Sim {
     for (const pk of this.pickups) {
       if (pk.taken) continue;
       const d = pk.def;
-      if (d.x + PICKUP_RADIUS < body.x || d.x - PICKUP_RADIUS > body.x + body.w) continue;
-      if (d.y + PICKUP_RADIUS < body.y || d.y - PICKUP_RADIUS > body.y + body.h) continue;
+      if (pk.x + PICKUP_RADIUS < body.x || pk.x - PICKUP_RADIUS > body.x + body.w) continue;
+      if (pk.y + PICKUP_RADIUS < body.y || pk.y - PICKUP_RADIUS > body.y + body.h) continue;
       pk.taken = true;
       pk.takenAt = this.checkpoint;
       if (d.kind === 'pao') {
         this.coins++;
         this.score += this.t.scorePao;
-        events.push({ type: 'pickup', kind: 'pao', x: d.x, y: d.y, found: this.coins, total: 0 });
+        events.push({ type: 'pickup', kind: 'pao', x: pk.x, y: pk.y, found: this.coins, total: 0 });
       } else if (d.kind === 'life') {
         this.lives++;
         this.score += this.t.scoreLife;
-        events.push({ type: 'pickup', kind: 'life', x: d.x, y: d.y, found: this.lives, total: 0 });
+        events.push({ type: 'pickup', kind: 'life', x: pk.x, y: pk.y, found: this.lives, total: 0 });
         events.push({ type: 'extraLife', lives: this.lives });
       } else {
         this.hibiscus++;
         this.score += this.t.scoreHibiscus;
-        events.push({ type: 'pickup', kind: 'hibiscus', x: d.x, y: d.y, found: this.hibiscus, total: this.hibiscusTotal });
+        events.push({ type: 'pickup', kind: 'hibiscus', x: pk.x, y: pk.y, found: this.hibiscus, total: this.hibiscusTotal });
         if (this.hibiscus === this.hibiscusTotal && !this.extraLifeGiven) {
           this.extraLifeGiven = true;
           this.lives++;
@@ -222,7 +361,7 @@ export class Sim {
     if (this.lives <= 0) {
       this.status = 'over';
       events.push({ type: 'over' });
-    } else if (p.y > this.level.height + 24) {
+    } else if (lost) {
       this.lives--;
       events.push({ type: 'fall', lives: this.lives });
       if (this.lives <= 0) {
@@ -232,11 +371,43 @@ export class Sim {
         this.status = 'falling';
         this.fallTimer = FALL_DELAY;
       }
-    } else if (p.x >= this.level.finishX && p.grounded) {
+    } else if (this.traffic ? this.standingOn()?.index === this.traffic.def.finish : p.x >= this.level.finishX && p.grounded) {
       this.status = 'clear';
       events.push({ type: 'clear' });
     }
     return events;
+  }
+
+  /**
+   * The rules of the road, after he has moved: what he stands on, the checkpoints, the
+   * view keeping its pace. Says whether he is lost: down on the road, or left behind.
+   */
+  private roadStep(dt: number, events: SimEvent[]): boolean {
+    const traffic = this.traffic!;
+    const p = this.player;
+    const def = traffic.def;
+    const on = this.standingOn();
+    if (on) {
+      traffic.touch(on);
+      for (let i = def.checkpoints.length - 1; i > this.checkpoint; i--) {
+        if (def.checkpoints[i]!.vehicle !== on.index) continue;
+        this.checkpoint = i;
+        events.push({ type: 'checkpoint', index: i });
+        break;
+      }
+    } else if (!p.grounded && p.vy > 0) {
+      // Coming down, he is already in the lane of the roof under him: that is what hides him, or does not.
+      const under = this.surfaceBelow(p.x, p.y);
+      if (under) p.lane = under.lane ?? 0;
+    }
+    this.viewX = Math.max(this.viewX + def.pace * dt, p.x - ROAD.cameraLead);
+    if (p.y >= laneRoad(def.road, p.lane) - 0.5) {
+      p.y = laneRoad(def.road, p.lane);
+      p.vy = 0;
+      p.stun = FALL_DELAY;
+      return true;
+    }
+    return p.x + this.t.bodyHalfWidth < this.viewX;
   }
 
   /** Holds a gate open from now on. The scene calls this when he steps into the lift. */
@@ -246,6 +417,11 @@ export class Sim {
 
   /** Where a fall puts Adorninho back: the last checkpoint passed, or the start. */
   respawnPoint(): { x: number; y: number } {
+    if (this.traffic) {
+      const then = this.fork();
+      then.putOnRoad(this.checkpoint);
+      return { x: then.player.x, y: then.player.y };
+    }
     if (this.checkpoint < 0) return { ...this.level.spawn };
     const x = this.level.checkpoints[this.checkpoint]!;
     return { x, y: this.groundAt(x) ?? this.level.spawn.y };
@@ -277,6 +453,20 @@ export class Sim {
   }
 
   private respawn(events: SimEvent[]): void {
+    if (this.traffic) {
+      this.putOnRoad(this.checkpoint);
+      this.player.invulnerable = this.t.respawnInvulnerable;
+      // Flowers picked since the checkpoint go back. Flowers picked before it stay picked.
+      for (const pk of this.pickups) {
+        if (pk.taken && pk.def.kind === 'hibiscus' && pk.takenAt >= this.checkpoint) {
+          pk.taken = false;
+          this.hibiscus--;
+        }
+      }
+      this.status = 'running';
+      events.push({ type: 'respawn', x: this.player.x });
+      return;
+    }
     const at = this.respawnPoint();
     this.player = createPlayer(at.x, at.y, this.t);
     this.player.invulnerable = this.t.respawnInvulnerable;

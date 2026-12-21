@@ -1,5 +1,6 @@
 import { TUNING, type Tuning, derived } from '../tuning';
 import type { Sim } from './sim';
+import type { RouteStep } from './traffic';
 import { NO_INPUT, type PlayerInput, type Rect } from './types';
 
 /**
@@ -18,7 +19,11 @@ export class Bot {
   decide(sim: Sim, dt: number): PlayerInput {
     const t = this.t;
     const p = sim.player;
-    if (sim.status !== 'running') return NO_INPUT;
+    if (sim.status !== 'running') {
+      this.jumpHold = 0;
+      return NO_INPUT;
+    }
+    if (sim.traffic) return this.onTheRoad(sim, dt);
     const front = p.x + t.bodyHalfWidth;
     const back = p.x - t.bodyHalfWidth;
     let jump = false;
@@ -130,6 +135,79 @@ export class Bot {
     this.wasSprint = sprint;
     return input;
   }
+
+  /**
+   * On the road the bot follows the phase's intended route. Standing on a roof, it tries
+   * the next jump on a copy of the phase and takes it at the moment it lands on the next
+   * vehicle of the route where the route means to.
+   */
+  private onTheRoad(sim: Sim, dt: number): PlayerInput {
+    const p = sim.player;
+    const on = sim.standingOn();
+    this.jumpHold = Math.max(0, this.jumpHold - dt);
+    let pressed = false;
+    let sprint = this.wasSprint && !p.grounded;
+    if (on && this.jumpHold <= 0) {
+      const roof = sim.roofUnder();
+      const next = nextOnRoute(sim.traffic!.def.route, on.index, roof ? on.solids.indexOf(roof) : 0);
+      if (next) {
+        sprint = next.sprint === true;
+        const kinds: ReadonlyArray<'full' | 'hop'> = next.jump ? [next.jump] : ['full', 'hop'];
+        for (const kind of kinds) {
+          const land = tryJump(sim, kind, sprint, dt);
+          if (!land || land.vehicle !== next.vehicle || (next.deck !== undefined && land.deck !== next.deck)) continue;
+          // Where the way says to come down, when it says: the next roof may be pulling away, so sooner is not safer.
+          if (next.land !== undefined && Math.abs(land.behind - next.land - 0.5) > 2) continue;
+          if (land.behind < 4 || land.ahead < 3) continue;
+          pressed = true;
+          this.jumpHold = kind === 'full' ? FULL_HOLD : 0;
+          break;
+        }
+      }
+    }
+    this.wasSprint = sprint;
+    return { ...NO_INPUT, jumpPressed: pressed, jumpHeld: pressed || this.jumpHold > 0, sprintHeld: sprint };
+  }
+}
+
+/** Where a jump tried on a copy of the phase came down. */
+interface Landing {
+  vehicle: number;
+  deck: number;
+  /** Pixels of roof behind his heels and ahead of his toes: how much room the landing had. */
+  behind: number;
+  ahead: number;
+}
+
+const FULL_HOLD = 0.5;
+
+/** Plays a jump on a copy of the phase, pressed now. Nothing if it ends on the road. */
+function tryJump(sim: Sim, kind: 'full' | 'hop', sprint: boolean, step: number): Landing | undefined {
+  const copy = sim.fork();
+  let hold = kind === 'full' ? FULL_HOLD : 0;
+  let first = true;
+  for (let time = 0; time < 1.8; time += step) {
+    copy.step({ ...NO_INPUT, jumpPressed: first, jumpHeld: first || hold > 0, sprintHeld: sprint }, step);
+    hold -= step;
+    if (copy.status !== 'running' && copy.status !== 'clear') return undefined;
+    if (!first && copy.player.grounded) {
+      const on = copy.standingOn();
+      const roof = copy.roofUnder();
+      if (!on || !roof) return undefined;
+      return { vehicle: on.index, deck: on.solids.indexOf(roof), behind: copy.player.x - roof.x, ahead: roof.x + roof.w - copy.player.x };
+    }
+    first = false;
+  }
+  return undefined;
+}
+
+/** The step of the route that comes after the roof he is on. */
+export function nextOnRoute(route: readonly RouteStep[], vehicle: number, deck: number): RouteStep | undefined {
+  let at = -1;
+  route.forEach((s, i) => {
+    if (s.vehicle === vehicle && (s.deck === undefined || s.deck === deck)) at = i;
+  });
+  return route[at + 1];
 }
 
 function union(boxes: Rect[]): Rect | undefined {

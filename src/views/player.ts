@@ -126,6 +126,23 @@ export class PlayerView {
     this.lastPose = pose;
   }
 
+  /** Puts him somewhere without changing what he is doing: riding a roof while he celebrates. */
+  moveTo(x: number, y: number): void {
+    this.sprite.setPosition(x, y);
+    this.shadow.setPosition(x - 1, y + 1);
+  }
+
+  /** What he is drawn in front of. His shadow stays just under him. */
+  setDepth(depth: number): void {
+    this.sprite.setDepth(depth);
+    this.shadow.setDepth(depth - 0.05);
+  }
+
+  /** The colour of the light on him. White is daylight. */
+  setLight(colour: number): void {
+    this.sprite.setTint(colour);
+  }
+
   setVisible(v: boolean): void {
     this.sprite.setVisible(v);
     if (!v) this.shadow.setVisible(false);
