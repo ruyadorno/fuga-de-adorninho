@@ -26,15 +26,19 @@ export class Intents {
     return was;
   }
 
-  /** A source (a pointer id, a key) starts holding an intent. */
+  /**
+   * A source (a finger, a key) starts holding an intent.
+   *
+   * A source that presses again without having let go lost its release on the
+   * way (a key-up the browser swallowed), so that counts as a new press too.
+   */
   press(intent: Intent, source: string): void {
     const set = this.holders[intent];
     const wasDown = set.size > 0;
+    const again = set.has(source);
     set.add(source);
-    if (!wasDown) {
-      this.pressed[intent] = true;
-      this.emit(intent, true);
-    }
+    if (!wasDown || again) this.pressed[intent] = true;
+    if (!wasDown) this.emit(intent, true);
   }
 
   /** A source lets go. The intent stays held while any other source holds it. */

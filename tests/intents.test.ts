@@ -24,6 +24,16 @@ describe('intents', () => {
     expect(i.takeRelease('jump')).toBe(true);
   });
 
+  it('counts a second press from a source that never let go, like a key whose key-up was lost', () => {
+    const i = new Intents();
+    i.press('jump', 'key:KeyD');
+    expect(i.takePress('jump')).toBe(true);
+    i.press('jump', 'key:KeyD');
+    expect(i.takePress('jump')).toBe(true);
+    i.release('jump', 'key:KeyD');
+    expect(i.isDown('jump')).toBe(false);
+  });
+
   it('tracks three intents at once', () => {
     const i = new Intents();
     i.press('duck', 'pointer:1');
