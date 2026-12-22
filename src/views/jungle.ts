@@ -59,6 +59,8 @@ export function hasJunglePicture(name: string): boolean {
 /** Nothing of the scenery is drawn above this, and the leaves in front of him start here. */
 const BACK_TOP = 5;
 const FRONT = DEPTH.front + 2;
+/** How far from a river the ground is drawn again in front of him: further than he can drift while he falls. */
+const BANK_COVER = 96;
 
 function picture(scene: Phaser.Scene, name: string, ax: number, ay: number, depth: number): Phaser.GameObjects.Image {
   const [dx, dy] = PICTURES[name]!;
@@ -111,6 +113,8 @@ interface Perch {
 export class JungleView {
   private strips: Array<{ sprite?: Phaser.GameObjects.TileSprite; pieces?: Array<{ img: Phaser.GameObjects.Image; x: number; w: number }>; factor: number; w: number; follow?: number[] }> = [];
   private perches: Perch[] = [];
+  /** The strip of ground he runs on, for drawing pieces of it again in front of him at the rivers. */
+  private trail?: { name: string; y: number; w: number };
   private vines: Phaser.GameObjects.Image[] = [];
   private flutter: Array<{ img: Phaser.GameObjects.Image; x: number; y: number; phase: number }> = [];
 
@@ -138,6 +142,8 @@ export class JungleView {
         this.strips.push({ sprite, factor: l.factor, w: l.w ?? VIEW, follow });
       }
     }
+    const trail = layers.find((l) => l.name.endsWith('trail') && !l.pieces);
+    this.trail = trail ? { name: trail.name, y: trail.y, w: trail.w ?? VIEW } : undefined;
     this.rivers();
     for (const s of sim.solids) {
       if (!s.name || !(s.name in PICTURES)) continue;
@@ -179,7 +185,22 @@ export class JungleView {
       this.scene.add.image(x1 - 5, y, ATLAS, 'bank-r').setOrigin(0, 0).setDepth(BACK_TOP + 0.3);
       const lip = this.scene.add.tileSprite(x0 + 5, ground + 3, x1 - x0 - 10, VIEW - ground - 3, 'jungle-water').setOrigin(0, 0).setDepth(DEPTH.hero + 0.5);
       lip.tilePositionY = ground + 3 - y;
+      // The banks and the ground beside them are in front of him too once he is below the trail: he falls in the river, not past it.
+      const cut = ground + 3 - y;
+      this.scene.add.image(x0, y, ATLAS, 'bank-l').setOrigin(0, 0).setCrop(0, cut, 5, h - cut).setDepth(DEPTH.hero + 0.5);
+      this.scene.add.image(x1 - 5, y, ATLAS, 'bank-r').setOrigin(0, 0).setCrop(0, cut, 5, h - cut).setDepth(DEPTH.hero + 0.5);
+      const before = Math.min(floors[i]!.w, BANK_COVER);
+      this.cover(x0 - before, before, ground + 3);
+      this.cover(x1, Math.min(floors[i + 1]!.w, BANK_COVER), ground + 3);
     }
+  }
+
+  /** A piece of the trail drawn again in front of him, from `top` down, exactly over the one behind. */
+  private cover(x: number, w: number, top: number): void {
+    if (!this.trail || w <= 0) return;
+    const piece = this.scene.add.tileSprite(x, top, w, VIEW - top, `jungle-${this.trail.name}`).setOrigin(0, 0).setDepth(DEPTH.hero + 0.5);
+    piece.tilePositionX = ((x % this.trail.w) + this.trail.w) % this.trail.w;
+    piece.tilePositionY = top - this.trail.y;
   }
 
   /** Call when he is thrown by something: the hammock under him sags for a moment. */
