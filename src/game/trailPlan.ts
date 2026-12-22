@@ -20,6 +20,18 @@ const PERCHES = SIZES.perches as Record<string, PerchSize>;
 const DT = TUNING.step;
 const SWING = (JUNGLE.vineSwing * Math.PI) / 180;
 
+/** Something of the forest to stand on, by its name in jungleSizes.json: its left edge, and its top above the trail. */
+export function perchSolid(name: string, x: number, top: number): Solid {
+  const size = PERCHES[name];
+  if (!size) throw new Error(`No size for "${name}" in jungleSizes.json`);
+  const s: Solid = { name, x, y: GROUND_Y - top, w: size.w, h: size.block ? top : (size.slab ?? 6) };
+  if (!size.block && !size.slab) s.oneWay = true;
+  if (size.hammock) s.hammock = true;
+  if (size.rotten) s.rotten = true;
+  if (size.sinks) s.sinks = true;
+  return s;
+}
+
 /** One call for the level builder to make: its method, then what to pass. */
 export type TrailOp = [string, ...Array<string | number>];
 
@@ -75,13 +87,7 @@ export class Trail {
   }
 
   private solid(name: string, x: number, top: number): Solid {
-    const size = PERCHES[name];
-    if (!size) throw new Error(`No size for "${name}" in jungleSizes.json`);
-    const s: Solid = { name, x, y: GROUND_Y - top, w: size.w, h: size.block ? top : (size.slab ?? 6) };
-    if (!size.block && !size.slab) s.oneWay = true;
-    if (size.hammock) s.hammock = true;
-    if (size.rotten) s.rotten = true;
-    if (size.sinks) s.sinks = true;
+    const s = perchSolid(name, x, top);
     this.sim.addSolid(s);
     this.ops.push(['stand', name, x, top]);
     return s;

@@ -1,19 +1,32 @@
+import { forestStretches } from '../levels/forestStretches';
 import { GROUND_Y } from '../levels/testTrack';
-import { JAGUAR, TUNING, type Tuning, derived } from '../tuning';
+import { FIGHT, JAGUAR, TUNING, type Tuning, derived } from '../tuning';
 import type { BossEvent } from './boss';
+import { FightScript, type Pattern } from './fightScript';
 import { type Hazard, createHazard, registerHazard } from './hazards';
 import type { Level } from './level';
 import { Sim, type SimStart } from './sim';
+import type { Laid } from './stretch';
+import { type TrailPiece, layTrail } from './trailPiece';
+import { perchSolid } from './trailPlan';
 import { NO_INPUT, type PlayerInput, type Solid } from './types';
+import { WayBot } from './wayBot';
 
 /**
  * The jaguar boss of Scenario 3. The boss rides her and leads her with a steak on a fishing
- * rod. She stalks behind Adorninho. He points the rod at a floor ahead (the trail or the low
- * boughs), the steak swings out to it, and she leaps high over Adorninho to land on it. While
- * she chews she falls back along that floor toward him, and touching her costs a life.
- * The boss's pith helmet is the opening: Adorninho has to be above it and dive on it. From
- * the floor above hers that takes a jump, then the dive. Three dives end it. Nobody hurts the
- * jaguar, and nothing is thrown.
+ * rod. Three rounds, and each ends with the opening: she stalks behind Adorninho, he points
+ * the rod at a floor ahead (the trail or the low boughs), the steak swings out to it, and she
+ * leaps high over Adorninho to land on it. While she chews she falls back along that floor
+ * toward him, and touching her costs a life. The boss's pith helmet is the opening: Adorninho
+ * has to be above it and dive on it. From the floor above hers that takes a jump, then the
+ * dive. Three dives end it. Nobody hurts the jaguar, and nothing is thrown.
+ *
+ * Before the opening a round has an attack, a stretch of forest, or both (`FIGHT.rounds`).
+ * The attack is the bote: no steak, the boss flat on her neck, and she charges along one
+ * floor. Whoever is on that floor is run down, so he has to be on another: up on a bough
+ * when she takes the trail, down through a rotten bough when she takes the boughs. The
+ * stretches are a river to cross while she is up in the trees, and a chase along the trail
+ * with her at his heels, which only a sprint keeps ahead of.
  */
 export { JAGUAR };
 
@@ -33,14 +46,18 @@ registerHazard({
   h: JAGUAR.helmet,
   init: (h) => {
     h.data.live = 0;
+    h.data.flat = 0;
+    h.data.face = 1;
   },
-  hurt: (h) =>
-    h.data.live
-      ? [
-          { x: h.x - BODY.back, y: h.y - BODY.h, w: BODY.back + BODY.front, h: BODY.h },
-          { x: h.x - RIDER.back, y: h.y - RIDER.top, w: RIDER.back + RIDER.front, h: RIDER.top - BODY.h },
-        ]
-      : [],
+  hurt: (h) => {
+    if (!h.data.live) return [];
+    // On a bote the two of them are one low shape, whichever way she runs.
+    if (h.data.flat) return [{ x: h.x - (h.data.face! < 0 ? BODY.front : BODY.back), y: h.y - JAGUAR.bote.flat, w: BODY.back + BODY.front, h: JAGUAR.bote.flat }];
+    return [
+      { x: h.x - BODY.back, y: h.y - BODY.h, w: BODY.back + BODY.front, h: BODY.h },
+      { x: h.x - RIDER.back, y: h.y - RIDER.top, w: RIDER.back + RIDER.front, h: RIDER.top - BODY.h },
+    ];
+  },
 });
 
 /** The trail with boughs over it every period, for as long as the fight lasts. */
@@ -54,10 +71,19 @@ export function buildJaguarLevel(): Level {
     // The high bough is short: it has to end before where he dives from a jump off the low one.
     solids.push({ x: x + JAGUAR.highAt, y: GROUND_Y - HIGH, w: 48, h: 6, oneWay: true, name: 'bough-48' });
   }
-  return { id: '3-3', width: length, height: 240, spawn: { x: 48, y: GROUND_Y }, solids, hazards: [], pickups: [], checkpoints: [], finishX: Infinity, parTime: 70, marks: {}, scenery: [] };
+  return { id: '3-3', width: length, height: 240, spawn: { x: 48, y: GROUND_Y }, solids, hazards: [], pickups: [], checkpoints: [], finishX: Infinity, parTime: 110, marks: {}, scenery: [], way: [] };
 }
 
-export type JaguarStage = 'intro' | 'stalk' | 'point' | 'cast' | 'leap' | 'back' | 'reel' | 'down';
+export type JaguarStage = 'intro' | 'stalk' | 'point' | 'cast' | 'leap' | 'back' | 'reel' | 'down' | 'bote' | 'away' | 'chase' | 'drop';
+
+/** One charge of a bote: the floor she runs (0 the trail, 1 the low boughs) and the side she comes from. */
+export interface Charge {
+  floor: number;
+  from: 'behind' | 'ahead';
+}
+
+const smooth = (u: number): number => u * u * (3 - 2 * u);
+const mix = (a: number, b: number, u: number): number => a + (b - a) * u;
 
 export class JaguarFight {
   readonly sim: Sim;
@@ -66,6 +92,10 @@ export class JaguarFight {
   /** Her seat along the trail, and her feet above it. */
   x: number;
   up = 0;
+  /** Which way she faces: -1 when she comes back along the boughs. */
+  face: -1 | 1 = 1;
+  /** True while the boss lies flat on her neck: a bote, from its tell to its last charge. */
+  flat = false;
   /** The floor the rod points at (0 the trail, 1 the low boughs), and the one the steak really goes to. */
   shown = 0;
   floor = 0;
@@ -73,10 +103,31 @@ export class JaguarFight {
   steakX = 0;
   /** Seconds left of the stage, for the view. */
   timer: number = JAGUAR.intro;
+  /** On a bote: the charge that has not gone by him yet, which is the floor to be off, and whether she is already running it. */
+  threat?: Charge & { running: boolean };
+  /** On a bote: waiting for the place, showing, charging. */
+  phase: 'wait' | 'tell' | 'sweep' = 'wait';
+  /** The stretch of forest he is crossing, or the last one he crossed. */
+  stretch?: Laid;
+  /** In the chase: true while she is closing on him, false while she gives him room. */
+  hunting = false;
+  private script = new FightScript(FIGHT.rounds);
   private fromX = 0;
   private fromUp = 0;
   private beast: Hazard;
   private t: Tuning;
+  private form = 0;
+  private charges: ReadonlyArray<Charge> = [];
+  private chargeIndex = 0;
+  /** Her seat against him on a bote, and where a tell started from. */
+  private rel = 0;
+  private fromRel = 0;
+  private tellTime = 1;
+  /** Seconds the threat has been showing. */
+  private warned = 0;
+  /** Where he is when the first tell of a bote starts. */
+  private cueX = 0;
+  private rest = 0;
 
   constructor(start: SimStart = {}, t: Tuning = TUNING) {
     this.t = t;
@@ -89,7 +140,12 @@ export class JaguarFight {
 
   /** The round being played: 0, 1 or 2. */
   get round(): number {
-    return Math.min(JAGUAR.rounds.length - 1, JAGUAR.hp - this.hp);
+    return Math.min(JAGUAR.rounds.length - 1, this.script.round);
+  }
+
+  /** The pattern of the round being played. */
+  get pattern(): Pattern {
+    return this.script.pattern;
   }
 
   /** The top of the helmet: along the trail, and above it. */
@@ -111,9 +167,9 @@ export class JaguarFight {
     const before = p.y;
     const lives = sim.lives;
     const events: BossEvent[] = sim.step(input, dt);
+    // A fall is only possible in the river, and the river is the first thing of its round.
+    if (events.some((e) => e.type === 'fall')) this.script.fall();
     if (sim.status !== 'running') {
-      // A life lost: she goes back behind him and the round starts again.
-      if (this.stage !== 'down') this.stalk(JAGUAR.again);
       this.place();
       return events;
     }
@@ -123,7 +179,27 @@ export class JaguarFight {
 
     if (this.stage === 'intro') {
       this.x = behind - 90 * Math.max(0, this.timer / JAGUAR.intro);
-      if (this.timer <= 0) this.stalk(0.2);
+      if (this.timer <= 0) this.begin(this.script.pattern, events);
+    } else if (this.stage === 'bote') {
+      this.charge(dt, events);
+    } else if (this.stage === 'away') {
+      // Up into the trees while he crosses, and down behind him on the far bank.
+      this.x = behind;
+      this.up = Math.min(320, this.up + (320 / JAGUAR.away) * dt);
+      if (this.stretch && p.x >= this.stretch.end && p.grounded) {
+        this.script.next();
+        this.dropIn();
+      }
+    } else if (this.stage === 'chase') {
+      this.run(dt, sim.lives < lives, events);
+    } else if (this.stage === 'drop') {
+      const u = 1 - Math.max(0, this.timer) / JAGUAR.bote.drop;
+      this.x = behind;
+      this.up = 220 * (1 - u) ** 2;
+      if (this.timer <= 0) {
+        this.up = 0;
+        this.begin(this.script.pattern, events);
+      }
     } else if (this.stage === 'stalk') {
       this.x += (behind - this.x) * Math.min(1, dt * 6);
       this.up += (0 - this.up) * Math.min(1, dt * 8);
@@ -171,6 +247,7 @@ export class JaguarFight {
         p.fastFall = false;
         p.grounded = false;
         this.hp--;
+        this.script.hit();
         sim.score += JAGUAR.scoreHit;
         events.push({ type: 'bossHit', hp: this.hp });
         if (this.hp <= 0) {
@@ -182,17 +259,44 @@ export class JaguarFight {
           this.timer = JAGUAR.reel;
         }
       } else if (sim.lives < lives || this.x < behind - 36) {
-        // She hurt him, or she fell back past him: the same round again.
+        // She hurt him, or she fell back past him: the opening again, and only the opening.
+        this.script.miss();
         events.push({ type: 'bossMiss' });
         this.stalk(JAGUAR.again);
       }
     } else if (this.stage === 'reel') {
       this.x += (behind - this.x) * Math.min(1, dt * 2.5);
       this.up += (0 - this.up) * Math.min(1, dt * 5);
-      if (this.timer <= 0) this.stalk(0.3);
+      if (this.timer <= 0) this.begin(this.script.pattern, events);
     }
     this.place();
     return events;
+  }
+
+  /** Starts a pattern of the round. */
+  private begin(pattern: Pattern, events: BossEvent[]): void {
+    events.push({ type: 'bossPattern', pattern });
+    this.flat = false;
+    this.face = 1;
+    this.threat = undefined;
+    this.hunting = false;
+    if (pattern.kind === 'opening') {
+      this.stalk(0.3);
+    } else if (pattern.kind === 'attack') {
+      this.bote(pattern.form, events);
+    } else {
+      const pieces = forestStretches();
+      const piece = pieces[pattern.form % pieces.length]!;
+      this.stretch = this.lay(piece, events);
+      // A piece with water is crossed with her out of the way. A dry one she runs him down along.
+      if (this.stretch.waters?.length) {
+        this.stage = 'away';
+        this.timer = JAGUAR.away;
+      } else {
+        this.stage = 'chase';
+        this.rest = 0;
+      }
+    }
   }
 
   private stalk(wait: number): void {
@@ -200,12 +304,168 @@ export class JaguarFight {
     this.timer = wait;
   }
 
-  /** Puts the hazard the Sim knows where she is. She only hurts while she has the steak. */
+  /** She comes down out of the trees behind him, and then the pattern begins. */
+  private dropIn(): void {
+    this.stage = 'drop';
+    this.timer = JAGUAR.bote.drop;
+    this.flat = false;
+    this.face = 1;
+  }
+
+  /** Puts a piece of forest ahead of him, out of the view: its water, what stands in it, what is in the way. */
+  private lay(piece: TrailPiece, events: BossEvent[]): Laid {
+    const sim = this.sim;
+    const p = sim.player;
+    const laid = layTrail(piece, Math.ceil(p.x) + JAGUAR.stretchLead);
+    // The boughs of the arena give way to the piece, from just out of the view to its end.
+    for (const s of sim.solids) if (s.oneWay && s.name?.startsWith('bough') && s.x > p.x + JAGUAR.viewAhead && s.x < laid.end) s.gone = true;
+    const waters = laid.waters ?? [];
+    const first = waters[0];
+    const last = waters[waters.length - 1];
+    if (first && last) {
+      // The trail is cut at the first bank and goes on from the last.
+      const floors = sim.solids.filter((s) => s.name === 'floor');
+      const trail = floors[floors.length - 1]!;
+      const end = trail.x + trail.w;
+      trail.w = first[0] - trail.x;
+      laid.solids.push({ name: 'floor', x: last[1], y: GROUND_Y, w: end - last[1], h: 100 });
+      // A fall in the river puts him back on the near bank.
+      sim.level.spawn = { x: first[0] - JAGUAR.bankBack, y: GROUND_Y };
+    }
+    for (const s of laid.solids) {
+      sim.addSolid(s);
+      sim.level.solids.push(s); // so that his shadow falls on it, and a fall finds the ground
+    }
+    for (const h of laid.hazards) sim.addHazard(h);
+    sim.level.way?.push(...laid.way);
+    events.push({ type: 'bossStretch', laid });
+    return laid;
+  }
+
+  /** Sets a bote up: which floors, and where in the arena it starts so that the boughs are where he needs them. */
+  private bote(form: number, events: BossEvent[]): void {
+    const B = JAGUAR.bote;
+    const sim = this.sim;
+    const p = sim.player;
+    this.stage = 'bote';
+    this.phase = 'wait';
+    this.form = Math.min(form, B.charges.length - 1);
+    this.charges = B.charges[this.form]!;
+    this.chargeIndex = 0;
+    this.rel = this.x - p.x;
+    // From the first tell to her reaching him, if he only runs.
+    const reach = (JAGUAR.behind - BODY.front - this.t.bodyHalfWidth) / B.speed[this.form]!;
+    const from = B.meets - this.t.runSpeed * (B.tell[this.form]! + reach);
+    let k = Math.ceil((p.x - from) / JAGUAR.period);
+    if (this.form > 0) {
+      // The hard form needs rotten boughs to dive through where the low floor has a gap: put there out of the view.
+      while (k * JAGUAR.period + B.rotten[0] < p.x + JAGUAR.viewAhead) k++;
+      const at = k * JAGUAR.period;
+      const short = sim.solids.find((s) => s.name === 'bough-48' && Math.abs(s.x - (at + B.rotten[0])) < 1 && Math.abs(GROUND_Y - LOW - s.y) < 1);
+      if (short) short.gone = true;
+      const solids: Solid[] = [...B.rotten.map((x) => perchSolid('bough-rotten', at + x, LOW)), perchSolid('bough-24', at + B.bridge, LOW)];
+      for (const s of solids) {
+        sim.addSolid(s);
+        sim.level.solids.push(s);
+      }
+      events.push({ type: 'bossStretch', laid: { name: 'bote', x0: at, end: at + JAGUAR.period, solids, hazards: [], scenery: [], way: [] } });
+    }
+    this.cueX = k * JAGUAR.period + from;
+  }
+
+  /** She starts showing charge `index`. */
+  private tell(index: number, events: BossEvent[]): void {
+    const B = JAGUAR.bote;
+    const c = this.charges[index]!;
+    this.chargeIndex = index;
+    this.phase = 'tell';
+    this.flat = true;
+    if (!this.threat) this.warn(c, events);
+    // The floor has been showing since the charge before went by him: she only waits out what is left of the tell.
+    this.tellTime = Math.max(c.from === 'ahead' ? B.turn : 0.3, B.tell[this.form]! - this.warned);
+    this.timer = this.tellTime;
+    this.face = c.from === 'ahead' ? -1 : 1;
+    this.fromRel = c.from === 'ahead' ? B.out : index > 0 ? -B.out : this.rel;
+    this.fromUp = index > 0 ? FLOORS[c.floor]! : this.up;
+    this.rel = this.fromRel;
+  }
+
+  private warn(c: Charge, events: BossEvent[]): void {
+    this.threat = { ...c, running: false };
+    this.warned = 0;
+    events.push({ type: 'bossCharge', floor: c.floor, from: c.from });
+  }
+
+  /** One step of the bote. */
+  private charge(dt: number, events: BossEvent[]): void {
+    const B = JAGUAR.bote;
+    const p = this.sim.player;
+    const c = this.charges[this.chargeIndex]!;
+    const next = this.charges[this.chargeIndex + 1];
+    if (this.threat && !this.threat.running) this.warned += dt;
+    if (this.phase === 'wait') {
+      this.rel += (-JAGUAR.behind - this.rel) * Math.min(1, dt * 6);
+      this.up += (0 - this.up) * Math.min(1, dt * 8);
+      if (p.x >= this.cueX) this.tell(0, events);
+    } else if (this.phase === 'tell') {
+      const u = smooth(Math.min(1, 1 - this.timer / this.tellTime));
+      // From behind she gathers herself at his heels. From ahead she is still in the trees.
+      this.rel = c.from === 'behind' ? mix(this.fromRel, -JAGUAR.behind, u) : B.out;
+      this.up = mix(this.fromUp, FLOORS[c.floor]!, u);
+      if (this.timer <= 0) {
+        this.phase = 'sweep';
+        this.up = FLOORS[c.floor]!;
+        if (this.threat) this.threat.running = true;
+        events.push({ type: 'bossSweep' });
+      }
+    } else {
+      this.rel += this.face * B.speed[this.form]! * dt;
+      const clear = BODY.back + this.t.bodyHalfWidth + 4;
+      if (this.threat?.running && this.face * this.rel > clear) {
+        // She has gone by him: the floor of the next charge shows from now.
+        this.threat = undefined;
+        if (next) this.warn(next, events);
+      }
+      if (this.face * this.rel >= B.out) {
+        if (next) this.tell(this.chargeIndex + 1, events);
+        else {
+          // Into the trees ahead, and down behind him.
+          this.rel = -JAGUAR.behind;
+          this.script.next();
+          this.dropIn();
+        }
+      }
+    }
+    this.x = p.x + this.rel;
+  }
+
+  /** One step of the chase. `hurt` is true when he has just lost a life, to her or to a root. */
+  private run(dt: number, hurt: boolean, events: BossEvent[]): void {
+    const C = JAGUAR.chase;
+    const p = this.sim.player;
+    const laid = this.stretch!;
+    const far = p.x - C.far;
+    this.up += (0 - this.up) * Math.min(1, dt * 8);
+    if (hurt) this.rest = C.rest;
+    this.rest = Math.max(0, this.rest - dt);
+    const was = this.hunting;
+    this.hunting = p.x >= laid.x0 && this.rest <= 0;
+    if (this.hunting && !was) events.push({ type: 'bossLeap' });
+    // Closing on him, unless he sprints. Giving him room, she falls back to the edge of the view.
+    if (this.hunting) this.x = Math.max(this.x + C.speed * dt, far);
+    else this.x += (far - this.x) * Math.min(1, dt * 4);
+    if (p.x >= laid.end) this.begin(this.script.next(), events);
+  }
+
+  /** Puts the hazard the Sim knows where she is. She hurts with the steak in her mouth, on a charge, and in the chase. */
   private place(): void {
+    const charging = this.stage === 'bote' && this.phase === 'sweep';
     this.beast.x = this.x;
     this.beast.y = GROUND_Y - this.up;
     this.beast.spent = false;
-    this.beast.data.live = this.stage === 'back' ? 1 : 0;
+    this.beast.data.live = this.stage === 'back' || charging || (this.stage === 'chase' && this.hunting) ? 1 : 0;
+    this.beast.data.flat = charging ? 1 : 0;
+    this.beast.data.face = this.face;
   }
 
   /** A dive on to the helmet: his feet come down through its top while he is over it. */
@@ -220,22 +480,26 @@ export class JaguarFight {
 }
 
 /**
- * Plays the fight for the tests, and for `?debug&bot`. It goes up to the floor above hers,
- * waits for her to come under, jumps and dives on the helmet.
+ * Plays the fight for the tests, and for `?debug&bot`. In the opening it goes up to the floor
+ * above hers, waits for her to come under, jumps and dives on the helmet. On a bote it gets
+ * off the floor she shows. A stretch it plays by its written way.
  */
 export class JaguarBot {
   private hold = 0;
+  private way = new WayBot();
 
   constructor(private fight: JaguarFight) {}
 
-  decide(_sim: Sim, dt: number): PlayerInput {
+  decide(sim: Sim, dt: number): PlayerInput {
     const f = this.fight;
     const p = f.sim.player;
     const t = TUNING;
     this.hold = Math.max(0, this.hold - dt);
     const out = { ...NO_INPUT, jumpHeld: this.hold > 0 };
     if (f.sim.status !== 'running') return out;
+    if (f.stage === 'away' || f.stage === 'chase') return this.way.decide(sim, dt);
     const upNow = GROUND_Y - p.y;
+    if (f.stage === 'bote') return this.dodge(out, upNow);
     const chasing = f.stage === 'cast' || f.stage === 'leap' || f.stage === 'back';
     if (!chasing) return out;
     const perch = f.floor === 0 ? LOW : HIGH; // where he has to jump from
@@ -254,13 +518,37 @@ export class JaguarBot {
     }
     // Lower than that: jump when a held jump from here comes down on a bough of the next floor up.
     const next = upNow < LOW - 1 ? LOW : HIGH;
-    const d = derived(t);
-    const rise = next - upNow;
-    // Time to come down to `rise` after the top of a held jump, and where that is.
-    const fall = Math.sqrt((2 * (t.jumpHeight - rise)) / (d.gravity * t.fallGravityScale));
-    const lands = p.x + p.vx * (t.jumpRiseTime + fall);
-    const bough = f.sim.solids.find((s) => s.oneWay && Math.abs(GROUND_Y - next - s.y) < 1 && lands > s.x + 8 && lands < s.x + 24);
+    const lands = this.landsAt(next, upNow);
+    const bough = f.sim.solids.find((s) => s.oneWay && !s.gone && Math.abs(GROUND_Y - next - s.y) < 1 && lands > s.x + 8 && lands < s.x + 24);
     if (bough) return this.jump(out);
+    return out;
+  }
+
+  /** Where a held jump from here comes down through a floor `next` above the trail. */
+  private landsAt(next: number, upNow: number): number {
+    const t = TUNING;
+    const p = this.fight.sim.player;
+    const fall = Math.sqrt((2 * (t.jumpHeight - (next - upNow))) / (derived(t).gravity * t.fallGravityScale));
+    return p.x + p.vx * (t.jumpRiseTime + fall);
+  }
+
+  /** On a bote: off the floor she shows, as soon as there is somewhere to go. */
+  private dodge(out: PlayerInput, upNow: number): PlayerInput {
+    const f = this.fight;
+    const p = f.sim.player;
+    const threat = f.threat;
+    if (!threat) return out;
+    const low = (s: Solid): boolean => !!s.oneWay && !s.gone && Math.abs(GROUND_Y - LOW - s.y) < 1;
+    if (threat.floor === 0) {
+      // Off the trail: up on a low bough, wherever a jump comes down on one.
+      if (!p.grounded || upNow > LOW - 1) return out;
+      const lands = this.landsAt(LOW, upNow);
+      return f.sim.solids.some((s) => low(s) && lands > s.x + 8 && lands < s.x + s.w - 8) ? this.jump(out) : out;
+    }
+    // Off the low boughs: a hop, and a dive through the rotten bough under him.
+    const rotten = f.sim.solids.find((s) => low(s) && s.rotten && p.x > s.x + 8 && p.x < s.x + s.w - 8);
+    if (p.grounded) return Math.abs(upNow - LOW) < 1 && rotten && p.x < rotten.x + rotten.w - 30 ? { ...out, jumpPressed: true, jumpHeld: true } : out;
+    if (rotten && !p.fastFall && upNow > LOW + 12) return { ...out, duckPressed: true, duckHeld: true };
     return out;
   }
 

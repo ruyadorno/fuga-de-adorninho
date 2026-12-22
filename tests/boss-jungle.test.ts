@@ -1,46 +1,105 @@
 import { describe, expect, it } from 'vitest';
 import type { BossEvent } from '../src/game/boss';
 import { HIGH, JAGUAR, JaguarBot, JaguarFight, LOW } from '../src/game/bossJungle';
+import { trailPieceLevel } from '../src/game/trailPiece';
 import { NO_INPUT, type PlayerInput } from '../src/game/types';
+import { wayWindows } from '../src/game/wayBot';
+import { forestStretches } from '../src/levels/forestStretches';
 import { GROUND_Y } from '../src/levels/testTrack';
-import { TUNING as T } from '../src/tuning';
+import { FIGHT, TUNING as T } from '../src/tuning';
+
+const LOG = process.env.BOSS_LOG;
 
 /** Plays the fight with what `decide` presses, for at most `seconds`. Returns what happened, with when and where. */
-function play(fight: JaguarFight, decide: (f: JaguarFight) => PlayerInput, seconds: number): { events: BossEvent[]; log: string[] } {
+function play(fight: JaguarFight, decide: (f: JaguarFight) => PlayerInput, seconds: number): { events: BossEvent[]; seen: string[]; log: string[] } {
   const events: BossEvent[] = [];
+  const seen: string[] = [];
   const log: string[] = [];
   for (let time = 0; time < seconds && fight.sim.status !== 'clear' && fight.sim.status !== 'over'; time += T.step) {
     for (const e of fight.step(decide(fight), T.step)) {
       events.push(e);
+      seen.push(e.type === 'bossPattern' ? `${e.pattern.kind}${e.pattern.form}` : e.type);
       const p = fight.sim.player;
-      if (e.type.startsWith('boss') || e.type === 'hit' || (process.env.BOSS_LOG === '2' && (e.type === 'jump' || e.type === 'land' || e.type === 'drop'))) log.push(`${time.toFixed(2)} ${e.type} him ${p.x.toFixed(0)},${(GROUND_Y - p.y).toFixed(0)} her ${fight.x.toFixed(0)},${fight.up.toFixed(0)}`);
+      if (e.type.startsWith('boss') || e.type === 'hit' || e.type === 'fall' || e.type === 'break' || (LOG === '2' && (e.type === 'jump' || e.type === 'land' || e.type === 'drop')))
+        log.push(`${time.toFixed(2)} ${seen[seen.length - 1]} him ${p.x.toFixed(0)},${(GROUND_Y - p.y).toFixed(0)} her ${fight.x.toFixed(0)},${fight.up.toFixed(0)}`);
     }
   }
-  return { events, log };
+  return { events, seen, log };
 }
 
 const count = (events: BossEvent[], type: BossEvent['type']): number => events.filter((e) => e.type === type).length;
+const patterns = (seen: string[]): string[] => seen.filter((e) => /^(attack|stretch|opening)\d$/.test(e));
 
 describe('the jaguar boss', () => {
-  it('is beaten by three dives on the helmet, without a scratch', () => {
+  it('is beaten by three dives on the helmet, without a scratch, in about a minute', () => {
     const fight = new JaguarFight();
     const bot = new JaguarBot(fight);
-    const { events, log } = play(fight, (f) => bot.decide(f.sim, T.step), 120);
-    if (process.env.BOSS_LOG) console.log(log.join('\n'));
+    const { events, seen, log } = play(fight, (f) => bot.decide(f.sim, T.step), 160);
+    if (LOG) console.log(`${log.join('\n')}\nclear in ${fight.sim.time.toFixed(1)}`);
+    expect(patterns(seen)).toEqual(FIGHT.rounds.flat().map((p) => `${p.kind}${p.form}`));
     expect(count(events, 'hit')).toBe(0);
+    expect(count(events, 'fall')).toBe(0);
     expect(count(events, 'bossMiss')).toBe(0);
     expect(count(events, 'bossHit')).toBe(3);
+    // The hard bote is up, down through a rotten bough, and up again.
+    expect(count(events, 'bossCharge')).toBe(JAGUAR.bote.charges[0].length + JAGUAR.bote.charges[1].length);
+    expect(count(events, 'break')).toBe(1);
     expect(fight.sim.status).toBe('clear');
     expect(fight.sim.lives).toBe(T.startLives);
+    expect(fight.sim.time).toBeGreaterThan(50);
+    expect(fight.sim.time).toBeLessThan(80);
   });
 
-  it('plays the same round again when he does nothing about her on the trail, and costs him a life', () => {
-    const fight = new JaguarFight();
-    const { events } = play(fight, () => NO_INPUT, 14);
+  it('opens with the bote along the trail, and runs down whoever stays on it', () => {
+    const fight = new JaguarFight({ lives: 99 });
+    const { events, seen } = play(fight, () => NO_INPUT, 9);
+    expect(patterns(seen).slice(0, 2)).toEqual(['attack0', 'opening0']);
+    expect(count(events, 'bossCharge')).toBe(1);
+    expect(count(events, 'hit')).toBe(1);
     expect(fight.hp).toBe(JAGUAR.hp);
-    expect(count(events, 'hit')).toBeGreaterThanOrEqual(1);
-    expect(count(events, 'bossMiss')).toBeGreaterThanOrEqual(1);
-    expect(count(events, 'bossCast')).toBeGreaterThanOrEqual(2);
+  });
+
+  it('shows the floor of every charge for at least 0.8 seconds before she can reach him', () => {
+    expect(Math.min(...JAGUAR.bote.tell)).toBeGreaterThanOrEqual(0.8);
+    const fight = new JaguarFight({ lives: 99 });
+    const bot = new JaguarBot(fight);
+    let shown = -1;
+    let time = 0;
+    const waits: number[] = [];
+    for (; time < 160 && fight.sim.status === 'running'; time += T.step) {
+      for (const e of fight.step(bot.decide(fight.sim, T.step), T.step)) {
+        if (e.type === 'bossCharge') shown = time;
+        if (e.type === 'bossSweep') waits.push(time - shown);
+      }
+    }
+    expect(waits).toHaveLength(4);
+    for (const w of waits) expect(w).toBeGreaterThanOrEqual(0.8 - T.step);
+  });
+
+  it('plays only the opening again when he does nothing about her on the trail', () => {
+    const fight = new JaguarFight({ lives: 99 });
+    const { events, seen } = play(fight, () => NO_INPUT, 30);
+    expect(fight.hp).toBe(JAGUAR.hp);
+    expect(count(events, 'bossMiss')).toBeGreaterThanOrEqual(2);
+    expect(count(events, 'bossCast')).toBeGreaterThanOrEqual(3);
+    expect(patterns(seen)).toEqual(['attack0', 'opening0']);
+  });
+
+  it('cannot be hurt outside the opening', () => {
+    // Dives all the time, on everything: only the three openings count, one each.
+    const fight = new JaguarFight({ lives: 999 });
+    const bot = new JaguarBot(fight);
+    let tick = 0;
+    const { events } = play(
+      fight,
+      (f) => {
+        const input = bot.decide(f.sim, T.step);
+        const opening = f.stage === 'cast' || f.stage === 'leap' || f.stage === 'back' || f.stage === 'point' || f.stage === 'stalk';
+        return opening || f.stage === 'away' ? input : { ...input, duckPressed: tick++ % 40 === 0 && !f.sim.player.grounded };
+      },
+      200,
+    );
+    expect(count(events, 'bossHit')).toBe(3);
   });
 
   it('goes to the low boughs in the second round, and feints in the third', () => {
@@ -50,5 +109,29 @@ describe('the jaguar boss', () => {
     expect(JAGUAR.helmet).toBeGreaterThan(T.jumpHeight);
     expect(LOW + T.jumpHeight).toBeGreaterThan(JAGUAR.helmet + 8);
     expect(HIGH + T.jumpHeight).toBeGreaterThan(LOW + JAGUAR.helmet + 8);
+    // Lying flat on a bote she passes under the low boughs, and over his head on them.
+    expect(JAGUAR.bote.flat).toBeLessThan(LOW);
+    expect(LOW).toBeGreaterThanOrEqual(T.standHeight);
+  });
+});
+
+describe('the stretches of the jaguar fight', () => {
+  forestStretches().forEach((piece, i) => {
+    it(`${piece.name}: every press works for at least ${JAGUAR.stretchWindow[i]} ms`, () => {
+      const windows = wayWindows(trailPieceLevel(piece)).filter((w) => w.step.act !== 'up' && w.step.act !== 'run');
+      if (LOG) console.log(piece.name, windows.map((w) => `${w.step.x}:${w.step.act}=${w.ms}`).join(' '));
+      expect(windows.length).toBeGreaterThan(8);
+      expect(Math.min(...windows.map((w) => w.ms))).toBeGreaterThanOrEqual(JAGUAR.stretchWindow[i]!);
+    });
+  });
+
+  it('puts its sign on the trail', () => {
+    const level = trailPieceLevel(forestStretches()[1]!);
+    expect(level.scenery.map((s) => [s.name, s.y])).toEqual([['placa-corra', GROUND_Y]]);
+  });
+
+  it('the chase is lost at a run and won at a sprint', () => {
+    expect(JAGUAR.chase.speed).toBeGreaterThan(T.runSpeed);
+    expect(JAGUAR.chase.speed).toBeLessThan(T.sprintSpeed);
   });
 });

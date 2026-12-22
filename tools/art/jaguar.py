@@ -62,8 +62,19 @@ def gallop(i):
     return dict(STAND, **f[i % 6])
 
 
+def dash(i, low=7.0):
+    """The gallop of the bote: the same six frames with her belly close to the trail."""
+    g = gallop(i)
+    paw = lambda p: (p[0], 2.2 + (p[1] - 2.2) * 0.55)
+    return dict(g, front=(g['front'][0], g['front'][1] - low), rear=(g['rear'][0], g['rear'][1] - low), head=(g['head'][0] + 1.5, g['head'][1] - low - 3.5), nose=g['nose'] - 6,
+                nf=paw(g['nf']), ff=paw(g['ff']), nh=paw(g['nh']), fh=paw(g['fh']), tail=[(x, y - low + 2) for x, y in g['tail']])
+
+
 CROUCH = dict(STAND, front=(12, 15.5), rear=(-13, 19), head=(25.5, 20), nose=-4, nf=(21, 2.2), ff=(17, 2.2), nh=(-11, 2.2), fh=(-15, 2.2),
               tail=[(-23, 21), (-31, 24), (-37, 30), (-39, 37)])
+# Before the bote: flat to the trail, the hindquarters up, the tail out behind.
+LURK = dict(STAND, front=(12, 12.5), rear=(-13, 16), head=(26, 15.5), nose=-2, jaw=0.6, nf=(22, 2.2), ff=(18, 2.2), nh=(-10, 2.2), fh=(-15, 2.2),
+            tail=[(-23, 18), (-31, 17), (-38, 20), (-43, 25)])
 LEAP = dict(STAND, front=(17, 27), rear=(-16, 22), head=(30.5, 37), nose=10, jaw=1.0, nf=(41, 21), ff=(38, 26), nh=(-32, 14), fh=(-34, 19),
             tail=[(-26, 23), (-35, 19), (-43, 17), (-50, 13)])
 FALL = dict(STAND, front=(15, 22), rear=(-15, 27), head=(29, 26), nose=-14, jaw=0.6, nf=(30, 8), ff=(34, 12), nh=(-26, 20), fh=(-22, 22),
@@ -237,7 +248,10 @@ RIDE = dict(pitch=14, head_pitch=4, body_yaw=18, head_yaw=52, stance=7.6, face='
 CAST = dict(RIDE, pitch=2, head_pitch=-2, face='shout', near_arm=[(0.2, 23, 5.9), (-2.5, 27.5, 7.8), (-6.5, 31.5, 6.6)])
 POINT = dict(RIDE, pitch=8, face='shout', near_arm=[(0.2, 23, 5.9), (6.0, 23.4, 7.2), (11.6, 24.6, 6.0)])
 OUCH = dict(RIDE, pitch=-16, head_pitch=-10, face='ouch', near_arm=[(0.2, 23, 5.9), (-1.5, 28.0, 9.0), (2.0, 32.5, 9.6)], far_arm=[(0.2, 23, -5.9), (-1.5, 28.0, -9.0), (2.0, 32.5, -9.6)])
-RIDERS = {'ride': RIDE, 'cast': CAST, 'point': POINT, 'ouch': OUCH}
+# Lying along her neck for the bote, so that the two of them fit under a low bough.
+FLAT = dict(RIDE, pitch=92, head_pitch=58, head_yaw=24, face='grit',
+            near_arm=[(0.2, 23, 5.9), (3.0, 27.0, 8.0), (-1.0, 31.0, 7.6)], far_arm=[(0.2, 23, -5.9), (3.0, 27.0, -8.0), (-1.0, 31.0, -7.6)])
+RIDERS = {'ride': RIDE, 'cast': CAST, 'point': POINT, 'ouch': OUCH, 'flat': FLAT}
 
 
 def mounted(J, rider='ride', w=112, h=90, x0=-60, y0=-2, ss=4, squash=None, alone=False):
@@ -309,7 +323,8 @@ def mounted(J, rider='ride', w=112, h=90, x0=-60, y0=-2, ss=4, squash=None, alon
     return im, dict(feet=h + y0, seat=-x0, helmet=helmet, hand=hand, nose=(int(round(nose[0] - x0)), int(round(y0 + h - nose[1]))))
 
 
-POSES = {'stand': STAND, 'crouch': CROUCH, 'leap': LEAP, 'fall': FALL, 'chew0': CHEW[0], 'chew1': CHEW[1], 'buck': BUCK, **{'run%d' % i: gallop(i) for i in range(6)}}
+POSES = {'stand': STAND, 'crouch': CROUCH, 'leap': LEAP, 'fall': FALL, 'chew0': CHEW[0], 'chew1': CHEW[1], 'buck': BUCK, 'lurk': LURK, **{'run%d' % i: gallop(i) for i in range(6)},
+         **{'dash%d' % i: dash(i) for i in range(6)}}
 SHEET = ['run0+ride', 'run1+ride', 'run2+ride', 'run3+ride', 'run4+ride', 'run5+ride', 'run2+point', 'crouch+cast', 'leap+ride', 'fall+ride',
          'chew0+ride', 'chew1+ride', 'buck+ouch', 'stand+ouch', 'stand', 'chew0', 'chew1', 'run2']
 

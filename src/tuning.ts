@@ -291,6 +291,54 @@ export const JAGUAR = {
     { floor: 1, back: 60, feint: false },
     { floor: 0, back: 66, feint: true },
   ],
+  /**
+   * The bote: with the boss lying flat on her neck she charges along one floor, and whoever is
+   * on that floor is run down. From behind she comes along the trail, and in the hard form she
+   * turns in the trees and comes back along the low boughs, then along the trail once more.
+   */
+  bote: {
+    /** Seconds she shows the floor she will run before she runs it, in each form. Never under 0.8. */
+    tell: [1.0, 0.8],
+    /** How fast she closes on him, in each form. */
+    speed: [220, 240],
+    /** How far from him she is out of the view, on either side. */
+    out: 200,
+    /** Seconds she takes to turn in the trees, and to come down behind him at the end. */
+    turn: 0.15,
+    drop: 0.7,
+    /** How high she and the boss are as the rules see them, lying flat: under the low boughs. */
+    flat: 40,
+    /** Where in the arena's period the first charge reaches him, if he only runs: on the long low bough. */
+    meets: 284,
+    /** The floors she runs in each form, and from which side. */
+    charges: [
+      [{ floor: 0, from: 'behind' }],
+      [
+        { floor: 0, from: 'behind' },
+        { floor: 1, from: 'ahead' },
+        { floor: 0, from: 'behind' },
+      ],
+    ],
+    /** For the hard form the short low bough of that period is taken away, and rotten boughs go from there on: where each starts. */
+    rotten: [342, 406, 470],
+    /** A short bough joins the last of them to the long bough of the next period. */
+    bridge: 526,
+  },
+  /** A stretch is laid this far ahead of him, and the boughs of the arena are cleared from this far ahead: both out of the view. */
+  stretchLead: 190,
+  viewAhead: 150,
+  /** A fall in the river puts him back this far before the bank. */
+  bankBack: 70,
+  /** While he crosses the river she is up in the trees. Seconds she takes to leap up there. */
+  away: 0.6,
+  /**
+   * The chase: she runs him down along the trail. Her speed is between his run and his sprint.
+   * She starts this far behind him and never falls further back. After she, or a root, has
+   * hurt him she drops back and gives him this long.
+   */
+  chase: { speed: 132, far: 100, rest: 1.7 },
+  /** Every press of a stretch works for at least this many milliseconds, early and late together: the river, and the chase. */
+  stretchWindow: [150, 130],
 } as const;
 
 export const JUNGLE = {

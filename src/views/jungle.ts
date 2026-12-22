@@ -1,7 +1,9 @@
 import type Phaser from 'phaser';
 import { VIEW } from '../config';
 import type { Hazard } from '../game/hazards';
+import type { SceneryDef } from '../game/level';
 import type { Sim } from '../game/sim';
+import type { Laid } from '../game/stretch';
 import type { Solid } from '../game/types';
 import { vineAngle } from '../game/vine';
 import { isForest } from '../levels/phases';
@@ -145,54 +147,80 @@ export class JungleView {
     const trail = layers.find((l) => l.name.endsWith('trail') && !l.pieces);
     this.trail = trail ? { name: trail.name, y: trail.y, w: trail.w ?? VIEW } : undefined;
     this.rivers();
-    for (const s of sim.solids) {
-      if (!s.name || !(s.name in PICTURES)) continue;
-      const perch: Perch = { solid: s, img: picture(scene, s.name, s.x, s.y, DEPTH.behind), thrownAt: -10 };
-      // A post stands in the river: only what is above the water shows.
-      if (s.name === 'toco' || s.name === 'cepo') perch.img.setCrop(0, 0, perch.img.width, ART.water.y + 6 - s.y);
-      if (s.rotten) {
-        perch.halves = [picture(scene, `${s.name}-l`, s.x, s.y, DEPTH.behind).setVisible(false), picture(scene, `${s.name}-r`, s.x, s.y, DEPTH.behind).setVisible(false)];
-      }
-      this.perches.push(perch);
-    }
+    for (const s of sim.solids) this.perch(s);
     for (const v of sim.vines) {
       const name = `vine-${v.def.length}`;
       const [dx, dy, w, h] = PICTURES[name]!;
       this.vines.push(scene.add.image(v.def.x, v.def.y, ATLAS, name).setOrigin(-dx / w, -dy / h).setDepth(DEPTH.pickup + 0.5));
     }
-    for (const s of sim.level.scenery) {
-      if (s.name === 'morpho') {
-        const img = scene.add.image(s.x, s.y, ATLAS, 'morpho-0').setDepth(DEPTH.pickup);
-        this.flutter.push({ img, x: s.x, y: s.y, phase: s.x * 0.21 });
-      } else if (s.name in PICTURES) {
-        picture(scene, s.name, s.x, s.y, s.name.startsWith('tronco') ? DEPTH.back : DEPTH.behind + 0.2);
-      }
+    for (const s of sim.level.scenery) this.prop(s);
+  }
+
+  /** Something he can stand on, if the forest has a picture of it. */
+  private perch(s: Solid): void {
+    if (!s.name || !(s.name in PICTURES)) return;
+    const scene = this.scene;
+    const perch: Perch = { solid: s, img: picture(scene, s.name, s.x, s.y, DEPTH.behind), thrownAt: -10 };
+    // A post stands in the river: only what is above the water shows.
+    if (s.name === 'toco' || s.name === 'cepo') perch.img.setCrop(0, 0, perch.img.width, ART.water.y + 6 - s.y);
+    if (s.rotten) {
+      perch.halves = [picture(scene, `${s.name}-l`, s.x, s.y, DEPTH.behind).setVisible(false), picture(scene, `${s.name}-r`, s.x, s.y, DEPTH.behind).setVisible(false)];
     }
+    this.perches.push(perch);
+  }
+
+  /** A sign, an animal, a trunk: something of the scenery that the level places. */
+  private prop(s: SceneryDef): void {
+    if (s.name === 'morpho') {
+      const img = this.scene.add.image(s.x, s.y, ATLAS, 'morpho-0').setDepth(DEPTH.pickup);
+      this.flutter.push({ img, x: s.x, y: s.y, phase: s.x * 0.21 });
+    } else if (s.name in PICTURES) {
+      picture(this.scene, s.name, s.x, s.y, s.name.startsWith('tronco') ? DEPTH.back : DEPTH.behind + 0.2);
+    }
+  }
+
+  /**
+   * A piece of forest that a fight has laid ahead of him: its water, what stands in it and its
+   * signs. The trail on either side of the water is the fight's own.
+   */
+  lay(laid: Laid): void {
+    const floors = this.sim.level.solids.filter((s) => s.name === 'floor');
+    const widthAt = (x: number, side: -1 | 1): number => {
+      const f = floors.find((s) => (side < 0 ? Math.abs(s.x + s.w - x) < 1 : Math.abs(s.x - x) < 1));
+      return f ? f.w : 0;
+    };
+    for (const [x0, x1] of laid.waters ?? []) this.river(x0, x1, this.sim.level.spawn.y, widthAt(x0, -1), widthAt(x1, 1));
+    for (const s of laid.solids) this.perch(s);
+    for (const s of laid.scenery) this.prop(s);
   }
 
   /** Water wherever the trail is cut: behind him, and a lip of it in front for him to sink behind. */
   private rivers(): void {
     const floors = this.sim.level.solids.filter((s) => s.name === 'floor');
     floors.sort((a, b) => a.x - b.x);
-    const { y, h } = ART.water;
     for (let i = 0; i + 1 < floors.length; i++) {
       const x0 = floors[i]!.x + floors[i]!.w;
       const x1 = floors[i + 1]!.x;
       if (x1 - x0 < 4) continue;
-      const ground = floors[i]!.y;
-      this.scene.add.tileSprite(x0, y, x1 - x0, h, 'jungle-water').setOrigin(0, 0).setDepth(BACK_TOP + 0.2);
-      this.scene.add.image(x0, y, ATLAS, 'bank-l').setOrigin(0, 0).setDepth(BACK_TOP + 0.3);
-      this.scene.add.image(x1 - 5, y, ATLAS, 'bank-r').setOrigin(0, 0).setDepth(BACK_TOP + 0.3);
-      const lip = this.scene.add.tileSprite(x0 + 5, ground + 3, x1 - x0 - 10, VIEW - ground - 3, 'jungle-water').setOrigin(0, 0).setDepth(DEPTH.hero + 0.5);
-      lip.tilePositionY = ground + 3 - y;
-      // The banks and the ground beside them are in front of him too once he is below the trail: he falls in the river, not past it.
-      const cut = ground + 3 - y;
-      this.scene.add.image(x0, y, ATLAS, 'bank-l').setOrigin(0, 0).setCrop(0, cut, 5, h - cut).setDepth(DEPTH.hero + 0.5);
-      this.scene.add.image(x1 - 5, y, ATLAS, 'bank-r').setOrigin(0, 0).setCrop(0, cut, 5, h - cut).setDepth(DEPTH.hero + 0.5);
-      const before = Math.min(floors[i]!.w, BANK_COVER);
-      this.cover(x0 - before, before, ground + 3);
-      this.cover(x1, Math.min(floors[i + 1]!.w, BANK_COVER), ground + 3);
+      this.river(x0, x1, floors[i]!.y, floors[i]!.w, floors[i + 1]!.w);
     }
+  }
+
+  /** The water from x0 to x1, between ground at `ground` that is `before` and `after` pixels long. */
+  private river(x0: number, x1: number, ground: number, before: number, after: number): void {
+    const { y, h } = ART.water;
+    this.scene.add.tileSprite(x0, y, x1 - x0, h, 'jungle-water').setOrigin(0, 0).setDepth(BACK_TOP + 0.2);
+    this.scene.add.image(x0, y, ATLAS, 'bank-l').setOrigin(0, 0).setDepth(BACK_TOP + 0.3);
+    this.scene.add.image(x1 - 5, y, ATLAS, 'bank-r').setOrigin(0, 0).setDepth(BACK_TOP + 0.3);
+    const lip = this.scene.add.tileSprite(x0 + 5, ground + 3, x1 - x0 - 10, VIEW - ground - 3, 'jungle-water').setOrigin(0, 0).setDepth(DEPTH.hero + 0.5);
+    lip.tilePositionY = ground + 3 - y;
+    // The banks and the ground beside them are in front of him too once he is below the trail: he falls in the river, not past it.
+    const cut = ground + 3 - y;
+    this.scene.add.image(x0, y, ATLAS, 'bank-l').setOrigin(0, 0).setCrop(0, cut, 5, h - cut).setDepth(DEPTH.hero + 0.5);
+    this.scene.add.image(x1 - 5, y, ATLAS, 'bank-r').setOrigin(0, 0).setCrop(0, cut, 5, h - cut).setDepth(DEPTH.hero + 0.5);
+    const cover = Math.min(before, BANK_COVER);
+    this.cover(x0 - cover, cover, ground + 3);
+    this.cover(x1, Math.min(after, BANK_COVER), ground + 3);
   }
 
   /** A piece of the trail drawn again in front of him, from `top` down, exactly over the one behind. */
@@ -277,6 +305,8 @@ export class JungleView {
       perch.img.setAlpha(1 - depth * 0.85);
       return;
     }
+    // A bough of a fight's arena that has given way to a stretch is simply not there.
+    perch.img.setVisible(!s.gone);
     if (s.hammock) {
       const sag = now - perch.thrownAt;
       perch.img.setY(s.y + dy + (sag < 0.16 ? 3 * Math.sin((sag / 0.16) * Math.PI) : 0));

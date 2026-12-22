@@ -265,7 +265,7 @@ export class GameScene extends Phaser.Scene {
   private onEvent(e: BossEvent): void {
     const sounds: Partial<Record<BossEvent['type'], SfxName>> = {
       jump: 'jump', land: 'land', slide: 'slide', drop: 'slide', bounce: 'bounce', break: 'snap', grab: 'grab', release: 'swing', hit: 'hit', fall: 'fall', checkpoint: 'checkpoint', extraLife: 'extraLife', over: 'over',
-      bossThrow: 'blip', bossPass: 'alarm', bossSweep: 'swoop', bossStretch: 'ahead', bossClaw: 'door', bossBrake: 'door', bossStuck: 'gate', bossHit: 'hit', bossDown: 'fall', bossCast: 'cast', bossLeap: 'roar', bossLand: 'land',
+      bossThrow: 'blip', bossPass: 'alarm', bossCharge: 'growl', bossSweep: 'swoop', bossStretch: 'ahead', bossClaw: 'door', bossBrake: 'door', bossStuck: 'gate', bossHit: 'hit', bossDown: 'fall', bossCast: 'cast', bossLeap: 'roar', bossLand: 'land',
     };
     // In the forest the fast fall is a move of its own, and sounds like one.
     const sound = e.type === 'drop' && this.jungle ? 'dive' : sounds[e.type];
@@ -314,8 +314,11 @@ export class GameScene extends Phaser.Scene {
         break;
       case 'bossStretch':
         // A stretch laid ahead of him, out of the view: its roofs, its signs and its obstacles.
-        for (const s of e.laid.solids) solidView(this, s);
-        for (const s of e.laid.scenery) sceneryView(this, s);
+        if (this.jungle) this.jungle.lay(e.laid);
+        else {
+          for (const s of e.laid.solids) solidView(this, s);
+          for (const s of e.laid.scenery) sceneryView(this, s);
+        }
         this.syncHazardViews();
         break;
       case 'bossMiss':

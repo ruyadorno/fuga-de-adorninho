@@ -22,6 +22,9 @@ export class JaguarView {
   private steak: Phaser.GameObjects.Image;
   private line: Phaser.GameObjects.Graphics;
   private arrow: Phaser.GameObjects.Image;
+  /** On a bote: a mark at the edge she will come from, and a line along the floor she will run. */
+  private warn: Phaser.GameObjects.Image;
+  private lane: Phaser.GameObjects.Rectangle;
   private hint: Phaser.GameObjects.BitmapText;
   private hintBand: Phaser.GameObjects.Rectangle;
   private pips: Phaser.GameObjects.Rectangle[] = [];
@@ -42,6 +45,8 @@ export class JaguarView {
     this.beast = scene.add.image(0, 0, ATLAS, 'run0-ride').setOrigin(0, 0).setDepth(DEPTH.hero - 0.4);
     this.steak = scene.add.image(0, 0, ATLAS, 'steak').setOrigin(0.5, 0).setDepth(DEPTH.hero - 0.2);
     this.arrow = scene.add.image(0, 0, 'objects', 'land-arrow').setOrigin(0.5, 1).setDepth(DEPTH.front).setVisible(false);
+    this.warn = scene.add.image(0, 0, 'objects', 'land-arrow').setOrigin(0.5, 0.5).setDepth(DEPTH.front + 1).setVisible(false);
+    this.lane = scene.add.rectangle(0, 0, VIEW, 3, 0xff5a4a, 0.8).setOrigin(0, 0.5).setDepth(DEPTH.front + 1).setVisible(false);
     this.ui = new Layer(scene, 44);
     this.ui.text(196, 8, STR.boss.name, INK.white, 'tiny', 1);
     for (let i = 0; i < JAGUAR.hp; i++) {
@@ -76,15 +81,34 @@ export class JaguarView {
     else if (f.stage === 'back') frame = `chew${Math.floor(t * 6) % 2}-ride`;
     else if (f.stage === 'reel') frame = f.timer > JAGUAR.reel * 0.45 ? 'buck-ouch' : 'stand-ouch';
     else if (f.stage === 'down') frame = `chew${Math.floor(t * 6) % 2}`;
+    else if (f.stage === 'bote' && f.phase === 'tell') frame = 'lurk-flat';
+    else if (f.stage === 'bote' && f.phase === 'sweep') frame = `dash${Math.floor(t * 18) % 6}-flat`;
+    else if (f.stage === 'away') frame = 'leap-ride';
+    else if (f.stage === 'drop') frame = 'fall-ride';
+    else if (f.stage === 'chase' && f.hunting) frame = `run${Math.floor(t * 16) % 6}-ride`;
     const info = INFO[frame]!;
-    const x = Math.round(f.x - info.seat);
+    this.beast.setFrame(frame).setFlipX(f.face < 0);
+    // Mirrored, her seat is as far from the right edge of the picture as it was from the left.
+    const x = Math.round(f.x - (f.face < 0 ? this.beast.width - info.seat : info.seat));
     const y = Math.round(GROUND_Y - f.up - info.feet);
-    this.beast.setFrame(frame).setPosition(x, y);
+    this.beast.setPosition(x, y);
     this.beast.setAlpha(this.flash > 0 && Math.floor(t * 16) % 2 === 0 ? 0.55 : 1);
+
+    // A bote shows itself: a mark at the edge she comes from and a line along the floor she will run, until she is in the view.
+    const threat = f.stage === 'bote' ? f.threat : undefined;
+    const inView = f.x > camX + 24 && f.x < camX + VIEW - 24;
+    const show = threat !== undefined && !(threat.running && inView) && (t * 5) % 1 < 0.65;
+    this.warn.setVisible(show);
+    this.lane.setVisible(show);
+    if (threat) {
+      const row = GROUND_Y - FLOORS[threat.floor]! - 18;
+      this.warn.setPosition(threat.from === 'ahead' ? camX + VIEW - 11 : camX + 11, row).setRotation(threat.from === 'ahead' ? Math.PI / 2 : -Math.PI / 2);
+      this.lane.setPosition(camX, row);
+    }
 
     // The rod, its line and the steak. In her mouth it does not show.
     this.line.clear();
-    const fishing = info.hand !== undefined && info.nose !== undefined && f.stage !== 'reel' && f.stage !== 'back';
+    const fishing = info.hand !== undefined && info.nose !== undefined && f.stage !== 'reel' && f.stage !== 'back' && !f.flat && f.stage !== 'drop' && f.stage !== 'away';
     this.steak.setVisible(fishing);
     if (fishing) {
       const hx = x + info.hand![0]!;
@@ -119,7 +143,7 @@ export class JaguarView {
     // What to do, in words, until he has shown he knows: the first hit scored.
     const learning = f.hp === JAGUAR.hp;
     let hint = '';
-    if (f.stage === 'intro') hint = STR.jaguar.watch;
+    if (learning && (f.stage === 'stalk' || f.stage === 'point') && f.pattern.kind === 'opening') hint = STR.jaguar.watch;
     else if (learning && (f.stage === 'cast' || f.stage === 'leap' || f.stage === 'back')) hint = STR.jaguar.stomp;
     else if (this.missed > 0) hint = STR.boss.again;
     this.hint.setText(hint).setVisible(hint !== '' && Math.floor(t * 4) % 4 !== 0);

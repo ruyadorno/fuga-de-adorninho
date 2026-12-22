@@ -110,6 +110,12 @@ const EFFECTS = {
     tone({ type: 'sawtooth', from: 228, to: 96, dur: 0.42, gain: 0.12 });
     hiss({ from: 900, to: 220, dur: 0.45, gain: 0.22, kind: 'lowpass' });
   },
+  // Her growl as she gathers herself for a bote: low, and rising.
+  growl: () => {
+    tone({ type: 'sawtooth', from: 58, to: 104, dur: 0.7, gain: 0.26 });
+    tone({ type: 'square', from: 87, to: 150, dur: 0.7, gain: 0.07 });
+    hiss({ from: 180, to: 520, dur: 0.7, gain: 0.2, kind: 'lowpass' });
+  },
   // The helicopter's rasante: its siren while it shows the pass, the rush as it goes by. And the street ahead changing.
   alarm: () => tune(['A5', 'E5', 'A5', 'E5'], 0.1, { type: 'square', gain: 0.1 }),
   swoop: () => {

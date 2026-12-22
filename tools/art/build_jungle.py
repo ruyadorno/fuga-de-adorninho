@@ -70,13 +70,15 @@ SCENERY = {
     'placa-praia': lambda: T.board(('PRAIA', '500 m')),
     'placa-litoral': lambda: T.board(('PRAIA', '30 km')),
     'placa-onca': lambda: T.board(('CUIDADO', 'ONÇA'), 'warn'),
+    'placa-corra': lambda: T.board(('CORRA!',), 'warn'),
 }
 
 VINES = (100, 120, 140)
 
 # The frames of the jaguar and the boss on her that the fight shows (tools/art/jaguar.py paints them, slowly, into the cache).
 ONCA = ['run0+ride', 'run1+ride', 'run2+ride', 'run3+ride', 'run4+ride', 'run5+ride', 'run2+point', 'crouch+cast', 'leap+ride', 'fall+ride',
-        'chew0+ride', 'chew1+ride', 'buck+ouch', 'stand+ouch', 'chew0', 'chew1', 'stand+thrown']
+        'chew0+ride', 'chew1+ride', 'buck+ouch', 'stand+ouch', 'chew0', 'chew1', 'stand+thrown',
+        'lurk+flat', 'dash0+flat', 'dash1+flat', 'dash2+flat', 'dash3+flat', 'dash4+flat', 'dash5+flat']
 
 # The scenery of the deep forest as strips that repeat: part of the forest painter, how fast it
 # goes by, how many planting slots wide it is and how wide a slot is, and whether it hangs in

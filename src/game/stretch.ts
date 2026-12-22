@@ -34,6 +34,8 @@ export interface Laid {
   hazards: HazardDef[];
   scenery: SceneryDef[];
   way: WayStep[];
+  /** In the forest: where the trail is cut and there is water, from where to where. */
+  waters?: Array<[number, number]>;
 }
 
 const SIZES = PERCHES as unknown as Record<string, [number, number]>;
