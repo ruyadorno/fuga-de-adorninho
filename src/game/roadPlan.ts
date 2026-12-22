@@ -94,6 +94,11 @@ export interface PlanStep extends Partial<PlanVehicle> {
   run?: number;
   /** How far past the start of the deck he comes down. */
   land?: number;
+  /**
+   * Instead of `land`: the new vehicle drives this many pixels ahead of the nose of the one he
+   * is on, as lorries do in a convoy. The jump still has to come down on it.
+   */
+  close?: number;
   change?: Change;
   /** Landing on it saves his place. */
   checkpoint?: boolean;
@@ -350,7 +355,14 @@ export function layRoad(plan: RoadPlan): LaidRoad {
           { at: found.clock + o.ride + 0.5, v: 0 },
         ];
       }
-      made.x = startFor(made, plan.lanes, found.x - (step.land ?? 6) - deck.x0, found.clock);
+      let tail = found.x - (step.land ?? 6) - deck.x0;
+      if (step.close !== undefined) {
+        const then = new Traffic(def);
+        then.set(found.clock);
+        const lead = then.vehicles[current]!;
+        tail = lead.x + lead.kind.w + step.close;
+      }
+      made.x = startFor(made, plan.lanes, tail, found.clock);
       def.vehicles.push(made);
       tags.push(step.tag ?? `v${def.vehicles.length - 1}`);
       target = def.vehicles.length - 1;

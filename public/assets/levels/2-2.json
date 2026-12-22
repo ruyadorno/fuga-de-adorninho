@@ -4,13 +4,13 @@
  "tiledversion": "1.11.0",
  "orientation": "orthogonal",
  "renderorder": "right-down",
- "width": 412,
+ "width": 438,
  "height": 15,
  "tilewidth": 16,
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 230,
+ "nextobjectid": 243,
  "tilesets": [],
  "properties": [
   {
@@ -21,7 +21,7 @@
   {
    "name": "parTime",
    "type": "float",
-   "value": 56
+   "value": 61
   },
   {
    "name": "light",
@@ -46,7 +46,7 @@
   {
    "name": "laneNear",
    "type": "string",
-   "value": "0:-12 31:-12 32:-64 35.2:-64 36.6:-12"
+   "value": "0:-12 36:-12 37:-64 40.2:-64 41.6:-12"
   },
   {
    "name": "laneFar",
@@ -56,7 +56,7 @@
   {
    "name": "route",
    "type": "string",
-   "value": "morning-lorry:full@6~2.07 morning-hatch:full@6~3.88 morning-coach:full@6~4.66 overtaker:full@40~6.62 after-gap:full@6~8.43 bikes-suv.1:full@6~10.2 gas-pickup.1:full@6~11.03 urubu-lorry:full@6~11.77 high-crate.1:full@6~14.26 checkpoint-1:full@6~15.5 rush-fusca:full@6~17.74 rush-suv:full@6~18.76 rush-pickup:full@6~19.77 rush-pickup.1:hop@12.2~20.22 rush-square:full@6~21.06 rush-kombi:full@6~22.06 rush-hatch:full@6~23.11 town-lorry:full@6~23.95 town-hatch:full@6~25.72 town-coach:full@6~26.61 town-square:full@6~28.83 falling-lorry:full@6~29.72 safe-coach:full@6~31.33 safe-suv:full@6~33.6 safe-hatch:full@6~34.59 dog-pickup.1:full@6~35.57 checkpoint-2:full@6~36.38 rider-1:full@6~38.56 rider-2:hop@6~39.02 rider-3:hop@6~39.49 after-riders:full@6~40.12 leaving-square:full@6~41.87 lapwing-1:full@6~42.66 lapwing-2:full@6~44.34 before-stairs:full@6~46.03 stair-1:full@6~47.04 stair-2:full@6~47.82 stair-3:full@6~49.83 top-crate.1:full@6~51.42"
+   "value": "morning-lorry:full@6~2.07 morning-hatch:full@6~3.88 morning-coach:full@6~4.66 overtaker:full@40~6.62 after-gap:full@6~8.43 bikes-suv.1:full@6~10.2 gas-pickup.1:full@6~11.03 owl-lorry:full@6~11.77 high-crate.1:full@6~14.26 checkpoint-1:full@6~15.5 rush-fusca:full@6~17.74 rush-suv:full@6~18.76 rush-pickup:full@6~19.77 rush-pickup.1:hop@12.2~20.22 rush-square:full@6~21.06 rush-kombi:full@6~22.06 rush-hatch:full@6~23.11 convoy-1:full@6~23.95 convoy-2:full@8~25.62 convoy-3:full@7.6~27.26 convoy-4:full@7.2~28.9 town-hatch:full@6~30.67 town-coach:full@6~31.56 town-square:full@6~33.78 falling-lorry:full@6~34.67 safe-coach:full@6~36.28 safe-suv:full@6~38.55 safe-hatch:full@6~39.54 cab-pickup.1:full@6~40.52 checkpoint-2:full@6~41.33 rider-1:full@6~43.51 rider-2:hop@6~43.97 rider-3:hop@6~44.44 after-riders:full@30~45.07 leaving-square:full@6~46.54 lapwing-1:full@6~47.32 lapwing-2:full@6~49.01 before-stairs:full@6~50.7 stair-1:full@6~51.71 stair-2:full@6~52.49 stair-3:full@6~54.5 top-crate.1:full@6~56.08"
   }
  ],
  "layers": [
@@ -283,7 +283,7 @@
       {
        "name": "tag",
        "type": "string",
-       "value": "urubu-lorry"
+       "value": "owl-lorry"
       }
      ]
     },
@@ -523,7 +523,7 @@
       {
        "name": "tag",
        "type": "string",
-       "value": "town-lorry"
+       "value": "convoy-1"
       }
      ]
     },
@@ -532,10 +532,79 @@
      "rotation": 0,
      "visible": true,
      "type": "",
+     "width": 154,
+     "height": 84,
+     "name": "lorry:saudade",
+     "x": 2934.243,
+     "y": 143,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "convoy-2"
+      }
+     ]
+    },
+    {
+     "id": 21,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 154,
+     "height": 84,
+     "name": "lorry:saudade",
+     "x": 3092.243,
+     "y": 143,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "convoy-3"
+      }
+     ]
+    },
+    {
+     "id": 22,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 154,
+     "height": 84,
+     "name": "lorry:saudade",
+     "x": 3250.243,
+     "y": 143,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "convoy-4"
+      }
+     ]
+    },
+    {
+     "id": 23,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
      "width": 73,
      "height": 37,
      "name": "hatch:red",
-     "x": 2171.343,
+     "x": 2498.043,
      "y": 174,
      "properties": [
       {
@@ -551,14 +620,14 @@
      ]
     },
     {
-     "id": 21,
+     "id": 24,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 180,
      "height": 84,
      "name": "coach:litoral",
-     "x": 3059.193,
+     "x": 3534.393,
      "y": 143,
      "properties": [
       {
@@ -574,14 +643,14 @@
      ]
     },
     {
-     "id": 22,
+     "id": 25,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 86,
      "height": 47,
      "name": "square:red",
-     "x": 2403.793,
+     "x": 2730.493,
      "y": 164,
      "properties": [
       {
@@ -597,14 +666,14 @@
      ]
     },
     {
-     "id": 23,
+     "id": 26,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 154,
      "height": 84,
      "name": "lorry:pe-na-estrada",
-     "x": 3384.143,
+     "x": 3859.343,
      "y": 143,
      "properties": [
       {
@@ -620,14 +689,14 @@
      ]
     },
     {
-     "id": 24,
+     "id": 27,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 180,
      "height": 84,
      "name": "coach:expresso",
-     "x": 2599.543,
+     "x": 2926.243,
      "y": 127,
      "properties": [
       {
@@ -643,14 +712,14 @@
      ]
     },
     {
-     "id": 25,
+     "id": 28,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 82,
      "height": 45,
      "name": "suv:silver",
-     "x": 2811.143,
+     "x": 3137.843,
      "y": 166,
      "properties": [
       {
@@ -666,14 +735,14 @@
      ]
     },
     {
-     "id": 26,
+     "id": 29,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 73,
      "height": 37,
      "name": "hatch:graphite",
-     "x": 2908.343,
+     "x": 3235.043,
      "y": 174,
      "properties": [
       {
@@ -689,14 +758,14 @@
      ]
     },
     {
-     "id": 27,
+     "id": 30,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 102,
      "height": 45,
      "name": "pickup:red",
-     "x": 4247.282,
+     "x": 4720.532,
      "y": 182,
      "properties": [
       {
@@ -707,19 +776,19 @@
       {
        "name": "tag",
        "type": "string",
-       "value": "dog-pickup"
+       "value": "cab-pickup"
       }
      ]
     },
     {
-     "id": 28,
+     "id": 31,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 180,
      "height": 84,
      "name": "coach:serra-mar",
-     "x": 4354.347,
+     "x": 4827.597,
      "y": 143,
      "properties": [
       {
@@ -735,19 +804,19 @@
       {
        "name": "checkpoint",
        "type": "float",
-       "value": 36.383
+       "value": 41.333
       }
      ]
     },
     {
-     "id": 29,
+     "id": 32,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 46,
      "height": 40,
      "name": "motoboy:red",
-     "x": 2100.93,
+     "x": 2287.072,
      "y": 179,
      "properties": [
       {
@@ -768,14 +837,14 @@
      ]
     },
     {
-     "id": 30,
+     "id": 33,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 46,
      "height": 40,
      "name": "motoboy:yellow",
-     "x": 2145.73,
+     "x": 2331.872,
      "y": 179,
      "properties": [
       {
@@ -796,14 +865,14 @@
      ]
     },
     {
-     "id": 31,
+     "id": 34,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 46,
      "height": 40,
      "name": "motoboy:red",
-     "x": 2190.53,
+     "x": 2376.672,
      "y": 179,
      "properties": [
       {
@@ -824,14 +893,14 @@
      ]
     },
     {
-     "id": 32,
+     "id": 35,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 154,
      "height": 84,
      "name": "lorry:saudade",
-     "x": 4802.097,
+     "x": 5251.339,
      "y": 143,
      "properties": [
       {
@@ -847,14 +916,14 @@
      ]
     },
     {
-     "id": 33,
+     "id": 36,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 86,
      "height": 47,
      "name": "square:green",
-     "x": 4967.897,
+     "x": 5413.939,
      "y": 180,
      "properties": [
       {
@@ -870,19 +939,19 @@
       {
        "name": "exit",
        "type": "float",
-       "value": 43.275
+       "value": 47.942
       }
      ]
     },
     {
-     "id": 34,
+     "id": 37,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 154,
      "height": 84,
      "name": "lorry:pe-na-estrada",
-     "x": 3537.547,
+     "x": 3843.589,
      "y": 127,
      "properties": [
       {
@@ -898,14 +967,14 @@
      ]
     },
     {
-     "id": 35,
+     "id": 38,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 154,
      "height": 84,
      "name": "lorry:saudade",
-     "x": 5258.197,
+     "x": 5704.239,
      "y": 143,
      "properties": [
       {
@@ -921,14 +990,14 @@
      ]
     },
     {
-     "id": 36,
+     "id": 39,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 82,
      "height": 53,
      "name": "kombi:red",
-     "x": 3806.797,
+     "x": 4112.839,
      "y": 158,
      "properties": [
       {
@@ -944,14 +1013,14 @@
      ]
     },
     {
-     "id": 37,
+     "id": 40,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 73,
      "height": 37,
      "name": "hatch:blue",
-     "x": 3904.597,
+     "x": 4210.639,
      "y": 174,
      "properties": [
       {
@@ -967,14 +1036,14 @@
      ]
     },
     {
-     "id": 38,
+     "id": 41,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 180,
      "height": 84,
      "name": "coach:litoral",
-     "x": 5647.347,
+     "x": 6093.389,
      "y": 143,
      "properties": [
       {
@@ -990,14 +1059,14 @@
      ]
     },
     {
-     "id": 39,
+     "id": 42,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 154,
      "height": 84,
      "name": "lorry:saudade",
-     "x": 4115.347,
+     "x": 4421.389,
      "y": 127,
      "properties": [
       {
@@ -1013,14 +1082,14 @@
      ]
     },
     {
-     "id": 40,
+     "id": 43,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 154,
      "height": 117,
      "name": "lorry+crate:pe-na-estrada",
-     "x": 5993.647,
+     "x": 6439.689,
      "y": 110,
      "properties": [
       {
@@ -1041,7 +1110,7 @@
      ]
     },
     {
-     "id": 41,
+     "id": 44,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -1049,75 +1118,6 @@
      "height": 45,
      "name": "suv:silver",
      "x": -210.419,
-     "y": 182,
-     "properties": [
-      {
-       "name": "lane",
-       "type": "float",
-       "value": 0
-      },
-      {
-       "name": "tag",
-       "type": "string",
-       "value": "fill-40"
-      }
-     ]
-    },
-    {
-     "id": 42,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 73,
-     "height": 37,
-     "name": "hatch:blue",
-     "x": -100.259,
-     "y": 190,
-     "properties": [
-      {
-       "name": "lane",
-       "type": "float",
-       "value": 0
-      },
-      {
-       "name": "tag",
-       "type": "string",
-       "value": "fill-41"
-      }
-     ]
-    },
-    {
-     "id": 43,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 73,
-     "height": 37,
-     "name": "hatch:white",
-     "x": 2062.249,
-     "y": 190,
-     "properties": [
-      {
-       "name": "lane",
-       "type": "float",
-       "value": 0
-      },
-      {
-       "name": "tag",
-       "type": "string",
-       "value": "fill-42"
-      }
-     ]
-    },
-    {
-     "id": 44,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 82,
-     "height": 45,
-     "name": "suv:black",
-     "x": 2185.232,
      "y": 182,
      "properties": [
       {
@@ -1139,8 +1139,8 @@
      "type": "",
      "width": 73,
      "height": 37,
-     "name": "hatch:white",
-     "x": 2679.328,
+     "name": "hatch:blue",
+     "x": -100.259,
      "y": 190,
      "properties": [
       {
@@ -1160,11 +1160,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 82,
-     "height": 45,
-     "name": "suv:navy",
-     "x": 2953.148,
-     "y": 182,
+     "width": 73,
+     "height": 37,
+     "name": "hatch:white",
+     "x": 2062.249,
+     "y": 190,
      "properties": [
       {
        "name": "lane",
@@ -1186,7 +1186,7 @@
      "width": 82,
      "height": 45,
      "name": "suv:black",
-     "x": 3255.345,
+     "x": 2185.232,
      "y": 182,
      "properties": [
       {
@@ -1209,7 +1209,7 @@
      "width": 73,
      "height": 37,
      "name": "hatch:white",
-     "x": 3587.594,
+     "x": 2679.328,
      "y": 190,
      "properties": [
       {
@@ -1229,11 +1229,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 82,
-     "height": 45,
-     "name": "suv:white",
-     "x": 3682.995,
-     "y": 182,
+     "width": 86,
+     "height": 47,
+     "name": "square:green",
+     "x": 3423.147,
+     "y": 180,
      "properties": [
       {
        "name": "lane",
@@ -1252,10 +1252,10 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 102,
+     "width": 82,
      "height": 45,
-     "name": "pickup:white",
-     "x": 3795.093,
+     "name": "suv:white",
+     "x": 3736.795,
      "y": 182,
      "properties": [
       {
@@ -1278,7 +1278,7 @@
      "width": 82,
      "height": 45,
      "name": "suv:black",
-     "x": 3923.888,
+     "x": 4040.138,
      "y": 182,
      "properties": [
       {
@@ -1301,7 +1301,7 @@
      "width": 82,
      "height": 45,
      "name": "suv:black",
-     "x": 4058.058,
+     "x": 4174.308,
      "y": 182,
      "properties": [
       {
@@ -1321,11 +1321,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 86,
-     "height": 47,
-     "name": "square:red",
-     "x": 5088.837,
-     "y": 180,
+     "width": 82,
+     "height": 45,
+     "name": "suv:black",
+     "x": 4320.77,
+     "y": 182,
      "properties": [
       {
        "name": "lane",
@@ -1344,11 +1344,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 86,
-     "height": 47,
-     "name": "square:green",
-     "x": 5446.904,
-     "y": 180,
+     "width": 82,
+     "height": 45,
+     "name": "suv:silver",
+     "x": 4429.258,
+     "y": 182,
      "properties": [
       {
        "name": "lane",
@@ -1367,11 +1367,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 73,
-     "height": 37,
-     "name": "hatch:graphite",
-     "x": 5864.912,
-     "y": 190,
+     "width": 86,
+     "height": 47,
+     "name": "square:red",
+     "x": 4550.398,
+     "y": 180,
      "properties": [
       {
        "name": "lane",
@@ -1390,10 +1390,10 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 82,
+     "width": 102,
      "height": 45,
-     "name": "suv:red",
-     "x": 6193.874,
+     "name": "pickup:white",
+     "x": 5541.827,
      "y": 182,
      "properties": [
       {
@@ -1414,10 +1414,10 @@
      "visible": true,
      "type": "",
      "width": 82,
-     "height": 45,
-     "name": "suv:navy",
-     "x": 6313.16,
-     "y": 182,
+     "height": 52,
+     "name": "suv+box:silver",
+     "x": 5874.7,
+     "y": 175,
      "properties": [
       {
        "name": "lane",
@@ -1436,10 +1436,10 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 102,
+     "width": 82,
      "height": 45,
-     "name": "pickup:white",
-     "x": 6418.761,
+     "name": "suv:navy",
+     "x": 6310.676,
      "y": 182,
      "properties": [
       {
@@ -1461,14 +1461,14 @@
      "type": "",
      "width": 82,
      "height": 45,
-     "name": "suv:navy",
-     "x": 1092.986,
-     "y": 166,
+     "name": "suv:white",
+     "x": 6619.254,
+     "y": 182,
      "properties": [
       {
        "name": "lane",
        "type": "float",
-       "value": 1
+       "value": 0
       },
       {
        "name": "tag",
@@ -1482,16 +1482,16 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 82,
+     "width": 102,
      "height": 45,
-     "name": "suv:silver",
-     "x": 1366.199,
-     "y": 166,
+     "name": "pickup:silver",
+     "x": 6725.056,
+     "y": 182,
      "properties": [
       {
        "name": "lane",
        "type": "float",
-       "value": 1
+       "value": 0
       },
       {
        "name": "tag",
@@ -1507,14 +1507,14 @@
      "type": "",
      "width": 82,
      "height": 52,
-     "name": "suv+box:silver",
-     "x": 2065.074,
-     "y": 159,
+     "name": "suv+box:white",
+     "x": 6862.891,
+     "y": 175,
      "properties": [
       {
        "name": "lane",
        "type": "float",
-       "value": 1
+       "value": 0
       },
       {
        "name": "tag",
@@ -1529,10 +1529,10 @@
      "visible": true,
      "type": "",
      "width": 82,
-     "height": 53,
-     "name": "kombi:red",
-     "x": 2290.801,
-     "y": 158,
+     "height": 45,
+     "name": "suv:black",
+     "x": 1093.854,
+     "y": 166,
      "properties": [
       {
        "name": "lane",
@@ -1551,11 +1551,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 82,
-     "height": 52,
-     "name": "suv+box:silver",
-     "x": 3045.768,
-     "y": 159,
+     "width": 86,
+     "height": 47,
+     "name": "square:graphite",
+     "x": 1355.897,
+     "y": 164,
      "properties": [
       {
        "name": "lane",
@@ -1574,11 +1574,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 74,
-     "height": 38,
-     "name": "fusca:yellow",
-     "x": 3327.495,
-     "y": 173,
+     "width": 82,
+     "height": 45,
+     "name": "suv:black",
+     "x": 2089.708,
+     "y": 166,
      "properties": [
       {
        "name": "lane",
@@ -1597,11 +1597,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 82,
-     "height": 45,
-     "name": "suv:black",
-     "x": 4323.559,
-     "y": 166,
+     "width": 73,
+     "height": 37,
+     "name": "hatch:white",
+     "x": 2199.687,
+     "y": 174,
      "properties": [
       {
        "name": "lane",
@@ -1623,7 +1623,7 @@
      "width": 82,
      "height": 45,
      "name": "suv:silver",
-     "x": 4447.753,
+     "x": 2313.298,
      "y": 166,
      "properties": [
       {
@@ -1643,11 +1643,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 74,
-     "height": 38,
-     "name": "fusca-bare:yellow",
-     "x": 4568.482,
-     "y": 173,
+     "width": 82,
+     "height": 52,
+     "name": "suv+box:silver",
+     "x": 4609.052,
+     "y": 159,
      "properties": [
       {
        "name": "lane",
@@ -1666,11 +1666,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 86,
-     "height": 47,
-     "name": "square:graphite",
-     "x": 4699.506,
-     "y": 164,
+     "width": 102,
+     "height": 45,
+     "name": "pickup:white",
+     "x": 4732.757,
+     "y": 166,
      "properties": [
       {
        "name": "lane",
@@ -1689,11 +1689,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 74,
-     "height": 38,
-     "name": "fusca-bare:cream",
-     "x": 4819.169,
-     "y": 173,
+     "width": 82,
+     "height": 53,
+     "name": "kombi:red",
+     "x": 4889.434,
+     "y": 158,
      "properties": [
       {
        "name": "lane",
@@ -1712,10 +1712,10 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 102,
+     "width": 82,
      "height": 45,
-     "name": "pickup:white",
-     "x": 4934.874,
+     "name": "suv:navy",
+     "x": 5036.152,
      "y": 166,
      "properties": [
       {
@@ -1735,11 +1735,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 86,
-     "height": 47,
-     "name": "square:green",
-     "x": 5091.55,
-     "y": 164,
+     "width": 82,
+     "height": 45,
+     "name": "suv:silver",
+     "x": 5174.475,
+     "y": 166,
      "properties": [
       {
        "name": "lane",
@@ -1760,8 +1760,8 @@
      "type": "",
      "width": 74,
      "height": 38,
-     "name": "fusca:yellow",
-     "x": 5242.268,
+     "name": "fusca:blue",
+     "x": 5306.287,
      "y": 173,
      "properties": [
       {
@@ -1781,11 +1781,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 82,
-     "height": 45,
-     "name": "suv:silver",
-     "x": 5372.592,
-     "y": 166,
+     "width": 73,
+     "height": 37,
+     "name": "hatch:red",
+     "x": 5445.909,
+     "y": 174,
      "properties": [
       {
        "name": "lane",
@@ -1804,11 +1804,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 74,
-     "height": 38,
-     "name": "fusca:blue",
-     "x": 5504.404,
-     "y": 173,
+     "width": 82,
+     "height": 53,
+     "name": "kombi:red",
+     "x": 5541.49,
+     "y": 158,
      "properties": [
       {
        "name": "lane",
@@ -1827,11 +1827,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 73,
-     "height": 37,
-     "name": "hatch:red",
-     "x": 5644.025,
-     "y": 174,
+     "width": 102,
+     "height": 45,
+     "name": "pickup:silver",
+     "x": 5657.422,
+     "y": 166,
      "properties": [
       {
        "name": "lane",
@@ -1850,11 +1850,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 86,
-     "height": 47,
-     "name": "square:green",
-     "x": 5739.607,
-     "y": 164,
+     "width": 73,
+     "height": 37,
+     "name": "hatch:red",
+     "x": 5807.968,
+     "y": 174,
      "properties": [
       {
        "name": "lane",
@@ -1873,11 +1873,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 82,
-     "height": 53,
-     "name": "kombi:green",
-     "x": 5859.539,
-     "y": 158,
+     "width": 74,
+     "height": 38,
+     "name": "fusca:yellow",
+     "x": 5902.485,
+     "y": 173,
      "properties": [
       {
        "name": "lane",
@@ -1898,8 +1898,8 @@
      "type": "",
      "width": 73,
      "height": 37,
-     "name": "hatch:red",
-     "x": 5990.084,
+     "name": "hatch:blue",
+     "x": 5999.12,
      "y": 174,
      "properties": [
       {
@@ -1919,11 +1919,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 74,
-     "height": 38,
-     "name": "fusca:yellow",
-     "x": 6084.601,
-     "y": 173,
+     "width": 82,
+     "height": 53,
+     "name": "kombi:red",
+     "x": 6117.264,
+     "y": 158,
      "properties": [
       {
        "name": "lane",
@@ -1942,11 +1942,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 73,
-     "height": 37,
-     "name": "hatch:blue",
-     "x": 6181.236,
-     "y": 174,
+     "width": 82,
+     "height": 52,
+     "name": "suv+box:white",
+     "x": 6216.742,
+     "y": 159,
      "properties": [
       {
        "name": "lane",
@@ -1965,11 +1965,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 86,
-     "height": 47,
-     "name": "square:green",
-     "x": 6299.381,
-     "y": 164,
+     "width": 73,
+     "height": 37,
+     "name": "hatch:blue",
+     "x": 6339.246,
+     "y": 174,
      "properties": [
       {
        "name": "lane",
@@ -1990,8 +1990,8 @@
      "type": "",
      "width": 74,
      "height": 38,
-     "name": "fusca-bare:yellow",
-     "x": 6402.859,
+     "name": "fusca:blue",
+     "x": 6459.727,
      "y": 173,
      "properties": [
       {
@@ -2011,11 +2011,11 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 73,
-     "height": 37,
-     "name": "hatch:blue",
-     "x": 6517.363,
-     "y": 174,
+     "width": 82,
+     "height": 52,
+     "name": "suv+box:white",
+     "x": 6572.75,
+     "y": 159,
      "properties": [
       {
        "name": "lane",
@@ -2026,6 +2026,75 @@
        "name": "tag",
        "type": "string",
        "value": "fill-82"
+      }
+     ]
+    },
+    {
+     "id": 84,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 74,
+     "height": 38,
+     "name": "fusca-bare:cream",
+     "x": 6700.292,
+     "y": 173,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-83"
+      }
+     ]
+    },
+    {
+     "id": 85,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 82,
+     "height": 45,
+     "name": "suv:silver",
+     "x": 6798.727,
+     "y": 166,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-84"
+      }
+     ]
+    },
+    {
+     "id": 86,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 73,
+     "height": 37,
+     "name": "hatch:white",
+     "x": 6933.288,
+     "y": 174,
+     "properties": [
+      {
+       "name": "lane",
+       "type": "float",
+       "value": 1
+      },
+      {
+       "name": "tag",
+       "type": "string",
+       "value": "fill-85"
       }
      ]
     }
@@ -2042,7 +2111,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 84,
+     "id": 87,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2061,7 +2130,7 @@
      ]
     },
     {
-     "id": 85,
+     "id": 88,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2080,7 +2149,7 @@
      ]
     },
     {
-     "id": 86,
+     "id": 89,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2099,7 +2168,7 @@
      ]
     },
     {
-     "id": 87,
+     "id": 90,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2118,7 +2187,7 @@
      ]
     },
     {
-     "id": 88,
+     "id": 91,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2137,7 +2206,7 @@
      ]
     },
     {
-     "id": 89,
+     "id": 92,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2156,7 +2225,7 @@
      ]
     },
     {
-     "id": 90,
+     "id": 93,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2175,7 +2244,7 @@
      ]
     },
     {
-     "id": 91,
+     "id": 94,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2194,7 +2263,7 @@
      ]
     },
     {
-     "id": 92,
+     "id": 95,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2213,7 +2282,7 @@
      ]
     },
     {
-     "id": 93,
+     "id": 96,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2232,7 +2301,7 @@
      ]
     },
     {
-     "id": 94,
+     "id": 97,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2251,7 +2320,7 @@
      ]
     },
     {
-     "id": 95,
+     "id": 98,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2270,7 +2339,7 @@
      ]
     },
     {
-     "id": 96,
+     "id": 99,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2289,7 +2358,7 @@
      ]
     },
     {
-     "id": 97,
+     "id": 100,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2308,7 +2377,7 @@
      ]
     },
     {
-     "id": 98,
+     "id": 101,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2327,7 +2396,7 @@
      ]
     },
     {
-     "id": 99,
+     "id": 102,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2346,7 +2415,7 @@
      ]
     },
     {
-     "id": 100,
+     "id": 103,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2365,7 +2434,7 @@
      ]
     },
     {
-     "id": 101,
+     "id": 104,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2384,7 +2453,7 @@
      ]
     },
     {
-     "id": 102,
+     "id": 105,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2403,7 +2472,7 @@
      ]
     },
     {
-     "id": 103,
+     "id": 106,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2422,7 +2491,7 @@
      ]
     },
     {
-     "id": 104,
+     "id": 107,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2441,7 +2510,7 @@
      ]
     },
     {
-     "id": 105,
+     "id": 108,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2460,7 +2529,7 @@
      ]
     },
     {
-     "id": 106,
+     "id": 109,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2479,7 +2548,7 @@
      ]
     },
     {
-     "id": 107,
+     "id": 110,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2498,7 +2567,7 @@
      ]
     },
     {
-     "id": 108,
+     "id": 111,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2517,7 +2586,7 @@
      ]
     },
     {
-     "id": 109,
+     "id": 112,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2536,7 +2605,7 @@
      ]
     },
     {
-     "id": 110,
+     "id": 113,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2555,7 +2624,7 @@
      ]
     },
     {
-     "id": 111,
+     "id": 114,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2574,7 +2643,7 @@
      ]
     },
     {
-     "id": 112,
+     "id": 115,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2593,7 +2662,7 @@
      ]
     },
     {
-     "id": 113,
+     "id": 116,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2607,12 +2676,12 @@
       {
        "name": "on",
        "type": "string",
-       "value": "urubu-lorry"
+       "value": "owl-lorry"
       }
      ]
     },
     {
-     "id": 114,
+     "id": 117,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2626,12 +2695,12 @@
       {
        "name": "on",
        "type": "string",
-       "value": "urubu-lorry"
+       "value": "owl-lorry"
       }
      ]
     },
     {
-     "id": 115,
+     "id": 118,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2645,12 +2714,12 @@
       {
        "name": "on",
        "type": "string",
-       "value": "urubu-lorry"
+       "value": "owl-lorry"
       }
      ]
     },
     {
-     "id": 116,
+     "id": 119,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2669,7 +2738,7 @@
      ]
     },
     {
-     "id": 117,
+     "id": 120,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2688,7 +2757,7 @@
      ]
     },
     {
-     "id": 118,
+     "id": 121,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2707,7 +2776,7 @@
      ]
     },
     {
-     "id": 119,
+     "id": 122,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2726,7 +2795,7 @@
      ]
     },
     {
-     "id": 120,
+     "id": 123,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2745,7 +2814,7 @@
      ]
     },
     {
-     "id": 121,
+     "id": 124,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2764,7 +2833,7 @@
      ]
     },
     {
-     "id": 122,
+     "id": 125,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2783,7 +2852,7 @@
      ]
     },
     {
-     "id": 123,
+     "id": 126,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2802,7 +2871,7 @@
      ]
     },
     {
-     "id": 124,
+     "id": 127,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2821,7 +2890,7 @@
      ]
     },
     {
-     "id": 125,
+     "id": 128,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2840,7 +2909,7 @@
      ]
     },
     {
-     "id": 126,
+     "id": 129,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2859,7 +2928,7 @@
      ]
     },
     {
-     "id": 127,
+     "id": 130,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2878,7 +2947,7 @@
      ]
     },
     {
-     "id": 128,
+     "id": 131,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2897,7 +2966,7 @@
      ]
     },
     {
-     "id": 129,
+     "id": 132,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2916,7 +2985,7 @@
      ]
     },
     {
-     "id": 130,
+     "id": 133,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2935,7 +3004,7 @@
      ]
     },
     {
-     "id": 131,
+     "id": 134,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2954,7 +3023,7 @@
      ]
     },
     {
-     "id": 132,
+     "id": 135,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2973,7 +3042,7 @@
      ]
     },
     {
-     "id": 133,
+     "id": 136,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -2992,7 +3061,7 @@
      ]
     },
     {
-     "id": 134,
+     "id": 137,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -3011,7 +3080,7 @@
      ]
     },
     {
-     "id": 135,
+     "id": 138,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -3030,7 +3099,7 @@
      ]
     },
     {
-     "id": 136,
+     "id": 139,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -3049,7 +3118,7 @@
      ]
     },
     {
-     "id": 137,
+     "id": 140,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -3068,7 +3137,7 @@
      ]
     },
     {
-     "id": 138,
+     "id": 141,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -3087,7 +3156,7 @@
      ]
     },
     {
-     "id": 139,
+     "id": 142,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -3106,7 +3175,7 @@
      ]
     },
     {
-     "id": 140,
+     "id": 143,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -3125,7 +3194,7 @@
      ]
     },
     {
-     "id": 141,
+     "id": 144,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -3144,7 +3213,7 @@
      ]
     },
     {
-     "id": 142,
+     "id": 145,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -3163,7 +3232,7 @@
      ]
     },
     {
-     "id": 143,
+     "id": 146,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -3182,7 +3251,7 @@
      ]
     },
     {
-     "id": 144,
+     "id": 147,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -3201,7 +3270,7 @@
      ]
     },
     {
-     "id": 145,
+     "id": 148,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -3220,63 +3289,6 @@
      ]
     },
     {
-     "id": 146,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "pao",
-     "x": 2896.843,
-     "y": 87.698,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "town-lorry"
-      }
-     ]
-    },
-    {
-     "id": 147,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "pao",
-     "x": 2916.843,
-     "y": 75.132,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "town-lorry"
-      }
-     ]
-    },
-    {
-     "id": 148,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "pao",
-     "x": 2936.843,
-     "y": 98.005,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "town-lorry"
-      }
-     ]
-    },
-    {
      "id": 149,
      "rotation": 0,
      "visible": true,
@@ -3284,14 +3296,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2226.143,
-     "y": 127.815,
+     "x": 2807.243,
+     "y": 132,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "town-hatch"
+       "value": "convoy-1"
       }
      ]
     },
@@ -3303,14 +3315,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2241.343,
-     "y": 110.725,
+     "x": 2821.243,
+     "y": 132,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "town-hatch"
+       "value": "convoy-1"
       }
      ]
     },
@@ -3322,14 +3334,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2255.743,
-     "y": 109.726,
+     "x": 2835.243,
+     "y": 132,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "town-hatch"
+       "value": "convoy-1"
       }
      ]
     },
@@ -3341,14 +3353,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 3224.393,
-     "y": 88.774,
+     "x": 2893.643,
+     "y": 89.894,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "town-coach"
+       "value": "convoy-1"
       }
      ]
     },
@@ -3360,14 +3372,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 3244.393,
-     "y": 75.106,
+     "x": 2911.243,
+     "y": 75.441,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "town-coach"
+       "value": "convoy-1"
       }
      ]
     },
@@ -3379,14 +3391,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 3263.593,
-     "y": 94.603,
+     "x": 2929.643,
+     "y": 87.295,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "town-coach"
+       "value": "convoy-1"
       }
      ]
     },
@@ -3398,14 +3410,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2454.593,
-     "y": 114.519,
+     "x": 2965.243,
+     "y": 132,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "town-square"
+       "value": "convoy-2"
       }
      ]
     },
@@ -3417,14 +3429,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2471.393,
-     "y": 97.481,
+     "x": 2979.243,
+     "y": 132,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "town-square"
+       "value": "convoy-2"
       }
      ]
     },
@@ -3436,14 +3448,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2487.393,
-     "y": 100.934,
+     "x": 2993.243,
+     "y": 132,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "town-square"
+       "value": "convoy-2"
       }
      ]
     },
@@ -3454,15 +3466,15 @@
      "type": "",
      "width": 0,
      "height": 0,
-     "name": "hibiscus",
-     "x": 3473.143,
-     "y": 126,
+     "name": "pao",
+     "x": 3051.243,
+     "y": 89.894,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "falling-lorry"
+       "value": "convoy-2"
       }
      ]
     },
@@ -3474,14 +3486,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 3499.943,
-     "y": 92.266,
+     "x": 3068.843,
+     "y": 75.441,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "falling-lorry"
+       "value": "convoy-2"
       }
      ]
     },
@@ -3493,14 +3505,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 3516.743,
-     "y": 76.155,
+     "x": 3087.243,
+     "y": 87.295,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "falling-lorry"
+       "value": "convoy-2"
       }
      ]
     },
@@ -3512,14 +3524,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 3533.395,
-     "y": 80.78,
+     "x": 3123.243,
+     "y": 132,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "falling-lorry"
+       "value": "convoy-3"
       }
      ]
     },
@@ -3531,14 +3543,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2629.543,
-     "y": 116,
+     "x": 3137.243,
+     "y": 132,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "safe-coach"
+       "value": "convoy-3"
       }
      ]
     },
@@ -3550,14 +3562,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2643.543,
-     "y": 116,
+     "x": 3151.243,
+     "y": 132,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "safe-coach"
+       "value": "convoy-3"
       }
      ]
     },
@@ -3569,14 +3581,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2657.543,
-     "y": 116,
+     "x": 3208.843,
+     "y": 89.894,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "safe-coach"
+       "value": "convoy-3"
       }
      ]
     },
@@ -3588,14 +3600,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2671.543,
-     "y": 116,
+     "x": 3226.443,
+     "y": 75.441,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "safe-coach"
+       "value": "convoy-3"
       }
      ]
     },
@@ -3607,14 +3619,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2766.343,
-     "y": 70.667,
+     "x": 3244.843,
+     "y": 87.295,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "safe-coach"
+       "value": "convoy-3"
       }
      ]
     },
@@ -3626,14 +3638,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2786.343,
-     "y": 59.227,
+     "x": 3281.243,
+     "y": 132,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "safe-coach"
+       "value": "convoy-4"
       }
      ]
     },
@@ -3645,14 +3657,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2807.143,
-     "y": 85.68,
+     "x": 3295.243,
+     "y": 132,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "safe-coach"
+       "value": "convoy-4"
       }
      ]
     },
@@ -3664,14 +3676,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2866.343,
-     "y": 112.894,
+     "x": 3309.243,
+     "y": 132,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "safe-suv"
+       "value": "convoy-4"
       }
      ]
     },
@@ -3683,14 +3695,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2885.543,
-     "y": 98.185,
+     "x": 3372.043,
+     "y": 87.698,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "safe-suv"
+       "value": "convoy-4"
       }
      ]
     },
@@ -3702,14 +3714,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2903.943,
-     "y": 113.013,
+     "x": 3392.043,
+     "y": 75.132,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "safe-suv"
+       "value": "convoy-4"
       }
      ]
     },
@@ -3721,14 +3733,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2961.543,
-     "y": 122.894,
+     "x": 3412.043,
+     "y": 98.005,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "safe-hatch"
+       "value": "convoy-4"
       }
      ]
     },
@@ -3740,14 +3752,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2979.943,
-     "y": 108.291,
+     "x": 2552.843,
+     "y": 127.815,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "safe-hatch"
+       "value": "town-hatch"
       }
      ]
     },
@@ -3759,14 +3771,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2998.343,
-     "y": 121.62,
+     "x": 2568.043,
+     "y": 110.725,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "safe-hatch"
+       "value": "town-hatch"
       }
      ]
     },
@@ -3778,14 +3790,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 4328.783,
-     "y": 136.155,
+     "x": 2582.443,
+     "y": 109.726,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "dog-pickup"
+       "value": "town-hatch"
       }
      ]
     },
@@ -3797,14 +3809,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 4341.177,
-     "y": 119.365,
+     "x": 3699.593,
+     "y": 88.774,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "dog-pickup"
+       "value": "town-coach"
       }
      ]
     },
@@ -3816,14 +3828,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 4353.488,
-     "y": 115.622,
+     "x": 3719.593,
+     "y": 75.106,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "dog-pickup"
+       "value": "town-coach"
       }
      ]
     },
@@ -3835,14 +3847,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 4384.347,
-     "y": 132,
+     "x": 3738.793,
+     "y": 94.603,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "checkpoint-2"
+       "value": "town-coach"
       }
      ]
     },
@@ -3854,14 +3866,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 4398.347,
-     "y": 132,
+     "x": 2781.293,
+     "y": 114.519,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "checkpoint-2"
+       "value": "town-square"
       }
      ]
     },
@@ -3873,14 +3885,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 4412.347,
-     "y": 132,
+     "x": 2798.093,
+     "y": 97.481,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "checkpoint-2"
+       "value": "town-square"
       }
      ]
     },
@@ -3892,14 +3904,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 4426.347,
-     "y": 132,
+     "x": 2814.093,
+     "y": 100.934,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "checkpoint-2"
+       "value": "town-square"
       }
      ]
     },
@@ -3910,15 +3922,15 @@
      "type": "",
      "width": 0,
      "height": 0,
-     "name": "pao",
-     "x": 4440.347,
-     "y": 132,
+     "name": "hibiscus",
+     "x": 3948.343,
+     "y": 126,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "checkpoint-2"
+       "value": "falling-lorry"
       }
      ]
     },
@@ -3930,14 +3942,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2215.93,
-     "y": 137.155,
+     "x": 3975.143,
+     "y": 92.266,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "rider-3"
+       "value": "falling-lorry"
       }
      ]
     },
@@ -3949,14 +3961,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2229.53,
-     "y": 120.365,
+     "x": 3991.943,
+     "y": 76.155,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "rider-3"
+       "value": "falling-lorry"
       }
      ]
     },
@@ -3968,14 +3980,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 2243.641,
-     "y": 116.622,
+     "x": 4008.249,
+     "y": 80.78,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "rider-3"
+       "value": "falling-lorry"
       }
      ]
     },
@@ -3987,14 +3999,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 4921.097,
-     "y": 87.698,
+     "x": 2956.243,
+     "y": 116,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "after-riders"
+       "value": "safe-coach"
       }
      ]
     },
@@ -4006,14 +4018,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 4941.897,
-     "y": 75.227,
+     "x": 2970.243,
+     "y": 116,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "after-riders"
+       "value": "safe-coach"
       }
      ]
     },
@@ -4025,14 +4037,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 4961.897,
-     "y": 99.808,
+     "x": 2984.243,
+     "y": 116,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "after-riders"
+       "value": "safe-coach"
       }
      ]
     },
@@ -4043,15 +4055,15 @@
      "type": "",
      "width": 0,
      "height": 0,
-     "name": "life",
-     "x": 5011.897,
-     "y": 163,
+     "name": "pao",
+     "x": 2998.243,
+     "y": 116,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "leaving-square"
+       "value": "safe-coach"
       }
      ]
     },
@@ -4063,14 +4075,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 5022.697,
-     "y": 138.958,
+     "x": 3093.043,
+     "y": 70.667,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "leaving-square"
+       "value": "safe-coach"
       }
      ]
     },
@@ -4082,14 +4094,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 5034.697,
-     "y": 120.836,
+     "x": 3113.043,
+     "y": 59.227,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "leaving-square"
+       "value": "safe-coach"
       }
      ]
     },
@@ -4101,14 +4113,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 5045.897,
-     "y": 112.873,
+     "x": 3133.843,
+     "y": 85.68,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "leaving-square"
+       "value": "safe-coach"
       }
      ]
     },
@@ -4120,14 +4132,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 3653.347,
-     "y": 72.774,
+     "x": 3193.043,
+     "y": 112.894,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "lapwing-1"
+       "value": "safe-suv"
       }
      ]
     },
@@ -4139,14 +4151,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 3672.547,
-     "y": 59.123,
+     "x": 3212.243,
+     "y": 98.185,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "lapwing-1"
+       "value": "safe-suv"
       }
      ]
     },
@@ -4158,14 +4170,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 3690.947,
-     "y": 75.475,
+     "x": 3230.643,
+     "y": 113.013,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "lapwing-1"
+       "value": "safe-suv"
       }
      ]
     },
@@ -4177,14 +4189,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 5373.997,
-     "y": 88.774,
+     "x": 3288.243,
+     "y": 122.894,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "lapwing-2"
+       "value": "safe-hatch"
       }
      ]
     },
@@ -4196,14 +4208,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 5393.197,
-     "y": 75.123,
+     "x": 3306.643,
+     "y": 108.291,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "lapwing-2"
+       "value": "safe-hatch"
       }
      ]
     },
@@ -4215,14 +4227,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 5412.397,
-     "y": 93.005,
+     "x": 3325.043,
+     "y": 121.62,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "lapwing-2"
+       "value": "safe-hatch"
       }
      ]
     },
@@ -4234,14 +4246,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 3861.797,
-     "y": 106.774,
+     "x": 4802.033,
+     "y": 136.155,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "before-stairs"
+       "value": "cab-pickup"
       }
      ]
     },
@@ -4253,14 +4265,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 3880.997,
-     "y": 93.123,
+     "x": 4814.427,
+     "y": 119.365,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "before-stairs"
+       "value": "cab-pickup"
       }
      ]
     },
@@ -4272,14 +4284,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 3899.397,
-     "y": 109.475,
+     "x": 4826.738,
+     "y": 115.622,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "before-stairs"
+       "value": "cab-pickup"
       }
      ]
     },
@@ -4291,14 +4303,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 3948.997,
-     "y": 127.815,
+     "x": 4857.597,
+     "y": 132,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "stair-1"
+       "value": "checkpoint-2"
       }
      ]
     },
@@ -4310,14 +4322,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 3964.197,
-     "y": 110.725,
+     "x": 4871.597,
+     "y": 132,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "stair-1"
+       "value": "checkpoint-2"
       }
      ]
     },
@@ -4329,14 +4341,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 3978.597,
-     "y": 109.726,
+     "x": 4885.597,
+     "y": 132,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "stair-1"
+       "value": "checkpoint-2"
       }
      ]
     },
@@ -4348,14 +4360,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 5677.347,
+     "x": 4899.597,
      "y": 132,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "stair-2"
+       "value": "checkpoint-2"
       }
      ]
     },
@@ -4367,14 +4379,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 5691.347,
+     "x": 4913.597,
      "y": 132,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "stair-2"
+       "value": "checkpoint-2"
       }
      ]
     },
@@ -4386,14 +4398,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 5705.347,
-     "y": 132,
+     "x": 2402.072,
+     "y": 137.155,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "stair-2"
+       "value": "rider-3"
       }
      ]
     },
@@ -4405,14 +4417,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 5719.347,
-     "y": 132,
+     "x": 2415.672,
+     "y": 120.365,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "stair-2"
+       "value": "rider-3"
       }
      ]
     },
@@ -4424,14 +4436,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 5800.547,
-     "y": 92.266,
+     "x": 2429.783,
+     "y": 116.622,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "stair-2"
+       "value": "rider-3"
       }
      ]
     },
@@ -4443,14 +4455,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 5817.347,
-     "y": 76.155,
+     "x": 5367.139,
+     "y": 87.698,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "stair-2"
+       "value": "after-riders"
       }
      ]
     },
@@ -4462,14 +4474,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 5833.347,
-     "y": 80.78,
+     "x": 5387.939,
+     "y": 75.227,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "stair-2"
+       "value": "after-riders"
       }
      ]
     },
@@ -4481,14 +4493,14 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 4228.747,
-     "y": 76.266,
+     "x": 5407.939,
+     "y": 99.808,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "stair-3"
+       "value": "after-riders"
       }
      ]
     },
@@ -4499,15 +4511,15 @@
      "type": "",
      "width": 0,
      "height": 0,
-     "name": "pao",
-     "x": 4245.547,
-     "y": 60.155,
+     "name": "life",
+     "x": 5457.939,
+     "y": 163,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "stair-3"
+       "value": "leaving-square"
       }
      ]
     },
@@ -4519,7 +4531,387 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 4261.547,
+     "x": 5468.739,
+     "y": 138.958,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "leaving-square"
+      }
+     ]
+    },
+    {
+     "id": 215,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5480.739,
+     "y": 120.836,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "leaving-square"
+      }
+     ]
+    },
+    {
+     "id": 216,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5491.939,
+     "y": 112.873,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "leaving-square"
+      }
+     ]
+    },
+    {
+     "id": 217,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3959.389,
+     "y": 72.774,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "lapwing-1"
+      }
+     ]
+    },
+    {
+     "id": 218,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3978.589,
+     "y": 59.123,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "lapwing-1"
+      }
+     ]
+    },
+    {
+     "id": 219,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3996.989,
+     "y": 75.475,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "lapwing-1"
+      }
+     ]
+    },
+    {
+     "id": 220,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5820.039,
+     "y": 88.774,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "lapwing-2"
+      }
+     ]
+    },
+    {
+     "id": 221,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5839.239,
+     "y": 75.123,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "lapwing-2"
+      }
+     ]
+    },
+    {
+     "id": 222,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5858.439,
+     "y": 93.005,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "lapwing-2"
+      }
+     ]
+    },
+    {
+     "id": 223,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4167.839,
+     "y": 106.774,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "before-stairs"
+      }
+     ]
+    },
+    {
+     "id": 224,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4187.039,
+     "y": 93.123,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "before-stairs"
+      }
+     ]
+    },
+    {
+     "id": 225,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4205.439,
+     "y": 109.475,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "before-stairs"
+      }
+     ]
+    },
+    {
+     "id": 226,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4255.039,
+     "y": 127.815,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "stair-1"
+      }
+     ]
+    },
+    {
+     "id": 227,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4270.239,
+     "y": 110.725,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "stair-1"
+      }
+     ]
+    },
+    {
+     "id": 228,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4284.639,
+     "y": 109.726,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "stair-1"
+      }
+     ]
+    },
+    {
+     "id": 229,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6246.589,
+     "y": 92.266,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "stair-2"
+      }
+     ]
+    },
+    {
+     "id": 230,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6263.389,
+     "y": 76.155,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "stair-2"
+      }
+     ]
+    },
+    {
+     "id": 231,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6279.389,
+     "y": 80.78,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "stair-2"
+      }
+     ]
+    },
+    {
+     "id": 232,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4534.789,
+     "y": 76.266,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "stair-3"
+      }
+     ]
+    },
+    {
+     "id": 233,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4551.589,
+     "y": 60.155,
+     "point": true,
+     "properties": [
+      {
+       "name": "on",
+       "type": "string",
+       "value": "stair-3"
+      }
+     ]
+    },
+    {
+     "id": 234,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4567.589,
      "y": 64.78,
      "point": true,
      "properties": [
@@ -4543,7 +4935,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 215,
+     "id": 235,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4572,7 +4964,7 @@
      ]
     },
     {
-     "id": 216,
+     "id": 236,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4601,26 +4993,26 @@
      ]
     },
     {
-     "id": 217,
+     "id": 237,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 0,
      "height": 0,
-     "name": "urubu",
-     "x": 1534.85,
+     "name": "owl",
+     "x": 1662.85,
      "y": 0,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "urubu-lorry"
+       "value": "owl-lorry"
       },
       {
        "name": "dx",
        "type": "float",
-       "value": 52
+       "value": 180
       },
       {
        "name": "top",
@@ -4630,92 +5022,24 @@
       {
        "name": "at",
        "type": "float",
-       "value": 0
+       "value": 0.417
       },
       {
        "name": "cue",
        "type": "string",
-       "value": "urubu-lorry"
+       "value": "bikes-suv"
       }
      ]
     },
     {
-     "id": 218,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "bridge",
-     "x": 2558.443,
-     "y": 0,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "town-lorry"
-      },
-      {
-       "name": "dx",
-       "type": "float",
-       "value": 78
-      },
-      {
-       "name": "top",
-       "type": "float",
-       "value": 80
-      },
-      {
-       "name": "at",
-       "type": "float",
-       "value": 24.65
-      }
-     ]
-    },
-    {
-     "id": 219,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "bunting",
-     "x": 2664.943,
-     "y": 0,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "town-hatch"
-      },
-      {
-       "name": "dx",
-       "type": "float",
-       "value": 28
-      },
-      {
-       "name": "top",
-       "type": "float",
-       "value": 31
-      },
-      {
-       "name": "at",
-       "type": "float",
-       "value": 25.867
-      }
-     ]
-    },
-    {
-     "id": 220,
+     "id": 238,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 0,
      "height": 0,
      "name": "quero",
-     "x": 3129.193,
+     "x": 3604.393,
      "y": 0,
      "point": true,
      "properties": [
@@ -4742,239 +5066,19 @@
       {
        "name": "cue",
        "type": "string",
-       "value": "town-lorry"
+       "value": "convoy-4"
       }
      ]
     },
     {
-     "id": 221,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "bunting",
-     "x": 2850.493,
-     "y": 0,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "town-coach"
-      },
-      {
-       "name": "dx",
-       "type": "float",
-       "value": 125
-      },
-      {
-       "name": "top",
-       "type": "float",
-       "value": 80
-      },
-      {
-       "name": "at",
-       "type": "float",
-       "value": 27.808
-      }
-     ]
-    },
-    {
-     "id": 222,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "caramelo-bed",
-     "x": 4251.282,
-     "y": 0,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "dog-pickup"
-      },
-      {
-       "name": "dx",
-       "type": "float",
-       "value": 4
-      },
-      {
-       "name": "top",
-       "type": "float",
-       "value": 25
-      },
-      {
-       "name": "at",
-       "type": "float",
-       "value": 0
-      },
-      {
-       "name": "cue",
-       "type": "string",
-       "value": "dog-pickup"
-      }
-     ]
-    },
-    {
-     "id": 223,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "pizza",
-     "x": 2196.53,
-     "y": 0,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "rider-3"
-      },
-      {
-       "name": "dx",
-       "type": "float",
-       "value": 6
-      },
-      {
-       "name": "top",
-       "type": "float",
-       "value": 31
-      },
-      {
-       "name": "at",
-       "type": "float",
-       "value": 0.033
-      },
-      {
-       "name": "cue",
-       "type": "string",
-       "value": "rider-1"
-      },
-      {
-       "name": "up",
-       "type": "float",
-       "value": 68
-      },
-      {
-       "name": "life",
-       "type": "float",
-       "value": 1.1
-      }
-     ]
-    },
-    {
-     "id": 224,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "pizza",
-     "x": 2196.53,
-     "y": 0,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "rider-3"
-      },
-      {
-       "name": "dx",
-       "type": "float",
-       "value": 6
-      },
-      {
-       "name": "top",
-       "type": "float",
-       "value": 31
-      },
-      {
-       "name": "at",
-       "type": "float",
-       "value": 0.273
-      },
-      {
-       "name": "cue",
-       "type": "string",
-       "value": "rider-1"
-      },
-      {
-       "name": "up",
-       "type": "float",
-       "value": 68
-      },
-      {
-       "name": "life",
-       "type": "float",
-       "value": 1.1
-      }
-     ]
-    },
-    {
-     "id": 225,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "pizza",
-     "x": 2196.53,
-     "y": 0,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "rider-3"
-      },
-      {
-       "name": "dx",
-       "type": "float",
-       "value": 6
-      },
-      {
-       "name": "top",
-       "type": "float",
-       "value": 31
-      },
-      {
-       "name": "at",
-       "type": "float",
-       "value": 0.047
-      },
-      {
-       "name": "cue",
-       "type": "string",
-       "value": "rider-2"
-      },
-      {
-       "name": "up",
-       "type": "float",
-       "value": 2
-      },
-      {
-       "name": "life",
-       "type": "float",
-       "value": 1.1
-      }
-     ]
-    },
-    {
-     "id": 226,
+     "id": 239,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 0,
      "height": 0,
      "name": "quero",
-     "x": 3599.547,
+     "x": 3905.589,
      "y": 0,
      "point": true,
      "properties": [
@@ -4996,7 +5100,7 @@
       {
        "name": "at",
        "type": "float",
-       "value": 1.442
+       "value": 1.158
       },
       {
        "name": "cue",
@@ -5006,14 +5110,14 @@
      ]
     },
     {
-     "id": 227,
+     "id": 240,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 0,
      "height": 0,
      "name": "quero",
-     "x": 5304.197,
+     "x": 5750.239,
      "y": 0,
      "point": true,
      "properties": [
@@ -5045,26 +5149,26 @@
      ]
     },
     {
-     "id": 228,
+     "id": 241,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 0,
      "height": 0,
-     "name": "bag",
-     "x": 4265.347,
+     "name": "tyre",
+     "x": 6253.389,
      "y": 0,
      "point": true,
      "properties": [
       {
        "name": "on",
        "type": "string",
-       "value": "stair-3"
+       "value": "stair-2"
       },
       {
        "name": "dx",
        "type": "float",
-       "value": 150
+       "value": 160
       },
       {
        "name": "top",
@@ -5074,24 +5178,24 @@
       {
        "name": "at",
        "type": "float",
-       "value": 0.292
+       "value": 0.692
       },
       {
        "name": "cue",
        "type": "string",
-       "value": "stair-1"
+       "value": "before-stairs"
       }
      ]
     },
     {
-     "id": 229,
+     "id": 242,
      "rotation": 0,
      "visible": true,
      "type": "",
      "width": 0,
      "height": 0,
      "name": "sign",
-     "x": 5334.247,
+     "x": 5724.289,
      "y": 0,
      "point": true,
      "properties": [
@@ -5113,7 +5217,7 @@
       {
        "name": "at",
        "type": "float",
-       "value": 51.717
+       "value": 56.383
       },
       {
        "name": "text",

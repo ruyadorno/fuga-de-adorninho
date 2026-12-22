@@ -105,6 +105,31 @@ describe.each(ROADS)('the road, phase %s', (id, light) => {
     });
   });
 
+  it('keeps only the owl, the lapwing and the tyre to answer, five of them, one to a roof', () => {
+    const harmless = [...NO_PICTURE, 'sign'];
+    const hurts = level.hazards.filter((h) => !harmless.includes(h.kind));
+    expect(hurts.map((h) => h.kind).filter((k) => !['owl', 'quero', 'tyre'].includes(k))).toEqual([]);
+    expect(hurts.length).toBe(5);
+    expect(new Set(hurts.map((h) => h.props?.on)).size).toBe(hurts.length);
+  });
+
+  it('has a convoy of lorries nose to tail in the middle of the phase, with nothing on it', () => {
+    const lorries = traffic.vehicles.map((v, index) => ({ ...v, index })).filter((v) => v.lane === 0 && v.kind.startsWith('lorry') && !v.keys?.length);
+    lorries.sort((a, b) => a.x - b.x);
+    let convoy: typeof lorries = [];
+    let line: typeof lorries = [];
+    for (const v of lorries) {
+      const last = line.at(-1);
+      line = last && v.x - last.x - 154 < 8 ? [...line, v] : [v];
+      if (line.length > convoy.length) convoy = line;
+    }
+    expect(convoy.length).toBeGreaterThanOrEqual(4);
+    const reached = traffic.route.find((s) => s.vehicle === convoy[0]!.index)!.at! / traffic.route.at(-1)!.at!;
+    expect(reached).toBeGreaterThan(0.35);
+    expect(reached).toBeLessThan(0.6);
+    expect(level.hazards.filter((h) => h.kind !== 'sign' && convoy.some((v) => v.index === h.props?.on)).map((h) => h.kind)).toEqual([]);
+  });
+
   it('never hides him whole behind the near lane for longer than a second', () => {
     expect(whole.hidden).toBeLessThan(1);
   });

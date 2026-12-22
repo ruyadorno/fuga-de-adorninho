@@ -11,4 +11,5 @@ Mobile browser runner built with Phaser 4.3, TypeScript 7 and Vite 8. See README
 - Interface text is English and lives in `src/strings.ts`. Text that belongs to the world inside the play view (signs, shop fronts) stays in Portuguese.
 - Any URL in the project points to ruyadorno.com.
 - The play view is 240 by 240 game pixels with 16 pixel tiles. Position things in game pixels. The camera zoom handles device resolution (`src/view.ts`).
+- On the road (Scenario 2) only the owl, the lapwing and the tyre hurt: about five to a phase, one to a roof, and nothing is thrown at him before the boss. Each road phase has a convoy of lorries in the middle with nothing on it. The jumping is the challenge there.
 - Before a commit: `npm run lint && npm run typecheck && npm test && npm run build`.
