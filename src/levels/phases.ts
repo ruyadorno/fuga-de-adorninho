@@ -26,6 +26,9 @@ export function isRoad(id: string): boolean {
  * Maps that are not part of the game and open by address only (`?level=2-0`): the test
  * road of Scenario 2 and the test trail of Scenario 3. Cleared, they start again.
  */
+/** The jaguar boss, which has no map. Until the forest joins the game it opens by address only. */
+export const JUNGLE_BOSS_PHASE = '3-3';
+
 export const SIDE_MAPS: readonly string[] = ['2-0', '3-0', '3-1', '3-2'];
 
 /** The phase that follows, or nothing after the last one. */

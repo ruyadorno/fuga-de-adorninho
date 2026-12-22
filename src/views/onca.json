@@ -1,0 +1,190 @@
+{
+ "run0-ride": {
+  "seat": 60,
+  "feet": 88,
+  "hand": [
+   69,
+   45
+  ],
+  "nose": [
+   92,
+   52
+  ]
+ },
+ "run1-ride": {
+  "seat": 60,
+  "feet": 88,
+  "hand": [
+   69,
+   43
+  ],
+  "nose": [
+   95,
+   50
+  ]
+ },
+ "run2-ride": {
+  "seat": 60,
+  "feet": 88,
+  "hand": [
+   69,
+   43
+  ],
+  "nose": [
+   96,
+   50
+  ]
+ },
+ "run3-ride": {
+  "seat": 60,
+  "feet": 88,
+  "hand": [
+   70,
+   45
+  ],
+  "nose": [
+   96,
+   56
+  ]
+ },
+ "run4-ride": {
+  "seat": 60,
+  "feet": 88,
+  "hand": [
+   70,
+   47
+  ],
+  "nose": [
+   93,
+   58
+  ]
+ },
+ "run5-ride": {
+  "seat": 60,
+  "feet": 88,
+  "hand": [
+   70,
+   47
+  ],
+  "nose": [
+   92,
+   56
+  ]
+ },
+ "run2-point": {
+  "seat": 60,
+  "feet": 88,
+  "hand": [
+   70,
+   38
+  ],
+  "nose": [
+   96,
+   50
+  ]
+ },
+ "crouch-cast": {
+  "seat": 60,
+  "feet": 88,
+  "hand": [
+   54,
+   37
+  ],
+  "nose": [
+   91,
+   63
+  ]
+ },
+ "leap-ride": {
+  "seat": 66,
+  "feet": 88,
+  "hand": [
+   75,
+   41
+  ],
+  "nose": [
+   103,
+   43
+  ]
+ },
+ "fall-ride": {
+  "seat": 66,
+  "feet": 88,
+  "hand": [
+   76,
+   45
+  ],
+  "nose": [
+   100,
+   60
+  ]
+ },
+ "chew0-ride": {
+  "seat": 60,
+  "feet": 88,
+  "hand": [
+   70,
+   48
+  ],
+  "nose": [
+   90,
+   70
+  ]
+ },
+ "chew1-ride": {
+  "seat": 60,
+  "feet": 88,
+  "hand": [
+   70,
+   48
+  ],
+  "nose": [
+   91,
+   68
+  ]
+ },
+ "buck-ouch": {
+  "seat": 60,
+  "feet": 98,
+  "hand": [
+   49,
+   37
+  ],
+  "nose": [
+   87,
+   46
+  ]
+ },
+ "stand-ouch": {
+  "seat": 60,
+  "feet": 88,
+  "hand": [
+   54,
+   32
+  ],
+  "nose": [
+   93,
+   55
+  ]
+ },
+ "chew0": {
+  "seat": 56,
+  "feet": 60
+ },
+ "chew1": {
+  "seat": 56,
+  "feet": 60
+ },
+ "stand-thrown": {
+  "seat": 60,
+  "feet": 88,
+  "hand": [
+   54,
+   32
+  ],
+  "nose": [
+   93,
+   55
+  ]
+ }
+}

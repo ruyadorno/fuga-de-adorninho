@@ -1,0 +1,374 @@
+{
+ "frames": {
+  "buck-ouch": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 112,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 100
+   }
+  },
+  "chew0": {
+   "frame": {
+    "x": 230,
+    "y": 288,
+    "w": 108,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 108,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 108,
+    "h": 62
+   }
+  },
+  "chew0-ride": {
+   "frame": {
+    "x": 376,
+    "y": 196,
+    "w": 112,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 90
+   }
+  },
+  "chew1": {
+   "frame": {
+    "x": 340,
+    "y": 288,
+    "w": 108,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 108,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 108,
+    "h": 62
+   }
+  },
+  "chew1-ride": {
+   "frame": {
+    "x": 2,
+    "y": 288,
+    "w": 112,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 90
+   }
+  },
+  "crouch-cast": {
+   "frame": {
+    "x": 2,
+    "y": 196,
+    "w": 112,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 90
+   }
+  },
+  "fall-ride": {
+   "frame": {
+    "x": 246,
+    "y": 196,
+    "w": 128,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 90
+   }
+  },
+  "leap-ride": {
+   "frame": {
+    "x": 116,
+    "y": 196,
+    "w": 128,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 90
+   }
+  },
+  "run0-ride": {
+   "frame": {
+    "x": 116,
+    "y": 2,
+    "w": 112,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 90
+   }
+  },
+  "run1-ride": {
+   "frame": {
+    "x": 230,
+    "y": 2,
+    "w": 112,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 90
+   }
+  },
+  "run2-point": {
+   "frame": {
+    "x": 344,
+    "y": 104,
+    "w": 112,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 90
+   }
+  },
+  "run2-ride": {
+   "frame": {
+    "x": 344,
+    "y": 2,
+    "w": 112,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 90
+   }
+  },
+  "run3-ride": {
+   "frame": {
+    "x": 2,
+    "y": 104,
+    "w": 112,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 90
+   }
+  },
+  "run4-ride": {
+   "frame": {
+    "x": 116,
+    "y": 104,
+    "w": 112,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 90
+   }
+  },
+  "run5-ride": {
+   "frame": {
+    "x": 230,
+    "y": 104,
+    "w": 112,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 90
+   }
+  },
+  "stand-ouch": {
+   "frame": {
+    "x": 116,
+    "y": 288,
+    "w": 112,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 90
+   }
+  },
+  "stand-thrown": {
+   "frame": {
+    "x": 450,
+    "y": 288,
+    "w": 28,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 48
+   }
+  },
+  "steak": {
+   "frame": {
+    "x": 480,
+    "y": 288,
+    "w": 14,
+    "h": 14
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 14
+   },
+   "sourceSize": {
+    "w": 14,
+    "h": 14
+   }
+  }
+ },
+ "meta": {
+  "app": "tools/art/build_jungle.py",
+  "image": "onca.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 512,
+   "h": 380
+  },
+  "scale": "1"
+ }
+}

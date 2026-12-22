@@ -455,17 +455,21 @@ def trail(seed, wet=0.0, sand=0.0):
     return pixels(P, colors=28)
 
 
+# The strip of the highway: where its top row is in the view and how tall it is. Tall enough for the poles and the sign.
+HIGHWAY_Y, HIGHWAY_H = 76, 124
+
+
 def highway(kit, length=2400):
-    """The road he has just left, on its bank beside the trail, with its rail, poles and a sign. Row 0 is world y 100."""
+    """The road he has just left, on its bank beside the trail, with its rail, poles and a sign. Row 0 is world y HIGHWAY_Y."""
     p = road.PAL['day']
-    P = road.Painter(length, 100)
+    P = road.Painter(length, HIGHWAY_H)
     r = random.Random(31)
-    top = 44                               # the asphalt's near edge, in this strip
+    top = 144 - HIGHWAY_Y                              # the asphalt's near edge, in this strip
     P.grad(0, top - 4, length, top + 1, [(0, C(p['road'][0])), (1, C(p['road'][1]))])
     P.rect(0, top - 0.6, length, top + 0.6, C(p['yellow']))
-    P.grad(0, top + 1, length, 100, [(0, C('#3f9a50')), (0.35, C('#58b858')), (1, C('#7cc864'))])      # the bank
+    P.grad(0, top + 1, length, HIGHWAY_H, [(0, C('#3f9a50')), (0.35, C('#58b858')), (1, C('#7cc864'))])      # the bank
     for _ in range(length // 3):
-        x, y = r.uniform(0, length), r.uniform(top + 3, 98)
+        x, y = r.uniform(0, length), r.uniform(top + 3, HIGHWAY_H - 2)
         P.rect(x, y, x + r.uniform(2, 7), y + 0.7, C('#2f8a4c', 150) if r.random() < 0.6 else C('#b8f080', 150))
     hi, midc, lo = p['rail']
     for x in range(0, length, 16):
@@ -480,7 +484,7 @@ def highway(kit, length=2400):
         P.line([(x + 1 + (nx - x) * t, top - 54 + math.sin(t * math.pi) * 7) for t in [k / 10 for k in range(11)]], C(p['wire'], 200), 0.5)
     im = pixels(P, colors=24)
     s = road.sign('day', ('LITORAL', 'PRAIA 30 km'))
-    im.alpha_composite(s, (300, top - 6 - s.height))
+    im.alpha_composite(s, (214, top - 6 - s.height))      # between two poles
     return im
 
 
@@ -695,10 +699,10 @@ class Forest:
         if X < end + 40:
             strip = self.highway
             sx = X % 2400
-            part = strip.crop((sx, 0, min(sx + V, strip.width), 100))
+            part = strip.crop((sx, 0, min(sx + V, strip.width), HIGHWAY_H))
             vis = min(V, end - X)
             if vis > 0:
-                out.alpha_composite(part.crop((0, 0, min(vis, part.width), 100)), (0, 100))
+                out.alpha_composite(part.crop((0, 0, min(vis, part.width), HIGHWAY_H)), (0, HIGHWAY_Y))
             # the traffic: faster than he is, in the same direction
             for k, car in enumerate(self.cars):
                 speed = 150 + (k * 37) % 60

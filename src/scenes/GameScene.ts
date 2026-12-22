@@ -5,6 +5,7 @@ import { type SfxName, sfx } from '../audio/sfx';
 import { songFor } from '../audio/songs';
 import { VIEW } from '../config';
 import { type BossEvent, BossFight } from '../game/boss';
+import { JAGUAR, JaguarBot, JaguarFight } from '../game/bossJungle';
 import { TruckBot, TruckFight } from '../game/bossRoad';
 import { Bot } from '../game/bot';
 import { WayBot } from '../game/wayBot';
@@ -16,7 +17,7 @@ import { bodyRect, isSprinting, poseOf } from '../game/player';
 import { type Pickup, Sim, type SimStart } from '../game/sim';
 import type { PlayerInput } from '../game/types';
 import { intents } from '../input/intents';
-import { BOSS_PHASE, PHASES, ROAD_BOSS_PHASE, SIDE_MAPS, livesAfter, nextPhase, outfitFor } from '../levels/phases';
+import { BOSS_PHASE, JUNGLE_BOSS_PHASE, PHASES, ROAD_BOSS_PHASE, SIDE_MAPS, livesAfter, nextPhase, outfitFor } from '../levels/phases';
 import { buildTestTrack } from '../levels/testTrack';
 import { storage } from '../storage';
 import { STR } from '../strings';
@@ -25,6 +26,7 @@ import { hud } from '../ui/hud';
 import { type ViewCamera, fitCamera } from '../view';
 import { Backdrop, remixStretches } from '../views/backdrop';
 import { HelicopterView } from '../views/boss';
+import { JaguarView } from '../views/bossJungle';
 import { TruckView } from '../views/bossRoad';
 import { ContinueMenu } from '../views/continue';
 import type { View } from '../views/greybox';
@@ -54,8 +56,10 @@ export class GameScene extends Phaser.Scene {
   /** The lorry fight of Scenario 2, when the phase is that one. */
   private truck?: TruckFight;
   private truckView?: TruckView;
+  private jaguar?: JaguarFight;
+  private jaguarView?: JaguarView;
   /** `?debug&bot` lets the test bot play, for watching a phase without playing it. */
-  private bot?: Bot | TruckBot | WayBot;
+  private bot?: Bot | TruckBot | WayBot | JaguarBot;
   private level!: Level;
   /** The level being played. The pause menu reads it to restart the right one. */
   levelId = '1-1';
@@ -100,11 +104,12 @@ export class GameScene extends Phaser.Scene {
     const params = new URLSearchParams(location.search);
     // `?boss` and `?level=1-2` start somewhere else than the first phase.
     const asked = params.get('level');
-    const known = asked && ((PHASES as readonly string[]).includes(asked) || SIDE_MAPS.includes(asked));
+    const known = asked && ((PHASES as readonly string[]).includes(asked) || SIDE_MAPS.includes(asked) || asked === JUNGLE_BOSS_PHASE);
     const wanted = params.has('track') ? 'track' : params.has('boss') ? BOSS_PHASE : known ? asked : PHASES[0];
     this.levelId = data.levelId ?? wanted;
     this.fight = undefined;
     this.truck = undefined;
+    this.jaguar = undefined;
     if (this.levelId === BOSS_PHASE) {
       this.fight = new BossFight(data);
       this.sim = this.fight.sim;
@@ -113,17 +118,21 @@ export class GameScene extends Phaser.Scene {
       this.truck = new TruckFight(data);
       this.sim = this.truck.sim;
       this.level = this.sim.level;
+    } else if (this.levelId === JUNGLE_BOSS_PHASE) {
+      this.jaguar = new JaguarFight(data);
+      this.sim = this.jaguar.sim;
+      this.level = this.sim.level;
     } else {
       this.level = this.levelId === 'track' ? buildTestTrack() : parseTiledLevel(this.cache.json.get(`level-${this.levelId}`) as TiledMap);
       this.sim = new Sim(this.level, data);
     }
-    this.bot = DEBUG && params.has('bot') ? (this.truck ? new TruckBot() : this.level.way ? new WayBot() : new Bot()) : undefined;
+    this.bot = DEBUG && params.has('bot') ? (this.truck ? new TruckBot() : this.jaguar ? new JaguarBot(this.jaguar) : this.level.way ? new WayBot() : new Bot()) : undefined;
     this.acc = 0;
     this.tally = undefined;
     this.over = undefined;
     this.ending = undefined;
     this.wasSprinting = false;
-    this.lead = this.fight ? BOSS.cameraLead : TUNING.cameraLead;
+    this.lead = this.fight ? BOSS.cameraLead : this.jaguar ? JAGUAR.cameraLead : TUNING.cameraLead;
     this.view = fitCamera(this).setBackgroundColor('#120e16');
     this.ride = undefined;
     this.rodeLift = false;
@@ -182,6 +191,7 @@ export class GameScene extends Phaser.Scene {
     this.prevView = this.sim.viewX;
     this.heli = this.fight ? new HelicopterView(this, this.fight) : undefined;
     this.truckView = this.truck && this.road ? new TruckView(this, this.truck, this.road) : undefined;
+    this.jaguarView = this.jaguar ? new JaguarView(this, this.jaguar) : undefined;
     if (DEBUG_DRAW) this.hitbox = this.add.rectangle(p.x, p.y, 12, 40).setOrigin(0.5, 1).setDepth(11).setStrokeStyle(1, 0x00ff88).setFillStyle(0x00ff88, 0.15);
     this.prevX = p.x;
     this.prevY = p.y;
@@ -240,7 +250,7 @@ export class GameScene extends Phaser.Scene {
       this.prevView = this.sim.viewX;
       const stepInput = this.bot ? this.bot.decide(this.sim, TUNING.step) : first ? input : { ...input, jumpPressed: false, duckPressed: false, sprintPressed: false };
       first = false;
-      const events: BossEvent[] = (this.fight ?? this.truck)?.step(stepInput, TUNING.step) ?? this.sim.step(stepInput, TUNING.step);
+      const events: BossEvent[] = (this.fight ?? this.truck ?? this.jaguar)?.step(stepInput, TUNING.step) ?? this.sim.step(stepInput, TUNING.step);
       for (const e of events) this.onEvent(e);
       if (this.shouldBoardLift()) {
         this.ride = 0;
@@ -255,7 +265,7 @@ export class GameScene extends Phaser.Scene {
   private onEvent(e: BossEvent): void {
     const sounds: Partial<Record<BossEvent['type'], SfxName>> = {
       jump: 'jump', land: 'land', slide: 'slide', drop: 'slide', bounce: 'jump', break: 'gate', grab: 'hop', release: 'jump', hit: 'hit', fall: 'fall', checkpoint: 'checkpoint', extraLife: 'extraLife', over: 'over',
-      bossThrow: 'blip', bossClaw: 'door', bossBrake: 'door', bossStuck: 'gate', bossHit: 'hit', bossDown: 'fall',
+      bossThrow: 'blip', bossClaw: 'door', bossBrake: 'door', bossStuck: 'gate', bossHit: 'hit', bossDown: 'fall', bossCast: 'blip', bossLeap: 'sprint', bossLand: 'land',
     };
     const sound = sounds[e.type];
     if (sound) sfx(sound);
@@ -301,10 +311,12 @@ export class GameScene extends Phaser.Scene {
       case 'bossMiss':
         this.heli?.miss();
         this.truckView?.miss();
+        this.jaguarView?.miss();
         break;
       case 'bossHit':
         this.heli?.hurt();
         this.truckView?.hurt();
+        this.jaguarView?.hurt();
         this.cameras.main.shake(200, 0.006);
         this.pushHud();
         break;
@@ -327,7 +339,7 @@ export class GameScene extends Phaser.Scene {
     const sprinting = isSprinting(p);
     if (sprinting && !this.wasSprinting) sfx('sprint');
     this.wasSprinting = sprinting;
-    const wantLead = this.fight ? BOSS.cameraLead : sprinting ? TUNING.cameraSprintLead : TUNING.cameraLead;
+    const wantLead = this.fight ? BOSS.cameraLead : this.jaguar ? JAGUAR.cameraLead : sprinting ? TUNING.cameraSprintLead : TUNING.cameraLead;
     this.lead += (wantLead - this.lead) * Math.min(1, TUNING.cameraEase * dt);
     if (this.road) {
       // On the road the view belongs to the rules: it keeps its pace whatever he does.
@@ -341,6 +353,7 @@ export class GameScene extends Phaser.Scene {
     this.view.lookAt(this.camX, 0);
     this.backdrop?.update(this.camX);
     this.jungle?.update(this.camX, this.back());
+    this.jaguarView?.update(dt, this.camX);
     if (this.jungle) this.hero.swingForward = this.jungle.swingingForward(this.sim.clock - this.back());
     this.shade.setPosition(this.camX, 0);
     this.flowers.update(dt, this.camX);
@@ -404,6 +417,7 @@ export class GameScene extends Phaser.Scene {
     // What lives on the road is drawn with the road, by the road's own view.
     if (this.sim.traffic) return;
     for (const h of this.sim.hazards) {
+      if (h.kind.name === 'onca') continue; // the fight's own view draws her
       if (!this.hazardViews.has(h)) this.hazardViews.set(h, (this.jungle && jungleHazardView(this, h)) || hazardView(this, h));
     }
   }
@@ -431,6 +445,7 @@ export class GameScene extends Phaser.Scene {
     this.toast.setPosition(this.camX + VIEW / 2, 60);
 
     this.heli?.update(dt, this.camX);
+    this.jaguarView?.update(dt, this.camX);
     if (this.sim.status === 'over') {
       if (at(1.6)) {
         this.toast.setVisible(false);
@@ -467,7 +482,7 @@ export class GameScene extends Phaser.Scene {
       hud.set({ score: result.total });
       // A phase cleared is worth a life for the next one. It shows on the frame as its line appears.
       const lives = livesAfter(this.levelId, this.sim.lives);
-      this.tally = new Tally(this, result, this.fight || this.truck ? STR.tally.bossTitle : STR.tally.title, lives - this.sim.lives);
+      this.tally = new Tally(this, result, this.fight || this.truck || this.jaguar ? STR.tally.bossTitle : STR.tally.title, lives - this.sim.lives);
       this.tally.onReward = () => hud.set({ lives });
       this.tally.ui.follow(this.camX);
       intents.flush();

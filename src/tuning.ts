@@ -190,6 +190,51 @@ export const TRUCK = {
 /**
  * The forest of Scenario 3: what the dive (Duck in the air) does there, and the vines.
  */
+/** The jaguar boss of Scenario 3: the boss rides her and leads her with a steak on a fishing rod. */
+export const JAGUAR = {
+  hp: 3,
+  intro: 2.4,
+  /** How far behind Adorninho she stalks, and how far ahead of him she comes down on the steak. */
+  behind: 74,
+  ahead: 92,
+  /** He sits further right in this fight, so that she shows behind him. */
+  cameraLead: 100,
+  /** How far the trail of the fight goes on: a quarter of an hour of running. */
+  trailLength: 96_000,
+  /** Seconds: he points the rod at a floor, the steak swings out to it, she leaps. */
+  point: 0.9,
+  cast: 0.5,
+  leap: 0.85,
+  /** How high over the higher of the two floors her leap goes. */
+  leapHeight: 96,
+  /** The arena repeats: a low bough and a high bough every this many pixels. A round starts at the same place of it each time. */
+  period: 320,
+  lowAt: 230,
+  highAt: 286,
+  /** Where in the period he is when the boss points. */
+  cue: 0,
+  /** The helmet's top above her feet, and half its width. Only a dive on it counts. */
+  helmet: 72,
+  helmetHalf: 10,
+  /** Where the helmet is ahead of the seat. */
+  helmetAhead: 4,
+  /** He is thrown this high off the helmet, as a part of a jump. */
+  bounce: 0.85,
+  /** Seconds she bucks after a hit, and before the same round again after a miss. */
+  reel: 1.8,
+  again: 1.0,
+  scoreHit: 1500,
+  /**
+   * Each round: the floor the steak goes to (0 the trail, 1 the low boughs), how fast she falls back
+   * toward him once she has it, and whether the rod first points at the other floor.
+   */
+  rounds: [
+    { floor: 0, back: 60, feint: false },
+    { floor: 1, back: 60, feint: false },
+    { floor: 0, back: 66, feint: true },
+  ],
+} as const;
+
 export const JUNGLE = {
   /** A hammock throws him this many times as high as a full jump: on a plain landing, and after a dive. */
   hammockBounce: 1,

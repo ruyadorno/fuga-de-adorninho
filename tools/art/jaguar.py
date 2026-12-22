@@ -12,6 +12,7 @@ held and info['helmet'] the flat top he can be landed on, as (left, right, row).
 import math
 
 import numpy as np
+from PIL import Image
 
 import adorninho as A
 from boss import BOSS_LOOK
@@ -239,8 +240,8 @@ OUCH = dict(RIDE, pitch=-16, head_pitch=-10, face='ouch', near_arm=[(0.2, 23, 5.
 RIDERS = {'ride': RIDE, 'cast': CAST, 'point': POINT, 'ouch': OUCH}
 
 
-def mounted(J, rider='ride', w=112, h=90, x0=-60, y0=-2, ss=4, squash=None):
-    """Jaguar and boss in one scene. The world's origin is under his seat."""
+def mounted(J, rider='ride', w=112, h=90, x0=-60, y0=-2, ss=4, squash=None, alone=False):
+    """Jaguar and boss in one scene. The world's origin is under his seat. `alone` leaves only him in the picture."""
     pose = dict(BOSS_LOOK)
     pose.update(RIDERS[rider])
     fx, fy = J['front']
@@ -264,6 +265,7 @@ def mounted(J, rider='ride', w=112, h=90, x0=-60, y0=-2, ss=4, squash=None):
         S.ell(Hd((-0.6, 6.4, 0)), (11.0, 7.6, 10.2), hy, 'helmet', 'helm', 0.6)
         S.ell(Hd((0.4, 3.6, 0)), (14.6, 1.5, 13.0), hy, 'helmet', 'helm', 0.6)
         S.ell(Hd((-0.3, 5.2, 0)), (11.4, 1.3, 10.6), hy, 'band')
+    his = len(S.matnames)
     c = add(S, J, ox=-SEAT, oy=0.0)
     under = belly(c)
 
@@ -282,6 +284,17 @@ def mounted(J, rider='ride', w=112, h=90, x0=-60, y0=-2, ss=4, squash=None):
     finally:
         A.W, A.H, A.X0, A.Y0 = keep
     coat(im, S, matpx, c, x0, y0, h)
+    if alone:   # thrown off: her pixels go, but for the line around him
+        mine = (matpx >= 0) & (matpx < his)
+        near = mine.copy()
+        near[1:] |= mine[:-1]
+        near[:-1] |= mine[1:]
+        near[:, 1:] |= mine[:, :-1]
+        near[:, :-1] |= mine[:, 1:]
+        px = np.array(im)
+        px[~near] = 0
+        im = Image.fromarray(px)
+        im = im.crop(im.getbbox())
     # where things are, in picture pixels
     hm = S.matnames.index('helmet')
     ys, xs = np.nonzero(matpx == hm)
@@ -304,6 +317,8 @@ SHEET = ['run0+ride', 'run1+ride', 'run2+ride', 'run3+ride', 'run4+ride', 'run5+
 def make(what, ss=4):
     """One frame by name: a pose, or a pose and a rider joined by a plus."""
     name, _, rider = what.partition('+')
+    if rider == 'thrown':
+        return mounted(POSES[name], 'ouch', ss=ss, alone=True)
     if rider:
         wide = name in ('leap', 'fall')
         return mounted(POSES[name], rider, ss=ss, w=128 if wide else 112, x0=-66 if wide else -60, h=100 if name == 'buck' else 90)

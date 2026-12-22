@@ -32,6 +32,7 @@ export const STR = {
   },
   boss: { name: 'BOSS', dodge: 'DODGE WHAT HE THROWS', stomp: 'JUMP ON THE CLAW!', again: 'AGAIN!' },
   truck: { dodge: 'DODGE WHAT HE THROWS', stomp: 'JUMP ON THE EXHAUST CAP!' },
+  jaguar: { watch: 'SHE GOES WHERE\nTHE STEAK GOES', stomp: 'GET OVER HER AND DIVE\nON THE HELMET!' },
   jungle: { hop: 'TAP: A SHORT HOP\nHOLD: A LONG JUMP', sprint: 'HOLD SPRINT\nFOR THE LONG JUMPS', caiman: 'CAIMANS SINK:\nKEEP MOVING', dive: 'DUCK IN THE AIR: DIVE!', hammock: 'DIVE INTO THE HAMMOCK\nTO FLY HIGHER', vine: 'JUMP: LET GO', rotten: 'A DIVE BREAKS\nA ROTTEN BOUGH' },
   tally: { title: 'PHASE CLEAR!', bossTitle: 'BOSS DOWN!', time: 'TIME', timeBonus: 'TIME BONUS', lifeBonus: 'LIVES', lifeReward: 'EXTRA LIFE', flowers: 'HIBISCUS', total: 'TOTAL', next: 'NEXT' },
   initials: { title: 'ENTER YOUR NAME', score: 'SCORE', letter: 'LETTER', ok: 'OK' },

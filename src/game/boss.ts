@@ -70,6 +70,9 @@ export type BossEvent =
   | { type: 'bossThrow'; kind: 'stapler' | 'folder' | 'tyre' | 'spanner' }
   | { type: 'bossClaw' }
   | { type: 'bossBrake' }
+  | { type: 'bossCast'; floor: number }
+  | { type: 'bossLeap' }
+  | { type: 'bossLand' }
   | { type: 'bossStuck' }
   | { type: 'bossMiss' }
   | { type: 'bossHit'; hp: number }

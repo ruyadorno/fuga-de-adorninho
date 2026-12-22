@@ -337,8 +337,8 @@
     },
     {
      "name": "3-1-road",
-     "y": 100,
-     "h": 100,
+     "y": 86,
+     "h": 114,
      "pieces": [
       1024,
       290
@@ -643,6 +643,98 @@
     1.0,
     1.0,
     1.0
+   ]
+  },
+  "3-3": {
+   "layers": [
+    {
+     "name": "shore-back",
+     "y": 0,
+     "factor": 0.0,
+     "w": 240,
+     "h": 240,
+     "front": false
+    },
+    {
+     "name": "shore-far",
+     "y": 0,
+     "factor": 0.3,
+     "w": 480,
+     "h": 186,
+     "front": false
+    },
+    {
+     "name": "shore-mid",
+     "y": 0,
+     "factor": 0.55,
+     "w": 552,
+     "h": 188,
+     "front": false
+    },
+    {
+     "name": "shore-shade",
+     "y": 0,
+     "factor": 0.0,
+     "w": 240,
+     "h": 240,
+     "front": false
+    },
+    {
+     "name": "shore-rays",
+     "y": 0,
+     "factor": 0.2,
+     "w": 240,
+     "h": 215,
+     "front": false
+    },
+    {
+     "name": "shore-near",
+     "y": 0,
+     "factor": 0.8,
+     "w": 592,
+     "h": 196,
+     "front": false
+    },
+    {
+     "name": "shore-under",
+     "y": 136,
+     "factor": 0.9,
+     "w": 480,
+     "h": 61,
+     "front": false
+    },
+    {
+     "name": "shore-trail",
+     "y": 190,
+     "factor": 1.0,
+     "w": 240,
+     "h": 50,
+     "front": false
+    },
+    {
+     "name": "shore-top",
+     "y": 0,
+     "factor": 1.25,
+     "w": 500,
+     "h": 13,
+     "front": true
+    },
+    {
+     "name": "shore-bottom",
+     "y": 217,
+     "factor": 1.35,
+     "w": 480,
+     "h": 23,
+     "front": true
+    }
+   ],
+   "dark": [
+    0,
+    0
+   ],
+   "dense": [
+    1,
+    1
    ]
   }
  },

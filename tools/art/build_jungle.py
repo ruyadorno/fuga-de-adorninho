@@ -14,6 +14,7 @@ import json
 import os
 import sys
 
+import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -71,6 +72,10 @@ SCENERY = {
 
 VINES = (100, 120, 140)
 
+# The frames of the jaguar and the boss on her that the fight shows (tools/art/jaguar.py paints them, slowly, into the cache).
+ONCA = ['run0+ride', 'run1+ride', 'run2+ride', 'run3+ride', 'run4+ride', 'run5+ride', 'run2+point', 'crouch+cast', 'leap+ride', 'fall+ride',
+        'chew0+ride', 'chew1+ride', 'buck+ouch', 'stand+ouch', 'chew0', 'chew1', 'stand+thrown']
+
 # The scenery of the deep forest as strips that repeat: part of the forest painter, how fast it
 # goes by, how many planting slots wide it is and how wide a slot is, and whether it hangs in
 # front of him. A strip with no slots is one view wide.
@@ -101,8 +106,8 @@ class Deep(jungle.Forest):
         return dict(p=0.2, d=1.0, dark=1.0, sea=0.0, road=0.0)
 
 
-def strips(out_dir):
-    forest = Deep('3-2')
+def strips(out_dir, forest=None, prefix='deep'):
+    forest = forest or Deep('3-2')
     layers = []
     for part, factor, slots, slot, front in STRIPS:
         w = slots * slot or V
@@ -112,10 +117,12 @@ def strips(out_dir):
         im = forest.view(0, front=front, only={part}, canvas=canvas)
         box = im.getbbox()
         if box is None:
-            raise SystemExit(f'the strip "{part}" came out empty')
+            if prefix == 'deep':
+                raise SystemExit(f'the strip "{part}" came out empty')
+            continue        # where the forest is thin there is no mist and little shade
         y0, y1 = box[1], box[3]
-        im.crop((0, y0, w, y1)).save(os.path.join(out_dir, f'jungle-deep-{part}.png'))
-        layers.append({'name': f'deep-{part}', 'y': y0, 'factor': factor, 'w': w, 'h': y1 - y0, 'front': front})
+        im.crop((0, y0, w, y1)).save(os.path.join(out_dir, f'jungle-{prefix}-{part}.png'))
+        layers.append({'name': f'{prefix}-{part}', 'y': y0, 'factor': factor, 'w': w, 'h': y1 - y0, 'front': front})
     return layers, forest.kit
 
 
@@ -164,7 +171,7 @@ def phase_strips(out_dir, phase, length):
         layers.append({'name': f'{phase}-back', 'y': 0, 'factor': 0, 'w': V, 'h': 200})
         end = int(0.36 * length * 0.5)
         road = Image.new('RGBA', (end, V), (0, 0, 0, 0))
-        road.alpha_composite(forest.highway.crop((0, 0, min(end, forest.highway.width), 100)), (0, 100))
+        road.alpha_composite(forest.highway.crop((0, 0, min(end, forest.highway.width), jungle.HIGHWAY_H)), (0, jungle.HIGHWAY_Y))
         layers.append({**_save_long(road, out_dir, f'{phase}-road'), 'factor': 0.5})
     else:
         # The sea, and the dark of the forest that hides it and opens in gaps toward the end.
@@ -258,6 +265,34 @@ if __name__ == '__main__':
         marks = next(l for l in json.load(open(path))['layers'] if l['name'] == 'marks')['objects']
         length = next(m['x'] for m in marks if m['name'] == 'finish') + 260
         phases[phase] = phase_strips(out_layers, phase, length)
+    # The boss waits where phase 2 ends: the same thin forest with the sea behind it, as strips that repeat.
+    shore = Shore('3-2', 8000)
+    shore.loop = {}
+    phases['3-3'] = {'layers': strips(out_layers, shore, 'shore')[0], 'dark': [0, 0], 'dense': [1, 1]}
+
+    # The jaguar and her rider, frame by frame, with where his seat, helmet and hand are in each.
+    cache = os.path.join(HERE, '.cache', 'jaguar')
+    os.makedirs(cache, exist_ok=True)
+    onca_items, onca = [], {}
+    for what in ONCA:
+        base = os.path.join(cache, what.replace('+', '-'))
+        if not os.path.exists(base + '.png'):
+            import jaguar
+            im, info = jaguar.make(what)
+            im.save(base + '.png')
+            json.dump(info, open(base + '.json', 'w'))
+        info = json.load(open(base + '.json'))
+        key = what.replace('+', '-')
+        onca_items.append((key, Image.open(base + '.png').convert('RGBA')))
+        onca[key] = {'seat': info.get('seat', info.get('x0')), 'feet': info['feet'], **({k: info[k] for k in ('hand', 'nose') if k in info})}
+    onca_items.append(('steak', T.steak()))
+    sheet, frames = pack(onca_items)
+    sheet.save(os.path.join(out_sprites, 'onca.png'))
+    with open(os.path.join(out_sprites, 'onca.json'), 'w') as f:
+        json.dump({'frames': frames, 'meta': {'app': 'tools/art/build_jungle.py', 'image': 'onca.png', 'format': 'RGBA8888', 'size': {'w': sheet.width, 'h': sheet.height}, 'scale': '1'}}, f, indent=1)
+    with open(os.path.join(ROOT, 'src', 'views', 'onca.json'), 'w') as f:
+        json.dump(onca, f, indent=1)
+        f.write('\n')
     for k in range(2):      # a trunk for the brackets of fungus to grow on
         im = kit.get('trunk-mid', k)
         items.append((f'tronco-{k}', im))
