@@ -9,7 +9,28 @@ export function noteToFreq(name: string): number {
   return 440 * 2 ** ((semis - 69) / 12);
 }
 
-export type Voice = 'lead' | 'chord' | 'bass' | 'kick' | 'snare' | 'hat';
+/**
+ * The four chip voices and the drum kit, then the percussion of the variations: a tom
+ * (the surdo of a samba, when it is low), the tamborim, the ganzá, the agogô, the cuíca,
+ * the triangle of a baião, and a crash.
+ */
+export type Voice =
+  | 'lead'
+  | 'chord'
+  | 'bass'
+  | 'kick'
+  | 'snare'
+  | 'hat'
+  | 'tom'
+  | 'tamborim'
+  | 'ganza'
+  | 'agogo'
+  | 'cuica'
+  | 'triangle'
+  | 'crash';
+
+/** The voices that play a pitch, and so need a frequency. */
+export const PITCHED: ReadonlySet<Voice> = new Set<Voice>(['lead', 'chord', 'bass', 'tom', 'agogo', 'cuica']);
 
 /** One sound in a song. Steps are sixteenth notes from the start of the loop. */
 export interface NoteEvent {
@@ -19,6 +40,8 @@ export interface NoteEvent {
   freq?: number;
   /** Length in steps. */
   len: number;
+  /** How hard it is played, 1 when left out. An accent is what makes a rhythm swing. */
+  vel?: number;
 }
 
 export interface Song {

@@ -61,18 +61,21 @@ class AudioEngine {
 
   /** One second of white noise, shared by every drum and whoosh. */
   noiseBuffer(): AudioBuffer {
-    const ctx = this.ctx!;
-    if (!this.noise) {
-      this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-      const data = this.noise.getChannelData(0);
-      let seed = 1;
-      for (let i = 0; i < data.length; i++) {
-        seed = (seed * 16807) % 2147483647;
-        data[i] = (seed / 2147483647) * 2 - 1;
-      }
-    }
+    this.noise ??= whiteNoise(this.ctx!);
     return this.noise;
   }
+}
+
+/** One second of white noise, the same every time. */
+export function whiteNoise(ctx: BaseAudioContext): AudioBuffer {
+  const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const data = noise.getChannelData(0);
+  let seed = 1;
+  for (let i = 0; i < data.length; i++) {
+    seed = (seed * 16807) % 2147483647;
+    data[i] = (seed / 2147483647) * 2 - 1;
+  }
+  return noise;
 }
 
 export const audio = new AudioEngine();
