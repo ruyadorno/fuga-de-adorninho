@@ -24,7 +24,7 @@ await writeTrail('3-2', (T) => {
   T.run(30).mark();
   T.sprint().run(40).bank().hop().land('toco', 8, 12);
   ceiling(10, 12).hop(2).land('toco', 8, 24).hop(2).land('toco', 8, 36);
-  ceiling(10, 36).hop(2).land('toco', 8, 44).prize('hibiscus').jump(2).land('bough-24', 10, HIGH).jump(4).run(44).duck().land('regia-p').rise(2).hop(3).land('toco', 8, 16).ease().jump(2);
+  ceiling(10, 36).hop(2).land('toco', 8, 44).jump(2).land('bough-24', 10, HIGH).jump(4).run(44).duck().land('regia-p').rise(2).hop(3).land('toco', 8, 16).ease().jump(2);
   rest();
 
   // 3. Two hammocks: a dive into the first, another in the air into the second, and up to the vines.
@@ -37,9 +37,12 @@ await writeTrail('3-2', (T) => {
   T.sprint().run(50).bank().jump().land('caiman', 26).jump(8).land('caiman', 26).jump(8).land('regia-p').hop(4).land('caiman', 26).ease().hop(8).land('toco', 8, 18).jump(2);
   rest();
 
-  // 5. Up the stumps and straight down through two rotten boughs, the heart between them.
+  // 5. Up the stumps and straight down through two rotten boughs: the heart on the way, and under the
+  // second a hibiscus that only going through it reaches. That bough starts under the stump he
+  // leaves, so whoever does not dive comes down on top of it, and a stump as tall as the bough
+  // walls off the way in from underneath (tools/levels/only-by-dive.mjs).
   T.run(30).mark();
-  T.sprint().run(40).bank().jump().land('toco', 8, 30).hop(2).land('toco', 8, 48).jump(2).run(44).duck().land('bough-rotten', 30, LOW + 30).prize('life').land('bough-rotten', 34, LOW - 6).land('regia-p').rise(2).hop(3).land('toco', 8, 14).hop(2).land('toco', 8, 26).ease().jump(2);
+  T.sprint().run(40).bank().jump().land('toco', 8, 30).hop(2).land('toco', 8, 48).jump(2).run(44).duck().land('bough-rotten', 30, LOW + 30).prize('life').land('bough-rotten', 50, LOW - 6).put('cepo', -38, LOW - 6).prize('hibiscus', 30).land('regia-p').rise(2).hop(3).land('toco', 8, 14).hop(2).land('toco', 8, 26).ease().jump(2);
   island();
 
   // 6. Two needles: a dive on to a log and a slide under its nest, then a log with a root on it.

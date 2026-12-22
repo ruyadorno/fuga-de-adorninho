@@ -58,6 +58,11 @@
   "toco": {
    "w": 16,
    "post": true
+  },
+  "cepo": {
+   "w": 16,
+   "post": true,
+   "block": true
   }
  },
  "hazards": {

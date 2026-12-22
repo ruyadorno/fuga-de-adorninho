@@ -286,9 +286,9 @@ export class Trail {
     return this.mark();
   }
 
-  /** A hibiscus or a heart right where he is. */
-  prize(kind: 'hibiscus' | 'life'): this {
-    this.ops.push([kind, Math.round(this.x), Math.round(this.up + 16)]);
+  /** A hibiscus or a heart right where he is, or `drop` pixels lower: under the bough he has just gone through. */
+  prize(kind: 'hibiscus' | 'life', drop = 0): this {
+    this.ops.push([kind, Math.round(this.x), Math.round(this.up + 16 - drop)]);
     return this;
   }
 

@@ -63,7 +63,7 @@ await writeTrail('3-1', (T) => {
 
   // 7. The needle over water: off a stump, a dive on to a log, a slide under the nest on it.
   T.run(60).mark();
-  T.bank().jump().land('toco', 8, 36).jump(2).run(32).duck().land('tora', 4).hazard('marimbondos', 10, 9).rise(39).hop(1).land('regia-p').hop(4).land('toco', 8, 20).jump(2).prize('hibiscus');
+  T.bank().jump().land('toco', 8, 36).jump(2).run(32).duck().land('tora', 4).hazard('marimbondos', 10, 9).rise(39).hop(1).land('regia-p').hop(4).land('toco', 8, 20).jump(2).prize('life');
   rest(10);
 
   // 8. Vine to vine.
@@ -71,9 +71,12 @@ await writeTrail('3-1', (T) => {
   T.bank().jump().run(44).duck().land('hammock').rise(16).run(34).vine(100, 26).letGo(24).vine(100, 34).letGo(24).vine(120, 34).letGo(26);
   island(20);
 
-  // 9. A rotten bough holds a landing and breaks under a dive: both, one after the other.
+  // 9. A rotten bough holds a landing and breaks under a dive: both, one after the other. Under the
+  // second a hibiscus that only going through it reaches: the bough starts under the end of the
+  // first, so whoever does not dive comes down on top of it, and a stump as tall as the bough walls
+  // off the way in from underneath (tools/levels/only-by-dive.mjs tries thousands of other ways).
   T.run(60).mark();
-  T.bank().jump().land('toco', 8, 30).jump(2).land('bough-rotten', 12, LOW + 20).jump(30).run(36).duck().land('bough-rotten', 34, LOW).prize('life').land('regia-p').rise(2).hop(3).land('regia-p').hop(4);
+  T.bank().jump().land('toco', 8, 30).jump(2).land('bough-rotten', 12, LOW + 20).jump(30).run(36).duck().land('bough-rotten', 44, LOW).put('cepo', -38, LOW).prize('hibiscus', 30).land('regia-p').rise(2).hop(3).land('regia-p').hop(4);
   rest(10);
 
   // 10. All of it in one breath.

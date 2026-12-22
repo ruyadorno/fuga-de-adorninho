@@ -48,6 +48,8 @@ PERCHES = {
     'regia-p': (lambda: T.regia(20), 2, 2, 20, 5, {}),
     'tora': (lambda: T.float_log(44), 1, 2, 44, 9, {}),
     'toco': (T.stump, 1, 1, 16, None, {'post': True}),
+    # The same stump as a wall: nobody gets past its side. It stands under a rotten bough, to keep what is hidden there.
+    'cepo': (T.stump, 1, 1, 16, None, {'post': True, 'block': True}),
 }
 
 # What hurts. name -> (pictures, footprint width and height, where the picture's left bottom

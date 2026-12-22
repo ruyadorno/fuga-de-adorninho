@@ -41,6 +41,22 @@ describe.each(PHASES)('forest phase %s', (id, tight, middle) => {
     for (let i = 1; i < stops.length; i++) expect(stops[i]! - stops[i - 1]!).toBeGreaterThan(900);
   });
 
+  it('hides a hibiscus under a rotten bough, out of reach of whoever does not dive through it', () => {
+    const index = level.pickups.findIndex((pk) => pk.kind === 'hibiscus' && level.solids.some((s) => s.rotten && pk.x > s.x && pk.x < s.x + s.w && pk.y > s.y + 4 && pk.y < s.y + 40));
+    expect(index).toBeGreaterThanOrEqual(0);
+    const flower = level.pickups[index]!;
+    // The way again, with Duck left alone around that bough: he lands on it, and the flower stays.
+    const again = new Sim(level);
+    const player = new WayBot();
+    for (let time = 0; time < 240 && again.status === 'running' && again.player.x < flower.x + 80; time += T.step) {
+      const input = player.decide(again, T.step);
+      const near = again.player.x > flower.x - 150;
+      again.step(near ? { ...input, duckHeld: false, duckPressed: false } : input, T.step);
+    }
+    expect(again.pickups[index]!.taken).toBe(false);
+    expect(sim.pickups[index]!.taken).toBe(true);
+  });
+
   it('says one thing in words at most', () => {
     expect(Object.keys(level.marks).filter((m) => m.startsWith('hint:')).length).toBeLessThanOrEqual(1);
   });

@@ -149,7 +149,7 @@ export class JungleView {
       if (!s.name || !(s.name in PICTURES)) continue;
       const perch: Perch = { solid: s, img: picture(scene, s.name, s.x, s.y, DEPTH.behind), thrownAt: -10 };
       // A post stands in the river: only what is above the water shows.
-      if (s.name === 'toco') perch.img.setCrop(0, 0, perch.img.width, ART.water.y + 6 - s.y);
+      if (s.name === 'toco' || s.name === 'cepo') perch.img.setCrop(0, 0, perch.img.width, ART.water.y + 6 - s.y);
       if (s.rotten) {
         perch.halves = [picture(scene, `${s.name}-l`, s.x, s.y, DEPTH.behind).setVisible(false), picture(scene, `${s.name}-r`, s.x, s.y, DEPTH.behind).setVisible(false)];
       }
