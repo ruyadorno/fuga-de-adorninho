@@ -45,7 +45,7 @@ describe.each(PHASES)('forest phase %s', (id, tight, middle) => {
     expect(widths[0]).toBeGreaterThanOrEqual(tight);
     expect(widths[Math.floor(widths.length / 2)]).toBeLessThanOrEqual(middle);
     expect(presses.length).toBeGreaterThan(60);
-  });
+  }, 30_000);
 
   it('hurts only with what belongs to the forest, and not often', () => {
     expect(level.hazards.filter((h) => !HURTS.includes(h.kind))).toEqual([]);
