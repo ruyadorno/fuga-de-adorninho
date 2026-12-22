@@ -1,0 +1,246 @@
+"""The boss of Scenario 4: the same boss, now at the levers of the company's excavator, come to build on the beach.
+
+It drives ahead of Adorninho along the back of the sand, on its tracks, with its house turned round
+to face him, so he sees the boss all the way. The arm is the fight: it reaches into his lane.
+The cab has lost its roof, which is how a dive gets in. He wears a white hard hat.
+
+draw(...) paints one frame for any place of the arm; make(pose) paints a named one. Both return
+(image, info). The image's bottom row is the sand of the lane; the tracks stand LIFT above it,
+on the sand behind. info says where the middle of his head is ('seat'), where his hat is
+('head': left, right, top row) and, when the bucket is stuck in the sand, the row and the ends of
+the part of its flat back he can land on ('step').
+"""
+import math
+import os
+import random
+
+from PIL import Image
+
+from beach_things import cap
+from paint import C, Painter, pixels, pop, text
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+W, H = 228, 164
+HX = 134                  # the middle of his head
+LIFT = 10                 # the tracks are this far above the lane: it drives on the sand behind it
+PIVOT = (-2, -42)         # the foot of the boom, from (HX, the sand)
+LB, LS = 63.0, 75.0       # the boom and the stick
+YEL = [(0, C('#fff08a')), (0.4, C('#f7c21e')), (1, C('#c4840a'))]
+DEEP = [(0, C('#f7c21e')), (1, C('#9c6406'))]
+STEEL = [(0, C('#a4acc0')), (0.5, C('#5e6480')), (1, C('#2e3046'))]
+DARK = [(0, C('#50526a')), (1, C('#1c1c2c'))]
+INK = '#2e3046'
+
+
+def lerp(a, b, k):
+    return a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k
+
+
+def ik(p, t, lb=LB, ls=LS):
+    """Where the elbow is, for an arm of two fixed lengths from p to t. Of the two answers, the higher."""
+    dx, dy = t[0] - p[0], t[1] - p[1]
+    n = math.hypot(dx, dy) or 1.0
+    d = max(abs(lb - ls) + 0.5, min(lb + ls - 0.5, n))
+    ux, uy = dx / n, dy / n
+    a = (lb * lb - ls * ls + d * d) / (2 * d)
+    h = math.sqrt(max(0.0, lb * lb - a * a))
+    e1 = (p[0] + ux * a - uy * h, p[1] + uy * a + ux * h)
+    e2 = (p[0] + ux * a + uy * h, p[1] + uy * a - ux * h)
+    return e1 if e1[1] < e2[1] else e2
+
+
+def beam(P, a, b, w0, w1, stops=YEL):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    n = math.hypot(dx, dy) or 1
+    nx, ny = -dy / n, dx / n
+    P.gpoly([(a[0] + nx * w0, a[1] + ny * w0), (b[0] + nx * w1, b[1] + ny * w1), (b[0] - nx * w1, b[1] - ny * w1), (a[0] - nx * w0, a[1] - ny * w0)], stops)
+
+
+def pin(P, p, r=2.4):
+    P.ell((p[0] - r, p[1] - r, p[0] + r, p[1] + r), C(INK))
+    P.ell((p[0] - r * 0.45, p[1] - r * 0.45, p[0] + r * 0.45, p[1] + r * 0.45), C('#d4d8e4'))
+
+
+def ram(P, a, b, w=1.7):
+    """A hydraulic ram: a dark barrel, and the bright rod that comes out of it."""
+    m = lerp(a, b, 0.55)
+    P.line([m, b], C('#eef2fa'), w)
+    P.line([a, m], C(INK), w * 2.1)
+    pin(P, a, 1.5)
+    pin(P, b, 1.5)
+
+
+def turn(pts, at, deg):
+    a = math.radians(deg)
+    c, s = math.cos(a), math.sin(a)
+    return [(at[0] + x * c - y * s, at[1] + x * s + y * c) for x, y in pts]
+
+
+def bucket(P, at, deg=0.0, stuck=False):
+    """The bucket, hung by the far corner of its back. At 0 degrees its back is flat and up, and its teeth are down."""
+    P.gpoly(turn([(2, 0), (-28, 0), (-30.5, 10), (-24, 20), (-6, 23), (2.5, 12)], at, deg), STEEL)
+    P.poly(turn([(-27, 2.4), (-2, 2.4), (-1, 10), (-7, 19), (-23, 17), (-28, 10)], at, deg), C('#3c3e56', 200))
+    P.line(turn([(-28, 3), (-29, 10), (-23.5, 18)], at, deg), C('#c8ccd8', 200), 1.0)
+    for k in range(4):                                  # the teeth
+        x = -22.5 + k * 5.2
+        y = 20.2 + k * 0.85
+        P.poly(turn([(x - 1.6, y), (x + 1.6, y + 0.5), (x - 0.4, y + 4.6)], at, deg), C('#eef2fa'))
+    pin(P, at, 2.2)
+    if stuck:                                           # its back is pale, like everything that can be stood on
+        cap(P, at[0] - 28, at[0] - 4, at[1])
+        r = random.Random(4)
+        for _ in range(12):                             # the sand it has pushed up
+            x = at[0] - 13 + r.uniform(-19, 19)
+            P.gell((x - 4, at[1] + 20 + r.uniform(0, 3), x + 4, at[1] + 30), [(0, C('#f8d890')), (1, C('#c89850'))])
+
+
+def breaker(P, at):
+    """The other tool it carries: a hydraulic hammer, for the hard round."""
+    P.grr((at[0] - 5, at[1] - 3, at[0] + 5, at[1] + 20), 1.6, DARK, horizontal=True)
+    P.rect(at[0] - 5, at[1] + 5, at[0] + 5, at[1] + 7.4, C('#f7c21e'))
+    P.rect(at[0] - 5, at[1] + 10, at[0] + 5, at[1] + 12.4, C('#f7c21e'))
+    P.grad(at[0] - 1.5, at[1] + 20, at[0] + 1.5, at[1] + 33, [(0, C('#ffffff')), (1, C('#8c94a8'))], horizontal=True)
+    P.poly([(at[0] - 1.5, at[1] + 33), (at[0] + 1.5, at[1] + 33), (at[0], at[1] + 36.5)], C('#c8ccd8'))
+    pin(P, at, 2.2)
+
+
+def bust():
+    import truck
+    return truck.bust()
+
+
+def hat():
+    """A white hard hat with the company's red stripe: the boss on a building site."""
+    P = Painter(27, 11)
+    P.gell((3, 1, 23.5, 19), [(0, C('#ffffff')), (0.5, C('#e4e8f4'))])
+    P.erase(P.pmask(pts=[(0, 8.6), (27, 8.6), (27, 22), (0, 22)]))
+    P.rr((0.6, 7.2, 24.5, 9.8), 1.2, C('#d4d8e8'))
+    P.rect(11.6, 1, 14.4, 7.4, C('#e2332c'))
+    return pop(pixels(P, colors=8))
+
+
+POSES = {
+    # tip: where the tool hangs, from (HX, the sand); deg: how the bucket is turned
+    'drive0': dict(tip=(-68, -76), deg=-48, tread=0, bob=0),
+    'drive1': dict(tip=(-68, -77), deg=-48, tread=1, bob=1),
+    'reach': dict(tip=(-97, -58), deg=-14, tread=0, bob=0),
+    'bite': dict(tip=(-98, -13), deg=0, tread=1, bob=2),
+    'raise': dict(tip=(-70, -128), deg=-72, tread=0, bob=-1, lamp=True),
+    'stuck': dict(tip=(-31, -26), deg=0, tread=0, bob=2, stuck=True),
+    'hit': dict(tip=(-31, -26), deg=0, tread=0, bob=3, stuck=True, ouch=True, lamp=True),
+    'breaker-up': dict(tip=(-80, -62), tool='breaker', tread=0, bob=-1),
+    'breaker-down': dict(tip=(-80, -37), tool='breaker', tread=0, bob=2, lamp=True),
+}
+
+
+def draw(tip=(-68, -76), deg=-48.0, tool='bucket', tread=0.0, bob=0.0, stuck=False, ouch=False, lamp=False, rider=True):
+    B = H - 1
+    TB = B - LIFT
+    hb = bob
+    back, front = Painter(W, H), Painter(W, H)
+    piv = (HX + PIVOT[0], B + PIVOT[1] + hb)
+    t = (HX + tip[0], B + tip[1])
+    e = ik(piv, t)
+    # the arm, behind the house: the boom, the stick and their rams
+    beam(back, piv, e, 8.4, 5.6)
+    back.line([lerp(piv, e, 0.12), lerp(piv, e, 0.9)], C('#fff8c0', 170), 1.0)
+    ram(back, (HX - 16, B - 37 + hb), lerp(piv, e, 0.5), 1.9)
+    beam(back, e, t, 5.4, 3.8)
+    ram(back, lerp(piv, e, 0.62), lerp(e, t, 0.14), 1.5)
+    for k in (0.3, 0.42):                                # the stripes every site machine has
+        a, b = lerp(e, t, k), lerp(e, t, k + 0.06)
+        beam(back, a, b, 5.4 - 1.6 * k, 5.4 - 1.6 * (k + 0.06), [(0, C(INK)), (1, C(INK))])
+    pin(back, e, 3.8)
+    pin(back, piv, 3.4)
+    # the tracks
+    x0, x1 = HX - 32, HX + 82
+    back.grr((x0, TB - 19, x1, TB), 9, DARK)
+    for k in range(-1, 26):
+        x = x0 + 4 + k * 5 + (tread % 1.0) * 5 + (2.5 if int(tread) % 2 else 0)
+        if x0 + 6 < x < x1 - 7:
+            back.rect(x, TB - 19, x + 1.8, TB - 17.2, C('#8486a0'))
+            back.rect(x + 1, TB - 1.8, x + 2.8, TB, C('#8486a0'))
+    back.rr((x0 + 9, TB - 13.4, x1 - 9, TB - 6.4), 2, C('#b87c08'))
+    for cx in (x0 + 8.6, x1 - 8.6):
+        back.gell((cx - 6.6, TB - 16.2, cx + 6.6, TB - 3), STEEL)
+        back.ell((cx - 2.2, TB - 11.8, cx + 2.2, TB - 7.4), C('#1c1c2c'))
+        a = tread * 1.3 + cx
+        back.ell((cx + 4 * math.cos(a) - 0.9, TB - 9.6 + 4 * math.sin(a) - 0.9, cx + 4 * math.cos(a) + 0.9, TB - 9.6 + 4 * math.sin(a) + 0.9), C('#eef2fa'))
+    for k in range(6):
+        cx = x0 + 22 + k * 14
+        back.ell((cx - 2.6, TB - 6.6, cx + 2.6, TB - 1.4), C('#6a6e88'))
+    back.rect(HX + 8, TB - 21.5, HX + 44, TB - 19, C(INK))                                     # the ring the house turns on
+    # the house: its deck, the engine under its cover, the counterweight behind
+    back.grr((HX - 24, B - 36 + hb, HX + 86, B - 30.5 + hb), 1.6, DEEP)
+    back.grr((HX + 19, B - 67 + hb, HX + 84, B - 35 + hb), 6, YEL)
+    back.grr((HX + 71, B - 65 + hb, HX + 90, B - 32 + hb), 6, DARK)
+    for k in range(4):                                   # hazard stripes on its tail
+        y = B - 61 + hb + k * 7.2
+        back.poly([(HX + 73, y + 4), (HX + 89, y), (HX + 89, y + 3), (HX + 73, y + 7)], C('#f7c21e'))
+    for k in range(7):                                   # the louvres
+        back.rect(HX + 25 + k * 4.4, B - 63 + hb, HX + 27.4 + k * 4.4, B - 56 + hb, C('#9c6406'))
+    back.grad(HX + 59.4, B - 82 + hb, HX + 64.6, B - 66 + hb, STEEL, horizontal=True)          # the exhaust
+    back.line([(HX + 58, B - 82.4 + hb), (HX + 67, B - 85 + hb)], C(INK), 1.6)
+    # the cab, with its roof gone: a post behind him with the beacon on it, the screen's frame in front, his seat
+    back.rect(HX + 14.5, B - 79 + hb, HX + 17.6, B - 34 + hb, C(INK))
+    back.line([(HX - 20.5, B - 47 + hb), (HX - 15.5, B - 69 + hb)], C(INK), 2.2)
+    back.line([(HX - 15.5, B - 69 + hb), (HX - 11.5, B - 70 + hb)], C(INK), 1.6)
+    back.grr((HX + 6, B - 63 + hb, HX + 13.4, B - 38 + hb), 2, DARK)
+    if lamp:
+        back.ell((HX + 9, B - 91 + hb, HX + 23, B - 77 + hb), C('#ffb040', 150), blur=2.4)
+    back.grr((HX + 12.4, B - 85.4 + hb, HX + 19.6, B - 78.6 + hb), 2.2, [(0, C('#fff0a0')), (1, C('#ff7a1c'))] if lamp else [(0, C('#ffc070')), (1, C('#c8500c'))])
+    # in front of him: the door of the cab, a lever, and the tool
+    front.grr((HX - 23, B - 49 + hb, HX + 17, B - 31 + hb), 2.4, YEL)
+    front.rect(HX - 23, B - 37.6 + hb, HX + 17, B - 35.6 + hb, C(INK))
+    front.line([(HX - 13, B - 49 + hb), (HX - 16, B - 56 + hb)], C(INK), 1.4)
+    front.ell((HX - 17.6, B - 58.6 + hb, HX - 14.4, B - 55.4 + hb), C('#e2332c'))
+    if tool == 'breaker':
+        breaker(front, t)
+    else:
+        bucket(front, t, deg, stuck)
+    im = pop(pixels(back, colors=40))
+    text(im, HX + 46, B - 52 + int(round(hb)), 'HORA', (38, 46, 74, 255), center=True)
+    text(im, HX + 46, B - 44 + int(round(hb)), 'EXTRA', (226, 51, 44, 255), center=True)
+    info = dict(seat=HX, feet=B, tip=(int(t[0]), int(t[1])), elbow=(int(e[0]), int(e[1])), stack=(HX + 62, int(B - 85 + hb)))
+    if rider:
+        b = pop(bust())
+        top = int(round(B - 72 + hb))
+        im.alpha_composite(b, (HX - b.width // 2, top))
+        hx, hy = (HX - 13 + 4, top - 8) if ouch else (HX - 13, top - 1)
+        im.alpha_composite(hat(), (hx, hy))
+        info['head'] = (HX - 8, HX + 9, top)
+    im.alpha_composite(pop(pixels(front, colors=24)))
+    if stuck:
+        info['step'] = (int(t[0]) - 27, int(t[0]) - 6, int(t[1]))
+    return im, info
+
+
+def make(pose='drive0', rider=True):
+    return draw(rider=rider, **POSES[pose])
+
+
+def ripple(f=0):
+    """What the hammer sends along the sand at him: a wave of it, to be jumped."""
+    P = Painter(30, 16)
+    lift = 2 if f else 0
+    P.gpoly([(1, 16), (6, 9 - lift), (11, 3 - lift), (17, 1 - lift), (21, 5), (25, 10), (29, 16)], [(0, C('#fff0b8')), (1, C('#c89850'))])
+    P.poly([(17, 1 - lift), (22, 2), (26, 7), (21, 5)], C('#ffffff', 220))
+    for k, (x, y) in enumerate(((4, 5), (24, 2), (13, 0.5))):
+        if (k + f) % 2 == 0:
+            P.ell((x - 1.3, y - 1.3, x + 1.3, y + 1.3), C('#f8d890'))
+    return pop(pixels(P, colors=8))
+
+
+if __name__ == '__main__':
+    import sys
+    ims = [make(n)[0] for n in POSES] + [ripple(0), ripple(1)]
+    ims = [i.crop(i.getbbox()) for i in ims]
+    rows = [ims[:5], ims[5:]]
+    wide = max(sum(i.width + 8 for i in row) for row in rows) + 8
+    sheet = Image.new('RGBA', (wide, 2 * 170), (244, 222, 160, 255))
+    for j, row in enumerate(rows):
+        x = 8
+        for im in row:
+            sheet.alpha_composite(im, (x, (j + 1) * 170 - 4 - im.height))
+            x += im.width + 8
+    sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST).save(sys.argv[1])

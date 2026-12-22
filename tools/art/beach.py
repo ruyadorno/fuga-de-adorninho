@@ -457,12 +457,10 @@ def pipa(k=0):
 # and after how many pixels it comes round again. A noon sea is busy; at sunset there are a boat and a swimmer or two.
 ACTORS = {
     'noon': [
-        ('sail-0', 0.02, 40, 3, 620), ('sail-1', 0.09, 420, -4, 760), ('traineira-0', 0.16, 250, 7, 700), ('schooner', 0.22, 560, -6, 900),
-        ('kite-0', 0.30, 120, 22, 640), ('banana', 0.34, 20, 44, 820), ('jetski', 0.42, 300, -70, 560), ('sup-0', 0.46, 470, 5, 500),
-        ('sit-0', 0.50, 96, 0, 420), ('sit-1', 0.52, 118, 0, 420), ('sit-2', 0.49, 300, 0, 520), ('buoy', 0.56, 40, 0, 180),
-        ('sup-1', 0.60, 210, -6, 580), ('kite-1', 0.38, 520, -18, 700),
-        ('swim-1', 0.70, 30, 0, 300), ('swim-0', 0.76, 150, 0, 260), ('swim-2', 0.80, 90, 9, 340), ('swim-3', 0.74, 232, 0, 380),
-        ('swim-4', 0.86, 60, 0, 220), ('swim-5', 0.88, 190, 0, 300), ('swim-6', 0.83, 280, -7, 410), ('swim-8', 0.90, 120, 0, 250),
+        ('sail-0', 0.02, 40, 2, 620), ('sail-1', 0.09, 420, -3, 760), ('traineira-0', 0.16, 250, 4, 700),
+        ('jetski', 0.26, 300, -20, 760), ('sup-0', 0.44, 470, 3, 640),
+        ('sit-0', 0.50, 96, 0, 520), ('sit-1', 0.52, 118, 0, 520), ('buoy', 0.56, 40, 0, 360),
+        ('swim-1', 0.72, 30, 0, 420), ('swim-0', 0.78, 190, 0, 380), ('swim-3', 0.84, 300, 0, 460), ('swim-5', 0.88, 110, 0, 520),
     ],
     'sunset': [('sail-2', 0.05, 80, 3, 700), ('traineira-1', 0.2, 330, -5, 900), ('sit-1', 0.5, 150, 0, 600), ('swim-1', 0.8, 60, 0, 520), ('sup-0', 0.44, 420, 4, 800)],
     'dusk': [('traineira-2', 0.16, 300, -4, 900), ('sail-0', 0.04, 120, 2, 800)],
@@ -524,7 +522,7 @@ class Sea:
         # the light on the water
         tick = int(t * 3)
         rows = self.shore - HZ
-        for n in range(150):
+        for n in range(150 if self.mood != 'noon' else 70):
             d = hash01(n, 7) ** 1.6
             y = HZ + 1 + int(d * (rows - 6))
             par = 0.04 + 0.3 * d
@@ -844,7 +842,7 @@ CROWD = {
     'sunset': ('closed', 'couple', 'walkers', 'closed', 'violao', 'surfer', 'couple', 'posto'),
     'dusk': ('closed', 'couple', 'violao', 'closed'),
 }
-DENSITY = {'noon': 0.92, 'sunset': 0.5, 'dusk': 0.34}
+DENSITY = {'noon': 0.55, 'sunset': 0.5, 'dusk': 0.34}
 
 
 def lane(mood):
@@ -990,6 +988,8 @@ class Beach:
         for x in (-off, V - off):
             out.alpha_composite(self.back, (x, top))
         self._crowd(out, cam, t)
+        if mood == 'noon':
+            self._recede(out)
         # coconut palms between the crowd and the lane
         if self.palms:
             f, slot = 0.86, 190
@@ -1004,17 +1004,27 @@ class Beach:
         for x in (-off, V - off):
             out.alpha_composite(self.lane, (x, FLOOR_Y))
         return out
+    def _recede(self, out):
+        """At midday there is a lot behind him. Paler and bluer, as things are at a distance in that light, so that it stays behind."""
+        a = np.array(out).astype(np.float32)
+        edge = SHORE[self.mood] + 6
+        air = np.array(C('#d4ecfc')[:3], dtype=np.float32)
+        a[HZ - 34:HZ, :, :3] = a[HZ - 34:HZ, :, :3] * 0.8 + air * 0.2          # the coast
+        a[HZ:edge, :, :3] = a[HZ:edge, :, :3] * 0.66 + air * 0.34              # the sea and who is on it
+        a[edge:FLOOR_Y, :, :3] = a[edge:FLOOR_Y, :, :3] * 0.6 + np.array(C('#f2f0e6')[:3], dtype=np.float32) * 0.4   # the sand behind the lane
+        out.paste(Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA'))
+
     def _air(self, out, cam, t):
         """What is in the sky: gulls, paper kites, and the aeroplane with its banner."""
         mood = self.mood
-        for n in range(5 if mood == 'noon' else 3):
+        for n in range(2 if mood == 'noon' else 3):
             x = (hash01(n, 1) * 400 + (14 + 9 * n) * t - cam * 0.05) % 420 - 60
             y = 28 + hash01(n, 2) * 56 + 3 * math.sin(t * 1.3 + n)
             if -10 < x < V:
                 g = self.gulls[int(t * 4 + n) % 2]
                 out.alpha_composite(g if mood == 'noon' else grade(g, mood), (int(x), int(y)))
         if mood == 'noon':
-            for n in range(3):
+            for n in range(2):
                 x = (hash01(n, 31) * 700 - cam * 0.1) % 700 - 60
                 y = 20 + hash01(n, 32) * 30 + 2.5 * math.sin(t * 1.1 + n * 2)
                 if -20 < x < V:
@@ -1049,7 +1059,7 @@ class Beach:
                 base = FLOOR_Y - 4 - r.randrange(0, 4)
             x = i * slot + r.uniform(0, slot * 0.6)
             if kind == 'walkers':
-                x += (t * (9 if i % 2 else -9))
+                x += (t * (3 if i % 2 else -3))
             items.append((base, x - X, kind, i % 9))
         for base, x, kind, seed in sorted(items):
             im = self.group(kind, seed)

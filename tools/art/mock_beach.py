@@ -3,8 +3,8 @@
     python3 tools/art/mock_beach.py OUT_DIR [stills] [sheets] [clip-noon] [clip-tide] [clip-boss] [check]
 
 Writes 240 by 240 pictures of moments in the two phases and with the boss, sheets of the
-scenery, of what is on the sand and of the crab, and three short clips. Nothing here is
-used by the game: it puts the pieces of beach.py, beach_things.py and crab.py together the
+scenery, of what is on the sand and of the excavator, and three short clips. Nothing here is
+used by the game: it puts the pieces of beach.py, beach_things.py and excavator.py together the
 way the game will.
 
 The clips are played by the small model of the real rules that the forest's mockups use
@@ -17,13 +17,14 @@ import math
 import os
 import sys
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import beach  # noqa: E402
 import beach_things as T  # noqa: E402
-import crab  # noqa: E402
+import excavator  # noqa: E402
 import mock_jungle as MJ  # noqa: E402
 from beach import FLOOR_Y, GROUND as G, V, grade  # noqa: E402
 from paint import C, text, text_width  # noqa: E402
@@ -34,7 +35,7 @@ LOW, HIGH = 44, 88
 PARASOL = 43          # the row of a parasol's top, above the sand
 BANNER = 'VOLTE AO TRABALHO, ADORNINHO!'
 
-_beaches, _things, _crabs, _atlas = {}, {}, {}, {}
+_beaches, _things, _diggers, _atlas = {}, {}, {}, {}
 
 
 def the_beach(mood):
@@ -62,12 +63,23 @@ def from_atlas(name):
     return _atlas['im'].crop((fr['x'], fr['y'], fr['x'] + fr['w'], fr['y'] + fr['h']))
 
 
-def the_crab(pose, mood='dusk'):
+def the_digger(pose, mood='dusk'):
     key = (pose, mood)
-    if key not in _crabs:
-        im, info = crab.make(pose)
-        _crabs[key] = (grade(im, 'sunset' if mood == 'dusk' else mood), info)   # a shade lighter than the dusk: it has to stand out
-    return _crabs[key]
+    if key not in _diggers:
+        im, info = excavator.make(pose)
+        _diggers[key] = (grade(im, 'sunset' if mood == 'dusk' else mood), info)   # a shade lighter than the dusk: it has to stand out
+    return _diggers[key]
+
+
+def mark(S, x0, x1, t=0.0):
+    """Where the bucket is about to come down, by its ends on the screen: yellow dashes on the sand. It blinks slowly enough to be seen."""
+    if int(t * 5 * 20) % 20 >= 13:
+        return
+    x = int(x0)
+    while x < x1:
+        S.d.rectangle([x, G + 3, min(int(x1), x + 5), G + 4], fill=(255, 242, 122, 255))
+        S.d.rectangle([x, G + 5, min(int(x1), x + 5), G + 5], fill=(60, 36, 20, 150))
+        x += 9
 
 
 class Scene:
@@ -116,31 +128,69 @@ class Scene:
             im = T.hole(w)
             self.im.alpha_composite(im.crop((0, 0, im.width, V - FLOOR_Y - 5)), (int(round(x - self.cam)) - 4, FLOOR_Y + 5))
         else:
-            sx = int(round(x - self.cam))
-            if sx - 26 >= V or sx + w + 26 <= 0:
-                return
-            sh = beach.SHORE[self.mood]
-            near = C(self.b.p['sea'][-1][1])          # the sea has taken the sand behind the lane as well
-            for yy in range(sh, FLOOR_Y + 4):
-                k = (yy - sh) / (FLOOR_Y + 4 - sh)
-                col = tuple(int(near[i] * (1 - 0.25 * k) + C(self.b.p['wash'][0])[i] * 0.25 * k) for i in range(3)) + (255,)
-                bay = int(round(26 * (1 - k) ** 1.6))    # the tongue of the tide is wider toward the sea
-                a, b = max(0, sx - bay), min(V, sx + w + bay)
-                if b > a:
-                    self.d.rectangle([a, yy, b, yy], fill=col)
-                    for e in (sx - bay, sx + w + bay):
-                        if 0 <= e < V and yy < FLOOR_Y:
-                            self.d.point((e, yy), fill=C(self.b.p['foam'][0]))
-            for n in range(40):
-                gx, gy = sx + int(beach.hash01(n, 5) * w), sh + 2 + int(beach.hash01(n, 6) * (FLOOR_Y - sh))
-                if beach.hash01(n, int(self.t * 3)) > 0.3:
-                    self.d.rectangle([gx, gy, gx + 3 + n % 5, gy], fill=C(self.b.p['foam'][0], 190))
-            im = T.tide(w, self.mood)
-            self.im.alpha_composite(im.crop((0, 0, w, V - FLOOR_Y - 4)), (int(round(x - self.cam)), FLOOR_Y + 4))
-            foam = C(self.b.p['foam'][0])
-            for k in range(0, w, 2):           # the water moves against whatever stands in it
-                y = FLOOR_Y + 4 + int(round(0.8 + 0.8 * math.sin(k / 7.0 + self.t * 3)))
-                self.d.rectangle([sx + k, y, sx + k + 1, y], fill=foam)
+            self._tide(x, w)
+
+    def _tide(self, x, w):
+        """The sea across the lane. One piece of water from the shore to the bottom of the view, and a real edge on both
+        sides of it: the sand is wet where the water has just been, the water is shallow and pale against it, and a line
+        of foam runs between the two and breathes in and out."""
+        sx = int(round(x - self.cam))
+        if sx - 34 >= V or sx + w + 34 <= 0:
+            return
+        p, t = self.b.p, self.t
+        sh = beach.SHORE[self.mood]
+        col = lambda h: np.array(C(h)[:3], dtype=np.float32)   # noqa: E731
+        near, foam, wash, wet = col(p['sea'][-1][1]), col(p['foam'][0]), col(p['wash'][0]), col(p['wet'][1])
+        mid, deep = (col('#38c0d4'), col('#1668a8')) if self.mood == 'noon' else (col('#7858a4'), col('#34306e'))
+        glint = col('#ffffff' if self.mood == 'noon' else '#ffd890')
+        a = np.array(self.im).astype(np.float32)
+        run = 1.6 * math.sin(t * 2.3)
+        ends = {}
+        for yy in range(sh + 1, V):
+            if yy <= G:
+                u = (yy - sh) / float(G - sh)
+                bay = 26 * (1 - u) ** 1.6                        # wider toward the sea it comes from
+                lo, hi, water = sx - bay, sx + w + bay, near * (1 - u) + mid * u
+            else:
+                v = (yy - G) / float(V - G)
+                cusp = 7 * math.sin(v * math.pi * 0.9)            # the sand bellies out into it below his feet
+                lo, hi, water = sx + cusp, sx + w - cusp, mid * (1 - v) + deep * v
+            li = int(round(lo + 1.2 * math.sin(yy / 5.0 + x * 0.01) - run))
+            ri = int(round(hi + 1.2 * math.sin(yy / 4.3 + 2 + x * 0.013) + run))
+            if ri - li < 4:
+                continue
+            ends[yy] = (li, ri)
+            for q in range(1, 8):                                 # wet sand beside it
+                k = 0.6 * (1 - q / 8.0)
+                for xx in (li - q, ri + q):
+                    if 0 <= xx < V:
+                        a[yy, xx, :3] = a[yy, xx, :3] * (1 - k) + wet * k
+            x0, x1 = max(0, li), min(V, ri + 1)
+            if x1 <= x0:
+                continue
+            a[yy, x0:x1, :3] = water
+            for q in range(1, 7):                                 # shallow and pale against the sand
+                k = 0.62 * (1 - q / 7.0)
+                for xx in (li + q, ri - q):
+                    if x0 <= xx < x1:
+                        a[yy, xx, :3] = a[yy, xx, :3] * (1 - k) + wash * k
+            for e, sg in ((li, 1), (ri, -1)):                     # the foam along the edge
+                if 0 <= e < V:
+                    a[yy, e, :3] = foam
+                if 0 <= e + sg < V and beach.hash01(yy, e - sx + 400, 3) < 0.55:
+                    a[yy, e + sg, :3] = foam
+                if 0 <= e + 3 * sg < V and beach.hash01(yy, e - sx + 400, int(t * 2)) < 0.16:
+                    a[yy, e + 3 * sg, :3] = a[yy, e + 3 * sg, :3] * 0.4 + foam * 0.6
+        for n in range(max(8, w // 2)):                           # light on it
+            gy = sh + 3 + int(beach.hash01(n, 6) * (V - sh - 6))
+            if gy not in ends or beach.hash01(n, int(t * 3)) < 0.35:
+                continue
+            li, ri = ends[gy]
+            gx = sx + int(beach.hash01(n, 5) * w)
+            x0, x1 = max(0, li + 5, gx), min(V, ri - 4, gx + 3 + n % 6)
+            if x1 > x0:
+                a[gy, x0:x1, :3] = a[gy, x0:x1, :3] * 0.55 + glint * 0.45
+        self.im.paste(Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA'))
 
     def boss_pips(self, left):
         self.over.append(lambda: self._pips(left))
@@ -260,55 +310,65 @@ def high_tide():
     return S.done()
 
 
-def boss_toca():
-    """4-3, the attack: it goes under the sand, and its claws come up where the sand cracks. Be somewhere else, or up."""
+def boss_bite():
+    """4-3, the attack: the bucket bites the lane ahead of him and leaves a hole. A mark on the sand shows where, before it does."""
     c = 3000
     S = Scene('dusk', c, t=2.0)
-    S.on('parasol-red', c + 112, 0)
-    im, info = the_crab('dig')
-    S.put(im, c + 208 - info['seat'], -1)
-    for k, x in enumerate((30, 74, 150)):
-        if k == 0:
-            S.put(grade(crab.erupt(0), 'dusk'), c + x - 17, -3)
-        else:
-            S.put(grade(crab.crack(k % 2), 'dusk'), c + x - 17, -4)
-    S.hero('aloha-jump', 2, c + 110, 62)
+    S.pit(c + 4, 46, 'hole')
+    im, info = the_digger('reach')
+    S.put(im, c + 204 - info['seat'], -1)
+    mark(S, 92, 144)
+    S.hero('aloha-jump', 2, c + 40, 44)
     S.boss_pips(3)
-    S.band('THE SAND CRACKS WHERE A CLAW COMES UP')
+    S.band('THE MARK SHOWS WHERE THE BUCKET WILL DIG')
     return S.done()
 
 
 def boss_raise():
-    """4-3, the opening begins: the big claw goes up, and a mark on the sand shows where it will come down."""
+    """4-3, the opening begins: the bucket goes up, and a mark on the sand shows where it will come down."""
     c = 3000
     S = Scene('dusk', c, t=4.0)
-    im, info = the_crab('raise')
-    S.put(im, c + 176 - info['seat'], -1)
-    for k in range(5):
-        S.d.line([(88 + k * 9, G + 3), (93 + k * 9, G + 3)], fill=(255, 242, 122, 255))
+    im, info = the_digger('raise')
+    S.put(im, c + 186 - info['seat'], -1)
+    mark(S, 186 - 60, 186 - 28)
     S.hero('aloha-run', 1, c + 44, 0)
     S.boss_pips(3)
-    S.band('THE MARK SHOWS WHERE THE CLAW LANDS')
+    S.band('THE MARK SHOWS WHERE THE BUCKET LANDS')
     return S.done()
 
 
 def boss_dive():
-    """4-3, the opening: the claw sticks in the sand. On to it, a jump off it, and a dive on him: the three fights before, in one."""
+    """4-3, the opening: the bucket sticks in the sand. On to it, a jump off it, and a dive on his hard hat: the three fights before, in one."""
     c = 3000
     S = Scene('dusk', c, t=6.0)
-    im, info = the_crab('slam')
-    sx, sy = S.put(im, c + 176 - info['seat'], -1)
+    im, info = the_digger('stuck')
+    sx, sy = S.put(im, c + 150 - info['seat'], -1)
     hl, hr, hy = info['head']
     a = grade(T.arrow(), 'noon')
     S.im.alpha_composite(a, (sx + (hl + hr) // 2 - 6, sy + hy - 16))
     S.im.alpha_composite(MJ.adorninho('dive'), (sx + (hl + hr) // 2 - 32 - 6, sy + hy - 24 - 61))
     S.boss_pips(3)
-    S.band('ON TO THE CLAW, A JUMP, AND DIVE ON HIM')
+    S.band('ON TO THE BUCKET, A JUMP, AND DIVE ON HIM')
+    return S.done()
+
+
+def boss_breaker():
+    """4-3, the hard round: it changes the bucket for the hammer, and every blow sends a wave of sand along the lane."""
+    c = 3000
+    S = Scene('dusk', c, t=3.0)
+    im, info = the_digger('breaker-down')
+    S.put(im, c + 196 - info['seat'], -1)
+    for k, x in enumerate((36, 96)):
+        S.put(grade(excavator.ripple(k), 'sunset'), c + x, -1)
+    S.hero('aloha-jump', 2, c + 52, 38)
+    S.boss_pips(1)
+    S.band('THE HAMMER SENDS WAVES OF SAND: JUMP THEM')
     return S.done()
 
 
 SCENES = {'beach-4-1-crowded': crowded, 'beach-4-1-parasols': parasols, 'beach-4-1-kiosks': kiosks, 'beach-4-2-evening': evening,
-          'beach-4-2-high-tide': high_tide, 'beach-4-3-boss-toca': boss_toca, 'beach-4-3-boss-raise': boss_raise, 'beach-4-3-boss-dive': boss_dive}
+          'beach-4-2-high-tide': high_tide, 'beach-4-3-boss-bite': boss_bite, 'beach-4-3-boss-raise': boss_raise, 'beach-4-3-boss-dive': boss_dive}
+EXTRA = {'beach-4-3-boss-breaker': boss_breaker}
 
 
 # ------------------------------------------------------------------ the clips
@@ -476,26 +536,66 @@ def ease(t):
     return t * t * (3 - 2 * t)
 
 
-T_DIG, T_UP, T_RAISE, T_SLAM = 0.5, 3.7, 4.3, 5.15
-SEAT = 601.0                              # where the crab comes up for the opening, and stays
-CRACKS = [(200, 1.1, 2.0), (330, 2.2, 3.1), (362, 2.3, 3.2)]      # where, when the sand cracks, when the claw comes up
+T_RAISE, T_SLAM = 4.1, 5.15
+SEAT = 620.0                              # where the excavator stops for the opening
+BITES = [1.5, 2.75]                       # when the bucket bites the lane
+LEAD = 150.0                              # how far ahead of him it drives
+CARRY, REACH, BITE, RAISE, STUCK = (-68, -76, -48), (-97, -58, -14), (-98, -13, 0), (-70, -128, -72), (-31, -26, 0)
+
+
+def digger_x(t):
+    return min(SEAT, LEAD + MJ.RUN * t)
+
+
+def hole_at(tb):
+    return digger_x(tb) - 128, 50
+
+
+def blend(a, b, k):
+    k = min(1.0, max(0.0, k))
+    return tuple(a[i] + (b[i] - a[i]) * k for i in range(3))
+
+
+def arm(t):
+    """Where the bucket is at time t: (x, y, turn), from the middle of his head and the sand."""
+    for tb in BITES:
+        if tb - 0.9 <= t < tb - 0.14:
+            return blend(CARRY, REACH, ease((t - tb + 0.9) / 0.5))
+        if tb - 0.14 <= t < tb:
+            return blend(REACH, BITE, (t - tb + 0.14) / 0.14)
+        if tb <= t < tb + 0.18:
+            return BITE
+        if tb + 0.18 <= t < tb + 0.62:
+            return blend(BITE, CARRY, ease((t - tb - 0.18) / 0.44))
+    if T_RAISE <= t < T_SLAM - 0.12:
+        return blend(CARRY, RAISE, ease((t - T_RAISE) / 0.45))
+    if T_SLAM - 0.12 <= t < T_SLAM:
+        return blend(RAISE, STUCK, (t - T_SLAM + 0.12) / 0.12)
+    if t >= T_SLAM:
+        return STUCK
+    return CARRY
 
 
 def boss_play(fps=20, sub=6):
-    solids = [dict(x0=-400, x1=4000, h=0, name='sand'), dict(x0=300, x1=350, h=PARASOL, name='parasol', kind='bounce', draw=('parasol-red', 300, PARASOL))]
-    info = crab.make('slam')[1]
-    c0, c1, row = info['claw']
-    claw = dict(x0=SEAT - info['seat'] + c0, x1=SEAT - info['seat'] + c1, h=info['feet'] - row, name='the claw')
-    mid = (claw['x0'] + claw['x1']) / 2
+    holes = [hole_at(tb) for tb in BITES]
+    solids, x = [], -400
+    for hx, hw in holes:
+        solids.append(dict(x0=x, x1=hx, h=0, name='sand'))
+        x = hx + hw
+    solids.append(dict(x0=x, x1=4000, h=0, name='sand'))
+    info = excavator.make('stuck')[1]
+    c0, c1, row = info['step']
+    step = dict(x0=SEAT - info['seat'] + c0, x1=SEAT - info['seat'] + c1, h=info['feet'] - row, name='the bucket')
+    mid = (step['x0'] + step['x1']) / 2
     hl, hr, hy = info['head']
     head_x, head_h = SEAT - info['seat'] + (hl + hr) / 2, info['feet'] - hy
-    r = MJ.Runner(0, solids, [(178, 'jump'), (262, 'jump'), (mid - 63, 'jump'), (mid + 2, 'jump')])
+    r = MJ.Runner(0, solids, [(holes[0][0] - 9, 'jump'), (holes[1][0] - 9, 'jump'), (mid - 63, 'jump'), (mid + 2, 'jump')])
     frames, hit = [], {}
-    for i in range(int(7.6 * fps)):
+    for i in range(int(7.8 * fps)):
         for _ in range(sub):
             r.step(1.0 / (fps * sub))
-            if r.t >= T_SLAM and claw not in solids:
-                solids.append(claw)
+            if r.t >= T_SLAM and step not in solids:
+                solids.append(step)
             if hit or r.on or r.t < T_SLAM:
                 continue
             if not r.dive and r.x > mid + 8 and abs(r.x - head_x) < 9 and r.h > head_h:
@@ -504,10 +604,10 @@ def boss_play(fps=20, sub=6):
             if r.dive and abs(r.x - head_x) < 14 and r.h <= head_h:
                 hit.update(t=r.t)
                 r.h, r.vy, r.dive, r.low, r.hop, r.air = head_h, MJ.JUMP_V * 0.8, False, False, False, 0.2
-                r.log.append('%.2f HIT on his head, %.0f above the sand' % (r.t, head_h))
+                r.log.append('%.2f HIT on his hard hat, %.0f above the sand' % (r.t, head_h))
         t = r.t
-        at = 70 - 40 * ease((t - 3.4) / 0.9) + 80 * ease((t - 5.0) / 1.0)
-        frames.append(dict(t=t, x=r.x, h=r.h, pose=r.pose(), cam=r.x - at, hit=hit.get('t'), bounce=solids[1].get('hit')))
+        at = 54 + 56 * ease((t - 4.9) / 0.9)
+        frames.append(dict(t=t, x=r.x, h=r.h, pose=r.pose(), cam=r.x - at, hit=hit.get('t')))
     return r, frames, hit
 
 
@@ -515,58 +615,60 @@ def _boss_frame(fr):
     t, cam = fr['t'], fr['cam']
     S = Scene('dusk', cam + 2600, t=t)     # somewhere along the beach
     S.cam = cam
-    dip = 3 if fr['bounce'] is not None and 0 <= t - fr['bounce'] < 0.16 else 0
-    S.shadow(302, 46)
-    S.put(thing('parasol-red', 'dusk'), 300, PARASOL + 1 - dip, 'tl')
     hp = 3 if fr['hit'] is None else 2
-    # the crab
-    if t < T_DIG:
-        im, info = the_crab('walk%d' % (int(t * 8) % 2))
-        S.put(im, cam + 196 - info['seat'], -1)
-    elif t < T_DIG + 0.7:                  # it goes under
-        im, info = the_crab('dig')
-        k = (t - T_DIG) / 0.7
-        S.put(im, cam + 196 - info['seat'], -1 - int(40 * ease(k)))
-    elif t >= T_UP:
-        if t < T_RAISE:
-            im, info = the_crab('dig')
-            S.put(im, SEAT - info['seat'], -1 - int(40 * (1 - ease((t - T_UP) / (T_RAISE - T_UP)))))
-        else:
-            pose = 'raise' if t < T_SLAM else ('hit' if fr['hit'] is not None and t - fr['hit'] < 1.2 else 'slam')
-            im, info = the_crab(pose)
-            shake = int(round(2 * math.sin(t * 60))) if T_SLAM <= t < T_SLAM + 0.15 else 0
-            sx, sy = S.put(im, SEAT - info['seat'], -1 + shake)
-            if t < T_SLAM:                 # where the claw will come down
-                c0, c1, row = crab.make('slam')[1]['claw']
-                x0 = int(SEAT - info['seat'] + c0 - cam)
-                if int(t * 10) % 5 < 4:
-                    for q in range(4):
-                        S.d.line([(x0 - 6 + q * 9, G + 3), (x0 - 1 + q * 9, G + 3)], fill=(255, 242, 122, 255))
-            elif fr['hit'] is None:
-                hl, hr, hy = info['head']
-                S.im.alpha_composite(T.arrow(), (sx + (hl + hr) // 2 - 6, sy + hy - 17 - int(abs(math.sin(t * 7)) * 3)))
-            else:
-                d = t - fr['hit']
-                hl, hr, hy = info['head']
-                if d < 0.5:
-                    for dx, dy, col in ((-16, -6, '#ffe27a'), (18, -14, '#ffffff'), (26, 8, '#ffe27a'), (-22, 10, '#ffffff')):
-                        MJ.star(S, sx + (hl + hr) // 2 + int(dx * (0.6 + d * 2)), sy + hy + 8 + int(dy * (0.6 + d * 2)), col)
-    # the claws from below
-    for x, t0, t1 in CRACKS:
-        if t0 <= t < t1:
-            S.put(grade(crab.crack(int(t * 5) % 2), 'sunset'), x - 17, -4)
-        elif t1 <= t < t1 + 0.75:
-            k = min(1.0, (t - t1) / 0.12) if t < t1 + 0.55 else 1 - (t - t1 - 0.55) / 0.2
-            S.put(grade(crab.erupt(0 if t < t1 + 0.25 else 1), 'sunset'), x - 17, -3 - int(30 * (1 - k)) - 14)
+    for tb in BITES:                       # what the bucket has dug
+        hx, hw = hole_at(tb)
+        if t >= tb + 0.04:
+            S.pit(hx, hw, 'hole')
+        elif t >= tb - 0.9:
+            mark(S, hx - cam, hx + hw - cam, t)
+    m = digger_x(t)
+    moving = m < SEAT
+    ax, ay, deg = arm(t)
+    stuck = t >= T_SLAM
+    ouch = fr['hit'] is not None and t - fr['hit'] < 1.3
+    bob = (1 if int(t * 9) % 2 else 0) if moving else (2 if stuck else 0)
+    im, info = excavator.draw(tip=(ax, ay), deg=deg, tread=(m / 5.0) % 1.0, bob=bob + (1 if ouch else 0), stuck=stuck, ouch=ouch,
+                              lamp=int(t * 5) % 2 == 0 and (T_RAISE <= t or any(tb - 0.9 <= t < tb + 0.2 for tb in BITES)))
+    im = grade(im, 'sunset')
+    for k in range(40):                    # its smoke, left behind as it goes
+        te = k * 0.21
+        a = t - te
+        if 0 <= a < 1.4:
+            px = digger_x(te) + info['stack'][0] - info['seat'] - 12 * a - cam
+            py = G - (info['feet'] - info['stack'][1]) - 4 - 17 * a
+            rad = 1.5 + 2.2 * a
+            S.d.ellipse([px - rad, py - rad, px + rad, py + rad], fill=(150, 120, 160, int(120 * (1 - a / 1.4) ** 1.5)))
+    shake = int(round(2 * math.sin(t * 60))) if T_SLAM <= t < T_SLAM + 0.15 else 0
+    sx, sy = S.put(im, m - info['seat'], -1 + shake)
+    for tb in BITES:                       # the sand it throws out
+        a = t - tb
+        if 0 <= a < 0.45:
+            for n in range(9):
+                vx, vy = (n - 4) * 16 + 30, 70 + (n * 37 % 40)
+                px = hole_at(tb)[0] + 25 + vx * a - cam
+                py = G - (vy * a - 260 * a * a)
+                S.d.rectangle([px, py - 1, px + 1 + n % 2, py], fill=(248, 216, 144, 255))
+    if T_SLAM - 0.9 <= t < T_SLAM:        # where the bucket will come down
+        mark(S, SEAT - 60 - cam, SEAT - 28 - cam, t)
+    elif stuck and fr['hit'] is None:
+        hl, hr, hy = info['head']
+        S.im.alpha_composite(T.arrow(), (sx + (hl + hr) // 2 - 6, sy + hy - 17 - int(abs(math.sin(t * 7)) * 3)))
+    elif stuck:
+        d = t - fr['hit']
+        hl, hr, hy = info['head']
+        if d < 0.5:
+            for dx, dy, col in ((-16, -6, '#ffe27a'), (18, -14, '#ffffff'), (26, 8, '#ffe27a'), (-22, 10, '#ffffff')):
+                MJ.star(S, sx + (hl + hr) // 2 + int(dx * (0.6 + d * 2)), sy + hy + 8 + int(dy * (0.6 + d * 2)), col)
     tag, k = fr['pose']
     S.hero(tag, k, fr['x'], fr['h'])
     S.boss_pips(hp)
-    if T_DIG <= t < 3.7:
-        S.band('THE SAND CRACKS WHERE A CLAW COMES UP')
-    elif T_RAISE <= t < T_SLAM:
-        S.band('THE MARK SHOWS WHERE THE CLAW LANDS')
+    if BITES[0] - 0.9 <= t < BITES[-1] + 0.6:
+        S.band('THE MARK SHOWS WHERE THE BUCKET WILL DIG')
+    elif T_SLAM - 0.9 <= t < T_SLAM:
+        S.band('THE MARK SHOWS WHERE THE BUCKET LANDS')
     elif t >= T_SLAM and fr['hit'] is None:
-        S.band('ON TO THE CLAW, A JUMP, AND DIVE ON HIM')
+        S.band('ON TO THE BUCKET, A JUMP, AND DIVE ON HIM')
     return S.done().convert('RGB')
 
 
@@ -579,9 +681,7 @@ def clip_boss(path, check=False):
     if check:
         return r.log
     MJ.adorninho('dive')
-    for pose in crab.POSES:
-        crab.bust()
-        break
+    excavator.bust()
     with Pool(4) as pool:
         out = pool.map(_boss_frame, frames, chunksize=8)
     save_gif(out, path)
@@ -613,23 +713,32 @@ def sheet_things():
             (tr('bodyboard'), 'BODYBOARD', 'THE SMALLEST LANDING'), (tr('colchao'), 'COLCHÃO', 'HOLDS A MOMENT, THEN FOLDS'), (tr('boia'), 'CÂMARA DE PNEU', 'A BOUNCE'),
             (tr('deck-64'), 'TRAPICHE', 'A FLOOR ON STILTS'), (tr('parasol-pink'), 'GUARDA-SOL', 'STILL A BOUNCE')]),
         ('SIGNS, IN PORTUGUESE. THE BRANDS ARE THE GAME\'S OWN', [
-            (T.board(('PRAIA DO', 'SOSSEGO')), '', ''), (T.board(('MARÉ', 'ALTA'), 'sea'), '', ''), (T.board(('CUIDADO', 'CARANGUEJO'), 'warn'), '', ''),
+            (T.board(('PRAIA DO', 'SOSSEGO')), '', ''), (T.board(('MARÉ', 'ALTA'), 'sea'), '', ''), (T.board(('OBRAS', 'HORA EXTRA'), 'warn'), '', ''),
             (T.board(('ALUGA-SE', 'CADEIRA')), '', ''), (tr('bucket'), 'BALDINHO', 'HURTS NOBODY')]),
     ], width=660, bg=(214, 170, 110, 255))
 
 
 def sheet_boss():
     def c(pose):
-        im = crab.make(pose)[0]
+        im = excavator.make(pose)[0]
         return im.crop(im.getbbox())
+    dashes = Image.new('RGBA', (50, 8), (0, 0, 0, 0))
+    d = ImageDraw.Draw(dashes)
+    for x in range(0, 50, 9):
+        d.rectangle([x, 3, x + 5, 4], fill=(255, 242, 122, 255))
+        d.rectangle([x, 5, x + 5, 5], fill=(60, 36, 20, 150))
+    pit = T.hole(46)
+    pit = pit.crop((0, 0, pit.width, 20))
     return MJ.labelled([
-        ('THE BOSS ON THE GUAIAMUM, THE BLUE LAND CRAB. IT WALKS SIDEWAYS, SO IT IS SEEN FROM THE FRONT', [
-            (c('walk0'), 'WALKING', 'TWO FRAMES'), (c('walk1'), '', ''), (c('dig'), 'A TOCA', 'IT GOES UNDER THE SAND')]),
-        ('THE ATTACK COMES FROM BELOW, AND SHOWS ITSELF FIRST', [
-            (crab.crack(0), 'THE SAND CRACKS', '0.9 S OF WARNING'), (crab.crack(1), '', ''), (crab.erupt(0), 'A CLAW COMES UP', 'OPEN'), (crab.erupt(1), '', 'AND SHUT')]),
+        ('THE BOSS AT THE LEVERS OF THE COMPANY\'S EXCAVATOR. IT DRIVES AHEAD OF HIM WITH ITS HOUSE TURNED ROUND, SO HE IS ALWAYS IN SIGHT', [
+            (c('drive0'), 'DRIVING', 'TWO FRAMES, THE TRACKS TURN'), (c('drive1'), '', '')]),
+        ('THE ATTACK: THE BUCKET BITES THE LANE AND LEAVES A HOLE', [
+            (dashes, 'THE MARK', '0.9 S OF WARNING'), (c('reach'), 'THE BUCKET COMES OVER', ''), (c('bite'), 'IT BITES', ''), (pit, 'A HOLE STAYS', 'JUMP')]),
         ('THE OPENING: THE ONLY MOMENT HE CAN BE HIT', [
-            (c('raise'), 'THE BIG CLAW GOES UP', 'A MARK SHOWS WHERE IT LANDS'), (c('slam'), 'IT STICKS', 'ITS PALE TOP IS A STEP'), (c('hit'), 'HIT', 'A DIVE ON HIM')]),
-    ], width=640, bg=(196, 150, 110, 255))
+            (c('raise'), 'THE BUCKET GOES UP', 'A MARK SHOWS WHERE IT LANDS'), (c('stuck'), 'IT STICKS', 'ITS PALE BACK IS A STEP'), (c('hit'), 'HIT', 'A DIVE ON HIS HARD HAT')]),
+        ('ONE OF THE TRICKS IT HIDES: THE HAMMER, FOR THE HARD ROUND', [
+            (c('breaker-up'), 'O ROMPEDOR', 'IT CHANGES TOOL'), (c('breaker-down'), 'EVERY BLOW', 'SENDS A WAVE OF SAND'), (excavator.ripple(0), 'THE WAVE', 'JUMP'), (excavator.ripple(1), '', '')]),
+    ], width=700, bg=(196, 150, 110, 255))
 
 
 def sheet_life():
@@ -695,6 +804,9 @@ if __name__ == '__main__':
         for name, fn in SCENES.items():
             made[name] = fn()
             made[name].save(os.path.join(out, name + '.png'))
+            print(name)
+        for name, fn in EXTRA.items():
+            fn().save(os.path.join(out, name + '.png'))
             print(name)
         gap = 6
         board = Image.new('RGBA', (4 * (V + gap) + gap, 2 * (V + gap) + gap), (12, 12, 16, 255))

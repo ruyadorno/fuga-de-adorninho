@@ -309,18 +309,28 @@ def bucket():
 
 
 def hole(w=30):
-    """The hole a child dug, and the heap of what came out of it. Row 0 is the top of the lane; it is this act's pit on dry sand."""
+    """The hole a child dug: this act's pit on dry sand. Row 0 is the top of the lane. Its mouth is wider than its
+    shaft and its sides are rough, because it was dug in sand."""
     H = 52
     P = Painter(w + 16, H)
-    P.grad(4, 0, w + 4, H, [(0, C('#c89050')), (0.16, C('#8a5c30')), (0.5, C('#4a3020')), (1, C('#20141c'))])
-    for x0, x1 in ((4, 8), (w, w + 4)):
-        P.grad(x0, 0, x1, H, [(0, C('#f0c078')), (0.3, C('#b88448')), (1, C('#4a3020'))])
-    P.grad(4, 0, w + 4, 3, [(0, C('#5a3c20', 150)), (1, C('#5a3c20', 0))])
+
+    def edge(y, side):
+        flare = 4.5 * max(0.0, 1 - y / 13.0) ** 1.5
+        wob = 0.8 * math.sin(y / 4.1 + side * 2) + 0.4 * math.sin(y / 1.9 + side)
+        return 5 - flare + wob if side == 0 else w + 3 + flare + wob
+    P.gpoly([(edge(y, 0), y) for y in range(0, H + 1, 2)] + [(edge(y, 1), y) for y in range(H, -1, -2)],
+            [(0, C('#9c6838')), (0.16, C('#6c4428')), (0.5, C('#4a2e24')), (1, C('#33201e'))])
+    for y in range(H):
+        k = 1 - 0.75 * y / H
+        P.rect(edge(y, 0), y, edge(y, 0) + 2.4, y + 1, C('#d8a060', int(190 * k)))        # the wall the light falls on
+        P.rect(edge(y, 1) - 2.4, y, edge(y, 1), y + 1, C('#2c1a18', int(170 * k)))        # and the one in shade
+        P.rect(edge(y, 0) - 1.4, y, edge(y, 0), y + 1, C('#fff0c0', int(170 * k)))        # the lip of sand round its mouth
+        P.rect(edge(y, 1), y, edge(y, 1) + 1.4, y + 1, C('#b88448', int(190 * k)))
     r = random.Random(4)
-    for _ in range(w // 2):
-        x, y = r.uniform(8, w), r.uniform(4, 30)
-        P.rect(x, y, x + r.uniform(1, 4), y + 0.8, C('#d8a868', 110))
-    return pixels(P, colors=14)
+    for _ in range(w // 3):                      # layers in the sand
+        x, y = r.uniform(9, w - 2), r.uniform(5, 34)
+        P.rect(x, y, x + r.uniform(2, 6), y + 0.8, C('#c89858', 90))
+    return pixels(P, colors=16)
 
 
 def heap():
