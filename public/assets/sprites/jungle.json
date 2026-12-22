@@ -1,0 +1,674 @@
+{
+ "frames": {
+  "bank-l": {
+   "frame": {
+    "x": 96,
+    "y": 2,
+    "w": 5,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 5,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 5,
+    "h": 50
+   }
+  },
+  "bank-r": {
+   "frame": {
+    "x": 103,
+    "y": 2,
+    "w": 5,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 5,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 5,
+    "h": 50
+   }
+  },
+  "bough-112": {
+   "frame": {
+    "x": 134,
+    "y": 254,
+    "w": 112,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 22
+   }
+  },
+  "bough-48": {
+   "frame": {
+    "x": 2,
+    "y": 254,
+    "w": 48,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 22
+   }
+  },
+  "bough-80": {
+   "frame": {
+    "x": 52,
+    "y": 254,
+    "w": 80,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 22
+   }
+  },
+  "bough-rotten": {
+   "frame": {
+    "x": 248,
+    "y": 254,
+    "w": 64,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 22
+   }
+  },
+  "bough-rotten-l": {
+   "frame": {
+    "x": 314,
+    "y": 254,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   }
+  },
+  "bough-rotten-r": {
+   "frame": {
+    "x": 348,
+    "y": 254,
+    "w": 32,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 22
+   }
+  },
+  "caiman": {
+   "frame": {
+    "x": 112,
+    "y": 278,
+    "w": 58,
+    "h": 14
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 14
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 14
+   }
+  },
+  "capybara": {
+   "frame": {
+    "x": 456,
+    "y": 254,
+    "w": 44,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 20
+   }
+  },
+  "cobra-cipo-0": {
+   "frame": {
+    "x": 110,
+    "y": 2,
+    "w": 20,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 48
+   }
+  },
+  "cobra-cipo-1": {
+   "frame": {
+    "x": 132,
+    "y": 2,
+    "w": 20,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 48
+   }
+  },
+  "fungus": {
+   "frame": {
+    "x": 200,
+    "y": 278,
+    "w": 22,
+    "h": 9
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 9
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 9
+   }
+  },
+  "hammock": {
+   "frame": {
+    "x": 364,
+    "y": 2,
+    "w": 58,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 30
+   }
+  },
+  "jararaca-0": {
+   "frame": {
+    "x": 56,
+    "y": 278,
+    "w": 26,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 18
+   }
+  },
+  "jararaca-1": {
+   "frame": {
+    "x": 84,
+    "y": 278,
+    "w": 26,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 18
+   }
+  },
+  "marimbondos-0": {
+   "frame": {
+    "x": 424,
+    "y": 2,
+    "w": 22,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 26
+   }
+  },
+  "marimbondos-1": {
+   "frame": {
+    "x": 448,
+    "y": 2,
+    "w": 22,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 26
+   }
+  },
+  "mico": {
+   "frame": {
+    "x": 2,
+    "y": 278,
+    "w": 20,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 20
+   }
+  },
+  "morpho-0": {
+   "frame": {
+    "x": 224,
+    "y": 278,
+    "w": 9,
+    "h": 7
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 9,
+    "h": 7
+   },
+   "sourceSize": {
+    "w": 9,
+    "h": 7
+   }
+  },
+  "morpho-1": {
+   "frame": {
+    "x": 235,
+    "y": 278,
+    "w": 9,
+    "h": 7
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 9,
+    "h": 7
+   },
+   "sourceSize": {
+    "w": 9,
+    "h": 7
+   }
+  },
+  "placa-onca": {
+   "frame": {
+    "x": 236,
+    "y": 2,
+    "w": 44,
+    "h": 43
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 43
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 43
+   }
+  },
+  "placa-praia": {
+   "frame": {
+    "x": 200,
+    "y": 2,
+    "w": 34,
+    "h": 43
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 43
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 43
+   }
+  },
+  "placa-trilha": {
+   "frame": {
+    "x": 154,
+    "y": 2,
+    "w": 44,
+    "h": 43
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 43
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 43
+   }
+  },
+  "root": {
+   "frame": {
+    "x": 172,
+    "y": 278,
+    "w": 26,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 13
+   }
+  },
+  "tronco-0": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 25,
+    "h": 250
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 25,
+    "h": 250
+   },
+   "sourceSize": {
+    "w": 25,
+    "h": 250
+   }
+  },
+  "tronco-1": {
+   "frame": {
+    "x": 29,
+    "y": 2,
+    "w": 29,
+    "h": 250
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 250
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 250
+   }
+  },
+  "trunk": {
+   "frame": {
+    "x": 382,
+    "y": 254,
+    "w": 72,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 22
+   }
+  },
+  "trunk-hollow": {
+   "frame": {
+    "x": 282,
+    "y": 2,
+    "w": 80,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 34
+   }
+  },
+  "tucano": {
+   "frame": {
+    "x": 24,
+    "y": 278,
+    "w": 30,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 20
+   }
+  },
+  "vine-100": {
+   "frame": {
+    "x": 84,
+    "y": 2,
+    "w": 10,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 10,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 10,
+    "h": 112
+   }
+  },
+  "vine-120": {
+   "frame": {
+    "x": 72,
+    "y": 2,
+    "w": 10,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 10,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 10,
+    "h": 132
+   }
+  },
+  "vine-140": {
+   "frame": {
+    "x": 60,
+    "y": 2,
+    "w": 10,
+    "h": 152
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 10,
+    "h": 152
+   },
+   "sourceSize": {
+    "w": 10,
+    "h": 152
+   }
+  }
+ },
+ "meta": {
+  "app": "tools/art/build_jungle.py",
+  "image": "jungle.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 512,
+   "h": 300
+  },
+  "scale": "1"
+ }
+}

@@ -62,6 +62,8 @@ export class PlayerView {
   private lastPose: Pose | '' = '';
   private landLock = 0;
   private slideIn = 0;
+  /** On a vine: true once he is past the bottom of the swing, and his legs go forward. */
+  swingForward = false;
 
   constructor(scene: Phaser.Scene, outfit: Outfit) {
     createAdorninhoAnims(scene);
@@ -111,7 +113,11 @@ export class PlayerView {
     this.landLock = Math.max(0, this.landLock - dt);
     this.slideIn = Math.max(0, this.slideIn - dt);
 
-    if (pose === 'jump' || pose === 'fall') {
+    if (pose === 'dive') {
+      this.still(`${this.outfit}-dive`, 0);
+    } else if (pose === 'swing') {
+      this.still(`${this.outfit}-swing`, this.swingForward ? 1 : 0);
+    } else if (pose === 'jump' || pose === 'fall') {
       const i = p.vy < -170 ? 0 : p.vy < -60 ? 1 : p.vy < 80 ? 2 : 3;
       this.still(`${this.outfit}-jump`, i);
     } else if (pose === 'slide' || pose === 'low') {

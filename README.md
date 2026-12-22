@@ -43,6 +43,8 @@ node tools/levels/build-1-2.mjs      # Scenario 1, Phase 2 (the city)
 node tools/levels/build-2-0.mjs      # Scenario 2, the test road
 node tools/levels/build-2-1.mjs      # Scenario 2, Phase 1 (the road at night)
 node tools/levels/build-2-2.mjs      # Scenario 2, Phase 2 (the road at dawn)
+python3 tools/art/build_jungle.py    # Scenario 3: the forest's layers, everything he stands on and everything that hurts (a few seconds)
+node tools/levels/build-3-0.mjs      # Scenario 3, the test trail
 ```
 
 Levels are [Tiled](https://www.mapeditor.org) maps in `public/assets/levels/`, played in the order given in `src/levels/phases.ts`. In a map:
@@ -74,6 +76,17 @@ The road (Scenario 2) has no ground: every roof is a vehicle that moves, and the
 - The bot follows the way of the phase and keeps out of the way of things with `Dodger` (`src/game/bot.ts`): it knows nothing about owls or tyres, it plays the next moment on a copy of the phase and picks the simplest thing that gets him through. The planner uses the same one, so a road is laid out the way the bot will play it.
 - The view is `src/views/road.ts`. A vehicle in the near lane hides whatever is behind it in the far lane, him included.
 - `?level=2-0` opens the test road, which is not part of the game. `?level=2-1` is the road at night and `?level=2-2` the road at dawn.
+
+The forest (Scenario 3) is about pressing the right thing at the right place: the things to stand on do the work, and little in it hurts.
+
+- The dive (Duck in the air) is a move the forest answers to. A hammock throws him as high as a jump, and half as high again when he dives into it. A rotten bough holds a landing and breaks under a dive. A caiman goes under half a second after he lands on it and comes back up; a capybara does not. The rules are in `src/game/player.ts` and `src/game/sim.ts`, the numbers in the `JUNGLE` block of `src/tuning.ts`.
+- A vine (`src/game/vine.ts`) needs no button of its own: touching its knot in the air takes it, Jump lets go with the speed of the swing, Duck drops him. It waits hooked back toward him and starts to swing when he takes it, so the swing is the same on every try. Each vine is taken once in a life.
+- What hurts is in `src/game/jungleThings.ts`. Sizes of everything come from `src/game/jungleSizes.json`, written by `tools/art/build_jungle.py` with the pictures (`src/views/jungle.json`, the `jungle` atlas and the `jungle-*` layers).
+- A trail is laid out with `JungleBuilder` (`tools/levels/jungle.mjs`): `stand`, `bough`, `rotten`, `stairs`, `vine`, `hazard`. In the map a vine is a point in a layer called `vines` with a `length`, and a solid can be `hammock`, `rotten` or `sinks`.
+- Each combo comes with its `way`: the presses that play it, by place ("1030:hop 1072:duck 1128:up v22:go" hops at 1030, holds Duck from 1072 to 1128, and lets go of the vine when it swings 22 degrees forward). `WayBot` (`src/game/wayBot.ts`) plays the way, and `tests/level-3-0.test.ts` holds the trail to it: no scratch, every vine, bough, hammock and hibiscus.
+- A mark named `hint:dive` in a map shows that line of `STR.jungle` when he gets there.
+- The view is `src/views/jungle.ts`. A river is drawn wherever the floor has a gap.
+- `?level=3-0` opens the test trail, which is not part of the game.
 
 The lorry boss (`?level=2-3`): its rules are in `src/game/bossRoad.ts`, its numbers in the `TRUCK` block of `src/tuning.ts`, its view in `src/views/bossRoad.ts` and its art in `tools/art/truck.py`. It has no map: the road is a line of coaches in the far lane and the lorry alone in the near one.
 

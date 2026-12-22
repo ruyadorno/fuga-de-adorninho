@@ -24,9 +24,9 @@ export function isRoad(id: string): boolean {
 
 /**
  * Maps that are not part of the game and open by address only (`?level=2-0`): the test
- * road of Scenario 2. Cleared, they start again.
+ * road of Scenario 2 and the test trail of Scenario 3. Cleared, they start again.
  */
-export const SIDE_MAPS: readonly string[] = ['2-0'];
+export const SIDE_MAPS: readonly string[] = ['2-0', '3-0'];
 
 /** The phase that follows, or nothing after the last one. */
 export function nextPhase(id: string): PhaseId | undefined {

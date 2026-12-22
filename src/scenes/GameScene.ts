@@ -7,6 +7,7 @@ import { VIEW } from '../config';
 import { type BossEvent, BossFight } from '../game/boss';
 import { TruckBot, TruckFight } from '../game/bossRoad';
 import { Bot } from '../game/bot';
+import { WayBot } from '../game/wayBot';
 import type { Hazard } from '../game/hazards';
 import '../game/hazards-phase1';
 import type { Level } from '../game/level';
@@ -19,7 +20,7 @@ import { BOSS_PHASE, PHASES, ROAD_BOSS_PHASE, SIDE_MAPS, livesAfter, nextPhase, 
 import { buildTestTrack } from '../levels/testTrack';
 import { storage } from '../storage';
 import { STR } from '../strings';
-import { BOSS, TUNING } from '../tuning';
+import { BOSS, JUNGLE, TUNING } from '../tuning';
 import { hud } from '../ui/hud';
 import { type ViewCamera, fitCamera } from '../view';
 import { Backdrop, remixStretches } from '../views/backdrop';
@@ -28,6 +29,7 @@ import { TruckView } from '../views/bossRoad';
 import { ContinueMenu } from '../views/continue';
 import type { View } from '../views/greybox';
 import { Hint } from '../views/hint';
+import { JungleView, isJungle, jungleHazardView } from '../views/jungle';
 import { DEPTH, LiftView, hazardView, sceneryView, solidView } from '../views/objects';
 import { pickupView } from '../views/pickups';
 import { type Outfit, PlayerView } from '../views/player';
@@ -53,7 +55,7 @@ export class GameScene extends Phaser.Scene {
   private truck?: TruckFight;
   private truckView?: TruckView;
   /** `?debug&bot` lets the test bot play, for watching a phase without playing it. */
-  private bot?: Bot | TruckBot;
+  private bot?: Bot | TruckBot | WayBot;
   private level!: Level;
   /** The level being played. The pause menu reads it to restart the right one. */
   levelId = '1-1';
@@ -68,6 +70,8 @@ export class GameScene extends Phaser.Scene {
   private backdrop?: Backdrop;
   /** The road of Scenario 2 and its traffic, when the phase is one. */
   private road?: RoadView;
+  /** The forest of Scenario 3, when the phase is one. */
+  private jungle?: JungleView;
   private prevView = 0;
   private shade!: Phaser.GameObjects.Rectangle;
   /** Seconds into the lift ride, while it lasts. */
@@ -82,6 +86,8 @@ export class GameScene extends Phaser.Scene {
   private tally?: Tally;
   private over?: ContinueMenu;
   private hint?: Hint;
+  /** Lines of advice the level asks for, by where he has to be for each (marks named "hint:dive"). */
+  private advice: Array<{ x: number; text: string }> = [];
   /** Seconds since the phase ended, one way or the other. */
   private ending?: number;
   private wasSprinting = false;
@@ -111,7 +117,7 @@ export class GameScene extends Phaser.Scene {
       this.level = this.levelId === 'track' ? buildTestTrack() : parseTiledLevel(this.cache.json.get(`level-${this.levelId}`) as TiledMap);
       this.sim = new Sim(this.level, data);
     }
-    this.bot = DEBUG && params.has('bot') ? (this.truck ? new TruckBot() : new Bot()) : undefined;
+    this.bot = DEBUG && params.has('bot') ? (this.truck ? new TruckBot() : this.level.way ? new WayBot() : new Bot()) : undefined;
     this.acc = 0;
     this.tally = undefined;
     this.over = undefined;
@@ -125,7 +131,10 @@ export class GameScene extends Phaser.Scene {
     // On the road the scenery and the traffic are one view. `?light=dawn` repaints a road, for comparing.
     this.road = undefined;
     this.backdrop = undefined;
-    if (this.sim.traffic) {
+    this.jungle = undefined;
+    if (isJungle(this.levelId)) {
+      this.jungle = new JungleView(this, this.sim);
+    } else if (this.sim.traffic) {
       const light = params.get('light') ?? this.level.light;
       this.road = new RoadView(this, this.sim, (light === 'dawn' ? 'dawn' : 'night') satisfies Light, DEBUG_DRAW);
     } else if (this.fight) {
@@ -135,7 +144,7 @@ export class GameScene extends Phaser.Scene {
       this.backdrop = new Backdrop(this, this.level);
     }
     for (const s of this.level.solids) {
-      if (s.name === 'floor' || solidView(this, s)) continue;
+      if (this.jungle || s.name === 'floor' || solidView(this, s)) continue;
       if (s.y + s.h >= VIEW) continue; // a floor without a name
       this.add.rectangle(s.x, s.y, s.w, s.h, s.oneWay ? 0x6c7a89 : 0x4a5562).setOrigin(0, 0).setDepth(DEPTH.behind);
       this.add.rectangle(s.x, s.y, s.w, 2, 0x9aa7b4).setOrigin(0, 0).setDepth(DEPTH.behind);
@@ -183,6 +192,13 @@ export class GameScene extends Phaser.Scene {
     // The very first thing a new game says: what the golden things are.
     const fresh = this.levelId === PHASES[0] && !continued && startX <= 0;
     this.hint = fresh ? new Hint(this, STR.game.pao, 'pao', TUNING.paoHint) : undefined;
+
+    this.advice = [];
+    for (const [name, x] of Object.entries(this.level.marks)) {
+      const key = name.startsWith('hint:') ? name.slice(5) : '';
+      if (key in STR.jungle && x >= p.x) this.advice.push({ x, text: STR.jungle[key as keyof typeof STR.jungle] });
+    }
+    this.advice.sort((a, b) => a.x - b.x);
 
     intents.flush();
     this.pushHud();
@@ -238,7 +254,7 @@ export class GameScene extends Phaser.Scene {
 
   private onEvent(e: BossEvent): void {
     const sounds: Partial<Record<BossEvent['type'], SfxName>> = {
-      jump: 'jump', land: 'land', slide: 'slide', hit: 'hit', fall: 'fall', checkpoint: 'checkpoint', extraLife: 'extraLife', over: 'over',
+      jump: 'jump', land: 'land', slide: 'slide', drop: 'slide', bounce: 'jump', break: 'gate', grab: 'hop', release: 'jump', hit: 'hit', fall: 'fall', checkpoint: 'checkpoint', extraLife: 'extraLife', over: 'over',
       bossThrow: 'blip', bossClaw: 'door', bossBrake: 'door', bossStuck: 'gate', bossHit: 'hit', bossDown: 'fall',
     };
     const sound = sounds[e.type];
@@ -246,6 +262,9 @@ export class GameScene extends Phaser.Scene {
     switch (e.type) {
       case 'land':
         this.hero.landed();
+        break;
+      case 'bounce':
+        this.jungle?.thrown();
         break;
       case 'hit':
         this.cameras.main.shake(120, 0.004);
@@ -321,8 +340,16 @@ export class GameScene extends Phaser.Scene {
     }
     this.view.lookAt(this.camX, 0);
     this.backdrop?.update(this.camX);
+    this.jungle?.update(this.camX, this.back());
+    if (this.jungle) this.hero.swingForward = this.jungle.swingingForward(this.sim.clock - this.back());
     this.shade.setPosition(this.camX, 0);
     this.flowers.update(dt, this.camX);
+    if (this.advice[0] && x >= this.advice[0].x) {
+      // At the foot of the view, over the soil: in the forest he is anywhere above it.
+      const text = this.advice.shift()!.text;
+      this.hint?.hide();
+      this.hint = new Hint(this, text, undefined, JUNGLE.hint, VIEW - 10 - 11 * text.split('\n').length);
+    }
     this.hint?.update(dt, this.camX);
     this.heli?.update(dt, this.camX);
 
@@ -378,7 +405,7 @@ export class GameScene extends Phaser.Scene {
     // What lives on the road is drawn with the road, by the road's own view.
     if (this.sim.traffic) return;
     for (const h of this.sim.hazards) {
-      if (!this.hazardViews.has(h)) this.hazardViews.set(h, hazardView(this, h));
+      if (!this.hazardViews.has(h)) this.hazardViews.set(h, (this.jungle && jungleHazardView(this, h)) || hazardView(this, h));
     }
   }
 

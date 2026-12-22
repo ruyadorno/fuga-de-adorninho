@@ -504,6 +504,8 @@ class Forest:
         self.deep = deep()
         self.trails = {}
         self.rays = self._rays()
+        self.loop = {}       # layer -> after how many slots its planting repeats (for a strip that tiles)
+        self.front_vines = True   # vines hanging in front of the lane: fine in a picture, in the way in play
         if phase == '3-1':
             self.hills = {n: road.LAYERS[n]('day') for n in ('hills-far', 'hills-mid', 'hills-near')}
             self.highway = highway(self.kit)
@@ -548,23 +550,28 @@ class Forest:
     def _plant(self, view, layer, f, slot, cam, fn, reach=160):
         """Calls fn(rng, screen x, state where it grows) for every slot of a layer that can show in the view."""
         X = cam * f
-        for i in range(int((X - reach) // slot), int((X + V + reach) // slot) + 1):
-            r = random.Random(layer * 100003 + i * 7919)
+        for i in range(int((X - reach) // slot), int((X + view.width + reach) // slot) + 1):
+            r = random.Random(layer * 100003 + (i % self.loop[layer] if layer in self.loop else i) * 7919)
             lx = i * slot + r.uniform(0, slot * 0.8)
             st = self.at((lx - 110) / f if f else 0)
             fn(r, int(round(lx - X)), st)
 
-    def view(self, cam, t=0.0, front=False):
-        """front=False: everything behind the lane, ground included. front=True: only what hangs in front of it."""
+    def view(self, cam, t=0.0, front=False, only=None, canvas=None):
+        """front=False: everything behind the lane, ground included. front=True: only what hangs in front of it.
+        only: draw just these parts ('back', 'far', 'mist', 'mid', 'shade', 'rays', 'near', 'under', 'trail',
+        'top', 'bottom') on to `canvas`, which may be wider than the view: how the game's strips are made."""
         kit = self.kit
         here = self.at(cam + 120)
+        want = (lambda part: True) if only is None else (lambda part: part in only)
         if front:
-            out = Image.new('RGBA', (V, V), (0, 0, 0, 0))
-            self._front(out, cam)
+            out = canvas or Image.new('RGBA', (V, V), (0, 0, 0, 0))
+            self._front(out, cam, want)
             return out
-        out = Image.new('RGBA', (V, V), (0, 0, 0, 255))
-        out.alpha_composite(self.sky)
-        if self.phase == '3-1':
+        out = canvas or Image.new('RGBA', (V, V), (0, 0, 0, 255))
+        if not want('back'):
+            pass
+        elif self.phase == '3-1':
+            out.alpha_composite(self.sky)
             for n, fct, dy in (('hills-far', 0.02, -30), ('hills-mid', 0.06, -36), ('hills-near', 0.12, -44)):
                 im, top = self.hills[n]
                 off = int(round(cam * fct)) % im.width
@@ -575,6 +582,7 @@ class Forest:
             if here['road'] > 0 or self.at(cam - 200)['road'] > 0:
                 self._highway(out, cam, t)
         else:
+            out.alpha_composite(self.sky)
             self._curtain(out, cam)
 
         # the far wall of trees
@@ -593,8 +601,9 @@ class Forest:
             elif self.phase != '3-1' or st['d'] > 0.8:
                 tr = kit.get('trunk-mid', r.randrange(3), tint)
                 out.alpha_composite(tr, (x - tr.width // 2 + 14, 186 - tr.height))
-        self._plant(out, 1, 0.3, 30, cam, far)
-        if here['dark'] > 0.3:
+        if want('far'):
+            self._plant(out, 1, 0.3, 30, cam, far)
+        if here['dark'] > 0.3 and want('mist'):
             out.alpha_composite(self.mist(here['dark']))
 
         # trees at middle distance
@@ -621,14 +630,15 @@ class Forest:
                 out.alpha_composite(im, (x - im.width // 2, base - tr.height - im.height * 2 // 3))
                 return
             out.alpha_composite(im, (x - im.width // 2, base - im.height))
-        self._plant(out, 2, 0.55, 46, cam, midd)
+        if want('mid'):
+            self._plant(out, 2, 0.55, 46, cam, midd)
 
         # shade, and the light that still gets through
         dark = here['dark']
-        if dark > 0.02:
+        if dark > 0.02 and want('shade'):
             sh = Image.new('RGBA', (V, V), C('#062a2c', int(150 * dark)))
             out.alpha_composite(sh)
-        if here['d'] > 0.45:
+        if here['d'] > 0.45 and want('rays'):
             off = int(cam * 0.2) % V
             rays = self.rays if dark < 0.9 else self.rays
             for x in (-off, V - off):
@@ -647,7 +657,8 @@ class Forest:
                 if big and r.random() < 0.6:
                     b = kit.get('bromeliad', r.randrange(2))
                     out.alpha_composite(b, (x - tr.width // 2 + r.randrange(0, 8), r.randrange(40, 120)))
-        self._plant(out, 3, 0.8, 74, cam, near)
+        if want('near'):
+            self._plant(out, 3, 0.8, 74, cam, near)
 
         def under(r, x, st):
             if r.random() > 0.42 + 0.5 * st['d']:
@@ -665,13 +676,15 @@ class Forest:
             else:
                 im = kit.get('bush', r.randrange(5), tint)
             out.alpha_composite(im, (x - im.width // 2, 197 - im.height))
-        self._plant(out, 4, 0.9, 30, cam, under)
+        if want('under'):
+            self._plant(out, 4, 0.9, 30, cam, under)
 
         # the trail
-        tr = self._trail(here)
-        off = int(round(cam)) % V
-        for x in (-off, V - off):
-            out.alpha_composite(tr, (x, FLOOR_Y))
+        if want('trail'):
+            tr = self._trail(here)
+            off = int(round(cam)) % V
+            for x in (-off, V - off):
+                out.alpha_composite(tr, (x, FLOOR_Y))
         return out
 
     def _highway(self, out, cam, t):
@@ -720,7 +733,7 @@ class Forest:
                 d.ellipse([cx - rad, cy - rad * 0.8, cx + rad, cy + rad * 0.8], fill=255)
         out.paste(self.deep, (0, 0), mask)
 
-    def _front(self, out, cam):
+    def _front(self, out, cam, want=lambda part: True):
         kit = self.kit
 
         def top(r, x, st):
@@ -728,10 +741,11 @@ class Forest:
             if amount > 0.55 and r.random() < amount:
                 fr = kit.get('fringe', r.randrange(3))
                 out.alpha_composite(fr, (x - 60, -8 - int(10 * (1 - amount))))
-                if r.random() < 0.5:
+                if self.front_vines and r.random() < 0.5:
                     v = kit.get('vine', r.randrange(4), ('#062a2c', 0.55, 0.8, 1.0))
                     out.alpha_composite(v, (x + r.randrange(-30, 30), 6))
-        self._plant(out, 5, 1.25, 100, cam, top)
+        if want('top'):
+            self._plant(out, 5, 1.25, 100, cam, top)
 
         def bottom(r, x, st):
             amount = st['d'] if self.phase == '3-1' else 1.0 - 0.4 * st['sea']
@@ -741,7 +755,8 @@ class Forest:
             elif amount <= 0.5 and r.random() < 0.8:
                 g = kit.get('fern', r.randrange(3), ('#0f4a34', 0.45, 0.8, 1.0))
                 out.alpha_composite(g, (x - g.width // 2, V - g.height + 9))
-        self._plant(out, 6, 1.35, 120, cam, bottom)
+        if want('bottom'):
+            self._plant(out, 6, 1.35, 120, cam, bottom)
 
 
 def panorama(forest, marks=(0.02, 0.2, 0.4, 0.6, 0.8, 0.97), gap=3):

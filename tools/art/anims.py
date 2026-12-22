@@ -126,6 +126,19 @@ def rip(i):
     return d
 
 
+# The dive: Duck in the air. Arms thrown up, legs together, coming straight down.
+DIVE = dict(pitch=-5, root=(0, 14.6), head_tilt=-0.12, near_foot=(1.2, 3.0, -72), far_foot=(-1.6, 4.2, -78), face='grit',
+            near_arm=[(0.2, 23, 5.9), (-3.0, 27.0, 10.5), (-5.5, 32.0, 11.5)], far_arm=[(0.2, 23, -5.9), (-3.0, 27.0, -10.5), (-5.5, 32.0, -11.5)])
+
+# On a vine: both hands on the knot above and ahead of him, legs trailing on the way down and thrown forward on the way up.
+SWING = [
+    dict(pitch=-22, root=(0, 13.8), head_tilt=0.10, near_foot=(-7.0, 4.6, -58), far_foot=(-3.5, 3.4, -44),
+         near_arm=[(0.2, 23, 5.9), (5.0, 27.0, 9.8), (9.0, 32.0, 8.6)], far_arm=[(0.2, 23, -5.9), (5.0, 27.0, -9.8), (9.0, 32.0, -8.6)]),
+    dict(pitch=14, root=(0, 13.8), head_tilt=0.0, near_foot=(9.0, 6.2, 24), far_foot=(6.0, 4.4, 8),
+         near_arm=[(0.2, 23, 5.9), (4.0, 27.5, 9.8), (5.5, 33.0, 8.6)], far_arm=[(0.2, 23, -5.9), (4.0, 27.5, -9.8), (5.5, 33.0, -8.6)]),
+]
+
+
 # name -> (frame count, pose function, frame duration in ms, x shift of the figure inside the frame)
 ANIMS = {
     'idle': (4, idle, 220, 0),
@@ -136,4 +149,6 @@ ANIMS = {
     'slide': (5, slide, 80, 6),
     'hit': (2, lambda i: HIT[i], 110, 0),
     'celebrate': (6, celebrate, 95, 0),
+    'dive': (1, lambda i: DIVE, 90, 0),
+    'swing': (2, lambda i: SWING[i], 90, 0),
 }

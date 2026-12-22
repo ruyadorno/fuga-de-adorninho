@@ -1,0 +1,205 @@
+import type Phaser from 'phaser';
+import { VIEW } from '../config';
+import type { Hazard } from '../game/hazards';
+import type { Sim } from '../game/sim';
+import type { Solid } from '../game/types';
+import { vineAngle } from '../game/vine';
+import { JUNGLE } from '../tuning';
+import type { View } from './greybox';
+import ART from './jungle.json';
+import { DEPTH } from './objects';
+
+/** Where each picture sits against the thing it shows, and its size: [dx, dy, width, height]. */
+const PICTURES = ART.pictures as unknown as Record<string, [number, number, number, number]>;
+const ATLAS = 'jungle';
+
+/** Every scenery picture of the forest, as painted by tools/art/build_jungle.py. */
+export const JUNGLE_LAYER_KEYS: readonly string[] = [...ART.layers.map((l) => `jungle-${l.name}`), 'jungle-water'];
+
+/** The forest phases are Scenario 3. */
+export function isJungle(id: string): boolean {
+  return id.startsWith('3-');
+}
+
+export function hasJunglePicture(name: string): boolean {
+  return name in PICTURES || `${name}-0` in PICTURES;
+}
+
+/** Nothing of the scenery is drawn above this, and the leaves in front of him start here. */
+const BACK_TOP = 5;
+const FRONT = DEPTH.front + 2;
+
+function picture(scene: Phaser.Scene, name: string, ax: number, ay: number, depth: number): Phaser.GameObjects.Image {
+  const [dx, dy] = PICTURES[name]!;
+  return scene.add.image(ax + dx, ay + dy, ATLAS, name).setOrigin(0, 0).setDepth(depth);
+}
+
+/** An obstacle of the forest. Returns nothing for a kind the forest has no picture of. */
+export function jungleHazardView(scene: Phaser.Scene, h: Hazard): View | undefined {
+  const name = h.kind.name;
+  const moves = `${name}-0` in PICTURES;
+  if (!moves && !(name in PICTURES)) return undefined;
+  const first = moves ? `${name}-0` : name;
+  const [dx, dy, w, hgt] = PICTURES[first]!;
+  const img = picture(scene, first, h.x, h.y, DEPTH.thing);
+  const parts: Phaser.GameObjects.GameObject[] = [img];
+  if (dy + hgt >= -2) {
+    // It stands on the trail: a shadow under it.
+    parts.push(scene.add.ellipse(h.x + dx + w / 2, h.y + 1, w + 2, 5, 0x06201c, 0.35).setDepth(DEPTH.shadow));
+  } else {
+    // It hangs: a thread up into the leaves.
+    parts.push(scene.add.rectangle(h.x + dx + w / 2, 0, 1, h.y + dy + 2, 0x10241c).setOrigin(0.5, 0).setDepth(DEPTH.thing - 0.1));
+  }
+  const offset = h.def.x * 0.37;
+  return {
+    sync() {
+      if (moves) img.setFrame(`${name}-${Math.floor(scene.time.now / 260 + offset) % 2}`);
+    },
+    destroy() {
+      for (const p of parts) p.destroy();
+    },
+  };
+}
+
+interface Perch {
+  solid: Solid;
+  img: Phaser.GameObjects.Image;
+  /** The two pieces of a bough that breaks. */
+  halves?: [Phaser.GameObjects.Image, Phaser.GameObjects.Image];
+  /** When it was first seen broken or under water, in scene seconds. */
+  goneAt?: number;
+  /** When he was last thrown by it, in scene seconds. */
+  thrownAt: number;
+}
+
+/**
+ * The forest of Scenario 3 on screen: its scenery in layers, the rivers, what he stands on
+ * with everything that breaks, sinks or sags, the vines, and who lives there. It only draws
+ * what the Sim says.
+ */
+export class JungleView {
+  private strips: Array<{ sprite: Phaser.GameObjects.TileSprite; factor: number; w: number }> = [];
+  private perches: Perch[] = [];
+  private vines: Phaser.GameObjects.Image[] = [];
+  private flutter: Array<{ img: Phaser.GameObjects.Image; x: number; y: number; phase: number }> = [];
+
+  constructor(
+    private scene: Phaser.Scene,
+    private sim: Sim,
+  ) {
+    let back = 0;
+    let front = 0;
+    for (const l of ART.layers) {
+      const depth = l.front ? FRONT + front++ * 0.1 : (back++ * BACK_TOP) / ART.layers.length;
+      const sprite = scene.add.tileSprite(0, l.y, VIEW, l.h, `jungle-${l.name}`).setOrigin(0, 0).setDepth(depth);
+      this.strips.push({ sprite, factor: l.factor, w: l.w });
+    }
+    this.rivers();
+    for (const s of sim.solids) {
+      if (!s.name || !(s.name in PICTURES)) continue;
+      const perch: Perch = { solid: s, img: picture(scene, s.name, s.x, s.y, DEPTH.behind), thrownAt: -10 };
+      if (s.rotten) {
+        perch.halves = [picture(scene, `${s.name}-l`, s.x, s.y, DEPTH.behind).setVisible(false), picture(scene, `${s.name}-r`, s.x, s.y, DEPTH.behind).setVisible(false)];
+      }
+      this.perches.push(perch);
+    }
+    for (const v of sim.vines) {
+      const name = `vine-${v.def.length}`;
+      const [dx, dy, w, h] = PICTURES[name]!;
+      this.vines.push(scene.add.image(v.def.x, v.def.y, ATLAS, name).setOrigin(-dx / w, -dy / h).setDepth(DEPTH.pickup + 0.5));
+    }
+    for (const s of sim.level.scenery) {
+      if (s.name === 'morpho') {
+        const img = scene.add.image(s.x, s.y, ATLAS, 'morpho-0').setDepth(DEPTH.pickup);
+        this.flutter.push({ img, x: s.x, y: s.y, phase: s.x * 0.21 });
+      } else if (s.name in PICTURES) {
+        picture(scene, s.name, s.x, s.y, s.name.startsWith('tronco') ? DEPTH.back : DEPTH.behind + 0.2);
+      }
+    }
+  }
+
+  /** Water wherever the trail is cut: behind him, and a lip of it in front for him to sink behind. */
+  private rivers(): void {
+    const floors = this.sim.level.solids.filter((s) => s.name === 'floor');
+    floors.sort((a, b) => a.x - b.x);
+    const { y, h } = ART.water;
+    for (let i = 0; i + 1 < floors.length; i++) {
+      const x0 = floors[i]!.x + floors[i]!.w;
+      const x1 = floors[i + 1]!.x;
+      if (x1 - x0 < 4) continue;
+      const ground = floors[i]!.y;
+      this.scene.add.tileSprite(x0, y, x1 - x0, h, 'jungle-water').setOrigin(0, 0).setDepth(BACK_TOP + 0.2);
+      this.scene.add.image(x0, y, ATLAS, 'bank-l').setOrigin(0, 0).setDepth(BACK_TOP + 0.3);
+      this.scene.add.image(x1 - 5, y, ATLAS, 'bank-r').setOrigin(0, 0).setDepth(BACK_TOP + 0.3);
+      const lip = this.scene.add.tileSprite(x0 + 5, ground + 3, x1 - x0 - 10, VIEW - ground - 3, 'jungle-water').setOrigin(0, 0).setDepth(DEPTH.hero + 0.5);
+      lip.tilePositionY = ground + 3 - y;
+    }
+  }
+
+  /** Call when he is thrown by something: the hammock under him sags for a moment. */
+  thrown(): void {
+    const p = this.sim.player;
+    for (const perch of this.perches) {
+      const s = perch.solid;
+      if (s.hammock && p.x > s.x - 8 && p.x < s.x + s.w + 8) perch.thrownAt = this.now();
+    }
+  }
+
+  /** True while he hangs from a vine that is past the bottom of its swing: his legs go forward. */
+  swingingForward(clock: number): boolean {
+    const v = this.sim.vines[this.sim.player.vine];
+    return v !== undefined && vineAngle(v, clock) >= 0;
+  }
+
+  /** Call every frame. `back` is how many seconds before the Sim's last step this frame shows. */
+  update(camX: number, back: number): void {
+    for (const s of this.strips) {
+      s.sprite.x = camX;
+      s.sprite.tilePositionX = Math.round((camX * s.factor) % s.w);
+    }
+    const now = this.now();
+    for (const perch of this.perches) this.drawPerch(perch, now);
+    const clock = this.sim.clock - back;
+    this.sim.vines.forEach((v, i) => this.vines[i]!.setRotation(-vineAngle(v, clock)));
+    for (const f of this.flutter) {
+      f.img.setFrame(`morpho-${Math.floor(now * 7 + f.phase) % 2}`);
+      f.img.setPosition(f.x + Math.sin(now * 1.3 + f.phase) * 3, f.y + Math.sin(now * 2.1 + f.phase) * 2);
+    }
+  }
+
+  private now(): number {
+    return this.scene.time.now / 1000;
+  }
+
+  private drawPerch(perch: Perch, now: number): void {
+    const s = perch.solid;
+    const [dx, dy] = PICTURES[s.name!]!;
+    if (s.gone && perch.goneAt === undefined) perch.goneAt = now;
+    if (!s.gone) perch.goneAt = undefined;
+    const age = perch.goneAt === undefined ? -1 : now - perch.goneAt;
+    if (perch.halves) {
+      // A broken bough: its two pieces fall away from where he went through.
+      perch.img.setVisible(age < 0);
+      perch.halves.forEach((half, k) => {
+        const side = k === 0 ? -1 : 1;
+        half.setVisible(age >= 0 && age < 1.2);
+        if (age >= 0) half.setPosition(s.x + dx + k * (s.w / 2) + side * age * 26, s.y + dy + age * age * 260).setAngle(side * age * 70);
+      });
+      return;
+    }
+    if (s.sinks) {
+      // A caiman: it trembles under him, goes down, and comes back up.
+      const warned = s.since !== undefined && !s.gone;
+      const down = age < 0 ? 0 : Math.min(1, age / 0.25);
+      const up = s.since === undefined ? 0 : Math.max(0, (this.sim.clock - s.since - JUNGLE.caimanHold - JUNGLE.caimanUnder + 0.3) / 0.3);
+      const depth = Math.max(0, down - Math.min(1, up));
+      perch.img.setPosition(s.x + dx + (warned ? Math.sin(now * 60) * 0.8 : 0), s.y + dy + depth * 12);
+      perch.img.setAlpha(1 - depth * 0.85);
+      return;
+    }
+    if (s.hammock) {
+      const sag = now - perch.thrownAt;
+      perch.img.setY(s.y + dy + (sag < 0.16 ? 3 * Math.sin((sag / 0.16) * Math.PI) : 0));
+    }
+  }
+}

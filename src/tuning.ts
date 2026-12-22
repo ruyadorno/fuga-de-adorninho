@@ -187,6 +187,33 @@ export const TRUCK = {
   scoreOpening: 2000,
 } as const;
 
+/**
+ * The forest of Scenario 3: what the dive (Duck in the air) does there, and the vines.
+ */
+export const JUNGLE = {
+  /** A hammock throws him this many times as high as a full jump: on a plain landing, and after a dive. */
+  hammockBounce: 1,
+  hammockDive: 1.5,
+  /** A vine waits hooked back at this angle from straight down, in degrees, and swings as far the other way. */
+  vineSwing: 38,
+  /** Seconds for a whole swing, there and back. */
+  vinePeriod: 2.1,
+  /** He takes a vine when his hands come this close to its knot. */
+  vineGrab: 13,
+  /** Where his hands are while he hangs: this far above his feet, and this far ahead of them. */
+  vineHands: 30,
+  vineReach: 4,
+  /** Letting go on the back swing still carries him forward at least this fast. */
+  vineMinSpeed: 40,
+  /** How quickly a vine he has left comes to rest: its swing halves about every this many seconds. */
+  vineSettle: 1.4,
+  /** Seconds a line of advice stays up (a level asks for one with a mark named "hint:dive"). */
+  hint: 2.4,
+  /** A caiman holds this long under him, stays under this long, and is back. */
+  caimanHold: 0.5,
+  caimanUnder: 1.6,
+} as const;
+
 /** Values worked out from the ones above. */
 export function derived(t: Tuning = TUNING): { gravity: number; jumpSpeed: number; jumpCutSpeed: number } {
   const gravity = (2 * t.jumpHeight) / (t.jumpRiseTime * t.jumpRiseTime);

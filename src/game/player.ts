@@ -1,8 +1,8 @@
-import { ROAD, TUNING, type Tuning, derived } from '../tuning';
+import { JUNGLE, ROAD, TUNING, type Tuning, derived } from '../tuning';
 import type { PlayerInput, Rect, Solid } from './types';
 
-export type Pose = 'run' | 'sprint' | 'jump' | 'fall' | 'slide' | 'low' | 'hit';
-export type PlayerEvent = 'jump' | 'land' | 'slide' | 'drop' | 'bump' | 'bounce';
+export type Pose = 'run' | 'sprint' | 'jump' | 'fall' | 'dive' | 'swing' | 'slide' | 'low' | 'hit';
+export type PlayerEvent = 'jump' | 'land' | 'slide' | 'drop' | 'bump' | 'bounce' | 'break' | 'grab' | 'release';
 
 /** Adorninho's body. x is the centre of his feet, y is the ground under them. */
 export interface PlayerState {
@@ -21,7 +21,10 @@ export interface PlayerState {
   /** Rising from a jump that can still be cut short. */
   jumping: boolean;
   jumpTime: number;
+  /** Diving: Duck was pressed in the air, and he is coming straight down. */
   fastFall: boolean;
+  /** The vine he hangs from, as its place in the phase's list, or -1. */
+  vine: number;
   slideTime: number;
   slideCarry: number;
   sprintTime: number;
@@ -44,6 +47,7 @@ export function createPlayer(x: number, y: number, t: Tuning = TUNING): PlayerSt
     jumping: false,
     jumpTime: 0,
     fastFall: false,
+    vine: -1,
     slideTime: 0,
     slideCarry: 0,
     sprintTime: 0,
@@ -69,7 +73,8 @@ export function isSprinting(p: PlayerState, t: Tuning = TUNING): boolean {
 
 export function poseOf(p: PlayerState, t: Tuning = TUNING): Pose {
   if (p.stun > 0) return 'hit';
-  if (!p.grounded) return p.vy < 0 ? 'jump' : 'fall';
+  if (p.vine >= 0) return 'swing';
+  if (!p.grounded) return p.fastFall ? 'dive' : p.vy < 0 ? 'jump' : 'fall';
   if (p.low) return p.slideTime > 0 ? 'slide' : 'low';
   return isSprinting(p, t) ? 'sprint' : 'run';
 }
@@ -93,7 +98,7 @@ function canStandUp(p: PlayerState, solids: readonly Solid[], t: Tuning): boolea
   const right = p.x + t.bodyHalfWidth;
   const top = p.y - t.standHeight;
   for (const s of solids) {
-    if (s.oneWay) continue;
+    if (s.oneWay || s.gone) continue;
     if (spanOverlap(left, right, s) && s.y + s.h > top && s.y < p.y - t.lowHeight) return false;
   }
   return true;
@@ -185,7 +190,7 @@ export function stepPlayer(p: PlayerState, input: PlayerInput, dt: number, solid
   const prevRight = p.x + t.bodyHalfWidth;
   p.x += (p.vx + p.carry) * dt;
   for (const s of solids) {
-    if (s.oneWay) continue;
+    if (s.oneWay || s.gone) continue;
     const top = p.y - h;
     // A wall counts when the body overlaps it by more than a toe (2 px of step-up grace).
     if (prevRight <= s.x + 0.001 && p.x + t.bodyHalfWidth > s.x && p.y > s.y + 2 && top < s.y + s.h) {
@@ -203,8 +208,14 @@ export function stepPlayer(p: PlayerState, input: PlayerInput, dt: number, solid
   const right = p.x + t.bodyHalfWidth;
   let ground: Solid | undefined;
   for (const s of solids) {
-    if (!spanOverlap(left, right, s)) continue;
+    if (s.gone || !spanOverlap(left, right, s)) continue;
     if (p.vy >= 0 && prevY <= s.y + 2.001 && p.y >= s.y - (wasGrounded ? 0.5 : 0)) {
+      if (s.rotten && p.fastFall && !wasGrounded) {
+        // A dive goes through a rotten bough. Whoever owns the bough mends it after a fall.
+        s.gone = true;
+        events.push('break');
+        continue;
+      }
       if (ground === undefined || s.y < ground.y) ground = s;
     } else if (p.vy < 0 && !s.oneWay) {
       const prevHead = prevY - h;
@@ -216,10 +227,12 @@ export function stepPlayer(p: PlayerState, input: PlayerInput, dt: number, solid
       }
     }
   }
-  if (ground?.bounce && !wasGrounded && p.vy >= 0) {
-    // A mattress: he does not land, he is thrown up again, higher than a jump goes.
+  if ((ground?.bounce || ground?.hammock) && !wasGrounded && p.vy >= 0) {
+    // A mattress or a hammock: he does not land, he is thrown up again. A hammock throws
+    // him as high as a jump, and higher than he can jump when he dives into it.
+    const height = ground.hammock ? (p.fastFall ? JUNGLE.hammockDive : JUNGLE.hammockBounce) : ROAD.mattressBounce;
     p.y = ground.y;
-    p.vy = -d.jumpSpeed * Math.sqrt(ROAD.mattressBounce);
+    p.vy = -d.jumpSpeed * Math.sqrt(height);
     p.carry = ground.vx ?? 0;
     p.lane = ground.lane ?? 0;
     p.jumping = false;

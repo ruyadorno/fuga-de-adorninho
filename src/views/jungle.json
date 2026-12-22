@@ -1,0 +1,297 @@
+{
+ "pictures": {
+  "bough-48": [
+   0,
+   -1,
+   48,
+   22
+  ],
+  "bough-80": [
+   0,
+   -1,
+   80,
+   22
+  ],
+  "bough-112": [
+   0,
+   -1,
+   112,
+   22
+  ],
+  "bough-rotten": [
+   0,
+   -1,
+   64,
+   22
+  ],
+  "bough-rotten-l": [
+   0,
+   -1,
+   32,
+   22
+  ],
+  "bough-rotten-r": [
+   32,
+   -1,
+   32,
+   22
+  ],
+  "fungus": [
+   0,
+   -1,
+   22,
+   9
+  ],
+  "trunk": [
+   -2,
+   -1,
+   72,
+   22
+  ],
+  "trunk-hollow": [
+   0,
+   -1,
+   80,
+   34
+  ],
+  "hammock": [
+   -8,
+   -14,
+   58,
+   30
+  ],
+  "capybara": [
+   -3,
+   -3,
+   44,
+   20
+  ],
+  "caiman": [
+   -8,
+   -3,
+   58,
+   14
+  ],
+  "root": [
+   0,
+   -12,
+   26,
+   13
+  ],
+  "jararaca-0": [
+   0,
+   -17,
+   26,
+   18
+  ],
+  "jararaca-1": [
+   0,
+   -17,
+   26,
+   18
+  ],
+  "marimbondos-0": [
+   0,
+   -52,
+   22,
+   26
+  ],
+  "marimbondos-1": [
+   0,
+   -52,
+   22,
+   26
+  ],
+  "cobra-cipo-0": [
+   0,
+   -74,
+   20,
+   48
+  ],
+  "cobra-cipo-1": [
+   0,
+   -74,
+   20,
+   48
+  ],
+  "mico": [
+   -10,
+   -20,
+   20,
+   20
+  ],
+  "tucano": [
+   -15,
+   -20,
+   30,
+   20
+  ],
+  "placa-trilha": [
+   -22,
+   -43,
+   44,
+   43
+  ],
+  "placa-praia": [
+   -17,
+   -43,
+   34,
+   43
+  ],
+  "placa-onca": [
+   -22,
+   -43,
+   44,
+   43
+  ],
+  "morpho-0": [
+   -4,
+   -3,
+   9,
+   7
+  ],
+  "morpho-1": [
+   -4,
+   -3,
+   9,
+   7
+  ],
+  "vine-100": [
+   -4,
+   -2,
+   10,
+   112
+  ],
+  "vine-120": [
+   -4,
+   -2,
+   10,
+   132
+  ],
+  "vine-140": [
+   -4,
+   -2,
+   10,
+   152
+  ],
+  "bank-l": [
+   0,
+   0,
+   5,
+   50
+  ],
+  "bank-r": [
+   0,
+   0,
+   5,
+   50
+  ],
+  "tronco-0": [
+   -12,
+   -250,
+   25,
+   250
+  ],
+  "tronco-1": [
+   -14,
+   -250,
+   29,
+   250
+  ]
+ },
+ "layers": [
+  {
+   "name": "deep-back",
+   "y": 0,
+   "factor": 0.0,
+   "w": 240,
+   "h": 240,
+   "front": false
+  },
+  {
+   "name": "deep-far",
+   "y": 0,
+   "factor": 0.3,
+   "w": 480,
+   "h": 186,
+   "front": false
+  },
+  {
+   "name": "deep-mist",
+   "y": 64,
+   "factor": 0.0,
+   "w": 240,
+   "h": 146,
+   "front": false
+  },
+  {
+   "name": "deep-mid",
+   "y": 0,
+   "factor": 0.55,
+   "w": 552,
+   "h": 188,
+   "front": false
+  },
+  {
+   "name": "deep-shade",
+   "y": 0,
+   "factor": 0.0,
+   "w": 240,
+   "h": 240,
+   "front": false
+  },
+  {
+   "name": "deep-rays",
+   "y": 0,
+   "factor": 0.2,
+   "w": 240,
+   "h": 215,
+   "front": false
+  },
+  {
+   "name": "deep-near",
+   "y": 0,
+   "factor": 0.8,
+   "w": 592,
+   "h": 196,
+   "front": false
+  },
+  {
+   "name": "deep-under",
+   "y": 136,
+   "factor": 0.9,
+   "w": 480,
+   "h": 61,
+   "front": false
+  },
+  {
+   "name": "deep-trail",
+   "y": 190,
+   "factor": 1.0,
+   "w": 240,
+   "h": 50,
+   "front": false
+  },
+  {
+   "name": "deep-top",
+   "y": 0,
+   "factor": 1.25,
+   "w": 500,
+   "h": 13,
+   "front": true
+  },
+  {
+   "name": "deep-bottom",
+   "y": 217,
+   "factor": 1.35,
+   "w": 480,
+   "h": 23,
+   "front": true
+  }
+ ],
+ "water": {
+  "y": 194,
+  "w": 80,
+  "h": 46
+ }
+}

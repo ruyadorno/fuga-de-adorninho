@@ -18,6 +18,16 @@ export interface Solid extends Rect {
   lane?: number;
   /** Landing on it throws him up again, higher than he can jump: the mattress on a Kombi. */
   bounce?: boolean;
+  /** A hammock: it throws him as high as a jump, and higher when he dives into it. */
+  hammock?: boolean;
+  /** A rotten bough: it holds a step, and a dive goes straight through it. */
+  rotten?: boolean;
+  /** A caiman: it goes under a moment after he lands on it, and comes back up. */
+  sinks?: boolean;
+  /** Broken, or under water: nobody can stand on it for now. The phase that owns it sets this. */
+  gone?: boolean;
+  /** The moment of the phase clock he first stood on it, while that matters (a caiman). */
+  since?: number;
 }
 
 export interface PlayerInput {

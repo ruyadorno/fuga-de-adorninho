@@ -1,0 +1,67 @@
+{
+ "perches": {
+  "bough-48": {
+   "w": 48
+  },
+  "bough-80": {
+   "w": 80
+  },
+  "bough-112": {
+   "w": 112
+  },
+  "bough-rotten": {
+   "w": 64,
+   "rotten": true
+  },
+  "fungus": {
+   "w": 22
+  },
+  "trunk": {
+   "w": 68,
+   "top": 21,
+   "block": true
+  },
+  "trunk-hollow": {
+   "w": 80,
+   "top": 33,
+   "slab": 13
+  },
+  "hammock": {
+   "w": 42,
+   "top": 12,
+   "hammock": true
+  },
+  "capybara": {
+   "w": 38,
+   "top": 12
+  },
+  "caiman": {
+   "w": 42,
+   "top": 7,
+   "sinks": true
+  }
+ },
+ "hazards": {
+  "root": [
+   26,
+   13
+  ],
+  "jararaca": [
+   26,
+   18
+  ],
+  "marimbondos": [
+   22,
+   52
+  ],
+  "cobra-cipo": [
+   20,
+   74
+  ]
+ },
+ "vines": [
+  100,
+  120,
+  140
+ ]
+}

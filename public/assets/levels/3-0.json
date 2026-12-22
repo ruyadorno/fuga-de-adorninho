@@ -1,0 +1,2060 @@
+{
+ "type": "map",
+ "version": "1.10",
+ "tiledversion": "1.11.0",
+ "orientation": "orthogonal",
+ "renderorder": "right-down",
+ "width": 257,
+ "height": 15,
+ "tilewidth": 16,
+ "tileheight": 16,
+ "infinite": false,
+ "nextlayerid": 7,
+ "nextobjectid": 147,
+ "tilesets": [],
+ "properties": [
+  {
+   "name": "id",
+   "type": "string",
+   "value": "3-0"
+  },
+  {
+   "name": "parTime",
+   "type": "float",
+   "value": 46
+  },
+  {
+   "name": "way",
+   "type": "string",
+   "value": "122:jump 228:duck 244:up 372:jump 478:duck 536:up 668:hop 708:hop 744:hop 834:hop 872:hop 908:hop 1030:hop 1072:duck 1128:up v22:go 1420:jump 1462:duck 1500:up 1678:jump 1724:duck 1766:up 1808:hop 1862:duck 1966:up 2112:hop 2184:hop 2256:hop 2324:jump 2430:duck 2488:up 2520:hop 2560:hop 2596:hop 2686:hop 2724:hop 2760:hop 2882:hop 2924:duck 2980:up v22:go 3304:jump 3350:duck 3392:up 3550:jump 3623:jump 3716:jump"
+  }
+ ],
+ "layers": [
+  {
+   "id": 1,
+   "name": "solids",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 1,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 1200,
+     "height": 100,
+     "name": "floor",
+     "x": -64,
+     "y": 204
+    },
+    {
+     "id": 2,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 1696,
+     "height": 100,
+     "name": "floor",
+     "x": 1296,
+     "y": 204
+    },
+    {
+     "id": 3,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 416,
+     "height": 100,
+     "name": "floor",
+     "x": 3144,
+     "y": 204
+    },
+    {
+     "id": 4,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 560,
+     "height": 100,
+     "name": "floor",
+     "x": 3740,
+     "y": 204
+    },
+    {
+     "id": 22,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 68,
+     "height": 21,
+     "name": "trunk",
+     "x": 150,
+     "y": 183
+    },
+    {
+     "id": 28,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 68,
+     "height": 21,
+     "name": "trunk",
+     "x": 400,
+     "y": 183
+    },
+    {
+     "id": 36,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 48,
+     "height": 6,
+     "name": "bough-48",
+     "x": 486,
+     "y": 160,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 38,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 22,
+     "height": 6,
+     "name": "fungus",
+     "x": 690,
+     "y": 188,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 39,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 22,
+     "height": 6,
+     "name": "fungus",
+     "x": 726,
+     "y": 172,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 41,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 80,
+     "height": 6,
+     "name": "bough-80",
+     "x": 762,
+     "y": 160,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 42,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 22,
+     "height": 6,
+     "name": "fungus",
+     "x": 852,
+     "y": 144,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 43,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 22,
+     "height": 6,
+     "name": "fungus",
+     "x": 888,
+     "y": 128,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 45,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 112,
+     "height": 6,
+     "name": "bough-112",
+     "x": 924,
+     "y": 116,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 56,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 42,
+     "height": 6,
+     "name": "hammock",
+     "x": 1078,
+     "y": 192,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "hammock",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 65,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 38,
+     "height": 6,
+     "name": "capybara",
+     "x": 1160,
+     "y": 192,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 66,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 42,
+     "height": 6,
+     "name": "caiman",
+     "x": 1228,
+     "y": 197,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "sinks",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 67,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 42,
+     "height": 6,
+     "name": "hammock",
+     "x": 1470,
+     "y": 192,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "hammock",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 72,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 80,
+     "height": 6,
+     "name": "bough-80",
+     "x": 1600,
+     "y": 160,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 73,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 64,
+     "height": 6,
+     "name": "bough-rotten",
+     "x": 1704,
+     "y": 160,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "rotten",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 83,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 80,
+     "height": 13,
+     "name": "trunk-hollow",
+     "x": 1880,
+     "y": 171
+    },
+    {
+     "id": 94,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 68,
+     "height": 21,
+     "name": "trunk",
+     "x": 2352,
+     "y": 183
+    },
+    {
+     "id": 102,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 48,
+     "height": 6,
+     "name": "bough-48",
+     "x": 2438,
+     "y": 160,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 104,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 22,
+     "height": 6,
+     "name": "fungus",
+     "x": 2542,
+     "y": 188,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 105,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 22,
+     "height": 6,
+     "name": "fungus",
+     "x": 2578,
+     "y": 172,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 107,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 80,
+     "height": 6,
+     "name": "bough-80",
+     "x": 2614,
+     "y": 160,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 108,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 22,
+     "height": 6,
+     "name": "fungus",
+     "x": 2704,
+     "y": 144,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 109,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 22,
+     "height": 6,
+     "name": "fungus",
+     "x": 2740,
+     "y": 128,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 111,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 112,
+     "height": 6,
+     "name": "bough-112",
+     "x": 2776,
+     "y": 116,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 123,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 42,
+     "height": 6,
+     "name": "hammock",
+     "x": 2930,
+     "y": 192,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "hammock",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 128,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 38,
+     "height": 6,
+     "name": "capybara",
+     "x": 3013,
+     "y": 192,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 129,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 42,
+     "height": 6,
+     "name": "caiman",
+     "x": 3080,
+     "y": 197,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "sinks",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 130,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 80,
+     "height": 6,
+     "name": "bough-80",
+     "x": 3226,
+     "y": 160,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 131,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 64,
+     "height": 6,
+     "name": "bough-rotten",
+     "x": 3330,
+     "y": 160,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "rotten",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 140,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 38,
+     "height": 6,
+     "name": "capybara",
+     "x": 3592,
+     "y": 192,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 141,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 42,
+     "height": 6,
+     "name": "caiman",
+     "x": 3680,
+     "y": 197,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "sinks",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "hazards",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 37,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 22,
+     "height": 52,
+     "name": "marimbondos",
+     "x": 500,
+     "y": 152
+    },
+    {
+     "id": 82,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 26,
+     "height": 18,
+     "name": "jararaca",
+     "x": 1816,
+     "y": 186
+    },
+    {
+     "id": 88,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 26,
+     "height": 13,
+     "name": "root",
+     "x": 2120,
+     "y": 191
+    },
+    {
+     "id": 89,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 26,
+     "height": 13,
+     "name": "root",
+     "x": 2192,
+     "y": 191
+    },
+    {
+     "id": 90,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 26,
+     "height": 13,
+     "name": "root",
+     "x": 2264,
+     "y": 191
+    },
+    {
+     "id": 103,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 22,
+     "height": 52,
+     "name": "marimbondos",
+     "x": 2452,
+     "y": 152
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "pickups",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 23,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 168,
+     "y": 170,
+     "point": true
+    },
+    {
+     "id": 24,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 188,
+     "y": 170,
+     "point": true
+    },
+    {
+     "id": 25,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 208,
+     "y": 170,
+     "point": true
+    },
+    {
+     "id": 26,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 228,
+     "y": 178,
+     "point": true
+    },
+    {
+     "id": 27,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 234,
+     "y": 192,
+     "point": true
+    },
+    {
+     "id": 29,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 418,
+     "y": 170,
+     "point": true
+    },
+    {
+     "id": 30,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 438,
+     "y": 170,
+     "point": true
+    },
+    {
+     "id": 31,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 458,
+     "y": 170,
+     "point": true
+    },
+    {
+     "id": 32,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 476,
+     "y": 180,
+     "point": true
+    },
+    {
+     "id": 33,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 484,
+     "y": 194,
+     "point": true
+    },
+    {
+     "id": 34,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 504,
+     "y": 196,
+     "point": true
+    },
+    {
+     "id": 35,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 520,
+     "y": 196,
+     "point": true
+    },
+    {
+     "id": 46,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 701,
+     "y": 174,
+     "point": true
+    },
+    {
+     "id": 47,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 737,
+     "y": 158,
+     "point": true
+    },
+    {
+     "id": 48,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 782,
+     "y": 146,
+     "point": true
+    },
+    {
+     "id": 49,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 806,
+     "y": 146,
+     "point": true
+    },
+    {
+     "id": 50,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 863,
+     "y": 130,
+     "point": true
+    },
+    {
+     "id": 51,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 899,
+     "y": 114,
+     "point": true
+    },
+    {
+     "id": 52,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 950,
+     "y": 102,
+     "point": true
+    },
+    {
+     "id": 53,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 968,
+     "y": 102,
+     "point": true
+    },
+    {
+     "id": 54,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 986,
+     "y": 102,
+     "point": true
+    },
+    {
+     "id": 57,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "life",
+     "x": 1138,
+     "y": 80,
+     "point": true
+    },
+    {
+     "id": 58,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1058,
+     "y": 112,
+     "point": true
+    },
+    {
+     "id": 59,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1072,
+     "y": 134,
+     "point": true
+    },
+    {
+     "id": 60,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1084,
+     "y": 158,
+     "point": true
+    },
+    {
+     "id": 61,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1160,
+     "y": 104,
+     "point": true
+    },
+    {
+     "id": 62,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1182,
+     "y": 120,
+     "point": true
+    },
+    {
+     "id": 63,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1204,
+     "y": 128,
+     "point": true
+    },
+    {
+     "id": 68,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1491,
+     "y": 154,
+     "point": true
+    },
+    {
+     "id": 69,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1491,
+     "y": 138,
+     "point": true
+    },
+    {
+     "id": 70,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1491,
+     "y": 106,
+     "point": true
+    },
+    {
+     "id": 71,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hibiscus",
+     "x": 1491,
+     "y": 76,
+     "point": true
+    },
+    {
+     "id": 75,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1622,
+     "y": 146,
+     "point": true
+    },
+    {
+     "id": 76,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1640,
+     "y": 146,
+     "point": true
+    },
+    {
+     "id": 77,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1658,
+     "y": 146,
+     "point": true
+    },
+    {
+     "id": 78,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1732,
+     "y": 152,
+     "point": true
+    },
+    {
+     "id": 79,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1734,
+     "y": 174,
+     "point": true
+    },
+    {
+     "id": 80,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1738,
+     "y": 194,
+     "point": true
+    },
+    {
+     "id": 81,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hibiscus",
+     "x": 1746,
+     "y": 190,
+     "point": true
+    },
+    {
+     "id": 84,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1896,
+     "y": 195,
+     "point": true
+    },
+    {
+     "id": 85,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1912,
+     "y": 195,
+     "point": true
+    },
+    {
+     "id": 86,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1928,
+     "y": 195,
+     "point": true
+    },
+    {
+     "id": 87,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1944,
+     "y": 195,
+     "point": true
+    },
+    {
+     "id": 91,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2133,
+     "y": 178,
+     "point": true
+    },
+    {
+     "id": 92,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2205,
+     "y": 178,
+     "point": true
+    },
+    {
+     "id": 93,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2277,
+     "y": 178,
+     "point": true
+    },
+    {
+     "id": 95,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2370,
+     "y": 170,
+     "point": true
+    },
+    {
+     "id": 96,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2390,
+     "y": 170,
+     "point": true
+    },
+    {
+     "id": 97,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2410,
+     "y": 170,
+     "point": true
+    },
+    {
+     "id": 98,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2428,
+     "y": 180,
+     "point": true
+    },
+    {
+     "id": 99,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2436,
+     "y": 194,
+     "point": true
+    },
+    {
+     "id": 100,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2458,
+     "y": 196,
+     "point": true
+    },
+    {
+     "id": 101,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2472,
+     "y": 196,
+     "point": true
+    },
+    {
+     "id": 112,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2553,
+     "y": 174,
+     "point": true
+    },
+    {
+     "id": 113,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2589,
+     "y": 158,
+     "point": true
+    },
+    {
+     "id": 114,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2640,
+     "y": 146,
+     "point": true
+    },
+    {
+     "id": 115,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2660,
+     "y": 146,
+     "point": true
+    },
+    {
+     "id": 116,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2715,
+     "y": 130,
+     "point": true
+    },
+    {
+     "id": 117,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2751,
+     "y": 114,
+     "point": true
+    },
+    {
+     "id": 118,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2800,
+     "y": 102,
+     "point": true
+    },
+    {
+     "id": 119,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2818,
+     "y": 102,
+     "point": true
+    },
+    {
+     "id": 120,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2836,
+     "y": 102,
+     "point": true
+    },
+    {
+     "id": 121,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2854,
+     "y": 102,
+     "point": true
+    },
+    {
+     "id": 124,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2910,
+     "y": 112,
+     "point": true
+    },
+    {
+     "id": 125,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2924,
+     "y": 134,
+     "point": true
+    },
+    {
+     "id": 126,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2936,
+     "y": 158,
+     "point": true
+    },
+    {
+     "id": 133,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3248,
+     "y": 146,
+     "point": true
+    },
+    {
+     "id": 134,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3266,
+     "y": 146,
+     "point": true
+    },
+    {
+     "id": 135,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3284,
+     "y": 146,
+     "point": true
+    },
+    {
+     "id": 136,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3358,
+     "y": 152,
+     "point": true
+    },
+    {
+     "id": 137,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3360,
+     "y": 174,
+     "point": true
+    },
+    {
+     "id": 138,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3364,
+     "y": 194,
+     "point": true
+    },
+    {
+     "id": 139,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hibiscus",
+     "x": 3372,
+     "y": 190,
+     "point": true
+    },
+    {
+     "id": 142,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3576,
+     "y": 164,
+     "point": true
+    },
+    {
+     "id": 143,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3611,
+     "y": 160,
+     "point": true
+    },
+    {
+     "id": 144,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3642,
+     "y": 144,
+     "point": true
+    },
+    {
+     "id": 145,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3701,
+     "y": 164,
+     "point": true
+    },
+    {
+     "id": 146,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3730,
+     "y": 152,
+     "point": true
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "marks",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 5,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "spawn",
+     "x": 48,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 6,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "finish",
+     "x": 3920,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 7,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 330,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 8,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 640,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 9,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 1316,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 10,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 1400,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 11,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 1570,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 12,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 1800,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 13,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 2030,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 14,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 3160,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 15,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 3480,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 18,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hint:dive",
+     "x": 96,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 19,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hint:hammock",
+     "x": 936,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 20,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hint:vine",
+     "x": 1118,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 21,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hint:rotten",
+     "x": 1590,
+     "y": 204,
+     "point": true
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "scenery",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 16,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "placa-trilha",
+     "x": 84,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 17,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "placa-praia",
+     "x": 3884,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 40,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "tronco-0",
+     "x": 719,
+     "y": 212,
+     "point": true
+    },
+    {
+     "id": 44,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "tronco-0",
+     "x": 881,
+     "y": 212,
+     "point": true
+    },
+    {
+     "id": 55,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "mico",
+     "x": 944,
+     "y": 116,
+     "point": true
+    },
+    {
+     "id": 74,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "tucano",
+     "x": 1644,
+     "y": 160,
+     "point": true
+    },
+    {
+     "id": 106,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "tronco-0",
+     "x": 2571,
+     "y": 212,
+     "point": true
+    },
+    {
+     "id": 110,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "tronco-0",
+     "x": 2733,
+     "y": 212,
+     "point": true
+    },
+    {
+     "id": 122,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "mico",
+     "x": 2784,
+     "y": 116,
+     "point": true
+    },
+    {
+     "id": 132,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "tucano",
+     "x": 3270,
+     "y": 160,
+     "point": true
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "vines",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 64,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "vine",
+     "x": 1204,
+     "y": 8,
+     "point": true,
+     "properties": [
+      {
+       "name": "length",
+       "type": "int",
+       "value": 100
+      }
+     ]
+    },
+    {
+     "id": 127,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "vine",
+     "x": 3056,
+     "y": 8,
+     "point": true,
+     "properties": [
+      {
+       "name": "length",
+       "type": "int",
+       "value": 100
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

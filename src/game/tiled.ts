@@ -1,8 +1,10 @@
+import './jungleThings';
 import './roadThings';
 import { hazardKind } from './hazards';
 import type { HazardDef, Level, PickupDef, SceneryDef } from './level';
 import { type RouteStep, type SpeedKey, type TrafficDef, type VehicleDef, laneRoad, vehicleKind } from './traffic';
 import type { Solid } from './types';
+import { parseWay } from './wayBot';
 
 /** The parts of a Tiled JSON map this game reads. Levels open and edit in the Tiled editor. */
 interface TiledProperty {
@@ -42,13 +44,19 @@ function props(list: TiledProperty[] | undefined): Record<string, string | numbe
 /**
  * Reads a level from a Tiled map. Object layers, by name:
  * - solids: rectangles to stand on. Property `oneWay` makes a platform he can jump up through.
+ *   In the forest `hammock` makes it throw him, `rotten` lets a dive through it and `sinks`
+ *   takes it under water a moment after he lands.
  * - hazards: rectangles named after an obstacle kind ("desk", "rolling-chair"). The rectangle is
  *   the obstacle's footprint; its bottom edge is the ground it stands on.
  * - pickups: points named "pao", "hibiscus" or "life".
  * - marks: points named "spawn", "checkpoint", "finish", or anything else the scenery wants.
+ * - vines: points where a vine of the forest hangs from, with its `length`.
  * - scenery: points named after a decoration, drawn but never touched. A point named
  *   "place:street" changes the backdrop from there on (see src/views/backdrop.ts).
  *   "floor:wave" changes the pavement from there on: "sp", "wave" or "concrete".
+ *
+ * A forest map of Scenario 3 has a `way` property: the presses that get through it, for the
+ * test bot (see wayBot.ts).
  *
  * A map with a `traffic` layer is a road of Scenario 2 (see parseTraffic below). It has
  * no solids and no marks: he starts on a vehicle and the phase ends on one.
@@ -59,7 +67,11 @@ export function parseTiledLevel(map: TiledMap): Level {
 
   const solids: Solid[] = layer('solids').map((o) => {
     const s: Solid = { x: o.x, y: o.y, w: o.width ?? 0, h: o.height ?? 0 };
-    if (props(o.properties).oneWay === true) s.oneWay = true;
+    const p = props(o.properties);
+    if (p.oneWay === true) s.oneWay = true;
+    if (p.hammock === true) s.hammock = true;
+    if (p.rotten === true) s.rotten = true;
+    if (p.sinks === true) s.sinks = true;
     if (o.name) s.name = o.name;
     return s;
   });
@@ -133,6 +145,9 @@ export function parseTiledLevel(map: TiledMap): Level {
     scenery,
   };
   if (road) level.traffic = road.def;
+  const vines = layer('vines').map((o) => ({ x: o.x, y: o.y, length: Number(props(o.properties).length ?? 100) }));
+  if (vines.length) level.vines = vines;
+  if (mapProps.way !== undefined) level.way = parseWay(String(mapProps.way));
   if (mapProps.light !== undefined) level.light = String(mapProps.light);
   return level;
 }

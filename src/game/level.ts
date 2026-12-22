@@ -1,5 +1,7 @@
 import type { TrafficDef } from './traffic';
 import type { Solid } from './types';
+import type { VineDef } from './vine';
+import type { WayStep } from './wayBot';
 
 /** An obstacle placed in a level. x is its left edge, y the ground it stands on (its bottom). */
 export interface HazardDef {
@@ -53,6 +55,10 @@ export interface Level {
   traffic?: TrafficDef;
   /** The hour the road is painted in: "night" or "dawn". */
   light?: string;
+  /** The vines of the forest of Scenario 3. */
+  vines?: VineDef[];
+  /** The way through a forest phase, press by press: what the test bot plays. */
+  way?: WayStep[];
 }
 
 export function countPickups(level: Level, kind: PickupKind): number {

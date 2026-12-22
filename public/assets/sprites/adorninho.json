@@ -878,7 +878,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 220
+   "duration": 90
   },
   {
    "filename": "40",
@@ -900,7 +900,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 220
+   "duration": 90
   },
   {
    "filename": "41",
@@ -922,7 +922,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 220
+   "duration": 90
   },
   {
    "filename": "42",
@@ -966,7 +966,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 70
+   "duration": 220
   },
   {
    "filename": "44",
@@ -988,7 +988,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 70
+   "duration": 220
   },
   {
    "filename": "45",
@@ -1010,7 +1010,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 70
+   "duration": 220
   },
   {
    "filename": "46",
@@ -1142,7 +1142,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 55
+   "duration": 70
   },
   {
    "filename": "52",
@@ -1164,7 +1164,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 55
+   "duration": 70
   },
   {
    "filename": "53",
@@ -1186,7 +1186,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 55
+   "duration": 70
   },
   {
    "filename": "54",
@@ -1318,7 +1318,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 90
+   "duration": 55
   },
   {
    "filename": "60",
@@ -1340,7 +1340,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 90
+   "duration": 55
   },
   {
    "filename": "61",
@@ -1362,7 +1362,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 90
+   "duration": 55
   },
   {
    "filename": "62",
@@ -1406,7 +1406,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 70
+   "duration": 90
   },
   {
    "filename": "64",
@@ -1428,7 +1428,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 70
+   "duration": 90
   },
   {
    "filename": "65",
@@ -1450,7 +1450,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 80
+   "duration": 90
   },
   {
    "filename": "66",
@@ -1472,7 +1472,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 80
+   "duration": 70
   },
   {
    "filename": "67",
@@ -1494,7 +1494,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 80
+   "duration": 70
   },
   {
    "filename": "68",
@@ -1560,7 +1560,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 110
+   "duration": 80
   },
   {
    "filename": "71",
@@ -1582,7 +1582,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 110
+   "duration": 80
   },
   {
    "filename": "72",
@@ -1604,7 +1604,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 95
+   "duration": 80
   },
   {
    "filename": "73",
@@ -1626,7 +1626,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 95
+   "duration": 110
   },
   {
    "filename": "74",
@@ -1648,7 +1648,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 95
+   "duration": 110
   },
   {
    "filename": "75",
@@ -1736,7 +1736,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 160
+   "duration": 95
   },
   {
    "filename": "79",
@@ -1758,7 +1758,7 @@
     "w": 64,
     "h": 64
    },
-   "duration": 110
+   "duration": 95
   },
   {
    "filename": "80",
@@ -1780,12 +1780,144 @@
     "w": 64,
     "h": 64
    },
-   "duration": 150
+   "duration": 95
   },
   {
    "filename": "81",
    "frame": {
     "x": 67,
+    "y": 529,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   },
+   "duration": 90
+  },
+  {
+   "filename": "82",
+   "frame": {
+    "x": 133,
+    "y": 529,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   },
+   "duration": 90
+  },
+  {
+   "filename": "83",
+   "frame": {
+    "x": 199,
+    "y": 529,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   },
+   "duration": 90
+  },
+  {
+   "filename": "84",
+   "frame": {
+    "x": 265,
+    "y": 529,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   },
+   "duration": 160
+  },
+  {
+   "filename": "85",
+   "frame": {
+    "x": 331,
+    "y": 529,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   },
+   "duration": 110
+  },
+  {
+   "filename": "86",
+   "frame": {
+    "x": 397,
+    "y": 529,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   },
+   "duration": 150
+  },
+  {
+   "filename": "87",
+   "frame": {
+    "x": 463,
     "y": 529,
     "w": 64,
     "h": 64
@@ -1864,57 +1996,81 @@
     "direction": "forward"
    },
    {
-    "name": "aloha-idle",
+    "name": "office-dive",
     "from": 39,
-    "to": 42,
+    "to": 39,
+    "direction": "forward"
+   },
+   {
+    "name": "office-swing",
+    "from": 40,
+    "to": 41,
+    "direction": "forward"
+   },
+   {
+    "name": "aloha-idle",
+    "from": 42,
+    "to": 45,
     "direction": "forward"
    },
    {
     "name": "aloha-run",
-    "from": 43,
-    "to": 50,
+    "from": 46,
+    "to": 53,
     "direction": "forward"
    },
    {
     "name": "aloha-sprint",
-    "from": 51,
-    "to": 58,
+    "from": 54,
+    "to": 61,
     "direction": "forward"
    },
    {
     "name": "aloha-jump",
-    "from": 59,
-    "to": 62,
+    "from": 62,
+    "to": 65,
     "direction": "forward"
    },
    {
     "name": "aloha-land",
-    "from": 63,
-    "to": 64,
+    "from": 66,
+    "to": 67,
     "direction": "forward"
    },
    {
     "name": "aloha-slide",
-    "from": 65,
-    "to": 69,
+    "from": 68,
+    "to": 72,
     "direction": "forward"
    },
    {
     "name": "aloha-hit",
-    "from": 70,
-    "to": 71,
+    "from": 73,
+    "to": 74,
     "direction": "forward"
    },
    {
     "name": "aloha-celebrate",
-    "from": 72,
-    "to": 77,
+    "from": 75,
+    "to": 80,
+    "direction": "forward"
+   },
+   {
+    "name": "aloha-dive",
+    "from": 81,
+    "to": 81,
+    "direction": "forward"
+   },
+   {
+    "name": "aloha-swing",
+    "from": 82,
+    "to": 83,
     "direction": "forward"
    },
    {
     "name": "rip",
-    "from": 78,
-    "to": 81,
+    "from": 84,
+    "to": 87,
     "direction": "forward"
    }
   ],

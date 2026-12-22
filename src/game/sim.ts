@@ -1,10 +1,11 @@
 import { TILE } from '../config';
-import { ROAD, TUNING, type Tuning } from '../tuning';
+import { JUNGLE, ROAD, TUNING, type Tuning } from '../tuning';
 import { type Hazard, type HazardContext, createHazard } from './hazards';
 import { type Level, type PickupDef, countPickups } from './level';
 import { type PlayerEvent, type PlayerState, bodyRect, createPlayer, hurt, stepPlayer } from './player';
 import { Traffic, type Vehicle, laneRoad } from './traffic';
 import { type PlayerInput, type Solid, overlaps } from './types';
+import { type Vine, createVine, stepSwing, takeVine } from './vine';
 
 export type SimStatus = 'running' | 'falling' | 'clear' | 'over';
 
@@ -89,8 +90,15 @@ export class Sim {
   readonly hibiscusTotal: number;
   /** The road of Scenario 2, when the phase is one. */
   traffic?: Traffic;
-  /** The moment of the traffic. It runs with the phase and goes back with him after a fall. */
+  /**
+   * The phase's own clock. On the road it is the moment of the traffic, and goes back with
+   * him after a fall. Elsewhere it only runs on: vines and caimans count from it.
+   */
   clock = 0;
+  /** The vines of the forest, when the phase has any. */
+  vines: Vine[] = [];
+  /** True when some solids of the phase change as it is played: a bough that breaks, a caiman that sinks. */
+  private alive = false;
   /** The left edge of the view on the road, which the rules need: out of it on the left is a life lost. */
   viewX = 0;
   private fallTimer = 0;
@@ -108,8 +116,11 @@ export class Sim {
     this.hazards = level.hazards.map(createHazard);
     this.pickups = level.pickups.map((def) => ({ def, x: def.x, y: def.y, lane: 0, taken: false, takenAt: -1 }));
     this.hibiscusTotal = countPickups(level, 'hibiscus');
-    // Obstacles with a flat top are also something to stand on.
-    this.solids = [...level.solids];
+    // Obstacles with a flat top are also something to stand on. A solid that changes as the
+    // phase is played is this phase's own copy, so that another game of the level finds it whole.
+    this.solids = level.solids.map((s) => (s.rotten || s.sinks ? { ...s } : s));
+    this.alive = this.solids.some((s) => s.rotten || s.sinks);
+    this.vines = (level.vines ?? []).map(createVine);
     for (const h of this.hazards) {
       if (h.kind.top !== undefined && !h.kind.update) {
         this.solids.push({ x: h.x, y: h.y - h.kind.top, w: h.kind.w, h: h.kind.top, oneWay: true });
@@ -259,6 +270,8 @@ export class Sim {
     copy.player = { ...this.player };
     copy.pickups = this.pickups.map((pk) => ({ ...pk }));
     copy.hazards = this.hazards.map((h) => ({ ...h, data: { ...h.data } }));
+    if (this.alive) copy.solids = this.solids.map((s) => (s.rotten || s.sinks ? { ...s } : s));
+    if (this.vines.length) copy.vines = this.vines.map((v) => ({ ...v }));
     if (this.traffic) {
       copy.traffic = this.traffic.fork();
       copy.solids = copy.traffic.solids;
@@ -289,12 +302,19 @@ export class Sim {
 
     this.time += dt;
     const p = this.player;
+    this.clock += dt;
     if (this.traffic) {
-      this.clock += dt;
       this.traffic.set(this.clock);
       this.ridePickups();
     }
-    for (const e of stepPlayer(p, input, dt, this.solids, this.t)) events.push({ type: e });
+    if (this.alive) this.stepSolids();
+    const vine = this.vines[p.vine];
+    if (vine) {
+      for (const e of stepSwing(p, input, dt, vine, this.clock, this.t)) events.push({ type: e });
+    } else {
+      for (const e of stepPlayer(p, input, dt, this.solids, this.t)) events.push({ type: e });
+      if (this.vines.length && takeVine(p, this.vines, this.clock)) events.push({ type: 'grab' });
+    }
     const lost = this.traffic ? this.roadStep(dt, events) : p.y > this.level.height + 24;
 
     // distance score
@@ -417,6 +437,22 @@ export class Sim {
     return p.x + this.t.bodyHalfWidth < this.viewX;
   }
 
+  /** A caiman goes under a moment after he lands on it, and comes back up a little later. */
+  private stepSolids(): void {
+    const p = this.player;
+    for (const s of this.solids) {
+      if (!s.sinks) continue;
+      if (s.since === undefined) {
+        const on = p.grounded && Math.abs(p.y - s.y) < 0.01 && p.x + this.t.bodyHalfWidth > s.x && p.x - this.t.bodyHalfWidth < s.x + s.w;
+        if (on) s.since = this.clock;
+        continue;
+      }
+      const age = this.clock - s.since;
+      s.gone = age >= JUNGLE.caimanHold && age < JUNGLE.caimanHold + JUNGLE.caimanUnder;
+      if (age >= JUNGLE.caimanHold + JUNGLE.caimanUnder) s.since = undefined;
+    }
+  }
+
   /** Holds a gate open from now on. The scene calls this when he steps into the lift. */
   openGate(h: Hazard): void {
     h.spent = true;
@@ -486,8 +522,15 @@ export class Sim {
         this.hibiscus--;
       }
     }
-    // Obstacles ahead of the checkpoint start over.
+    // Obstacles ahead of the checkpoint start over, and so do the boughs, the caimans and the vines.
     this.hazards = this.hazards.map((h) => (h.def.x + h.kind.w >= at.x ? createHazard(h.def) : h));
+    for (const s of this.solids) {
+      if ((s.rotten || s.sinks) && s.x + s.w >= at.x) {
+        s.gone = false;
+        s.since = undefined;
+      }
+    }
+    this.vines = this.vines.map((v) => (v.def.x >= at.x ? createVine(v.def) : v));
     this.status = 'running';
     events.push({ type: 'respawn', x: at.x });
   }
