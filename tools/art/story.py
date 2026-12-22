@@ -162,7 +162,7 @@ def shot_road():
     for k, (x, y, ln) in enumerate(((40, 170, 22), (30, 182, 30), (46, 194, 18))):
         d.line([(x, y), (x + ln, y)], fill=(255, 255, 255, 200))
     shadow(full, 100, 28)
-    put_hero(full, hero('office-sprint', 0), 100)
+    put_hero(full, hero('aloha-sprint', 0), 100)
     return full.crop((0, 40, W, 40 + H))
 
 
