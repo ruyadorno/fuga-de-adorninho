@@ -205,6 +205,8 @@ export const JUNGLE = {
   vineReach: 4,
   /** Letting go on the back swing still carries him forward at least this fast. */
   vineMinSpeed: 40,
+  /** Letting go of a vine with Jump is a small jump of its own: this much speed upward on top of the swing's. */
+  vineKick: 110,
   /** How quickly a vine he has left comes to rest: its swing halves about every this many seconds. */
   vineSettle: 1.4,
   /** Seconds a line of advice stays up (a level asks for one with a mark named "hint:dive"). */

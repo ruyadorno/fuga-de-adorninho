@@ -105,7 +105,7 @@ export function stepSwing(p: PlayerState, input: PlayerInput, dt: number, v: Vin
     return ['release', 'drop'];
   }
   p.vx = Math.max(JUNGLE.vineMinSpeed, speed * Math.cos(a));
-  p.vy = -speed * Math.sin(a);
+  p.vy = -speed * Math.sin(a) - JUNGLE.vineKick;
   p.fastFall = false;
   return ['release'];
 }

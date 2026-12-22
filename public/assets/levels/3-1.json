@@ -1,0 +1,4221 @@
+{
+ "type": "map",
+ "version": "1.10",
+ "tiledversion": "1.11.0",
+ "orientation": "orthogonal",
+ "renderorder": "right-down",
+ "width": 453,
+ "height": 15,
+ "tilewidth": 16,
+ "tileheight": 16,
+ "infinite": false,
+ "nextlayerid": 7,
+ "nextobjectid": 313,
+ "tilesets": [],
+ "properties": [
+  {
+   "name": "id",
+   "type": "string",
+   "value": "3-1"
+  },
+  {
+   "name": "parTime",
+   "type": "float",
+   "value": 79
+  },
+  {
+   "name": "way",
+   "type": "string",
+   "value": "119:hop 187:hop 255:hop 333:jump 430:jump 466:duck 498:up 605:hop 649:hop 696:hop 743:jump 837:jump 920:hop 1072:jump 1140:hop 1175:hop 1210:jump 1276:jump 1319:duck 1354:up 1359:hop 1397:hop 1532:sprint 1584:jump 1712:hop 1790:hop 1857:run 1861:jump 1959:hop 2140:hop 2173:hop 2206:hop 2239:jump 2306:jump 2354:duck 2389:up 2409:jump 2481:hop 2638:jump 2683:duck 2711:up 2759:jump v22:go 3121:jump 3207:jump 3297:jump 3387:jump 3464:hop 3511:jump 3600:jump 3768:jump 3878:duck 3984:up 3988:jump 4054:hop 4108:hop 4259:jump 4321:jump 4355:duck 4414:up 4417:hop 4465:hop 4501:jump 4686:jump 4732:duck 4759:up v24:go v24:go v26:go 5439:jump 5505:jump 5596:jump 5634:duck 5663:up 5668:hop 5715:hop 5856:sprint 5898:jump 6009:run 6030:jump 6110:hop 6142:jump 6184:duck 6222:up v24:go v22:go 6555:duck 6580:up 6597:jump 6691:jump 6769:hop"
+  }
+ ],
+ "layers": [
+  {
+   "id": 1,
+   "name": "solids",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 1,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 262,
+     "height": 100,
+     "name": "floor",
+     "x": -64,
+     "y": 204
+    },
+    {
+     "id": 4,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 417,
+     "height": 100,
+     "name": "floor",
+     "x": 198,
+     "y": 204
+    },
+    {
+     "id": 9,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 68,
+     "height": 21,
+     "name": "trunk",
+     "x": 379,
+     "y": 183
+    },
+    {
+     "id": 26,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 20,
+     "height": 6,
+     "name": "regia-p",
+     "x": 635,
+     "y": 199,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 27,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 20,
+     "height": 6,
+     "name": "regia-p",
+     "x": 681,
+     "y": 199,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 28,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 20,
+     "height": 6,
+     "name": "regia-p",
+     "x": 728,
+     "y": 199,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 29,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 44,
+     "height": 6,
+     "name": "tora",
+     "x": 802,
+     "y": 195,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 30,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 28,
+     "height": 6,
+     "name": "regia",
+     "x": 901,
+     "y": 199,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 31,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 127,
+     "height": 100,
+     "name": "floor",
+     "x": 954,
+     "y": 204
+    },
+    {
+     "id": 47,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 16,
+     "height": 6,
+     "name": "toco",
+     "x": 1130,
+     "y": 180,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 48,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 16,
+     "height": 6,
+     "name": "toco",
+     "x": 1165,
+     "y": 164,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 49,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 16,
+     "height": 6,
+     "name": "toco",
+     "x": 1199,
+     "y": 148,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 50,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 24,
+     "height": 6,
+     "name": "bough-24",
+     "x": 1261,
+     "y": 116,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 53,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 20,
+     "height": 6,
+     "name": "regia-p",
+     "x": 1341,
+     "y": 199,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 54,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 16,
+     "height": 6,
+     "name": "toco",
+     "x": 1386,
+     "y": 188,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 55,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 159,
+     "height": 100,
+     "name": "floor",
+     "x": 1435,
+     "y": 204
+    },
+    {
+     "id": 74,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 44,
+     "height": 6,
+     "name": "tora",
+     "x": 1681,
+     "y": 195,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 75,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 28,
+     "height": 6,
+     "name": "regia",
+     "x": 1771,
+     "y": 199,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 76,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 20,
+     "height": 6,
+     "name": "regia-p",
+     "x": 1846,
+     "y": 199,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 77,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 16,
+     "height": 6,
+     "name": "toco",
+     "x": 1949,
+     "y": 174,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 78,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 127,
+     "height": 100,
+     "name": "floor",
+     "x": 2023,
+     "y": 204
+    },
+    {
+     "id": 95,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 22,
+     "height": 6,
+     "name": "fungus",
+     "x": 2160,
+     "y": 186,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 97,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 22,
+     "height": 6,
+     "name": "fungus",
+     "x": 2193,
+     "y": 168,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 99,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 22,
+     "height": 6,
+     "name": "fungus",
+     "x": 2226,
+     "y": 150,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 101,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 24,
+     "height": 6,
+     "name": "bough-24",
+     "x": 2292,
+     "y": 116,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 103,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 44,
+     "height": 6,
+     "name": "tora",
+     "x": 2375,
+     "y": 195,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 104,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 16,
+     "height": 6,
+     "name": "toco",
+     "x": 2470,
+     "y": 182,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 105,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 126,
+     "height": 100,
+     "name": "floor",
+     "x": 2521,
+     "y": 204
+    },
+    {
+     "id": 124,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 42,
+     "height": 6,
+     "name": "hammock",
+     "x": 2673,
+     "y": 192,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "hammock",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 125,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 24,
+     "height": 6,
+     "name": "bough-24",
+     "x": 2745,
+     "y": 116,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 128,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 136,
+     "height": 100,
+     "name": "floor",
+     "x": 2995,
+     "y": 204
+    },
+    {
+     "id": 146,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 38,
+     "height": 6,
+     "name": "capybara",
+     "x": 3178,
+     "y": 192,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 147,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 42,
+     "height": 6,
+     "name": "caiman",
+     "x": 3269,
+     "y": 197,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "sinks",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 148,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 42,
+     "height": 6,
+     "name": "caiman",
+     "x": 3358,
+     "y": 197,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "sinks",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 149,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 20,
+     "height": 6,
+     "name": "regia-p",
+     "x": 3450,
+     "y": 199,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 150,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 20,
+     "height": 6,
+     "name": "regia-p",
+     "x": 3496,
+     "y": 199,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 151,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 42,
+     "height": 6,
+     "name": "caiman",
+     "x": 3571,
+     "y": 197,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "sinks",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 152,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 333,
+     "height": 100,
+     "name": "floor",
+     "x": 3665,
+     "y": 204
+    },
+    {
+     "id": 177,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 80,
+     "height": 13,
+     "name": "trunk-hollow",
+     "x": 3896,
+     "y": 171
+    },
+    {
+     "id": 178,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 16,
+     "height": 6,
+     "name": "toco",
+     "x": 4044,
+     "y": 176,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 179,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 20,
+     "height": 6,
+     "name": "regia-p",
+     "x": 4094,
+     "y": 199,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 180,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 126,
+     "height": 100,
+     "name": "floor",
+     "x": 4142,
+     "y": 204
+    },
+    {
+     "id": 195,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 16,
+     "height": 6,
+     "name": "toco",
+     "x": 4310,
+     "y": 168,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 196,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 44,
+     "height": 6,
+     "name": "tora",
+     "x": 4370,
+     "y": 195,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 198,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 20,
+     "height": 6,
+     "name": "regia-p",
+     "x": 4451,
+     "y": 199,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 199,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 16,
+     "height": 6,
+     "name": "toco",
+     "x": 4490,
+     "y": 184,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 201,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 127,
+     "height": 100,
+     "name": "floor",
+     "x": 4569,
+     "y": 204
+    },
+    {
+     "id": 216,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 42,
+     "height": 6,
+     "name": "hammock",
+     "x": 4721,
+     "y": 192,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "hammock",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 220,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 136,
+     "height": 100,
+     "name": "floor",
+     "x": 5312,
+     "y": 204
+    },
+    {
+     "id": 244,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 16,
+     "height": 6,
+     "name": "toco",
+     "x": 5494,
+     "y": 174,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 245,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 64,
+     "height": 6,
+     "name": "bough-rotten",
+     "x": 5553,
+     "y": 140,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "rotten",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 246,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 64,
+     "height": 6,
+     "name": "bough-rotten",
+     "x": 5618,
+     "y": 160,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "rotten",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 248,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 20,
+     "height": 6,
+     "name": "regia-p",
+     "x": 5651,
+     "y": 199,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 249,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 20,
+     "height": 6,
+     "name": "regia-p",
+     "x": 5700,
+     "y": 199,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 250,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 158,
+     "height": 100,
+     "name": "floor",
+     "x": 5749,
+     "y": 204
+    },
+    {
+     "id": 265,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 44,
+     "height": 6,
+     "name": "tora",
+     "x": 5995,
+     "y": 195,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 266,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 16,
+     "height": 6,
+     "name": "toco",
+     "x": 6100,
+     "y": 180,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 267,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 16,
+     "height": 6,
+     "name": "toco",
+     "x": 6132,
+     "y": 160,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 268,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 42,
+     "height": 6,
+     "name": "hammock",
+     "x": 6184,
+     "y": 192,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "hammock",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 271,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 64,
+     "height": 6,
+     "name": "bough-rotten",
+     "x": 6534,
+     "y": 160,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "rotten",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 272,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 42,
+     "height": 6,
+     "name": "caiman",
+     "x": 6565,
+     "y": 197,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "sinks",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 273,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 42,
+     "height": 6,
+     "name": "caiman",
+     "x": 6663,
+     "y": 197,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "sinks",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 274,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 20,
+     "height": 6,
+     "name": "regia-p",
+     "x": 6754,
+     "y": 199,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 276,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 500,
+     "height": 100,
+     "name": "floor",
+     "x": 6802,
+     "y": 204
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "hazards",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 5,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 26,
+     "height": 13,
+     "name": "root",
+     "x": 132,
+     "y": 191
+    },
+    {
+     "id": 6,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 26,
+     "height": 13,
+     "name": "root",
+     "x": 200,
+     "y": 191
+    },
+    {
+     "id": 7,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 26,
+     "height": 13,
+     "name": "root",
+     "x": 268,
+     "y": 191
+    },
+    {
+     "id": 176,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 26,
+     "height": 18,
+     "name": "jararaca",
+     "x": 3792,
+     "y": 186
+    },
+    {
+     "id": 197,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 22,
+     "height": 52,
+     "name": "marimbondos",
+     "x": 4384,
+     "y": 143
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "pickups",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 10,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 121,
+     "y": 186,
+     "point": true
+    },
+    {
+     "id": 11,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 152,
+     "y": 176,
+     "point": true
+    },
+    {
+     "id": 12,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 187,
+     "y": 190,
+     "point": true
+    },
+    {
+     "id": 13,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 217,
+     "y": 172,
+     "point": true
+    },
+    {
+     "id": 14,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 251,
+     "y": 190,
+     "point": true
+    },
+    {
+     "id": 15,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 281,
+     "y": 169,
+     "point": true
+    },
+    {
+     "id": 16,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 311,
+     "y": 190,
+     "point": true
+    },
+    {
+     "id": 17,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 342,
+     "y": 168,
+     "point": true
+    },
+    {
+     "id": 18,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 368,
+     "y": 136,
+     "point": true
+    },
+    {
+     "id": 19,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 396,
+     "y": 162,
+     "point": true
+    },
+    {
+     "id": 20,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 432,
+     "y": 165,
+     "point": true
+    },
+    {
+     "id": 21,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 451,
+     "y": 127,
+     "point": true
+    },
+    {
+     "id": 22,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 473,
+     "y": 142,
+     "point": true
+    },
+    {
+     "id": 23,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 482,
+     "y": 184,
+     "point": true
+    },
+    {
+     "id": 32,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 615,
+     "y": 171,
+     "point": true
+    },
+    {
+     "id": 33,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 647,
+     "y": 185,
+     "point": true
+    },
+    {
+     "id": 34,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 679,
+     "y": 167,
+     "point": true
+    },
+    {
+     "id": 35,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 702,
+     "y": 171,
+     "point": true
+    },
+    {
+     "id": 36,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 734,
+     "y": 177,
+     "point": true
+    },
+    {
+     "id": 37,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 754,
+     "y": 159,
+     "point": true
+    },
+    {
+     "id": 38,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 782,
+     "y": 130,
+     "point": true
+    },
+    {
+     "id": 39,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 807,
+     "y": 161,
+     "point": true
+    },
+    {
+     "id": 40,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 837,
+     "y": 181,
+     "point": true
+    },
+    {
+     "id": 41,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 856,
+     "y": 142,
+     "point": true
+    },
+    {
+     "id": 42,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 890,
+     "y": 135,
+     "point": true
+    },
+    {
+     "id": 43,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 908,
+     "y": 175,
+     "point": true
+    },
+    {
+     "id": 44,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 930,
+     "y": 166,
+     "point": true
+    },
+    {
+     "id": 45,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 961,
+     "y": 183,
+     "point": true
+    },
+    {
+     "id": 52,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hibiscus",
+     "x": 1271,
+     "y": 100,
+     "point": true
+    },
+    {
+     "id": 56,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1082,
+     "y": 168,
+     "point": true
+    },
+    {
+     "id": 57,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1107,
+     "y": 136,
+     "point": true
+    },
+    {
+     "id": 58,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1135,
+     "y": 162,
+     "point": true
+    },
+    {
+     "id": 59,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1162,
+     "y": 143,
+     "point": true
+    },
+    {
+     "id": 60,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1189,
+     "y": 129,
+     "point": true
+    },
+    {
+     "id": 61,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1217,
+     "y": 118,
+     "point": true
+    },
+    {
+     "id": 62,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1241,
+     "y": 82,
+     "point": true
+    },
+    {
+     "id": 63,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1270,
+     "y": 100,
+     "point": true
+    },
+    {
+     "id": 64,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1293,
+     "y": 67,
+     "point": true
+    },
+    {
+     "id": 65,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1321,
+     "y": 54,
+     "point": true
+    },
+    {
+     "id": 66,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1330,
+     "y": 95,
+     "point": true
+    },
+    {
+     "id": 67,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1340,
+     "y": 137,
+     "point": true
+    },
+    {
+     "id": 68,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1350,
+     "y": 179,
+     "point": true
+    },
+    {
+     "id": 69,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1375,
+     "y": 163,
+     "point": true
+    },
+    {
+     "id": 70,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1402,
+     "y": 162,
+     "point": true
+    },
+    {
+     "id": 71,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1435,
+     "y": 167,
+     "point": true
+    },
+    {
+     "id": 79,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1556,
+     "y": 190,
+     "point": true
+    },
+    {
+     "id": 80,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1591,
+     "y": 180,
+     "point": true
+    },
+    {
+     "id": 81,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1619,
+     "y": 147,
+     "point": true
+    },
+    {
+     "id": 82,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1658,
+     "y": 137,
+     "point": true
+    },
+    {
+     "id": 83,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1688,
+     "y": 168,
+     "point": true
+    },
+    {
+     "id": 84,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1719,
+     "y": 171,
+     "point": true
+    },
+    {
+     "id": 85,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1757,
+     "y": 162,
+     "point": true
+    },
+    {
+     "id": 86,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1790,
+     "y": 185,
+     "point": true
+    },
+    {
+     "id": 87,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1822,
+     "y": 162,
+     "point": true
+    },
+    {
+     "id": 88,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1857,
+     "y": 185,
+     "point": true
+    },
+    {
+     "id": 89,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1884,
+     "y": 151,
+     "point": true
+    },
+    {
+     "id": 90,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1920,
+     "y": 130,
+     "point": true
+    },
+    {
+     "id": 91,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1953,
+     "y": 155,
+     "point": true
+    },
+    {
+     "id": 92,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1983,
+     "y": 138,
+     "point": true
+    },
+    {
+     "id": 93,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2017,
+     "y": 160,
+     "point": true
+    },
+    {
+     "id": 106,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2150,
+     "y": 171,
+     "point": true
+    },
+    {
+     "id": 107,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2181,
+     "y": 154,
+     "point": true
+    },
+    {
+     "id": 108,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2213,
+     "y": 138,
+     "point": true
+    },
+    {
+     "id": 109,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2245,
+     "y": 124,
+     "point": true
+    },
+    {
+     "id": 110,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2267,
+     "y": 87,
+     "point": true
+    },
+    {
+     "id": 111,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2300,
+     "y": 102,
+     "point": true
+    },
+    {
+     "id": 112,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2322,
+     "y": 67,
+     "point": true
+    },
+    {
+     "id": 113,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2355,
+     "y": 54,
+     "point": true
+    },
+    {
+     "id": 114,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2365,
+     "y": 95,
+     "point": true
+    },
+    {
+     "id": 115,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2374,
+     "y": 137,
+     "point": true
+    },
+    {
+     "id": 116,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2384,
+     "y": 179,
+     "point": true
+    },
+    {
+     "id": 117,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2416,
+     "y": 165,
+     "point": true
+    },
+    {
+     "id": 118,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2440,
+     "y": 129,
+     "point": true
+    },
+    {
+     "id": 119,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2469,
+     "y": 147,
+     "point": true
+    },
+    {
+     "id": 120,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2488,
+     "y": 152,
+     "point": true
+    },
+    {
+     "id": 121,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2519,
+     "y": 161,
+     "point": true
+    },
+    {
+     "id": 129,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2647,
+     "y": 168,
+     "point": true
+    },
+    {
+     "id": 130,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2673,
+     "y": 136,
+     "point": true
+    },
+    {
+     "id": 131,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2691,
+     "y": 167,
+     "point": true
+    },
+    {
+     "id": 132,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2704,
+     "y": 149,
+     "point": true
+    },
+    {
+     "id": 133,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2722,
+     "y": 111,
+     "point": true
+    },
+    {
+     "id": 134,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2758,
+     "y": 102,
+     "point": true
+    },
+    {
+     "id": 135,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2778,
+     "y": 63,
+     "point": true
+    },
+    {
+     "id": 136,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2811,
+     "y": 62,
+     "point": true
+    },
+    {
+     "id": 137,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2851,
+     "y": 71,
+     "point": true
+    },
+    {
+     "id": 138,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2892,
+     "y": 63,
+     "point": true
+    },
+    {
+     "id": 139,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2928,
+     "y": 41,
+     "point": true
+    },
+    {
+     "id": 140,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2961,
+     "y": 62,
+     "point": true
+    },
+    {
+     "id": 141,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2981,
+     "y": 98,
+     "point": true
+    },
+    {
+     "id": 142,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 2995,
+     "y": 136,
+     "point": true
+    },
+    {
+     "id": 143,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3010,
+     "y": 178,
+     "point": true
+    },
+    {
+     "id": 153,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3130,
+     "y": 168,
+     "point": true
+    },
+    {
+     "id": 154,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3156,
+     "y": 136,
+     "point": true
+    },
+    {
+     "id": 155,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3184,
+     "y": 162,
+     "point": true
+    },
+    {
+     "id": 156,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3210,
+     "y": 170,
+     "point": true
+    },
+    {
+     "id": 157,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3231,
+     "y": 132,
+     "point": true
+    },
+    {
+     "id": 158,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3265,
+     "y": 139,
+     "point": true
+    },
+    {
+     "id": 159,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3279,
+     "y": 177,
+     "point": true
+    },
+    {
+     "id": 160,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3306,
+     "y": 161,
+     "point": true
+    },
+    {
+     "id": 161,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3332,
+     "y": 129,
+     "point": true
+    },
+    {
+     "id": 162,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3360,
+     "y": 155,
+     "point": true
+    },
+    {
+     "id": 163,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3382,
+     "y": 183,
+     "point": true
+    },
+    {
+     "id": 164,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3403,
+     "y": 148,
+     "point": true
+    },
+    {
+     "id": 165,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3437,
+     "y": 133,
+     "point": true
+    },
+    {
+     "id": 166,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3456,
+     "y": 172,
+     "point": true
+    },
+    {
+     "id": 167,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3478,
+     "y": 164,
+     "point": true
+    },
+    {
+     "id": 168,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3509,
+     "y": 185,
+     "point": true
+    },
+    {
+     "id": 169,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3530,
+     "y": 146,
+     "point": true
+    },
+    {
+     "id": 170,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3564,
+     "y": 139,
+     "point": true
+    },
+    {
+     "id": 171,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3582,
+     "y": 179,
+     "point": true
+    },
+    {
+     "id": 172,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3610,
+     "y": 161,
+     "point": true
+    },
+    {
+     "id": 173,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3635,
+     "y": 129,
+     "point": true
+    },
+    {
+     "id": 174,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3663,
+     "y": 155,
+     "point": true
+    },
+    {
+     "id": 181,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3775,
+     "y": 174,
+     "point": true
+    },
+    {
+     "id": 182,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3799,
+     "y": 138,
+     "point": true
+    },
+    {
+     "id": 183,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3829,
+     "y": 156,
+     "point": true
+    },
+    {
+     "id": 184,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3849,
+     "y": 190,
+     "point": true
+    },
+    {
+     "id": 185,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3889,
+     "y": 190,
+     "point": true
+    },
+    {
+     "id": 186,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3929,
+     "y": 190,
+     "point": true
+    },
+    {
+     "id": 187,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3969,
+     "y": 190,
+     "point": true
+    },
+    {
+     "id": 188,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 3998,
+     "y": 168,
+     "point": true
+    },
+    {
+     "id": 189,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4023,
+     "y": 136,
+     "point": true
+    },
+    {
+     "id": 190,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4051,
+     "y": 162,
+     "point": true
+    },
+    {
+     "id": 191,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4082,
+     "y": 143,
+     "point": true
+    },
+    {
+     "id": 192,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4102,
+     "y": 180,
+     "point": true
+    },
+    {
+     "id": 193,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4130,
+     "y": 162,
+     "point": true
+    },
+    {
+     "id": 200,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hibiscus",
+     "x": 4502,
+     "y": 166,
+     "point": true
+    },
+    {
+     "id": 202,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4268,
+     "y": 168,
+     "point": true
+    },
+    {
+     "id": 203,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4294,
+     "y": 136,
+     "point": true
+    },
+    {
+     "id": 204,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4323,
+     "y": 150,
+     "point": true
+    },
+    {
+     "id": 205,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4342,
+     "y": 112,
+     "point": true
+    },
+    {
+     "id": 206,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4362,
+     "y": 131,
+     "point": true
+    },
+    {
+     "id": 207,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4372,
+     "y": 173,
+     "point": true
+    },
+    {
+     "id": 208,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4410,
+     "y": 181,
+     "point": true
+    },
+    {
+     "id": 209,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4439,
+     "y": 158,
+     "point": true
+    },
+    {
+     "id": 210,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4467,
+     "y": 181,
+     "point": true
+    },
+    {
+     "id": 211,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4498,
+     "y": 170,
+     "point": true
+    },
+    {
+     "id": 212,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4518,
+     "y": 134,
+     "point": true
+    },
+    {
+     "id": 213,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4553,
+     "y": 122,
+     "point": true
+    },
+    {
+     "id": 214,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4571,
+     "y": 162,
+     "point": true
+    },
+    {
+     "id": 221,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4695,
+     "y": 168,
+     "point": true
+    },
+    {
+     "id": 222,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4721,
+     "y": 136,
+     "point": true
+    },
+    {
+     "id": 223,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4739,
+     "y": 164,
+     "point": true
+    },
+    {
+     "id": 224,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4750,
+     "y": 153,
+     "point": true
+    },
+    {
+     "id": 225,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4768,
+     "y": 114,
+     "point": true
+    },
+    {
+     "id": 226,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4802,
+     "y": 102,
+     "point": true
+    },
+    {
+     "id": 227,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4820,
+     "y": 142,
+     "point": true
+    },
+    {
+     "id": 228,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4857,
+     "y": 160,
+     "point": true
+    },
+    {
+     "id": 229,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4900,
+     "y": 161,
+     "point": true
+    },
+    {
+     "id": 230,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4936,
+     "y": 142,
+     "point": true
+    },
+    {
+     "id": 231,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 4974,
+     "y": 140,
+     "point": true
+    },
+    {
+     "id": 232,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5014,
+     "y": 152,
+     "point": true
+    },
+    {
+     "id": 233,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5056,
+     "y": 146,
+     "point": true
+    },
+    {
+     "id": 234,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5098,
+     "y": 120,
+     "point": true
+    },
+    {
+     "id": 235,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5136,
+     "y": 140,
+     "point": true
+    },
+    {
+     "id": 236,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5176,
+     "y": 145,
+     "point": true
+    },
+    {
+     "id": 237,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5219,
+     "y": 136,
+     "point": true
+    },
+    {
+     "id": 238,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5253,
+     "y": 109,
+     "point": true
+    },
+    {
+     "id": 239,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5292,
+     "y": 116,
+     "point": true
+    },
+    {
+     "id": 240,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5314,
+     "y": 150,
+     "point": true
+    },
+    {
+     "id": 241,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5332,
+     "y": 190,
+     "point": true
+    },
+    {
+     "id": 247,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "life",
+     "x": 5652,
+     "y": 145,
+     "point": true
+    },
+    {
+     "id": 251,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5449,
+     "y": 168,
+     "point": true
+    },
+    {
+     "id": 252,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5474,
+     "y": 136,
+     "point": true
+    },
+    {
+     "id": 253,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5502,
+     "y": 160,
+     "point": true
+    },
+    {
+     "id": 254,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5522,
+     "y": 124,
+     "point": true
+    },
+    {
+     "id": 255,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5557,
+     "y": 112,
+     "point": true
+    },
+    {
+     "id": 256,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5593,
+     "y": 126,
+     "point": true
+    },
+    {
+     "id": 257,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5613,
+     "y": 91,
+     "point": true
+    },
+    {
+     "id": 258,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5638,
+     "y": 88,
+     "point": true
+    },
+    {
+     "id": 259,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5648,
+     "y": 130,
+     "point": true
+    },
+    {
+     "id": 260,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5657,
+     "y": 172,
+     "point": true
+    },
+    {
+     "id": 261,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5678,
+     "y": 166,
+     "point": true
+    },
+    {
+     "id": 262,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5709,
+     "y": 183,
+     "point": true
+    },
+    {
+     "id": 263,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5740,
+     "y": 163,
+     "point": true
+    },
+    {
+     "id": 275,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hibiscus",
+     "x": 6770,
+     "y": 181,
+     "point": true
+    },
+    {
+     "id": 277,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5880,
+     "y": 190,
+     "point": true
+    },
+    {
+     "id": 278,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5913,
+     "y": 168,
+     "point": true
+    },
+    {
+     "id": 279,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5944,
+     "y": 139,
+     "point": true
+    },
+    {
+     "id": 280,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 5984,
+     "y": 145,
+     "point": true
+    },
+    {
+     "id": 281,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6009,
+     "y": 181,
+     "point": true
+    },
+    {
+     "id": 282,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6039,
+     "y": 163,
+     "point": true
+    },
+    {
+     "id": 283,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6062,
+     "y": 131,
+     "point": true
+    },
+    {
+     "id": 284,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6096,
+     "y": 142,
+     "point": true
+    },
+    {
+     "id": 285,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6116,
+     "y": 152,
+     "point": true
+    },
+    {
+     "id": 286,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6148,
+     "y": 134,
+     "point": true
+    },
+    {
+     "id": 287,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6170,
+     "y": 97,
+     "point": true
+    },
+    {
+     "id": 288,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6192,
+     "y": 122,
+     "point": true
+    },
+    {
+     "id": 289,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6201,
+     "y": 164,
+     "point": true
+    },
+    {
+     "id": 290,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6213,
+     "y": 153,
+     "point": true
+    },
+    {
+     "id": 291,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6231,
+     "y": 114,
+     "point": true
+    },
+    {
+     "id": 292,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6265,
+     "y": 102,
+     "point": true
+    },
+    {
+     "id": 293,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6284,
+     "y": 144,
+     "point": true
+    },
+    {
+     "id": 294,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6321,
+     "y": 162,
+     "point": true
+    },
+    {
+     "id": 295,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6364,
+     "y": 163,
+     "point": true
+    },
+    {
+     "id": 296,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6400,
+     "y": 144,
+     "point": true
+    },
+    {
+     "id": 297,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6438,
+     "y": 142,
+     "point": true
+    },
+    {
+     "id": 298,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6478,
+     "y": 154,
+     "point": true
+    },
+    {
+     "id": 299,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6520,
+     "y": 148,
+     "point": true
+    },
+    {
+     "id": 300,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6556,
+     "y": 124,
+     "point": true
+    },
+    {
+     "id": 301,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6570,
+     "y": 165,
+     "point": true
+    },
+    {
+     "id": 302,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6599,
+     "y": 179,
+     "point": true
+    },
+    {
+     "id": 303,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6619,
+     "y": 141,
+     "point": true
+    },
+    {
+     "id": 304,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6653,
+     "y": 137,
+     "point": true
+    },
+    {
+     "id": 305,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6672,
+     "y": 177,
+     "point": true
+    },
+    {
+     "id": 306,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6700,
+     "y": 161,
+     "point": true
+    },
+    {
+     "id": 307,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6726,
+     "y": 129,
+     "point": true
+    },
+    {
+     "id": 308,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6754,
+     "y": 155,
+     "point": true
+    },
+    {
+     "id": 309,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6772,
+     "y": 177,
+     "point": true
+    },
+    {
+     "id": 310,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 6804,
+     "y": 174,
+     "point": true
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "marks",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 2,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "spawn",
+     "x": 48,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 8,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hint:dive",
+     "x": 312,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 24,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 540,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 25,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hint:hop",
+     "x": 560,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 46,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 1010,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 72,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 1491,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 73,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hint:sprint",
+     "x": 1501,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 94,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 2080,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 122,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 2577,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 123,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hint:hammock",
+     "x": 2587,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 126,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hint:vine",
+     "x": 2755,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 144,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 3061,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 145,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hint:caiman",
+     "x": 3071,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 175,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 3722,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 194,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 4198,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 215,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 4626,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 242,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 5378,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 243,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hint:rotten",
+     "x": 5388,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 264,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 5805,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 312,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "finish",
+     "x": 7043,
+     "y": 204,
+     "point": true
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "scenery",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 3,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "placa-trilha",
+     "x": 78,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 51,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "tucano",
+     "x": 1283,
+     "y": 116,
+     "point": true
+    },
+    {
+     "id": 96,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "tronco-0",
+     "x": 2171,
+     "y": 212,
+     "point": true
+    },
+    {
+     "id": 98,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "tronco-1",
+     "x": 2204,
+     "y": 212,
+     "point": true
+    },
+    {
+     "id": 100,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "tronco-0",
+     "x": 2237,
+     "y": 212,
+     "point": true
+    },
+    {
+     "id": 102,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "mico",
+     "x": 2314,
+     "y": 116,
+     "point": true
+    },
+    {
+     "id": 311,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "placa-litoral",
+     "x": 6962,
+     "y": 204,
+     "point": true
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "vines",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 127,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "vine",
+     "x": 2857,
+     "y": -45,
+     "point": true,
+     "properties": [
+      {
+       "name": "length",
+       "type": "int",
+       "value": 100
+      }
+     ]
+    },
+    {
+     "id": 217,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "vine",
+     "x": 4886,
+     "y": 47,
+     "point": true,
+     "properties": [
+      {
+       "name": "length",
+       "type": "int",
+       "value": 100
+      }
+     ]
+    },
+    {
+     "id": 218,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "vine",
+     "x": 5025,
+     "y": 36,
+     "point": true,
+     "properties": [
+      {
+       "name": "length",
+       "type": "int",
+       "value": 100
+      }
+     ]
+    },
+    {
+     "id": 219,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "vine",
+     "x": 5176,
+     "y": 9,
+     "point": true,
+     "properties": [
+      {
+       "name": "length",
+       "type": "int",
+       "value": 120
+      }
+     ]
+    },
+    {
+     "id": 269,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "vine",
+     "x": 6350,
+     "y": 49,
+     "point": true,
+     "properties": [
+      {
+       "name": "length",
+       "type": "int",
+       "value": 100
+      }
+     ]
+    },
+    {
+     "id": 270,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "vine",
+     "x": 6489,
+     "y": 38,
+     "point": true,
+     "properties": [
+      {
+       "name": "length",
+       "type": "int",
+       "value": 100
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

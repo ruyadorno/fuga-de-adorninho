@@ -1,11 +1,11 @@
 import { TILE } from '../config';
 import { JUNGLE, ROAD, TUNING, type Tuning } from '../tuning';
 import { type Hazard, type HazardContext, createHazard } from './hazards';
-import { type Level, type PickupDef, countPickups } from './level';
+import { type HazardDef, type Level, type PickupDef, countPickups } from './level';
 import { type PlayerEvent, type PlayerState, bodyRect, createPlayer, hurt, stepPlayer } from './player';
 import { Traffic, type Vehicle, laneRoad } from './traffic';
 import { type PlayerInput, type Solid, overlaps } from './types';
-import { type Vine, createVine, stepSwing, takeVine } from './vine';
+import { type Vine, type VineDef, createVine, stepSwing, takeVine } from './vine';
 
 export type SimStatus = 'running' | 'falling' | 'clear' | 'over';
 
@@ -277,6 +277,21 @@ export class Sim {
       copy.solids = copy.traffic.solids;
     }
     return copy;
+  }
+
+  /** For a planner laying a phase out as it is played: one more thing to stand on. */
+  addSolid(s: Solid): void {
+    this.solids.push(s);
+    if (s.rotten || s.sinks) this.alive = true;
+  }
+
+  /** For a planner: one more vine, and one more obstacle. */
+  addVine(def: VineDef): void {
+    this.vines.push(createVine(def));
+  }
+
+  addHazard(def: HazardDef): void {
+    this.hazards.push(createHazard(def));
   }
 
   /** Advances the phase by dt seconds. */

@@ -345,10 +345,9 @@ export class GameScene extends Phaser.Scene {
     this.shade.setPosition(this.camX, 0);
     this.flowers.update(dt, this.camX);
     if (this.advice[0] && x >= this.advice[0].x) {
-      // At the foot of the view, over the soil: in the forest he is anywhere above it.
-      const text = this.advice.shift()!.text;
+      // At the top of the view, among the leaves: what he lands on is all in the lower half.
       this.hint?.hide();
-      this.hint = new Hint(this, text, undefined, JUNGLE.hint, VIEW - 10 - 11 * text.split('\n').length);
+      this.hint = new Hint(this, this.advice.shift()!.text, undefined, JUNGLE.hint, 8);
     }
     this.hint?.update(dt, this.camX);
     this.heli?.update(dt, this.camX);

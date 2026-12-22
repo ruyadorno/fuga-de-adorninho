@@ -27,7 +27,8 @@ V = 240
 
 # What he can stand on. name -> (picture, the row of the picture he stands on, how far in from its
 # left edge the floor starts, how wide the floor is, its height above the trail, what it does).
-# A height of None is chosen by the level (a bough on either floor). A `block` is solid all the
+# A height of None is chosen by the level (a bough on either floor). A `post` stands in the water
+# up to that height: its picture is cut off where the river hides it. A `block` is solid all the
 # way down, so its side is a wall. A `slab` is solid for that many pixels below its top and open
 # under that: he slides through.
 PERCHES = {
@@ -41,6 +42,11 @@ PERCHES = {
     'hammock': (T.hammock, 14, 8, 42, 12, {'hammock': True}),
     'capybara': (T.capybara, 3, 3, 38, 12, {}),
     'caiman': (T.caiman, 3, 8, 42, 7, {'sinks': True}),
+    'bough-24': (lambda: T.branch(24), 1, 0, 24, None, {}),
+    'regia': (lambda: T.regia(28), 2, 2, 28, 5, {}),
+    'regia-p': (lambda: T.regia(20), 2, 2, 20, 5, {}),
+    'tora': (lambda: T.float_log(44), 1, 2, 44, 9, {}),
+    'toco': (T.stump, 1, 1, 16, None, {'post': True}),
 }
 
 # What hurts. name -> (pictures, footprint width and height, where the picture's left bottom
@@ -59,6 +65,7 @@ SCENERY = {
     'tucano': lambda: T.toucan(0),
     'placa-trilha': lambda: T.board(('TRILHA', 'DA ONÇA')),
     'placa-praia': lambda: T.board(('PRAIA', '500 m')),
+    'placa-litoral': lambda: T.board(('PRAIA', '30 km')),
     'placa-onca': lambda: T.board(('CUIDADO', 'ONÇA'), 'warn'),
 }
 

@@ -39,6 +39,25 @@
    "w": 42,
    "top": 7,
    "sinks": true
+  },
+  "bough-24": {
+   "w": 24
+  },
+  "regia": {
+   "w": 28,
+   "top": 5
+  },
+  "regia-p": {
+   "w": 20,
+   "top": 5
+  },
+  "tora": {
+   "w": 44,
+   "top": 9
+  },
+  "toco": {
+   "w": 16,
+   "post": true
   }
  },
  "hazards": {

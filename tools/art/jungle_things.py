@@ -405,3 +405,51 @@ if __name__ == '__main__':
         x += im.width + 4
         rowh = max(rowh, im.height)
     sheet.resize((sheet.width * 3, sheet.height * 3), Image.NEAREST).save(sys.argv[1])
+
+
+WATER_BAND = [(0, C('#bff4f0', 230)), (1, C('#4cc0d8', 230))]
+
+
+def regia(w=28):
+    """A vitória-régia: the leaf of the giant water lily, a green dish with a turned-up rim. He stands on row 2."""
+    W = w + 4
+    P = Painter(W, 12)
+    P.gell((0, 1, W, 10), [(0, C('#2c8448')), (1, C('#154a34'))])           # the rim, seen from the side
+    P.gell((1.5, 2, W - 1.5, 7.5), [(0, C('#8ee068')), (1, C('#3aa64e'))])   # the dish
+    for k in range(1, 5):                                                   # its veins
+        x = W * k / 5
+        P.line([(W / 2, 4.6), (x, 2.6)], C('#2c8448', 170), 0.6)
+    P.rect(2.5, 2, W - 2.5, 3, C('#d8ffb0'))
+    P.grad(0, 7, W, 12, WATER_BAND)
+    P.rect(0, 7, W, 8, C('#ffffff'))
+    return done(P, 14)
+
+
+def float_log(w=44):
+    """A length of trunk adrift on the river. He stands on row 1."""
+    W = w + 4
+    P = Painter(W, 16)
+    P.grr((0, 1, W, 14), 5, BARK)
+    P.gell((W - 7, 2, W - 0.5, 13), [(0, C('#f0d8a8')), (1, C('#b08858'))])  # the sawn end, with its rings
+    P.ell((W - 5.2, 5, W - 2.2, 10), C('#8a6038'))
+    for x in (6, W * 0.35, W * 0.6):
+        P.rect(x, 5.5, x + 6, 6.1, C('#2c1c18', 130))
+    cap(P, 3, W - 6)
+    P.grad(0, 10, W, 16, WATER_BAND)
+    P.rect(0, 10, W, 11, C('#ffffff'))
+    return done(P, 14)
+
+
+def stump(h=150):
+    """A dead trunk standing in the water, sawn flat. He stands on row 1. The view shows as much of it as stands above the river."""
+    P = Painter(18, h)
+    P.grad(1, 2, 17, h, [(0, C('#c89a6c')), (0.45, C('#8a5c3c')), (1, C('#3c241c'))], horizontal=True)
+    r = random.Random(5)
+    for _ in range(h // 6):
+        x = r.uniform(3, 14)
+        y = r.uniform(8, h - 6)
+        P.rect(x, y, x + 0.7, y + r.uniform(4, 9), C('#2c1c18', 120))
+    P.gell((1, 0.5, 17, 5.5), [(0, C('#f4e0b0')), (1, C('#c09860'))])          # the sawn top
+    P.ell((6, 2, 12, 4.2), C('#a07848'))
+    P.rect(2, 1, 16, 2, C('#fff4d0'))
+    return done(P, 14)
