@@ -241,7 +241,8 @@ export class Traffic {
         v.solids.forEach((s, i) => {
           const deck = v.kind.decks[i]!;
           s.x = v.x + deck.x0;
-          s.y = d.hollow || d.away ? AWAY : v.road + v.drop - deck.top;
+          // Leaning toward the other lane, up the view, does not lift its roofs.
+          s.y = d.hollow || d.away ? AWAY : v.road + Math.max(0, v.drop) - deck.top;
           s.vx = v.v;
         });
         continue;

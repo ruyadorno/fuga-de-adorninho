@@ -53,8 +53,11 @@ interface Clean {
   fight: TruckFight;
   events: BossEvent[];
   seen: string[];
-  /** For each coach pushed off the road: how long its lights blinked first. */
+  /** For each hole of a fechada: how long after it began to open he left the roof before it. */
   waits: number[];
+  /** How far off the edge of each hole was when it began to open, and how wide it was when he left the roof before it. */
+  rooms: number[];
+  widths: number[];
   /** How far ahead of him each stretch began when it was put in the line. */
   laidAhead: number[];
   /** The nearest the lorry came while he was on a stretch. */
@@ -70,11 +73,11 @@ function cleanFight(): Clean {
   if (clean) return clean;
   const fight = new TruckFight();
   const decide = withBot(fight);
-  const run: Clean = { fight, events: [], seen: [], waits: [], laidAhead: [], nearest: Infinity };
+  const run: Clean = { fight, events: [], seen: [], waits: [], rooms: [], widths: [], laidAhead: [], nearest: Infinity };
+  const holes = new Map<object, number>();
   const log: string[] = [];
   let warned = -1;
   for (let time = 0; time < 200 && fight.sim.status !== 'clear' && fight.sim.status !== 'over'; time += T.step) {
-    const fallen = new Set(fight.dooms.filter((d) => d.fell !== undefined));
     for (const e of fight.step(decide(fight), T.step)) {
       run.events.push(e);
       run.seen.push(e.type === 'bossPattern' ? `${e.pattern.kind}${e.pattern.form}` : e.type);
@@ -85,14 +88,29 @@ function cleanFight(): Clean {
       if (e.type === 'bossTraffic') run.laidAhead.push(fight.sim.traffic!.vehicles[fight.stretch!.first]!.x - p.x);
       if (e.type === 'bossToll' && e.warned) warned = time;
     }
-    for (const d of fight.dooms) if (d.fell !== undefined && !fallen.has(d)) run.waits.push(d.fell - d.told);
     const p = fight.sim.player;
+    // Each hole of a fechada: how far off its edge was when it began to open, and how long after that he left the roof before it.
+    const stood = fight.sim.standingOn();
+    for (const g of fight.gaps) {
+      const roof = fight.sim.traffic!.vehicles[g.index - 1]!.solids[0]!;
+      if (!holes.has(g)) {
+        holes.set(g, run.waits.length);
+        run.waits.push(0);
+        run.rooms.push(roof.x + roof.w - p.x);
+        run.widths.push(0);
+      }
+      const n = holes.get(g)!;
+      if (stood?.index === g.index - 1) {
+        run.waits[n] = fight.sim.clock - g.told;
+        run.widths[n] = fight.sim.traffic!.vehicles[g.index]!.solids[0]!.x - roof.x - roof.w;
+      }
+    }
     const x = fight.stage === 'stretch' ? fight.stretchX(p.x) : undefined;
     if (x !== undefined && x > 0) run.nearest = Math.min(run.nearest, fight.lorry.x - p.x);
     const canopy = fight.sim.hazards.find((h) => h.kind.name === 'toll');
     if (!run.canopy && canopy && x !== undefined && canopy.x + canopy.kind.w / 2 <= p.x) run.canopy = { warned, over: time, at: x, low: p.low };
   }
-  if (LOG) console.log(`${log.join('\n')}\nclear in ${fight.sim.time.toFixed(1)}\nlights blink ${run.waits.map((w) => w.toFixed(2)).join(', ')} s before each coach goes`);
+  if (LOG) console.log(`${log.join('\n')}\nclear in ${fight.sim.time.toFixed(1)}\nholes ${run.widths.map((w) => w.toFixed(0)).join(', ')} px wide, ${run.rooms.map((w) => w.toFixed(0)).join(', ')} px off when they open, left behind after ${run.waits.map((w) => w.toFixed(2)).join(', ')} s`);
   clean = run;
   return run;
 }
@@ -105,8 +123,8 @@ describe('the lorry boss', () => {
     expect(count(events, 'fall')).toBe(0);
     expect(count(events, 'bossMiss')).toBe(0);
     expect(count(events, 'bossHit')).toBe(3);
-    // One coach in the first fechada, two in the second, and both stretches.
-    expect(count(events, 'bossShove')).toBe(TRUCK.shove.coaches[0] + TRUCK.shove.coaches[1]);
+    // Both fechadas and both stretches.
+    expect(count(events, 'bossShove')).toBe(2);
     expect(count(events, 'bossTraffic')).toBe(2);
     expect(fight.sim.status).toBe('clear');
     expect(fight.sim.lives).toBe(T.startLives);
@@ -126,11 +144,29 @@ describe('the lorry boss', () => {
     expect(count(events, 'fall')).toBe(T.startLives);
   });
 
-  it('shows the coach it will push for at least 0.8 seconds before the coach goes', { timeout: LONG }, () => {
-    expect(Math.min(...TRUCK.shove.stays)).toBeGreaterThanOrEqual(0.8);
-    const { waits } = cleanFight();
-    expect(waits).toHaveLength(3);
+  it('opens each hole a roof away, wider than a run can jump, 0.8 seconds or more before he is at it even at a sprint', { timeout: LONG }, () => {
+    const { waits, rooms, widths } = cleanFight();
+    // One hole in the first fechada, two in the second.
+    expect(waits).toHaveLength(TRUCK.shove.gaps[0] + TRUCK.shove.gaps[1]);
     expect(Math.min(...waits)).toBeGreaterThanOrEqual(0.8);
+    // The holes that open as the lorry leans are a roof and more off: 0.8 seconds at a sprint. The second of a pair he has seen open from before the first.
+    expect(Math.min(rooms[0]!, rooms[1]!)).toBeGreaterThanOrEqual(0.8 * T.sprintSpeed);
+    for (const w of widths) expect(w).toBeCloseTo(32 + TRUCK.shove.widen, 0);
+  });
+
+  it('keeps the lorry short of the hole, so that its roofs are no way over', () => {
+    const fight = new TruckFight();
+    const decide = withBot(fight);
+    let nearest = Infinity;
+    for (let time = 0; time < 40 && fight.pattern.kind === 'attack'; time += T.step) {
+      fight.step(decide(fight), T.step);
+      const held = fight.held;
+      if (!held) continue;
+      const edge = held.solids[0]!.x + held.solids[0]!.w;
+      for (const s of fight.lorry.solids) nearest = Math.min(nearest, edge - s.x - s.w);
+    }
+    expect(nearest).toBeGreaterThanOrEqual(0);
+    expect(nearest).toBeLessThan(40);
   });
 
   it('plays the opening again when nobody lands on the cap, and not what came before it', { timeout: LONG }, () => {

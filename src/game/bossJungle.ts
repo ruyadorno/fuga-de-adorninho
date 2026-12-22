@@ -16,15 +16,17 @@ import { WayBot } from './wayBot';
  * The jaguar boss of Scenario 3. The boss rides her and leads her with a steak on a fishing
  * rod. Three rounds, and each ends with the opening: she stalks behind Adorninho, he points
  * the rod at a floor ahead (the trail or the low boughs), the steak swings out to it, and she
- * leaps high over Adorninho to land on it. While she chews she falls back along that floor
- * toward him, and touching her costs a life. The boss's pith helmet is the opening: Adorninho
- * has to be above it and dive on it. From the floor above hers that takes a jump, then the
- * dive. Three dives end it. Nobody hurts the jaguar, and nothing is thrown.
+ * leaps high over Adorninho to land on it. There she stays and eats, at a set place under the
+ * boughs, and touching her costs a life. The boss's pith helmet is the opening: Adorninho has
+ * to be above it and dive on it. From the floor above hers that takes a jump, then the dive.
+ * Three dives end it. Nobody hurts the jaguar, and nothing is thrown. The opening goes by
+ * where he is and not by the clock, so it is the same at a run and at a sprint.
  *
  * Before the opening a round has an attack, a stretch of forest, or both (`FIGHT.rounds`).
  * The attack is the bote: no steak, the boss flat on her neck, and she charges along one
  * floor. Whoever is on that floor is run down, so he has to be on another: up on a bough
- * when she takes the trail, down through a rotten bough when she takes the boughs. The
+ * when she takes the trail, down through a rotten bough when she takes the boughs. Its last
+ * charge comes back from ahead, so she ends behind him again. The
  * stretches are a river to cross while she is up in the trees, and a chase along the trail
  * with her at his heels, which only a sprint keeps ahead of.
  */
@@ -34,6 +36,9 @@ export { JAGUAR };
 export const LOW = 44;
 export const HIGH = 88;
 const FLOORS = [0, LOW];
+const O = JAGUAR.open;
+/** How high a hammock hangs over the trail. */
+const HAMMOCK_TOP = 12;
 
 /** Her and the rider as the rules see them, around the seat (x) and above her feet (y). */
 const BODY = { back: 40, front: 38, h: 30 };
@@ -80,6 +85,8 @@ export type JaguarStage = 'intro' | 'stalk' | 'point' | 'cast' | 'leap' | 'back'
 export interface Charge {
   floor: number;
   from: 'behind' | 'ahead';
+  /** She waits in the trees until she will reach him at this place, from the period the bote began in. */
+  meets?: number;
 }
 
 const smooth = (u: number): number => u * u * (3 - 2 * u);
@@ -105,8 +112,8 @@ export class JaguarFight {
   timer: number = JAGUAR.intro;
   /** On a bote: the charge that has not gone by him yet, which is the floor to be off, and whether she is already running it. */
   threat?: Charge & { running: boolean };
-  /** On a bote: waiting for the place, showing, charging. */
-  phase: 'wait' | 'tell' | 'sweep' = 'wait';
+  /** On a bote: waiting for the place, showing, charging, and waiting in the trees for the place of the next charge. */
+  phase: 'wait' | 'tell' | 'sweep' | 'hold' = 'wait';
   /** The stretch of forest he is crossing, or the last one he crossed. */
   stretch?: Laid;
   /** In the chase: true while she is closing on him, false while she gives him room. */
@@ -127,7 +134,12 @@ export class JaguarFight {
   private warned = 0;
   /** Where he is when the first tell of a bote starts. */
   private cueX = 0;
+  /** The start of the period the bote began in. */
+  private base = 0;
   private rest = 0;
+  /** In the opening: where he is when the boss points, and where she comes down. */
+  private spot?: { cue: number; x: number };
+  private leapFrom = 0;
 
   constructor(start: SimStart = {}, t: Tuning = TUNING) {
     this.t = t;
@@ -146,6 +158,11 @@ export class JaguarFight {
   /** The pattern of the round being played. */
   get pattern(): Pattern {
     return this.script.pattern;
+  }
+
+  /** How far from the left of the view he is kept: further left while she leaps and eats, to show what is ahead. */
+  get lead(): number {
+    return this.stage === 'leap' || this.stage === 'back' ? O.lead : JAGUAR.cameraLead;
   }
 
   /** The top of the helmet: along the trail, and above it. */
@@ -175,6 +192,7 @@ export class JaguarFight {
     }
     const round = JAGUAR.rounds[this.round]!;
     const behind = p.x - JAGUAR.behind;
+    const spot = this.spot;
     this.timer -= dt;
 
     if (this.stage === 'intro') {
@@ -203,45 +221,45 @@ export class JaguarFight {
     } else if (this.stage === 'stalk') {
       this.x += (behind - this.x) * Math.min(1, dt * 6);
       this.up += (0 - this.up) * Math.min(1, dt * 8);
-      const along = (((p.x - JAGUAR.cue) % JAGUAR.period) + JAGUAR.period) % JAGUAR.period;
-      // Every round starts at the same place of the arena, so the boughs are where the round needs them.
-      if (this.timer <= 0 && along < 2) {
+      // Every round is played at a set place, so the boughs are where the round needs them.
+      if (this.timer <= 0 && !spot) this.spot = this.setUp(events);
+      else if (spot && p.x >= spot.cue) {
         this.stage = 'point';
-        this.timer = JAGUAR.point;
         this.floor = round.floor;
         this.shown = round.feint ? 1 - round.floor : round.floor;
       }
-    } else if (this.stage === 'point') {
+    } else if (this.stage === 'point' && spot) {
       this.x = behind;
-      if (this.timer <= 0) {
+      if (p.x >= spot.cue + O.point) {
         this.stage = 'cast';
-        this.timer = JAGUAR.cast;
         this.shown = this.floor;
-        // Where she will come down: ahead of where he will be if he keeps running.
-        this.steakX = p.x + JAGUAR.ahead + this.t.runSpeed * (JAGUAR.cast + JAGUAR.leap);
+        this.steakX = spot.x;
         events.push({ type: 'bossCast', floor: this.floor });
       }
-    } else if (this.stage === 'cast') {
+    } else if (this.stage === 'cast' && spot) {
       this.x = behind;
-      if (this.timer <= 0) {
+      if (p.x >= spot.cue + O.point + O.cast) {
         this.stage = 'leap';
         this.timer = JAGUAR.leap;
         this.fromX = this.x;
         this.fromUp = this.up;
+        this.leapFrom = p.x;
         events.push({ type: 'bossLeap' });
       }
     } else if (this.stage === 'leap') {
-      const u = 1 - Math.max(0, this.timer) / JAGUAR.leap;
+      // Her leap is as long as this much of his way: she is down when he is the set distance from her.
+      const u = Math.min(1, (p.x - this.leapFrom) / O.leap);
+      this.timer = (1 - u) * JAGUAR.leap;
       this.x = this.fromX + (this.steakX - this.fromX) * u;
       this.up = this.leapUp(u);
-      if (this.timer <= 0) {
+      if (u >= 1) {
         this.stage = 'back';
         this.up = FLOORS[this.floor]!;
         this.x = this.steakX;
         events.push({ type: 'bossLand' });
       }
     } else if (this.stage === 'back') {
-      this.x += (this.t.runSpeed - round.back) * dt;
+      // She stays where she came down, with the steak.
       if (this.stomped(before)) {
         p.vy = -derived(this.t).jumpSpeed * JAGUAR.bounce;
         p.fastFall = false;
@@ -258,8 +276,8 @@ export class JaguarFight {
           this.stage = 'reel';
           this.timer = JAGUAR.reel;
         }
-      } else if (sim.lives < lives || this.x < behind - 36) {
-        // She hurt him, or she fell back past him: the opening again, and only the opening.
+      } else if (sim.lives < lives || p.x > this.x + O.past) {
+        // She hurt him, or he has gone by her: the opening again, and only the opening.
         this.script.miss();
         events.push({ type: 'bossMiss' });
         this.stalk(JAGUAR.again);
@@ -302,6 +320,43 @@ export class JaguarFight {
   private stalk(wait: number): void {
     this.stage = 'stalk';
     this.timer = wait;
+    this.spot = undefined;
+  }
+
+  /**
+   * Chooses where the opening is played: where he is when the boss points, and where she
+   * comes down. On the trail that is under the long low bough of a period to come. The round
+   * on the boughs gets boughs of its own, laid ahead out of the view.
+   */
+  private setUp(events: BossEvent[]): { cue: number; x: number } {
+    const sim = this.sim;
+    const p = sim.player;
+    const way = O.point + O.cast + O.leap + O.ahead;
+    const arena = (s: Solid): boolean => !!s.oneWay && !s.gone && !!s.name?.startsWith('bough');
+    if (JAGUAR.rounds[this.round]!.floor === 0) {
+      let k = Math.ceil((p.x + 8 - (O.seat - way)) / JAGUAR.period);
+      // Not where a stretch has cleared the boughs away.
+      const there = (n: number): boolean => sim.solids.some((s) => arena(s) && Math.abs(s.x - (n * JAGUAR.period + JAGUAR.lowAt)) < 1);
+      while (!there(k) && k * JAGUAR.period < JAGUAR.trailLength) k++;
+      return { cue: k * JAGUAR.period + O.seat - way, x: k * JAGUAR.period + O.seat };
+    }
+    const R = O.rig;
+    const from = p.x + JAGUAR.viewAhead;
+    // After whatever of the arena is already in the view, and in place of what is not.
+    let at = Math.ceil(p.x) + JAGUAR.stretchLead;
+    for (const s of sim.solids) if (arena(s) && s.x <= from) at = Math.max(at, Math.ceil(s.x + s.w) + 24);
+    for (const s of sim.solids) if (arena(s) && s.x > from && s.x < at + R.length) s.gone = true;
+    const solids: Solid[] = [
+      ...R.low.map(([name, x]) => perchSolid(name, at + x, LOW)),
+      ...R.high.map(([name, x]) => perchSolid(name, at + x, HIGH)),
+      perchSolid('hammock', at, HAMMOCK_TOP),
+    ];
+    for (const s of solids) {
+      sim.addSolid(s);
+      sim.level.solids.push(s);
+    }
+    events.push({ type: 'bossStretch', laid: { name: 'rede', x0: at, end: at + R.length, solids, hazards: [], scenery: [], way: [] } });
+    return { cue: at + R.seat - way, x: at + R.seat };
   }
 
   /** She comes down out of the trees behind him, and then the pattern begins. */
@@ -357,6 +412,9 @@ export class JaguarFight {
     const reach = (JAGUAR.behind - BODY.front - this.t.bodyHalfWidth) / B.speed[this.form]!;
     const from = B.meets - this.t.runSpeed * (B.tell[this.form]! + reach);
     let k = Math.ceil((p.x - from) / JAGUAR.period);
+    // Not where a stretch has cleared the boughs away.
+    const there = (n: number): boolean => sim.solids.some((s) => s.oneWay && !s.gone && s.name === 'bough-112' && Math.abs(s.x - (n * JAGUAR.period + JAGUAR.lowAt)) < 1);
+    while (!there(k) && k * JAGUAR.period < JAGUAR.trailLength) k++;
     if (this.form > 0) {
       // The hard form needs rotten boughs to dive through where the low floor has a gap: put there out of the view.
       while (k * JAGUAR.period + B.rotten[0] < p.x + JAGUAR.viewAhead) k++;
@@ -370,7 +428,15 @@ export class JaguarFight {
       }
       events.push({ type: 'bossStretch', laid: { name: 'bote', x0: at, end: at + JAGUAR.period, solids, hazards: [], scenery: [], way: [] } });
     }
-    this.cueX = k * JAGUAR.period + from;
+    this.base = k * JAGUAR.period;
+    this.cueX = this.base + from;
+  }
+
+  /** Where he is when a charge that waits for its place starts to show: early enough that she reaches him there, if he only runs. */
+  private holdUntil(c: Charge): number {
+    const B = JAGUAR.bote;
+    const reach = (B.out - BODY.front - this.t.bodyHalfWidth) / B.speed[this.form]!;
+    return this.base + (c.meets ?? 0) - this.t.runSpeed * (B.turn + reach);
   }
 
   /** She starts showing charge `index`. */
@@ -378,9 +444,17 @@ export class JaguarFight {
     const B = JAGUAR.bote;
     const c = this.charges[index]!;
     this.chargeIndex = index;
-    this.phase = 'tell';
     this.flat = true;
     if (!this.threat) this.warn(c, events);
+    if (c.meets !== undefined && this.sim.player.x < this.holdUntil(c)) {
+      // Out of sight ahead, until the place.
+      this.phase = 'hold';
+      this.face = -1;
+      this.rel = B.out;
+      this.up = FLOORS[c.floor]!;
+      return;
+    }
+    this.phase = 'tell';
     // The floor has been showing since the charge before went by him: she only waits out what is left of the tell.
     this.tellTime = Math.max(c.from === 'ahead' ? B.turn : 0.3, B.tell[this.form]! - this.warned);
     this.timer = this.tellTime;
@@ -407,6 +481,9 @@ export class JaguarFight {
       this.rel += (-JAGUAR.behind - this.rel) * Math.min(1, dt * 6);
       this.up += (0 - this.up) * Math.min(1, dt * 8);
       if (p.x >= this.cueX) this.tell(0, events);
+    } else if (this.phase === 'hold') {
+      this.rel = B.out;
+      if (p.x >= this.holdUntil(c)) this.tell(this.chargeIndex, events);
     } else if (this.phase === 'tell') {
       const u = smooth(Math.min(1, 1 - this.timer / this.tellTime));
       // From behind she gathers herself at his heels. From ahead she is still in the trees.
@@ -429,10 +506,10 @@ export class JaguarFight {
       if (this.face * this.rel >= B.out) {
         if (next) this.tell(this.chargeIndex + 1, events);
         else {
-          // Into the trees ahead, and down behind him.
-          this.rel = -JAGUAR.behind;
-          this.script.next();
-          this.dropIn();
+          // The last charge has taken her out behind him: from there she comes up for what is next.
+          this.x = p.x + this.rel;
+          this.begin(this.script.next(), events);
+          return;
         }
       }
     }
@@ -512,8 +589,7 @@ export class JaguarBot {
     if (upNow >= perch - 1) {
       // On the floor above hers: jump when she is close enough to be under him at the top of it.
       const gap = helmet.x - p.x;
-      const closing = JAGUAR.rounds[f.round]!.back;
-      if (f.stage === 'back' && gap > 0 && gap < closing * 0.5 + 1) return this.jump(out);
+      if (f.stage === 'back' && gap > 0 && gap < p.vx * 0.5 + 1) return this.jump(out);
       return out;
     }
     // Lower than that: jump when a held jump from here comes down on a bough of the next floor up.

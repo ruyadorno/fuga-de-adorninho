@@ -52,11 +52,91 @@ describe('the jaguar boss', () => {
 
   it('opens with the bote along the trail, and runs down whoever stays on it', () => {
     const fight = new JaguarFight({ lives: 99 });
-    const { events, seen } = play(fight, () => NO_INPUT, 9);
+    const { events, seen } = play(fight, () => NO_INPUT, 12);
     expect(patterns(seen).slice(0, 2)).toEqual(['attack0', 'opening0']);
-    expect(count(events, 'bossCharge')).toBe(1);
-    expect(count(events, 'hit')).toBe(1);
+    // Out along the trail from behind, and back along it from ahead.
+    expect(count(events, 'bossCharge')).toBe(2);
+    expect(count(events, 'hit')).toBe(2);
     expect(fight.hp).toBe(JAGUAR.hp);
+  });
+
+  it('ends every bote behind him, and only comes down out of the trees after the river', () => {
+    for (const charges of JAGUAR.bote.charges) expect(charges[charges.length - 1]!.from).toBe('ahead');
+    const fight = new JaguarFight();
+    const bot = new JaguarBot(fight);
+    let was = fight.stage;
+    const drops: string[] = [];
+    const after: number[] = [];
+    for (let time = 0; time < 160 && fight.sim.status === 'running'; time += T.step) {
+      const events = fight.step(bot.decide(fight.sim, T.step), T.step);
+      if (fight.stage === 'drop' && was !== 'drop') drops.push(was);
+      // The pattern after a bote finds her behind him, on the trail.
+      if (was === 'bote' && fight.stage !== 'bote') after.push(fight.x - fight.sim.player.x, fight.up);
+      if (events.length < 0) break;
+      was = fight.stage;
+    }
+    expect(drops).toEqual(['away']);
+    expect(after).toHaveLength(4);
+    for (const i of [0, 2]) expect(after[i]).toBeLessThan(-JAGUAR.behind);
+    for (const i of [1, 3]) expect(after[i]).toBe(0);
+  });
+
+  it('plays the opening by where he is: she comes down as far ahead of a sprint as of a run, and stays there', () => {
+    const landed = (sprint: boolean): { ahead: number; moved: number } => {
+      const fight = new JaguarFight({ lives: 99 });
+      const bot = new JaguarBot(fight);
+      let ahead = 0;
+      let at = 0;
+      for (let time = 0; time < 40 && fight.pattern.kind !== 'stretch'; time += T.step) {
+        const opening = fight.pattern.kind === 'opening' && fight.stage !== 'back';
+        const input = opening ? { ...NO_INPUT, sprintHeld: sprint } : fight.stage === 'back' ? NO_INPUT : bot.decide(fight.sim, T.step);
+        for (const e of fight.step(input, T.step)) {
+          if (e.type !== 'bossLand' || ahead) continue;
+          ahead = fight.x - fight.sim.player.x;
+          at = fight.x;
+        }
+        if (ahead && fight.stage === 'back') expect(fight.x).toBe(at);
+        if (ahead && fight.stage !== 'back') break;
+      }
+      return { ahead, moved: at };
+    };
+    const run = landed(false);
+    const sprint = landed(true);
+    expect(Math.abs(run.ahead - JAGUAR.open.ahead)).toBeLessThan(3);
+    expect(Math.abs(sprint.ahead - JAGUAR.open.ahead)).toBeLessThan(3);
+    // Under the far end of the long low bough of a period.
+    expect((run.moved - JAGUAR.open.seat) % JAGUAR.period).toBe(0);
+  });
+
+  it('gives the round on the boughs a hammock whose dived bounce goes up to the high bough', () => {
+    const fight = new JaguarFight();
+    const bot = new JaguarBot(fight);
+    let hammock: { x: number; w: number } | undefined;
+    let dived = false;
+    let bounced = false;
+    let top = -1;
+    const { events } = play(
+      fight,
+      (f) => {
+        const p = f.sim.player;
+        hammock ??= f.round === 1 ? f.sim.solids.find((s) => s.hammock && !s.gone) : undefined;
+        if (!hammock || bounced) {
+          // Where the bounce puts him down.
+          if (bounced && p.grounded && top < 0) top = GROUND_Y - p.y;
+          return bot.decide(f.sim, T.step);
+        }
+        // His own way up: a jump before the hammock, and a dive into it.
+        if (p.grounded) return p.x >= hammock.x - 30 ? { ...NO_INPUT, jumpPressed: true, jumpHeld: true } : NO_INPUT;
+        if (p.fastFall) dived = true;
+        else if (dived && p.vy < 0) bounced = true;
+        return { ...NO_INPUT, jumpHeld: p.vy < 0, duckPressed: p.x >= hammock.x + 14 && !p.fastFall, duckHeld: p.x >= hammock.x + 14 };
+      },
+      160,
+    );
+    expect(hammock).toBeDefined();
+    expect(top).toBe(HIGH);
+    expect(count(events, 'bossHit')).toBe(3);
+    expect(count(events, 'hit')).toBe(0);
   });
 
   it('shows the floor of every charge for at least 0.8 seconds before she can reach him', () => {
@@ -72,7 +152,7 @@ describe('the jaguar boss', () => {
         if (e.type === 'bossSweep') waits.push(time - shown);
       }
     }
-    expect(waits).toHaveLength(4);
+    expect(waits).toHaveLength(JAGUAR.bote.charges[0].length + JAGUAR.bote.charges[1].length);
     for (const w of waits) expect(w).toBeGreaterThanOrEqual(0.8 - T.step);
   });
 

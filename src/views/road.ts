@@ -250,7 +250,7 @@ export class RoadView {
       const wobble = v.steppedAt !== undefined && !v.gone ? Math.sin(clock * 60) * 0.6 : 0;
       // On its way off at an exit it comes toward the verge, which is toward us.
       const road = v.road + Math.round(v.drop);
-      // A rider who has had enough rears up; a coach the lorry leans on rocks, and tips once it is pushed off.
+      // A rider who has had enough rears up; a coach the lorry leans on rocks.
       const tilt = v.gone ? (v.kind.shy !== undefined ? -0.12 : 0.025) : v.rock ? Math.sin(clock * 26) * 0.007 : 0;
       car.body.setPosition(Math.round(x), road + 1 + wobble).setRotation(tilt);
       const red = v.rock === true && (clock * 5) % 1 < 0.65;

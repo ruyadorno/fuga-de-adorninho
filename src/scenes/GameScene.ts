@@ -357,7 +357,7 @@ export class GameScene extends Phaser.Scene {
     const sprinting = isSprinting(p);
     if (sprinting && !this.wasSprinting) sfx('sprint');
     this.wasSprinting = sprinting;
-    const wantLead = this.fight ? BOSS.cameraLead : this.jaguar ? JAGUAR.cameraLead : sprinting ? TUNING.cameraSprintLead : TUNING.cameraLead;
+    const wantLead = this.fight ? BOSS.cameraLead : this.jaguar ? this.jaguar.lead : sprinting ? TUNING.cameraSprintLead : TUNING.cameraLead;
     this.lead += (wantLead - this.lead) * Math.min(1, TUNING.cameraEase * dt);
     if (this.road) {
       // On the road the view belongs to the rules: it keeps its pace whatever he does.

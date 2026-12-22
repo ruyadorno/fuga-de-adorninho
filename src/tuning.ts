@@ -240,22 +240,21 @@ export const TRUCK = {
     { throws: ['tyre', 'spanner', 'spanner', 'tyre', 'spanner'], gap: 0.62, speed: 112 },
   ],
   /**
-   * The fechada: he leans on the line of coaches, and the coach Adorninho comes down on next
-   * is pushed off the road. Its lights blink from the moment the lorry leans; once he is on
-   * it, it stays this many seconds, by form: a run along its roof is too slow, a sprint is not.
+   * The fechada: he pulls up beside the next coach, leans on it and holds it back, and a
+   * hole opens at the end of it as the line ahead goes on. A coach gap is 32 pixels; this
+   * much wider, a held jump at a run never clears it, and one at a sprint has 250 ms.
    */
   shove: {
-    stays: [1.15, 1.0],
-    coaches: [1, 2],
-    /** He must be this early on a coach for the next one to be picked. */
-    room: 60,
-    /** How far up the view the lorry leans, and how fast. */
+    widen: 52,
+    /** Seconds the hole takes to open. */
+    surge: 0.5,
+    /** How many holes, one coach apart, in each form. */
+    gaps: [1, 2],
+    /** Where his tail is from the tail of the coach he holds: his nose stops short of the end of its roof. */
+    pin: 8,
+    /** How far up the view the lorry leans on it, and how fast. */
     lean: 7,
     leanSpeed: 28,
-    /** A pushed coach loses this much speed, slides this far up toward the far verge, and is gone after this long. */
-    back: 170,
-    slide: 22,
-    gone: 1.1,
   },
   /** The plaza's sign goes by this long after he is on the first vehicle of its stretch. */
   tollSign: 0.5,
@@ -294,8 +293,44 @@ export const JAGUAR = {
   period: 320,
   lowAt: 230,
   highAt: 286,
-  /** Where in the period he is when the boss points. */
-  cue: 0,
+  /**
+   * The opening goes by where Adorninho is, not by the clock, so a sprint does not spoil it:
+   * the boss points for this much of his way, the steak hangs for this much, and her leap
+   * lasts this much. She comes down this far ahead of him, at a set place, and stays there
+   * with the steak.
+   */
+  open: {
+    point: 86,
+    cast: 48,
+    leap: 82,
+    ahead: 150,
+    /** While she leaps and while she eats, the view shows more of what is ahead. */
+    lead: 60,
+    /** Her seat in the period, on the trail: under the far end of the long low bough. */
+    seat: 356,
+    /** He is this far past her when the opening is given up as missed. */
+    past: 110,
+    /**
+     * The round on the boughs gets boughs of its own, laid ahead out of the view: a hammock
+     * on the trail, a long low run for her, and a long high run for him. The boss points
+     * 88 pixels before the hammock, and a dived bounce off it goes straight up to the high
+     * run; a jump on to the low run and another from there get up as well. All from the hammock.
+     */
+    rig: {
+      low: [
+        ['bough-112', 50],
+        ['bough-112', 162],
+        ['bough-112', 274],
+      ],
+      high: [
+        ['bough-112', 56],
+        ['bough-112', 168],
+        ['bough-24', 280],
+      ],
+      seat: 278,
+      length: 400,
+    },
+  },
   /** The helmet's top above her feet, and half its width. Only a dive on it counts. */
   helmet: 72,
   helmetHalf: 10,
@@ -307,19 +342,18 @@ export const JAGUAR = {
   reel: 1.8,
   again: 1.0,
   scoreHit: 1500,
-  /**
-   * Each round: the floor the steak goes to (0 the trail, 1 the low boughs), how fast she falls back
-   * toward him once she has it, and whether the rod first points at the other floor.
-   */
+  /** Each round: the floor the steak goes to (0 the trail, 1 the low boughs), and whether the rod first points at the other floor. */
   rounds: [
-    { floor: 0, back: 60, feint: false },
-    { floor: 1, back: 60, feint: false },
-    { floor: 0, back: 66, feint: true },
+    { floor: 0, feint: false },
+    { floor: 1, feint: false },
+    { floor: 0, feint: true },
   ],
   /**
    * The bote: with the boss lying flat on her neck she charges along one floor, and whoever is
    * on that floor is run down. From behind she comes along the trail, and in the hard form she
    * turns in the trees and comes back along the low boughs, then along the trail once more.
+   * The last charge of a bote is always one back from ahead, along the trail under the next
+   * low bough, so she ends behind him, where the opening wants her.
    */
   bote: {
     /** Seconds she shows the floor she will run before she runs it, in each form. Never under 0.8. */
@@ -328,20 +362,28 @@ export const JAGUAR = {
     speed: [220, 240],
     /** How far from him she is out of the view, on either side. */
     out: 200,
-    /** Seconds she takes to turn in the trees, and to come down behind him at the end. */
+    /** Seconds she takes to turn in the trees, and to come down behind him after the river. */
     turn: 0.15,
     drop: 0.7,
     /** How high she and the boss are as the rules see them, lying flat: under the low boughs. */
     flat: 40,
     /** Where in the arena's period the first charge reaches him, if he only runs: on the long low bough. */
     meets: 284,
-    /** The floors she runs in each form, and from which side. */
+    /**
+     * The floors she runs in each form, and from which side. A charge with `meets` waits in
+     * the trees until it will reach him at that place, counted from the period of the first:
+     * on the long low bough of a later period.
+     */
     charges: [
-      [{ floor: 0, from: 'behind' }],
+      [
+        { floor: 0, from: 'behind' },
+        { floor: 0, from: 'ahead', meets: 604 },
+      ],
       [
         { floor: 0, from: 'behind' },
         { floor: 1, from: 'ahead' },
         { floor: 0, from: 'behind' },
+        { floor: 0, from: 'ahead', meets: 924 },
       ],
     ],
     /** For the hard form the short low bough of that period is taken away, and rotten boughs go from there on: where each starts. */

@@ -10,6 +10,8 @@ import { INK, Layer } from './ui';
 /** Where things are in each picture of the jaguar: the boss's seat, her feet, his hand and her nose. */
 const INFO = ONCA as Record<string, { seat: number; feet: number; hand?: number[]; nose?: number[] }>;
 const ATLAS = 'onca';
+/** How far she tips in her leap, in radians: up at the start, down at the end. */
+const LEAP_PITCH = 0.2;
 const FLOORS = [0, LOW];
 
 /**
@@ -42,7 +44,7 @@ export class JaguarView {
     private fight: JaguarFight,
   ) {
     this.line = scene.add.graphics().setDepth(DEPTH.hero - 0.3);
-    this.beast = scene.add.image(0, 0, ATLAS, 'run0-ride').setOrigin(0, 0).setDepth(DEPTH.hero - 0.4);
+    this.beast = scene.add.image(0, 0, ATLAS, 'run0-ride').setOrigin(0.5, 0.5).setDepth(DEPTH.hero - 0.4);
     this.steak = scene.add.image(0, 0, ATLAS, 'steak').setOrigin(0.5, 0).setDepth(DEPTH.hero - 0.2);
     this.arrow = scene.add.image(0, 0, 'objects', 'land-arrow').setOrigin(0.5, 1).setDepth(DEPTH.front).setVisible(false);
     this.warn = scene.add.image(0, 0, 'objects', 'land-arrow').setOrigin(0.5, 0.5).setDepth(DEPTH.front + 1).setVisible(false);
@@ -91,7 +93,9 @@ export class JaguarView {
     // Mirrored, her seat is as far from the right edge of the picture as it was from the left.
     const x = Math.round(f.x - (f.face < 0 ? this.beast.width - info.seat : info.seat));
     const y = Math.round(GROUND_Y - f.up - info.feet);
-    this.beast.setPosition(x, y);
+    // In her leap she goes nose up, and comes down nose first.
+    const pitch = f.stage === 'leap' ? LEAP_PITCH * (1 - (2 * f.timer) / JAGUAR.leap) : 0;
+    this.beast.setPosition(x + this.beast.width / 2, y + this.beast.height / 2).setRotation(f.face < 0 ? -pitch : pitch);
     this.beast.setAlpha(this.flash > 0 && Math.floor(t * 16) % 2 === 0 ? 0.55 : 1);
 
     // A bote shows itself: a mark at the edge she comes from and a line along the floor she will run, until she is in the view.

@@ -16,15 +16,42 @@ const CAB_UP = 70;
  * it draws all traffic. This adds what makes it a boss: which picture the lorry wears,
  * smoke and soot, the arrow over the cap, the hint, and how many hits he has left. What
  * the fechada and the stretches show (the lorry leaning with its indicator on, the coach
- * that rocks and blinks, the plaza's sign and canopy) is traffic, and the road's view draws it.
+ * that rocks and blinks, the plaza's sign and canopy) is traffic, and the road's view draws
+ * it. The fechada's own mark is here: arrows that run along the roof before the hole.
  */
+
+/** How many arrows run along the roof before a hole, how far apart, and how far the last is from its end. */
+const ARROWS = 4;
+const ARROW_GAP = 26;
+const ARROW_END = 16;
+const ARROW_KEY = 'fechada-arrow';
+
+/** Two chevrons pointing along the road, amber on dark: sprint. Drawn once. */
+function arrowTexture(scene: Phaser.Scene): string {
+  if (scene.textures.exists(ARROW_KEY)) return ARROW_KEY;
+  const g = scene.make.graphics();
+  const chevron = (x: number, y: number, w: number): void => {
+    for (let row = 0; row < 9; row++) g.fillRect(x + 4 - Math.abs(4 - row), y + row, w, 1);
+  };
+  for (const at of [0, 7]) {
+    g.fillStyle(0x140c2c);
+    chevron(at, 0, 5);
+    chevron(at, 2, 5);
+    g.fillStyle(0xffc21a);
+    chevron(at + 1, 1, 3);
+  }
+  g.generateTexture(ARROW_KEY, 17, 11);
+  g.destroy();
+  return ARROW_KEY;
+}
+
 export class TruckView {
   private arrow: Phaser.GameObjects.Image;
   private hint: Phaser.GameObjects.BitmapText;
   private hintBand: Phaser.GameObjects.Rectangle;
   private pips: Phaser.GameObjects.Rectangle[] = [];
-  /** The red line along the roof of a coach he is about to push off the road. */
-  private marks: Phaser.GameObjects.Rectangle[] = [];
+  /** The arrows along the roof before each hole of the fechada. */
+  private marks: Phaser.GameObjects.Image[] = [];
   private ui: Layer;
   private atlas: string;
   private flash = 0;
@@ -39,7 +66,8 @@ export class TruckView {
   ) {
     this.atlas = thingAtlas(road.light);
     this.arrow = scene.add.image(0, 0, 'objects', 'land-arrow').setOrigin(0.5, 1).setDepth(ROAD_DEPTH.marker).setVisible(false);
-    for (let i = 0; i < Math.max(...TRUCK.shove.coaches); i++) this.marks.push(scene.add.rectangle(0, 0, 10, 4, 0xff3b30).setOrigin(0, 1).setStrokeStyle(1, 0x140c2c).setDepth(ROAD_DEPTH.marker).setVisible(false));
+    const arrow = arrowTexture(scene);
+    for (let i = 0; i < Math.max(...TRUCK.shove.gaps) * ARROWS; i++) this.marks.push(scene.add.image(0, 0, arrow).setOrigin(1, 1).setDepth(ROAD_DEPTH.marker).setVisible(false));
     this.ui = new Layer(scene, 44);
     this.ui.text(196, 8, STR.boss.name, INK.white, 'tiny', 1);
     for (let i = 0; i < TRUCK.hp; i++) {
@@ -83,14 +111,15 @@ export class TruckView {
     this.arrow.setVisible(open);
     if (open) this.arrow.setPosition(Math.round(capX), l.solids[1]!.y - 6 + Math.sin(t * 9) * 3);
 
-    // The fechada: the roof that is about to go blinks red along its whole length, faster once he is on it.
+    // The fechada: arrows run along the roof of the coach before each hole he is not over yet, toward the hole.
     this.marks.forEach((m, i) => {
-      const d = f.dooms[i];
-      const v = d && d.fell === undefined ? f.sim.traffic!.vehicles[d.index] : undefined;
+      const gap = f.stage === 'shove' ? f.gaps[Math.floor(i / ARROWS)] : undefined;
+      const v = gap && gap.left === undefined ? f.sim.traffic!.vehicles[gap.index - 1] : undefined;
       const roof = v?.solids[0];
-      const on = roof !== undefined && ((t * (d!.landed === undefined ? 5 : 8)) % 1) < 0.65;
+      const n = i % ARROWS;
+      const on = roof !== undefined && (t * 7 + (ARROWS - n)) % ARROWS < 2.4;
       m.setVisible(on);
-      if (on) m.setPosition(Math.round(roof.x - v!.v * back), roof.y).setSize(roof.w, 4);
+      if (on) m.setPosition(Math.round(roof.x - v!.v * back + roof.w - ARROW_END - (ARROWS - 1 - n) * ARROW_GAP), roof.y - 3);
     });
 
     // What to do, in words, until he has shown he knows: the first hit scored.

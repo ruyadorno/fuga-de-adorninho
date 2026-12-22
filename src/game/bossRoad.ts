@@ -24,10 +24,10 @@ import type { WayStep } from './wayBot';
  *   spanners at head height (duck). Then the lorry brakes and falls back past him. The cap
  *   of its exhaust stack stands a little higher than the coach roofs: landing on it as it
  *   goes by sends the soot into the cab. Three of those and the lorry pulls over.
- * - The fechada, an attack: the lorry leans on the line of coaches, and the next coach's
- *   lights blink and it rocks. Once Adorninho is on that coach it is pushed off the road in
- *   about a second: a run along its roof is too slow, a sprint and a jump are not. The hard
- *   form does it to two coaches in a row.
+ * - The fechada, an attack: the lorry pulls up beside the next coach and leans on it, and
+ *   holds it back while the line ahead of it goes on. A hole opens at the end of that coach,
+ *   too wide for a jump at a run: it takes a sprint and a held jump. The hard form opens
+ *   two holes, one coach apart.
  * - A stretch: the lorry pulls away out of sight, and a piece of ordinary traffic stands
  *   where a few coaches were (src/levels/roadStretches.ts). Nothing of the boss is in it.
  *
@@ -123,14 +123,11 @@ type Stage = 'intro' | 'shove' | 'stretch' | 'ahead' | 'near' | 'away' | 'reel' 
 /** How hard the lorry can change its speed, in pixels a second each second. */
 const PULL = 420;
 
-/** A coach the lorry pushes off the road: when its lights began to blink, when he came down on it, when it went. */
-export interface Doom {
+/** A hole the lorry opens in the line: the first coach after it, when it began to open, and when he was over it. */
+export interface Gap {
   index: number;
   told: number;
-  landed?: number;
-  fell?: number;
-  x: number;
-  v: number;
+  left?: number;
 }
 
 /** A stretch in place: its piece, the coaches it stands in for, and where its start was when the clock began. */
@@ -154,8 +151,8 @@ export class TruckFight {
   sinceThrow = 99;
   /** How many things he has thrown in this opening. */
   thrown = 0;
-  /** The coaches of the fechada being played, in the order he reaches them. */
-  dooms: Doom[] = [];
+  /** The holes of the fechada being played, in the order he reaches them. */
+  gaps: Gap[] = [];
   /** The stretch that stands in the line now. */
   stretch?: Placed;
   private script = new FightScript(FIGHT.rounds);
@@ -163,9 +160,10 @@ export class TruckFight {
   private v = 0;
   private drop = 0;
   private timer: number = TRUCK.intro;
-  /** Coaches the fechada still has to pick. */
-  private toShove = 0;
-  private form = 0;
+  /** Where each coach from the one the lorry holds on was, against its lane, before the hole opened. */
+  private rammed: number[] = [];
+  /** He is over the last hole: the lorry is on its way back to its place ahead. */
+  private through = false;
   /** Where a coach's tail of the line he is on was when the clock began: a stretch moves the line after it. */
   private grid = 0;
   private pools = pools();
@@ -198,9 +196,15 @@ export class TruckFight {
     return this.stretch && x - this.stretch.origin - TRUCK.laneSpeed * this.sim.clock;
   }
 
-  /** The lorry is leaning on the coaches: a coach has been told and has not gone yet. */
+  /** The coach the lorry is holding back: the one before the first hole he is not over yet. */
+  get held(): Vehicle | undefined {
+    const gap = this.stage === 'shove' ? this.gaps.find((g) => g.left === undefined) : undefined;
+    return gap && this.sim.traffic!.vehicles[gap.index - 1];
+  }
+
+  /** The lorry is leaning on a coach. */
   get leaning(): boolean {
-    return this.dooms.some((d) => d.fell === undefined);
+    return this.held !== undefined;
   }
 
   /** The speed he makes along the road while he runs on the coaches, which the lorry matches to stay ahead. */
@@ -221,16 +225,16 @@ export class TruckFight {
   private putBack(): void {
     const traffic = this.sim.traffic!;
     for (const v of traffic.vehicles) if (v !== this.lorry) traffic.release(v.index);
-    this.dooms = [];
+    this.gaps = [];
+    this.rammed = [];
+    this.through = false;
     this.stretch = undefined;
-    this.toShove = 0;
     this.grid = 0;
   }
 
   step(input: PlayerInput, dt: number): BossEvent[] {
     const sim = this.sim;
-    const moved: BossEvent[] = [];
-    if (sim.status === 'running') this.steer(dt, moved);
+    if (sim.status === 'running') this.steer(dt);
     const events: BossEvent[] = sim.step(input, dt);
     if (events.some((e) => e.type === 'respawn')) {
       // Back on the first coach, with the clock back at the start: the round begins again. What he has lost stays lost.
@@ -242,7 +246,6 @@ export class TruckFight {
       this.place(60);
       return events;
     }
-    events.push(...moved);
     if (sim.status !== 'running') return events;
     const p = sim.player;
     const on = sim.standingOn();
@@ -307,7 +310,7 @@ export class TruckFight {
 
   /** After the end of the phase: the traffic rolls on, and a beaten lorry goes on falling back. */
   coast(dt: number): void {
-    this.steer(dt, []);
+    this.steer(dt);
     this.sim.coast(dt);
   }
 
@@ -316,9 +319,8 @@ export class TruckFight {
     events.push({ type: 'bossPattern', pattern });
     if (pattern.kind === 'attack') {
       this.stage = 'shove';
-      this.form = pattern.form;
-      this.dooms = [];
-      this.toShove = S.coaches[pattern.form] ?? 1;
+      this.gaps = [];
+      this.through = false;
     } else if (pattern.kind === 'stretch') {
       this.stage = 'stretch';
       this.lay(pattern.form, events);
@@ -334,53 +336,52 @@ export class TruckFight {
   }
 
   /**
-   * The fechada. With him early on a coach, the next one is told: there is the rest of this
-   * roof and a jump before he is on it. Its time runs from the moment he comes down on it.
-   * In the hard form the coach after it is told at that moment.
+   * The fechada. The lorry holds the coach after the one he is on, and the hole opens at the
+   * end of it: a roof and more away, so he has well over 0.8 seconds of it, even at a sprint.
    */
   private shove(on: Vehicle | undefined, events: BossEvent[]): void {
     const sim = this.sim;
-    if (!on || on.def.kind !== 'coach') return;
-    const last = this.dooms[this.dooms.length - 1];
-    if (!last) {
-      if (this.toShove > 0 && this.inPlace() && sim.player.x - on.solids[0]!.x <= S.room) this.tell(on.index + 1, events);
+    if (this.through) {
+      // Over the last of them. The lorry comes by, and with it ahead again the attack is over.
+      if (on !== this.lorry && this.x >= sim.player.x + TRUCK.ahead - 6) this.begin(this.script.next(), events);
       return;
     }
-    if (last.landed === undefined) {
-      if (on.index !== last.index) return;
-      last.landed = sim.clock;
-      if (this.toShove > 0) this.tell(last.index + 1, events);
-    } else if (this.toShove === 0 && on.index > last.index) {
-      // Off the last of them: the attack is got through.
-      this.begin(this.script.next(), events);
+    if (!on || on.index >= TRUCK.coaches) return;
+    if (this.gaps.length === 0) {
+      if (!this.inPlace()) return;
+      const hold = on.index + 1;
+      const count = S.gaps[this.pattern.form] ?? 1;
+      this.rammed = [];
+      for (let i = hold; i < TRUCK.coaches; i++) this.rammed.push(sim.traffic!.vehicles[i]!.x - TRUCK.laneSpeed * sim.clock);
+      for (let k = 0; k < count; k++) this.gaps.push({ index: hold + 1 + k, told: sim.clock });
+      this.grid += S.widen * count;
+      events.push({ type: 'bossShove', vehicle: hold });
+      return;
     }
+    for (const g of this.gaps) if (g.left === undefined && on.index >= g.index) g.left = sim.clock;
+    this.through = this.gaps.every((g) => g.left !== undefined);
   }
 
-  private tell(index: number, events: BossEvent[]): void {
+  /**
+   * Moves the line for the step about to be played, while a hole opens: every coach beyond
+   * a hole goes forward by its width. Told from the road, the coach the lorry holds stays
+   * where it was and the rest go on.
+   */
+  private push(dt: number): void {
     const sim = this.sim;
-    const v = sim.traffic!.vehicles[index]!;
-    this.toShove--;
-    this.dooms.push({ index, told: sim.clock, x: v.x, v: v.v });
-    sim.traffic!.drive(index, v.x, v.v, sim.clock, true, 0, { indicator: true, rock: true });
-    events.push({ type: 'bossShove', vehicle: index });
-  }
-
-  /** Moves the coaches of the fechada for the step about to be played: one whose time is up leaves the road. */
-  private push(dt: number, events: BossEvent[]): void {
-    const sim = this.sim;
-    const stays = S.stays[this.form] ?? S.stays[0];
-    for (const d of this.dooms) {
-      if (d.fell === undefined) {
-        if (d.landed === undefined || sim.clock < d.landed + stays) continue;
-        d.fell = sim.clock;
-        events.push({ type: 'bossSweep' });
-      }
-      // Shouldered off the far side: it loses speed, slides up toward the verge, and is gone.
-      const u = Math.min(1, (sim.clock + dt - d.fell) / S.gone);
-      d.v = TRUCK.laneSpeed - S.back * u;
-      d.x += d.v * dt;
-      sim.traffic!.drive(d.index, d.x, d.v, sim.clock + dt, true, -S.slide * u * u, { indicator: true, hollow: true, away: u >= 1 });
-    }
+    const first = this.gaps[0];
+    if (!first || this.rammed.length === 0) return;
+    const at = sim.clock + dt;
+    const since = at - first.told;
+    const u = Math.min(1, since / S.surge);
+    const open = S.widen * u * u * (3 - 2 * u);
+    const speed = u < 1 ? (S.widen * 6 * u * (1 - u)) / S.surge : 0;
+    this.rammed.forEach((base, n) => {
+      // One width for each hole between the held coach and this one.
+      const holes = Math.min(this.gaps.length, n);
+      sim.traffic!.drive(first.index - 1 + n, base + TRUCK.laneSpeed * at + open * holes, TRUCK.laneSpeed + speed * holes, at, false, 0, { rock: u < 1 && n < this.gaps.length });
+    });
+    if (u >= 1) this.rammed = [];
   }
 
   /**
@@ -455,11 +456,11 @@ export class TruckFight {
   }
 
   /** Moves the lorry, and the coaches it pushes, for the step about to be played. */
-  private steer(dt: number, events: BossEvent[]): void {
+  private steer(dt: number): void {
     const sim = this.sim;
     const p = sim.player;
     const aboard = sim.standingOn() === this.lorry;
-    this.push(dt, events);
+    this.push(dt);
     let want = this.v;
     if (this.stage === 'down') {
       // The engine is done: it loses speed, slides toward the verge and is left behind.
@@ -469,7 +470,14 @@ export class TruckFight {
     } else {
       // In a stretch it keeps out of sight ahead.
       const ahead = this.stage === 'stretch' ? TRUCK.hide : TRUCK.ahead;
+      const held = this.held;
       if (this.stage === 'near') want = this.cruise - TRUCK.drift;
+      // Beside the coach it holds, its nose short of the hole: it goes at the coach's speed, and he comes up to it.
+      else if (held) {
+        // No faster than it can still stop from, so that its nose never goes past the end of the roof.
+        const off = held.x + S.pin - this.x;
+        want = held.v + Math.sign(off) * Math.min(Math.abs(off) * TRUCK.follow, 0.9 * Math.sqrt(2 * PULL * Math.abs(off)));
+      }
       else if (aboard) want = this.v; // with him on its back it just drives
       else if (this.stage === 'away' || (this.stage === 'reel' && this.x < p.x + TRUCK.ahead)) want = this.cruise + TRUCK.recover;
       else want = this.cruise + (p.x + ahead - this.x) * TRUCK.follow;
@@ -527,6 +535,9 @@ export class TruckFight {
   }
 }
 
+/** A gap between two coaches wider than this, in pixels, is one the lorry made: it takes a sprint. */
+const WIDE = 50;
+
 /** With less roof than this ahead of his toes, in pixels, the bot jumps the gap to the next coach. */
 const GAP_NEAR = 14;
 
@@ -534,8 +545,8 @@ const GAP_NEAR = 14;
  * A player for the lorry fight, for the tests and for `?bot`. On the coaches it has no
  * route to follow: it jumps the gap at the end of each coach, lets the dodger answer what
  * is thrown, and when a jump tried on a copy of the fight would come down on the cap, it
- * makes that jump. On a coach whose lights blink it sprints, and jumps as soon as a jump
- * reaches the next one. Through a stretch it plays the way the stretch was written with.
+ * makes that jump. Before a hole the lorry has opened it sprints the length of the roof.
+ * Through a stretch it plays the way the stretch was written with.
  */
 export class TruckBot {
   private dodger = new Dodger();
@@ -568,17 +579,16 @@ export class TruckBot {
     const on = sim.standingOn();
     if (!roof || !on) return NO_INPUT;
     let jump: 'hop' | 'full' | undefined;
-    // Its lights blink: this coach is about to leave the road. Sprint, and off it with the first jump that reaches the next.
-    this.sprint = on !== lorry && on.indicator;
+    // A hole in the line after this coach: a sprint all the way along it, and a held jump from its end.
+    const next = on.index + 1 < TRUCK.coaches ? sim.traffic.vehicles[on.index + 1] : undefined;
+    this.sprint = this.fight.stage === 'shove' && on.index < TRUCK.coaches && next !== undefined && next.solids[0]!.x - roof.x - roof.w > WIDE;
     if (this.sprint) {
-      jump = (['full', 'hop'] as const).find((kind) => {
-        const land = tryJump(sim, kind, true, dt);
-        return land !== undefined && land.vehicle > on.index && land.behind >= 10 && land.ahead >= 10;
-      });
-      if (!jump) return { ...NO_INPUT, sprintHeld: true };
+      const land = roof.x + roof.w + this.t.bodyHalfWidth - p.x < GAP_NEAR ? tryJump(sim, 'full', true, dt) : undefined;
+      if (land === undefined || land.vehicle <= on.index || land.behind < 6) return { ...NO_INPUT, sprintHeld: true };
+      jump = 'full';
     }
     // The cap within a jump's reach: is there a jump that comes down on it?
-    if (!jump && Math.abs(lorry.x + CAP_MID - p.x) < 90 && this.fight.pattern.kind === 'opening') {
+    if (!jump && Math.abs(lorry.x + CAP_MID - p.x) < 90 && this.fight.pattern.kind === 'opening' && this.fight.stage !== 'shove') {
       jump = (['hop', 'full'] as const).find((kind) => {
         const land = tryJump(sim, kind, false, dt);
         return land !== undefined && land.vehicle === lorry.index && land.deck === CAP;
