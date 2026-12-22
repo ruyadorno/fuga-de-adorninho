@@ -123,6 +123,13 @@ const EFFECTS = {
     tone({ type: 'sawtooth', from: 90, to: 160, dur: 0.5, gain: 0.16 });
   },
   ahead: () => tune(['E5', 'G5', 'B5'], 0.07, { type: 'triangle', gain: 0.2 }),
+  // The lorry's air horn as it leans on the coaches: two notes at once, twice.
+  horn: () => {
+    for (const at of [0, 0.26]) {
+      tone({ type: 'sawtooth', from: 311, dur: 0.2, gain: 0.14, at });
+      tone({ type: 'sawtooth', from: 392, dur: 0.2, gain: 0.12, at });
+    }
+  },
   gate: () => {
     tone({ type: 'sawtooth', from: 110, to: 70, dur: 0.16, gain: 0.2 });
     hiss({ from: 2000, to: 300, dur: 0.14, gain: 0.2 });

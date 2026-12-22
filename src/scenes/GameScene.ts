@@ -126,7 +126,7 @@ export class GameScene extends Phaser.Scene {
       this.level = this.levelId === 'track' ? buildTestTrack() : parseTiledLevel(this.cache.json.get(`level-${this.levelId}`) as TiledMap);
       this.sim = new Sim(this.level, data);
     }
-    this.bot = DEBUG && params.has('bot') ? (this.fight ? new HeliBot(this.fight) : this.truck ? new TruckBot() : this.jaguar ? new JaguarBot(this.jaguar) : this.level.way ? new WayBot() : new Bot()) : undefined;
+    this.bot = DEBUG && params.has('bot') ? (this.fight ? new HeliBot(this.fight) : this.truck ? new TruckBot(this.truck) : this.jaguar ? new JaguarBot(this.jaguar) : this.level.way ? new WayBot() : new Bot()) : undefined;
     this.acc = 0;
     this.tally = undefined;
     this.over = undefined;
@@ -265,7 +265,7 @@ export class GameScene extends Phaser.Scene {
   private onEvent(e: BossEvent): void {
     const sounds: Partial<Record<BossEvent['type'], SfxName>> = {
       jump: 'jump', land: 'land', slide: 'slide', drop: 'slide', bounce: 'bounce', break: 'snap', grab: 'grab', release: 'swing', hit: 'hit', fall: 'fall', checkpoint: 'checkpoint', extraLife: 'extraLife', over: 'over',
-      bossThrow: 'blip', bossPass: 'alarm', bossCharge: 'growl', bossSweep: 'swoop', bossStretch: 'ahead', bossClaw: 'door', bossBrake: 'door', bossStuck: 'gate', bossHit: 'hit', bossDown: 'fall', bossCast: 'cast', bossLeap: 'roar', bossLand: 'land',
+      bossThrow: 'blip', bossPass: 'alarm', bossCharge: 'growl', bossSweep: 'swoop', bossStretch: 'ahead', bossTraffic: 'ahead', bossShove: 'horn', bossClaw: 'door', bossBrake: 'door', bossStuck: 'gate', bossHit: 'hit', bossDown: 'fall', bossCast: 'cast', bossLeap: 'roar', bossLand: 'land',
     };
     // In the forest the fast fall is a move of its own, and sounds like one.
     const sound = e.type === 'drop' && this.jungle ? 'dive' : sounds[e.type];
@@ -307,6 +307,11 @@ export class GameScene extends Phaser.Scene {
         break;
       case 'bossThrow':
       case 'bossClaw':
+        this.syncHazardViews();
+        break;
+      case 'bossToll':
+        // The plaza's sign, then its canopy with the warning in the corner.
+        if (e.warned) sfx('alarm');
         this.syncHazardViews();
         break;
       case 'bossPattern':

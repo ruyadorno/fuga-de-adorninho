@@ -239,6 +239,31 @@ export const TRUCK = {
     { throws: ['spanner', 'tyre', 'spanner', 'tyre'], gap: 1.1, speed: 92 },
     { throws: ['tyre', 'spanner', 'spanner', 'tyre', 'spanner'], gap: 0.62, speed: 112 },
   ],
+  /**
+   * The fechada: he leans on the line of coaches, and the coach Adorninho comes down on next
+   * is pushed off the road. Its lights blink from the moment the lorry leans; once he is on
+   * it, it stays this many seconds, by form: a run along its roof is too slow, a sprint is not.
+   */
+  shove: {
+    stays: [1.15, 1.0],
+    coaches: [1, 2],
+    /** He must be this early on a coach for the next one to be picked. */
+    room: 60,
+    /** How far up the view the lorry leans, and how fast. */
+    lean: 7,
+    leanSpeed: 28,
+    /** A pushed coach loses this much speed, slides this far up toward the far verge, and is gone after this long. */
+    back: 170,
+    slide: 22,
+    gone: 1.1,
+  },
+  /** The plaza's sign goes by this long after he is on the first vehicle of its stretch. */
+  tollSign: 0.5,
+  /** In a stretch he keeps this far ahead, out of sight, and the piece is put where coaches this far ahead were. */
+  hide: 330,
+  layAhead: 226,
+  /** The shortest press of a stretch, in milliseconds. */
+  stretchWindow: 180,
   /** Once beaten it loses this much speed each second, and slides this far toward the verge. */
   stall: 90,
   pullOver: 14,

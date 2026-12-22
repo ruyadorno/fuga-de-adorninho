@@ -14,13 +14,17 @@ const CAB_UP = 70;
 /**
  * The lorry fight on screen. The road's own view draws the lorry and what he throws, as
  * it draws all traffic. This adds what makes it a boss: which picture the lorry wears,
- * smoke and soot, the arrow over the cap, the hint, and how many hits he has left.
+ * smoke and soot, the arrow over the cap, the hint, and how many hits he has left. What
+ * the fechada and the stretches show (the lorry leaning with its indicator on, the coach
+ * that rocks and blinks, the plaza's sign and canopy) is traffic, and the road's view draws it.
  */
 export class TruckView {
   private arrow: Phaser.GameObjects.Image;
   private hint: Phaser.GameObjects.BitmapText;
   private hintBand: Phaser.GameObjects.Rectangle;
   private pips: Phaser.GameObjects.Rectangle[] = [];
+  /** The red line along the roof of a coach he is about to push off the road. */
+  private marks: Phaser.GameObjects.Rectangle[] = [];
   private ui: Layer;
   private atlas: string;
   private flash = 0;
@@ -35,6 +39,7 @@ export class TruckView {
   ) {
     this.atlas = thingAtlas(road.light);
     this.arrow = scene.add.image(0, 0, 'objects', 'land-arrow').setOrigin(0.5, 1).setDepth(ROAD_DEPTH.marker).setVisible(false);
+    for (let i = 0; i < Math.max(...TRUCK.shove.coaches); i++) this.marks.push(scene.add.rectangle(0, 0, 10, 4, 0xff3b30).setOrigin(0, 1).setStrokeStyle(1, 0x140c2c).setDepth(ROAD_DEPTH.marker).setVisible(false));
     this.ui = new Layer(scene, 44);
     this.ui.text(196, 8, STR.boss.name, INK.white, 'tiny', 1);
     for (let i = 0; i < TRUCK.hp; i++) {
@@ -78,10 +83,21 @@ export class TruckView {
     this.arrow.setVisible(open);
     if (open) this.arrow.setPosition(Math.round(capX), l.solids[1]!.y - 6 + Math.sin(t * 9) * 3);
 
+    // The fechada: the roof that is about to go blinks red along its whole length, faster once he is on it.
+    this.marks.forEach((m, i) => {
+      const d = f.dooms[i];
+      const v = d && d.fell === undefined ? f.sim.traffic!.vehicles[d.index] : undefined;
+      const roof = v?.solids[0];
+      const on = roof !== undefined && ((t * (d!.landed === undefined ? 5 : 8)) % 1) < 0.65;
+      m.setVisible(on);
+      if (on) m.setPosition(Math.round(roof.x - v!.v * back), roof.y).setSize(roof.w, 4);
+    });
+
     // What to do, in words, until he has shown he knows: the first hit scored.
     const learning = f.hp === TRUCK.hp;
     let hint = '';
-    if (f.stage === 'intro') hint = STR.truck.dodge;
+    // The first thing he throws is still to come: the opening of the first round.
+    if (learning && f.stage === 'ahead' && f.thrown === 0) hint = STR.truck.dodge;
     else if (f.stage === 'near' && learning) hint = STR.truck.stomp;
     else if (this.missed > 0) hint = STR.boss.again;
     this.hint.setText(hint).setVisible(hint !== '' && Math.floor(t * 4) % 4 !== 0);

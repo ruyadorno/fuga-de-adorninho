@@ -163,6 +163,8 @@ function crossing(name: string, w: number, hurts: boolean): void {
 // A footbridge, and the strings of flags of a town in June: both at lorry height.
 crossing('bridge', 22, true);
 crossing('bunting', 6, true);
+// The canopy of a toll plaza, as low as the footbridge: in the lorry fight.
+crossing('toll', 22, true);
 // A road sign on the far verge. It is only there to be read.
 crossing('sign', 40, false);
 

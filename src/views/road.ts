@@ -55,6 +55,8 @@ interface Car {
   /** The indicator, front and back, for a vehicle that leaves at an exit. */
   blink?: Phaser.GameObjects.Arc[];
   roofs: Phaser.GameObjects.Rectangle[];
+  /** It is flashing red now: the lorry is leaning on it. */
+  red?: boolean;
 }
 
 /** The pictures of the things that have two, and how many times a second they change. */
@@ -78,7 +80,7 @@ const CROSS_TOP = 84;
 /** One thing of the road on screen. */
 class ThingView {
   private img?: Phaser.GameObjects.Image;
-  private post?: Phaser.GameObjects.Rectangle;
+  private post?: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image;
   private sign?: Phaser.GameObjects.Image;
   private dots: Phaser.GameObjects.Arc[] = [];
   private kind: string;
@@ -101,7 +103,9 @@ class ThingView {
     const frame = name === 'sign' ? `sign-${String(h.def.props?.text ?? 'saida')}` : (FLAP[name]?.[0] ?? PICTURE[name] ?? name);
     this.img = scene.add.image(0, 0, atlas, frame).setOrigin(0.5, 1).setVisible(false);
     if (name === 'bridge') this.post = scene.add.rectangle(0, CROSS_TOP + 36, 8, 62, 0x6a6876).setOrigin(0.5, 0).setDepth(5.5).setVisible(false);
-    if (name === 'bridge' || name === 'bunting') this.sign = scene.add.image(0, 0, atlas, 'warn').setDepth(45).setVisible(false);
+    // The canopy of a toll plaza stands on its booth, on the far verge.
+    if (name === 'toll') this.post = scene.add.image(0, CROSS_TOP + 36, atlas, 'toll-booth').setOrigin(0.5, 0).setDepth(5.5).setVisible(false);
+    if (name === 'bridge' || name === 'bunting' || name === 'toll') this.sign = scene.add.image(0, 0, atlas, 'warn').setDepth(45).setVisible(false);
   }
 
   /** `back` is how many seconds before the Sim's last step the frame shows. */
@@ -110,7 +114,7 @@ class ThingView {
     const name = this.kind;
     const v = sim.traffic!.vehicles[Number(h.def.props?.on ?? -1)];
     // Its speed over the road, to draw it where it was when the frame was.
-    const crossing = name === 'bridge' || name === 'bunting' || name === 'sign';
+    const crossing = name === 'bridge' || name === 'bunting' || name === 'toll' || name === 'sign';
     const speed = crossing ? -sim.traffic!.def.roadSpeed : (v?.v ?? 0) + (typeof h.def.props?.v === 'number' ? h.def.props.v : 0);
     const x = h.x - speed * back;
     if (this.dots.length) {
@@ -246,7 +250,12 @@ export class RoadView {
       const wobble = v.steppedAt !== undefined && !v.gone ? Math.sin(clock * 60) * 0.6 : 0;
       // On its way off at an exit it comes toward the verge, which is toward us.
       const road = v.road + Math.round(v.drop);
-      car.body.setPosition(Math.round(x), road + 1 + wobble).setRotation(v.gone ? -0.12 : 0);
+      // A rider who has had enough rears up; a coach the lorry leans on rocks, and tips once it is pushed off.
+      const tilt = v.gone ? (v.kind.shy !== undefined ? -0.12 : 0.025) : v.rock ? Math.sin(clock * 26) * 0.007 : 0;
+      car.body.setPosition(Math.round(x), road + 1 + wobble).setRotation(tilt);
+      const red = v.rock === true && (clock * 5) % 1 < 0.65;
+      if (red !== car.red) car.body.setTint(red ? 0xff7468 : 0xffffff);
+      car.red = red;
       if (v.drop > 0) car.body.setDepth(ROAD_DEPTH.marker - 0.5);
       else if (v.def.exit !== undefined) car.body.setDepth(laneDepth(v.def.lane) + v.index * 0.0001);
       car.shade.setPosition(Math.round(x) + 3, road - 2);
@@ -255,6 +264,10 @@ export class RoadView {
         car.flare!.setPosition(Math.round(x) + v.kind.head[0], road + 1 - v.kind.h + v.kind.head[1]);
       }
       if (v.kind.tail) car.brake!.setPosition(Math.round(x) + v.kind.tail[0], road + 1 - v.kind.h + v.kind.tail[1]);
+      // A vehicle that a fight drives off the road gets its indicator the first time it blinks.
+      if (!car.blink && v.indicator && v.kind.head && v.kind.tail) {
+        car.blink = [v.kind.head, v.kind.tail].map(() => this.scene.add.circle(0, 0, 2.5, 0xffa21a).setStrokeStyle(1, 0x140c2c).setDepth(ROAD_DEPTH.marker).setVisible(false));
+      }
       if (car.blink && v.indicator) {
         const lit = Math.sin(clock * 16) > 0;
         car.blink[0]!.setPosition(Math.round(x) + v.kind.head![0] - 2, road + 1 - v.kind.h + v.kind.head![1] + 3).setVisible(lit);

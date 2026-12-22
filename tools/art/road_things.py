@@ -142,6 +142,34 @@ def bridge():
     return pop(pixels(P, colors=12), ink=(26, 16, 36))
 
 
+def toll():
+    """The canopy of a toll plaza seen end on, as it comes over the road: a deep white fascia with the green band of the
+    concession, a lane lamp under it, and the dark underside going away over the lanes."""
+    P = Painter(30, 40)
+    P.grad(1, 8, 29, 20, [(0, C('#f4f0e8')), (1, C('#b8b4b0'))])                     # the fascia
+    P.rect(1, 12, 29, 16, C('#2a9a5a'))                                              # the green band
+    P.rect(1, 8, 29, 9.2, C('#ffffff'))
+    P.grad(1, 20, 29, 38, [(0, C('#4a4856')), (1, C('#22202c'))])                    # the underside
+    for k in range(5):                                                               # black and yellow along its lip: mind your head
+        P.poly([(2 + k * 6, 20), (5 + k * 6, 20), (3 + k * 6, 23.4), (k * 6 + 1, 23.4)], C('#ffd23a'))
+    P.rect(12.5, 24.5, 17.5, 29.5, C('#16141e'))                                     # the lane lamp: a green arrow's box
+    P.rect(13.6, 25.6, 16.4, 28.4, C('#5aff8a'))
+    return pop(pixels(P, colors=12), ink=(26, 16, 36))
+
+
+def toll_booth():
+    """The booth the canopy stands on, on the far verge: a cabin with a window, on a striped island."""
+    P = Painter(18, 60)
+    P.grad(5, 0, 13, 22, [(0, C('#8a8894')), (1, C('#5a5866'))])                      # the column up to the canopy
+    P.grad(2, 22, 16, 52, [(0, C('#f4f0e8')), (1, C('#c8c4bc'))])                     # the cabin
+    P.rect(2, 22, 16, 25, C('#2a9a5a'))
+    P.grad(4, 28, 14, 38, [(0, C('#9ad8f0')), (1, C('#3a7aa8'))])                     # its window
+    P.rect(1, 52, 17, 60, C('#3a3846'))                                              # the island
+    for k in range(3):
+        P.poly([(2 + k * 6, 52), (5 + k * 6, 52), (3 + k * 6, 60), (k * 6, 60)], C('#ffd23a'))
+    return pop(pixels(P, colors=12), ink=(26, 16, 36))
+
+
 def bunting():
     """A string of festa junina flags across the street, from the far side to the near one."""
     P = Painter(12, 40)
@@ -166,7 +194,7 @@ def warn():
 ALL = {'suindara-0': lambda: suindara(0), 'suindara-1': lambda: suindara(1), 'bat-0': lambda: bat(0), 'bat-1': lambda: bat(1),
        'quero-quero-0': lambda: quero_quero(0), 'quero-quero-1': lambda: quero_quero(1), 'urubu': urubu,
        'can': lambda: litter('can'), 'coco': lambda: litter('coco'), 'bag': lambda: litter('bag'),
-       'pizza': pizza, 'caramelo': caramelo, 'bridge': bridge, 'bunting': bunting, 'warn': warn}
+       'pizza': pizza, 'caramelo': caramelo, 'bridge': bridge, 'bunting': bunting, 'warn': warn, 'toll': toll, 'toll-booth': toll_booth}
 
 if __name__ == '__main__':
     import sys

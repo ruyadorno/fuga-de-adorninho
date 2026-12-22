@@ -1,65 +1,129 @@
 import { describe, expect, it } from 'vitest';
+import type { BossEvent } from '../src/game/boss';
 import { TRUCK, TruckBot, TruckFight } from '../src/game/bossRoad';
+import { roadPieceLevel } from '../src/game/roadPiece';
 import type { PlayerInput } from '../src/game/types';
 import { NO_INPUT } from '../src/game/types';
-import { TUNING as T } from '../src/tuning';
+import { wayWindows } from '../src/game/wayBot';
+import { roadStretches } from '../src/levels/roadStretches';
+import { FIGHT, ROAD, TUNING as T } from '../src/tuning';
 
-interface Player {
-  decide(fight: TruckFight): PlayerInput;
+const LOG = process.env.BOSS_LOG;
+
+/** Jumps the gaps between the coaches at the last moment and does nothing else: no sprint, no dodging, no cap. */
+function gapJumper(fight: TruckFight): PlayerInput {
+  const sim = fight.sim;
+  const roof = sim.roofUnder();
+  if (!roof || sim.standingOn() === fight.lorry) return NO_INPUT;
+  const left = roof.x + roof.w + T.bodyHalfWidth - sim.player.x;
+  return left < 12 ? { ...NO_INPUT, jumpPressed: true, jumpHeld: false } : NO_INPUT;
 }
 
-/** Jumps the gaps between the coaches and does nothing else: the dodger and the cap are left out. */
-class GapJumper implements Player {
-  decide(fight: TruckFight): PlayerInput {
-    const sim = fight.sim;
-    const roof = sim.roofUnder();
-    if (!roof || sim.standingOn() === fight.lorry) return NO_INPUT;
-    const left = roof.x + roof.w + T.bodyHalfWidth - sim.player.x;
-    return left < 12 ? { ...NO_INPUT, jumpPressed: true, jumpHeld: false } : NO_INPUT;
-  }
-}
-
-function play(fight: TruckFight, seconds: number, player?: Player | TruckBot): string[] {
+/** Plays the fight with what `decide` presses, for at most `seconds`. Returns what happened, with when. */
+function play(fight: TruckFight, decide: (f: TruckFight) => PlayerInput, seconds: number, until: (e: BossEvent) => boolean = () => false): { events: BossEvent[]; seen: string[]; log: string[] } {
+  const events: BossEvent[] = [];
   const seen: string[] = [];
-  for (let t = 0; t < seconds && fight.sim.status !== 'clear' && fight.sim.status !== 'over'; t += T.step) {
-    const input = !player ? NO_INPUT : player instanceof TruckBot ? player.decide(fight.sim, T.step) : player.decide(fight);
-    for (const e of fight.step(input, T.step)) seen.push(e.type);
+  const log: string[] = [];
+  let done = false;
+  for (let time = 0; time < seconds && !done && fight.sim.status !== 'clear' && fight.sim.status !== 'over'; time += T.step) {
+    for (const e of fight.step(decide(fight), T.step)) {
+      events.push(e);
+      seen.push(e.type === 'bossPattern' ? `${e.pattern.kind}${e.pattern.form}` : e.type);
+      const p = fight.sim.player;
+      const on = fight.sim.standingOn();
+      if (e.type.startsWith('boss') || e.type === 'hit' || e.type === 'fall' || (LOG === '2' && (e.type === 'jump' || e.type === 'land' || e.type === 'slide')))
+        log.push(`${time.toFixed(2)} ${seen[seen.length - 1]} him ${p.x.toFixed(0)} on ${on ? `${on.def.kind} ${on.index}` : 'nothing'} lorry +${(fight.lorry.x - p.x).toFixed(0)}`);
+      if (until(e)) done = true;
+    }
   }
-  return seen;
+  return { events, seen, log };
 }
+
+const count = (events: BossEvent[], type: BossEvent['type']): number => events.filter((e) => e.type === type).length;
+const patterns = (seen: string[]): string[] => seen.filter((e) => /^(attack|stretch|opening)\d$/.test(e));
+const withBot = (fight: TruckFight): ((f: TruckFight) => PlayerInput) => {
+  const bot = new TruckBot(fight);
+  return (f) => bot.decide(f.sim, T.step);
+};
 
 describe('the lorry boss', () => {
-  it('throws the round, then brakes and falls back past him', () => {
-    const fight = new TruckFight({ lives: 99 });
-    const seen = play(fight, 14, new GapJumper());
-    expect(seen.filter((e) => e === 'bossThrow').length).toBeGreaterThanOrEqual(TRUCK.rounds[0].throws.length);
-    expect(seen).toContain('bossBrake');
+  it('pulls over after three landings on the cap, without a life lost, in about a minute', () => {
+    const fight = new TruckFight();
+    const { events, seen, log } = play(fight, withBot(fight), 200);
+    if (LOG) console.log(`${log.join('\n')}\nclear in ${fight.sim.time.toFixed(1)}`);
+    expect(patterns(seen)).toEqual(FIGHT.rounds.flat().map((p) => `${p.kind}${p.form}`));
+    expect(count(events, 'hit')).toBe(0);
+    expect(count(events, 'fall')).toBe(0);
+    expect(count(events, 'bossMiss')).toBe(0);
+    expect(count(events, 'bossHit')).toBe(3);
+    // One coach in the first fechada, two in the second, and both stretches.
+    expect(count(events, 'bossShove')).toBe(TRUCK.shove.coaches[0] + TRUCK.shove.coaches[1]);
+    expect(count(events, 'bossTraffic')).toBe(2);
+    expect(fight.sim.status).toBe('clear');
+    expect(fight.sim.lives).toBe(T.startLives);
+    expect(fight.sim.time).toBeGreaterThan(50);
+    expect(fight.sim.time).toBeLessThan(85);
+    // He ends on a coach, not in the air and not on the lorry.
+    expect(fight.sim.standingOn()?.def.kind).toBe('coach');
   });
 
-  it('is too much for a player who only jumps the gaps, and is not hurt by him', () => {
+  it('opens with the fechada, which is too much for a run along the roof, and is not hurt by it', () => {
     const fight = new TruckFight();
-    const seen = play(fight, 120, new GapJumper());
+    const { events, seen } = play(fight, gapJumper, 120);
     expect(fight.sim.status).toBe('over');
     expect(fight.hp).toBe(TRUCK.hp);
-    expect(seen).toContain('bossMiss');
+    expect(patterns(seen).every((p) => p === 'attack0')).toBe(true);
+    expect(count(events, 'bossThrow')).toBe(0);
+    expect(count(events, 'fall')).toBe(T.startLives);
   });
 
-  it('plays the same round again when nobody lands on the cap', () => {
+  it('shows the coach it will push for at least 0.8 seconds before the coach goes', () => {
+    expect(Math.min(...TRUCK.shove.stays)).toBeGreaterThanOrEqual(0.8);
     const fight = new TruckFight({ lives: 99 });
-    const seen = play(fight, 30, new GapJumper());
-    expect(seen.filter((e) => e === 'bossBrake').length).toBeGreaterThan(1);
+    const decide = withBot(fight);
+    const waits: number[] = [];
+    for (let time = 0; time < 200 && fight.sim.status === 'running'; time += T.step) {
+      const before = fight.dooms.filter((d) => d.fell !== undefined).length;
+      fight.step(decide(fight), T.step);
+      for (const d of fight.dooms.slice(before)) if (d.fell !== undefined) waits.push(d.fell - d.told);
+    }
+    expect(waits).toHaveLength(3);
+    expect(Math.min(...waits)).toBeGreaterThanOrEqual(0.8);
+    if (LOG) console.log(`lights blink ${waits.map((w) => w.toFixed(2)).join(', ')} s before each coach goes`);
+  });
+
+  it('plays the opening again when nobody lands on the cap, and not what came before it', () => {
+    const fight = new TruckFight({ lives: 99 });
+    const bot = new TruckBot(fight);
+    // The bot plays the fechada. After it, a player who only jumps the gaps and slides under what is thrown at his head.
+    let opened = false;
+    const { events, seen } = play(
+      fight,
+      (f) => {
+        opened ||= f.pattern.kind === 'opening';
+        if (!opened) return bot.decide(f.sim, T.step);
+        const spanner = f.sim.hazards.some((h) => h.kind.name === 'thrown-spanner' && h.data.live && h.x > f.sim.player.x - 20 && h.x < f.sim.player.x + 70);
+        const tyre = f.sim.hazards.some((h) => h.kind.name === 'thrown-tyre' && h.data.live && h.x > f.sim.player.x && h.x < f.sim.player.x + 26);
+        const gap = gapJumper(f);
+        return { ...gap, jumpPressed: gap.jumpPressed || (tyre && f.sim.player.grounded), duckHeld: spanner && !tyre };
+      },
+      70,
+    );
+    expect(count(events, 'bossBrake')).toBeGreaterThan(1);
+    expect(count(events, 'bossMiss')).toBeGreaterThan(1);
+    expect(patterns(seen)).toEqual(['attack0', 'opening0']);
     expect(fight.round).toBe(0);
   });
 
   it('only ever throws what reaches him on a roof, never at a gap', () => {
     const fight = new TruckFight({ lives: 99 });
-    const bot = new TruckBot();
+    const decide = withBot(fight);
     let worst = Infinity;
     for (let t = 0; t < 40 && fight.sim.status === 'running'; t += T.step) {
-      fight.step(bot.decide(fight.sim, T.step), T.step);
+      fight.step(decide(fight), T.step);
       const p = fight.sim.player;
       for (const h of fight.sim.hazards) {
-        if (!h.data.live || Math.abs(h.x + h.kind.w / 2 - p.x) > 1.5) continue;
+        if (!h.data.live || !h.kind.name.startsWith('thrown-') || Math.abs(h.x + h.kind.w / 2 - p.x) > 1.5) continue;
         // Level with him: how much roof is there before and after this spot?
         const roof = fight.sim.surfaceBelow(p.x, p.y);
         expect(roof).toBeDefined();
@@ -69,32 +133,81 @@ describe('the lorry boss', () => {
     expect(worst).toBeGreaterThan(20);
   });
 
-  it('pulls over after three landings on the cap, without a life lost', () => {
-    const fight = new TruckFight();
-    const seen = play(fight, 150, new TruckBot());
-    expect(seen.filter((e) => e === 'bossHit')).toHaveLength(3);
-    expect(fight.sim.status).toBe('clear');
-    expect(fight.sim.lives).toBe(T.startLives);
-    expect(fight.sim.time).toBeLessThan(70);
-    // He ends on a coach, not in the air and not on the lorry.
-    expect(fight.sim.standingOn()?.def.kind).toBe('coach');
-  });
-
   it('starts the round again after a fall, and keeps what it has lost', () => {
     const fight = new TruckFight({ lives: 9 });
-    const bot = new TruckBot();
-    const seen: string[] = [];
-    // The bot plays until the first hit, then nobody plays until he has fallen and is back.
-    for (let t = 0; t < 60 && fight.hp === TRUCK.hp; t += T.step) fight.step(bot.decide(fight.sim, T.step), T.step);
+    const decide = withBot(fight);
+    // The bot plays until the first hit and into the stretch of the second round, then nobody plays until he has fallen and is back.
+    play(fight, decide, 80, (e) => e.type === 'bossTraffic');
     expect(fight.hp).toBe(TRUCK.hp - 1);
-    for (let t = 0; t < 20 && !seen.includes('respawn'); t += T.step) for (const e of fight.step(NO_INPUT, T.step)) seen.push(e.type);
+    expect(fight.stretch).toBeDefined();
+    const { seen } = play(fight, () => NO_INPUT, 20, (e) => e.type === 'respawn');
     expect(seen).toContain('respawn');
     expect(fight.hp).toBe(TRUCK.hp - 1);
     expect(fight.round).toBe(1);
     expect(fight.stage).toBe('intro');
-    // The lorry is ahead of him again, in the view.
+    // Every coach is back in the line, and the lorry is ahead of him again, in the view.
+    expect(fight.stretch).toBeUndefined();
+    expect(fight.sim.traffic!.vehicles.filter((v) => v.driven)).toEqual([fight.lorry]);
     const ahead = fight.lorry.x - fight.sim.player.x;
     expect(ahead).toBeGreaterThan(40);
     expect(ahead).toBeLessThan(160);
+    // And the round is the stretch again, which the bot now crosses.
+    const again = play(fight, decide, 40, (e) => e.type === 'bossHit');
+    expect(patterns(again.seen)).toEqual(['stretch0', 'opening1']);
+    expect(count(again.events, 'fall')).toBe(0);
+    expect(fight.hp).toBe(TRUCK.hp - 2);
+  });
+
+  it('keeps out of sight while he crosses a stretch, and puts the stretch where he cannot see it yet', () => {
+    const fight = new TruckFight({ lives: 99 });
+    const decide = withBot(fight);
+    const view = 240 - TRUCK.cameraLead;
+    let nearest = Infinity;
+    for (let time = 0; time < 200 && fight.sim.status === 'running'; time += T.step) {
+      for (const e of fight.step(decide(fight), T.step)) {
+        if (e.type !== 'bossTraffic') continue;
+        const st = fight.stretch!;
+        const from = fight.sim.traffic!.vehicles[st.first]!.x;
+        expect(from - fight.sim.player.x).toBeGreaterThan(view);
+      }
+      // From the first vehicle of the stretch to its last, the lorry is not in the picture.
+      const x = fight.stretchX(fight.sim.player.x);
+      if (fight.stage === 'stretch' && x !== undefined && x > 0) nearest = Math.min(nearest, fight.lorry.x - fight.sim.player.x);
+    }
+    expect(nearest).toBeGreaterThan(view);
+  });
+
+  it('has two stretches written with the way through them, every press at or above the limit', () => {
+    const pieces = roadStretches().map((s) => s.piece);
+    expect(pieces.map((p) => p.name)).toEqual(['transito', 'pedagio']);
+    for (const piece of pieces) {
+      const presses = wayWindows(roadPieceLevel(piece)).filter((w) => w.step.act !== 'up' && w.step.act !== 'run');
+      const shortest = Math.min(...presses.map((w) => w.ms));
+      if (LOG) console.log(`${piece.name}: ${piece.length} px, ${presses.length} presses, shortest ${shortest} ms`);
+      expect(presses.length).toBeGreaterThanOrEqual(6);
+      expect(shortest).toBeGreaterThanOrEqual(TRUCK.stretchWindow);
+      // Ordinary traffic, all in the coaches' lane, and nothing on it.
+      expect(piece.vehicles.every((v) => v.kind !== 'boss-truck' && v.kind !== 'motoboy')).toBe(true);
+    }
+    // Only the plaza has a canopy, and it comes with the footbridge's warning.
+    expect(pieces[0]!.toll).toBeUndefined();
+    expect(pieces[1]!.toll).toBeDefined();
+    expect(ROAD.landWarning).toBeGreaterThanOrEqual(0.8);
+  });
+
+  it('brings the canopy over him where the stretch was written for it, and a slide fits under it', () => {
+    const fight = new TruckFight({ lives: 99 });
+    const decide = withBot(fight);
+    let warned = -1;
+    let over: number | undefined;
+    for (let time = 0; time < 200 && fight.sim.status === 'running' && over === undefined; time += T.step) {
+      for (const e of fight.step(decide(fight), T.step)) if (e.type === 'bossToll' && e.warned) warned = time;
+      const canopy = fight.sim.hazards.find((h) => h.kind.name === 'toll');
+      if (canopy && canopy.x + canopy.kind.w / 2 <= fight.sim.player.x) over = time;
+    }
+    expect(over).toBeDefined();
+    expect(over! - warned).toBeGreaterThan(ROAD.landWarning - 0.1);
+    expect(Math.abs(fight.stretchX(fight.sim.player.x)! - fight.stretch!.piece.toll!.x)).toBeLessThan(12);
+    expect(fight.sim.player.low).toBe(true);
   });
 });

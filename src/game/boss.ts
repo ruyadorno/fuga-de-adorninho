@@ -110,6 +110,12 @@ export type BossEvent =
   | { type: 'bossSweep' }
   /** The jaguar shows the floor she will charge along, and the side she will come from. */
   | { type: 'bossCharge'; floor: number; from: 'ahead' | 'behind' }
+  /** The lorry leans on the coaches: this one will be pushed off the road. */
+  | { type: 'bossShove'; vehicle: number }
+  /** A stretch of traffic stands in the line of coaches ahead of him. */
+  | { type: 'bossTraffic'; name: string }
+  /** Something of a toll plaza is about to cross the road: its sign, or (warned) its low canopy. */
+  | { type: 'bossToll'; warned: boolean }
   /** A stretch of level has been laid ahead of him. */
   | { type: 'bossStretch'; laid: Laid };
 

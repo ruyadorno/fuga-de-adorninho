@@ -149,12 +149,31 @@ export interface Vehicle {
   drop: number;
   /** It has left the road for good. */
   away: boolean;
+  /** Something is leaning on it: it rocks. */
+  rock?: boolean;
   /**
    * Somebody else is at the wheel: a boss fight says where it is and how fast it goes, as
    * of a moment of the clock. From then on it keeps that speed until it is told otherwise.
    */
-  driven?: { x: number; v: number; at: number; braking: boolean; drop: number };
+  driven?: Driven;
   solids: Solid[];
+}
+
+/** Where a vehicle with somebody else at its wheel is, as of a moment of the clock, and what it shows. */
+export interface Driven {
+  x: number;
+  v: number;
+  at: number;
+  braking: boolean;
+  drop: number;
+  /** Its indicator is blinking. */
+  indicator?: boolean;
+  /** It rocks: something is leaning on it. */
+  rock?: boolean;
+  /** It is still to be seen, but nobody can stand on it any more: it is leaving the road. */
+  hollow?: boolean;
+  /** It is off the road and out of the picture. */
+  away?: boolean;
 }
 
 const AWAY = 100_000;
@@ -215,10 +234,14 @@ export class Traffic {
         v.v = d.v;
         v.braking = d.braking;
         v.drop = d.drop;
+        v.indicator = d.indicator ?? false;
+        v.away = d.away ?? false;
+        v.rock = d.rock ?? false;
+        v.gone = d.hollow ?? false;
         v.solids.forEach((s, i) => {
           const deck = v.kind.decks[i]!;
           s.x = v.x + deck.x0;
-          s.y = v.road + v.drop - deck.top;
+          s.y = d.hollow || d.away ? AWAY : v.road + v.drop - deck.top;
           s.vx = v.v;
         });
         continue;
@@ -231,6 +254,7 @@ export class Traffic {
       v.indicator = exit !== undefined && clock >= exit - ROAD.exitWarning;
       v.drop = 0;
       v.away = false;
+      v.rock = false;
       if (exit !== undefined && clock > exit) {
         // Off at the exit: toward the verge, which is toward us, and slower all the time.
         const since = clock - exit;
@@ -273,8 +297,13 @@ export class Traffic {
    * Takes the wheel of a vehicle: from this moment of the clock it is at x and moves at v,
    * whatever its lane does. How a boss fight moves its lorry.
    */
-  drive(index: number, x: number, v: number, at: number, braking = false, drop = 0): void {
-    this.vehicles[index]!.driven = { x, v, at, braking, drop };
+  drive(index: number, x: number, v: number, at: number, braking = false, drop = 0, more: Pick<Driven, 'indicator' | 'rock' | 'hollow' | 'away'> = {}): void {
+    this.vehicles[index]!.driven = { x, v, at, braking, drop, ...more };
+  }
+
+  /** Gives a vehicle back to its lane: it is where the clock says again. */
+  release(index: number): void {
+    this.vehicles[index]!.driven = undefined;
   }
 
   /** Notes that he is standing on a vehicle. Some do not like it. */
