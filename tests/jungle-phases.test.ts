@@ -6,18 +6,18 @@ import { TUNING as T } from '../src/tuning';
 import { hasJunglePicture } from '../src/views/jungle';
 import { loadLevel } from './helpers';
 
-/** The forest phases that are written so far, with the narrowest a press may be in each, in pixels of trail. */
-const PHASES: Array<[string, number]> = (
+/** The forest phases that are written so far, with the shortest a press may be in each and the most the middle one may be, in milliseconds. */
+const PHASES: Array<[string, number, number]> = (
   [
-    ['3-1', 14],
-    ['3-2', 10],
-  ] as Array<[string, number]>
+    ['3-1', 150, 380],
+    ['3-2', 110, 360],
+  ] as Array<[string, number, number]>
 ).filter(([id]) => existsSync(new URL(`../public/assets/levels/${id}.json`, import.meta.url)));
 
 /** What may hurt in the forest. Nothing is thrown at him. */
 const HURTS = ['root', 'jararaca', 'marimbondos', 'cobra-cipo'];
 
-describe.each(PHASES)('forest phase %s', (id, tight) => {
+describe.each(PHASES)('forest phase %s', (id, tight, middle) => {
   const level = loadLevel(id);
   const sim = new Sim(level);
   const bot = new WayBot();
@@ -40,11 +40,10 @@ describe.each(PHASES)('forest phase %s', (id, tight) => {
 
   it('asks for presses that are tight but can be made', () => {
     const presses = wayWindows(level).filter((w) => w.step.act !== 'up' && w.step.act !== 'run');
-    const widths = presses.map((w) => w.early + w.late + 1);
+    const widths = presses.map((w) => w.ms);
     widths.sort((a, b) => a - b);
     expect(widths[0]).toBeGreaterThanOrEqual(tight);
-    // Half the presses or more leave under four tenths of a second.
-    expect(widths[Math.floor(widths.length / 2)]).toBeLessThanOrEqual(38);
+    expect(widths[Math.floor(widths.length / 2)]).toBeLessThanOrEqual(middle);
     expect(presses.length).toBeGreaterThan(60);
   });
 

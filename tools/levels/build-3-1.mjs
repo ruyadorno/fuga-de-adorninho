@@ -77,4 +77,4 @@ await writeTrail('3-1', (T) => {
   T.sprint().run(40).bank().jump().land('tora', 14).ease().jump(18).land('toco', 8, 24).hop(2).land('toco', 8, 44).jump(2).run(40).duck().land('hammock').rise(16);
   T.run(34).vine(100, 26).letGo(24).vine(100, 34).letGo(22).run(30).duck().land('bough-rotten', 30, LOW).land('caiman', 12).rise(2).jump(14).land('caiman', 12).jump(16).land('regia-p').hop(4).prize('hibiscus');
   T.shore(500, 10).bread(40).scenery('placa-litoral', 150).run(230);
-}, new URL('../../public/assets/levels/3-1.json', import.meta.url), { tight: 8 });
+}, new URL('../../public/assets/levels/3-1.json', import.meta.url), { tight: 150 });

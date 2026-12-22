@@ -1,4 +1,4 @@
-import { TUNING, type Tuning } from '../tuning';
+import { JUNGLE, TUNING, type Tuning } from '../tuning';
 import type { Level } from './level';
 import { Sim } from './sim';
 import { NO_INPUT, type PlayerInput } from './types';
@@ -119,6 +119,8 @@ export interface Window {
   step: WayStep;
   early: number;
   late: number;
+  /** The whole window as time, in milliseconds: early and late together, at the speed he (or the vine) has there. */
+  ms: number;
 }
 
 /**
@@ -132,9 +134,16 @@ export function wayWindows(level: Level, reach = 36, t: Tuning = TUNING): Window
   const bot = new WayBot();
   const starts: Array<{ sim: Sim; bot: WayBot } | undefined> = way.map(() => undefined);
   starts[0] = { sim: sim.fork(), bot: bot.clone() };
+  // How fast each press goes by: pixels a second for a place, degrees a second for an angle of the vine.
+  const speeds: number[] = way.map(() => t.runSpeed);
+  const swing = (2 * Math.PI) / JUNGLE.vinePeriod;
   for (let time = 0; time < 400 && sim.status === 'running'; time += t.step) {
     const before = bot.index;
     sim.step(bot.decide(sim, t.step), t.step);
+    for (let i = before; i < bot.index; i++) {
+      const angle = way[i]!.angle;
+      speeds[i] = angle === undefined ? sim.player.vx : swing * Math.sqrt(Math.max(1, JUNGLE.vineSwing ** 2 - angle ** 2));
+    }
     for (let i = before + 1; i <= bot.index && i < way.length; i++) starts[i] = { sim: sim.fork(), bot: bot.clone() };
   }
   const goals = [...level.checkpoints, level.finishX];
@@ -154,7 +163,7 @@ export function wayWindows(level: Level, reach = 36, t: Tuning = TUNING): Window
     return false;
   };
   return way.map((step, index) => {
-    if (!works(index, 0)) return { step, early: -1, late: -1 };
+    if (!works(index, 0)) return { step, early: -1, late: -1, ms: 0 };
     // The furthest shift that works, taking the ones between to work too: found by halving.
     const furthest = (side: -1 | 1): number => {
       if (works(index, side * reach)) return reach;
@@ -167,6 +176,8 @@ export function wayWindows(level: Level, reach = 36, t: Tuning = TUNING): Window
       }
       return good;
     };
-    return { step, early: furthest(-1), late: furthest(1) };
+    const early = furthest(-1);
+    const late = furthest(1);
+    return { step, early, late, ms: Math.round(((early + late + 1) / Math.max(1, speeds[index]!)) * 1000) };
   });
 }

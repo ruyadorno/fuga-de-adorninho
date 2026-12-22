@@ -188,26 +188,34 @@ export class Trail {
     return this;
   }
 
-  /** More ground under his feet, from where the ground he is on ends. */
-  more(w: number): this {
+  private lastFloor(): Solid {
     const floors = this.sim.solids.filter((s) => s.name === 'floor');
-    const last = floors[floors.length - 1]!;
-    this.floor(last.x + last.w, last.x + last.w + w);
-    return this;
+    return floors[floors.length - 1]!;
   }
 
-  /** The ground he is on ends `dx` ahead of him: from there on it is water. */
-  bank(dx = 10): this {
-    const floors = this.sim.solids.filter((s) => s.name === 'floor');
-    const last = floors[floors.length - 1]!;
-    const end = Math.round(this.x + dx);
-    if (end <= last.x || end > last.x + last.w) throw new Error(`The ground from ${last.x} to ${last.x + last.w} cannot end at ${end}`);
+  private floorEnds(end: number): void {
+    const last = this.lastFloor();
     last.w = end - last.x;
     for (let i = this.ops.length - 1; i >= 0; i--) {
       if (this.ops[i]![0] !== 'floor') continue;
       this.ops[i]![2] = end;
       break;
     }
+  }
+
+  /** More ground: the ground he is on goes on `w` further. */
+  more(w: number): this {
+    const last = this.lastFloor();
+    this.floorEnds(last.x + last.w + w);
+    return this;
+  }
+
+  /** The ground he is on ends `dx` ahead of him: from there on it is water. */
+  bank(dx = 10): this {
+    const last = this.lastFloor();
+    const end = Math.round(this.x + dx);
+    if (end <= last.x) throw new Error(`The ground from ${last.x} to ${last.x + last.w} cannot end at ${end}`);
+    this.floorEnds(end);
     return this;
   }
 
@@ -236,6 +244,13 @@ export class Trail {
   letGo(degrees: number): this {
     this.way.push({ angle: degrees, act: 'go' });
     this.tickUntil(['release'], 'Letting go of the vine');
+    return this;
+  }
+
+  /** Drops off the vine with Duck when it has swung this many degrees forward. Duck stays held until `rise`. */
+  dropOff(degrees: number): this {
+    this.way.push({ angle: degrees, act: 'duck' });
+    this.tickUntil(['release'], 'Dropping off the vine');
     return this;
   }
 

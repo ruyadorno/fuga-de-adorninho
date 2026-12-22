@@ -79,9 +79,10 @@ export class JungleBuilder extends LevelBuilder {
  * Writes a forest phase from the way it is played. `plan` gets a Trail (src/game/trailPlan.ts)
  * and says what he does and what he comes down on; the trail puts each thing where the move
  * lands. The map is then played by the bot with its own way, and every press is measured: how
- * many pixels early and late it still works. `tight` is the narrowest a press may be, in pixels.
+ * many pixels early and late it still works, and how long that is. `tight` is the shortest a
+ * press may be, in milliseconds.
  */
-export async function writeTrail(id, plan, url, { tight = 8, quiet = false } = {}) {
+export async function writeTrail(id, plan, url, { tight = 120, quiet = false } = {}) {
   const root = fileURLToPath(new URL('../..', import.meta.url));
   const server = await createServer({ root, configFile: false, appType: 'custom', logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true, include: [] } });
   try {
@@ -105,8 +106,8 @@ export async function writeTrail(id, plan, url, { tight = 8, quiet = false } = {
     if (sim.status !== 'clear' || sim.lives < lives) throw new Error(`${id}: the bot does not get through the map as written (stopped at ${sim.player.x.toFixed(0)}, ${sim.status})`);
     const windows = wayWindows(level);
     const presses = windows.filter((w) => !['up', 'run'].includes(w.step.act));
-    const width = (w) => w.early + w.late + 1;
-    const text = (w) => `${w.step.x ?? `v${w.step.angle}`}:${w.step.act} -${w.early}/+${w.late}`;
+    const width = (w) => w.ms;
+    const text = (w) => `${w.step.x ?? `v${w.step.angle}`}:${w.step.act} -${w.early}/+${w.late}=${w.ms}ms`;
     if (!quiet) {
       // By stretch between checkpoints: each press with how early and how late it still works. A press that
       // works 30 px either way is hardly a press: it is marked.
@@ -119,15 +120,15 @@ export async function writeTrail(id, plan, url, { tight = 8, quiet = false } = {
           line = [];
           k++;
         }
-        if (presses.includes(w)) line.push(text(w) + (width(w) > 60 ? ' ~' : width(w) < 16 ? ' !' : ''));
+        if (presses.includes(w)) line.push(text(w) + (width(w) > 600 ? ' ~' : width(w) < 160 ? ' !' : ''));
       }
       console.log(`  ${k}. ${line.join('  ')}`);
     }
     const sorted = presses.map(width);
     sorted.sort((a, b) => a - b);
-    console.log(`${id}: ${laid.seconds.toFixed(1)} s, ${presses.length} presses, narrowest ${sorted[0]} px, median ${sorted[Math.floor(sorted.length / 2)]} px, ${sorted.filter((n) => n < 20).length} under 20 px, ${sorted.filter((n) => n > 60).length} loose`);
+    console.log(`${id}: ${laid.seconds.toFixed(1)} s, ${presses.length} presses, shortest ${sorted[0]} ms, median ${sorted[Math.floor(sorted.length / 2)]} ms, ${sorted.filter((n) => n < 200).length} under 200 ms, ${sorted.filter((n) => n > 600).length} loose`);
     const bad = presses.filter((w) => width(w) < tight);
-    if (bad.length) throw new Error(`${id}: narrower than ${tight} px: ${bad.map(text).join(', ')}`);
+    if (bad.length) throw new Error(`${id}: shorter than ${tight} ms: ${bad.map(text).join(', ')}`);
   } finally {
     await server.close();
   }
