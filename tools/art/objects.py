@@ -511,6 +511,23 @@ def obras_sign():
     return im, -18, -35
 
 
+def feira_sign():
+    """The banner over the way into the street market, with its paper flags."""
+    P = Painter(64, 58)
+    for x in (4, 58.4):
+        P.grad(x, 4, x + 1.6, 57, STEEL, horizontal=True)
+    P.grr((3, 5, 61, 19), 1.5, [(0, C('#3ab85a')), (1, C('#1f8a44'))])
+    P.rr((4.2, 6.2, 59.8, 17.8), 1, C('#ffe27a'))
+    P.line([(5, 21), (32, 26), (59, 21)], C('#5a4a3a'), 0.8)
+    for k in range(7):
+        x = 7 + k * 7.4
+        y = 21.6 + 4.4 * (1 - abs(k - 3) / 3.0)
+        P.poly([(x, y), (x + 5.4, y), (x + 2.7, y + 6)], C(('#ff5a6e', '#ffc23a', '#3fb8e8', '#ff8a3a', '#b08af0', '#3ab85a', '#ff5a6e')[k]))
+    im = done(P, 16)
+    text(im, 32, 8, 'FEIRA LIVRE', (30, 90, 50, 255), 'tiny', center=True)
+    return im, -32, -58
+
+
 def praia_sign():
     """The road sign at the corner. The beach is that way."""
     P = Painter(70, 70)
@@ -625,7 +642,7 @@ PARTS = {
 }
 SCENERY = {
     'own-desk': own_desk, 'sprint-sign': sprint_sign, 'exit-sign': exit_sign, 'glass-doors': exit_wall,
-    'manhole': manhole_cover, 'obras-sign': obras_sign, 'praia-sign': praia_sign,
+    'manhole': manhole_cover, 'obras-sign': obras_sign, 'feira-sign': feira_sign, 'praia-sign': praia_sign,
 }
 SOLIDS = {'crate': crate, 'awning': awning}
 ALL = {**OBSTACLES, **PARTS, **SCENERY, **SOLIDS}

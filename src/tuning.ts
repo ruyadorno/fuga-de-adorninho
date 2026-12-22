@@ -65,13 +65,28 @@ export const TUNING = {
 
 export type Tuning = typeof TUNING;
 
+/**
+ * How every boss fight is put together. A round ends with the opening, the one moment the
+ * boss can be hit. Before it comes an attack that can only be lived through, a stretch of
+ * level to cross, or both. `form` is which of the attack's two forms (the one that teaches
+ * it, then the hard one) and which of the fight's two stretches.
+ */
+export const FIGHT = {
+  rounds: [
+    [{ kind: 'attack', form: 0 }, { kind: 'opening', form: 0 }],
+    [{ kind: 'stretch', form: 0 }, { kind: 'opening', form: 1 }],
+    [{ kind: 'attack', form: 1 }, { kind: 'stretch', form: 1 }, { kind: 'opening', form: 2 }],
+  ],
+} as const;
+
 /** The helicopter boss of Scenario 1: what it throws, how fast, and how long the claw stays stuck. */
 export const BOSS = {
   hp: 3,
   /** How far ahead of Adorninho thrown things and the claw come down. */
   ahead: 165,
-  /** How far ahead of him the helicopter's winch hovers. Its tail must stay in the view. */
+  /** How far ahead of him the helicopter's winch hovers, and how high over the street. Its tail must stay in the view. */
   hover: 128,
+  hoverUp: 120,
   /** Adorninho sits further left in this fight, to leave room for the helicopter. */
   cameraLead: 40,
   /** How fast thrown things travel toward him, on top of his own running. */
@@ -94,6 +109,49 @@ export const BOSS = {
   /** Game pixels of shuffled street behind the fight: five minutes of running before it settles into one place. */
   streetLength: 30_000,
   scoreOpening: 2000,
+  /**
+   * The rasante: the helicopter itself sweeps the street. Low, nose down, its skids pass at
+   * head height (slide). High, with a hook on a chain dragging along the pavement (jump).
+   */
+  rasante: {
+    /** Seconds it shows where it will pass before it comes, in the form that teaches and in the hard one. */
+    tell: [1.0, 0.8],
+    /** How fast it closes on him, in pixels a second, whatever his own speed. */
+    speed: [300, 350],
+    /** Where it waits ahead of him for the tell, and how far the other side of him a pass ends. */
+    from: 150,
+    past: 130,
+    /** Seconds to climb back over him to the front, and how high over the street the winch goes on the way. */
+    back: 1.0,
+    backUp: 176,
+    /** The winch's height over the street on a low pass (the skids hang 8 under it) and on a high one. */
+    lowUp: 34,
+    highUp: 112,
+    /** What hurts on a low pass: this far behind the winch, this far ahead of it, and this high from the skids up. */
+    body: [30, 34, 58],
+    /** The hook: how wide and tall it is, and how far behind the winch it drags. */
+    hook: [14, 14],
+    hookTrail: 10,
+    /** The passes of each form, in order: where from, and at which height. */
+    passes: [
+      [
+        { from: 'ahead', low: true },
+        { from: 'ahead', low: false },
+      ],
+      [
+        { from: 'ahead', low: true },
+        { from: 'ahead', low: false },
+        { from: 'behind', low: true },
+      ],
+    ],
+  },
+  /** A stretch of street is laid this far ahead of him, out of the view, when its turn comes. */
+  stretchLead: 210,
+  /**
+   * Every press of a stretch can come this many milliseconds early or late, taken together, and
+   * still work. The sprint and jump over a vendor table is the tightest thing act 1 has, at 184.
+   */
+  stretchWindow: 180,
 } as const;
 
 /** The road of Scenario 2: two lanes of moving traffic, and a view that keeps a pace. */

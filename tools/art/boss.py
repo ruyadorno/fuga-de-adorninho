@@ -190,6 +190,20 @@ def folder():
     return pop(pixels(P, colors=10)), -1, -43
 
 
+def hook():
+    """The hook the helicopter drags along the pavement on a high pass. Its anchor is where it touches the street."""
+    P = Painter(22, 27)
+    P.grr((8.6, 0.6, 13.4, 7), 1.4, STEEL, horizontal=True)                    # the shackle the chain ends in
+    path = [(11, 6), (11, 13.6), (16, 18.4), (16, 22), (11.6, 25.4), (6.8, 23.8), (4.6, 18.6)]
+    P.line(path, C('#4a5670'), 5)
+    P.line(path, C('#aab6c8'), 2.6)
+    P.line([(10.4, 7), (10.4, 13.4), (15, 18)], C('#eef2f8'), 0.9)
+    P.poly([(2.4, 20), (6.4, 15.6), (7.4, 19.6)], C('#eef2f8'))                # the point
+    P.rect(7, 8.6, 15, 11, C('#f0b020'))                                       # a band of the claw's yellow
+    P.rect(7, 8.6, 15, 9.4, C('#ffe27a'))
+    return pop(pixels(P, colors=10)), -11, -27
+
+
 def arrow():
     """The arrow that bobs over the claw: land here."""
     P = Painter(15, 14)
@@ -202,7 +216,7 @@ ALL = {
     'heli-body': heli_body, 'heli-rotor-0': lambda: heli_rotor(0), 'heli-rotor-1': lambda: heli_rotor(1),
     'heli-tail-0': lambda: tail_rotor(0), 'heli-tail-1': lambda: tail_rotor(1),
     'stapler': stapler, 'folder': folder, 'claw-open': lambda: claw(False), 'claw-stuck': lambda: claw(True),
-    'land-arrow': arrow,
+    'land-arrow': arrow, 'hook': hook,
 }
 
 if __name__ == '__main__':

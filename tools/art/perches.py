@@ -5,7 +5,7 @@ he stands on. They are drawn behind the lane and he runs in front of them, so th
 never look like an obstacle: each has a pale cap along the top, and none has the dark
 ground shadow the obstacles have. Sizes are in src/game/platformSizes.json.
 """
-from paint import C, Painter, mix, outline, pixels, ramp3
+from paint import C, Painter, mix, outline, pixels, ramp3, text
 
 WOOD = ramp3('#f0b070', '#cf8644', '#9a5a2a')
 STEEL = ramp3('#eef2f8', '#aab6c8', '#66728a')
@@ -170,6 +170,46 @@ def plank():
     return done(P, 12), -1, -142
 
 
+def barraca_alta():
+    """
+    A tall market stall, the pastel stand of a feira livre: a striped canvas high on four
+    poles, the day's sign hanging under it, and the counter with its glass case below.
+    The canvas is the top floor. He runs in front of the rest.
+    """
+    P = Painter(66, 90)
+    for x in (4, 59.4):                                                              # poles
+        P.grad(x, 8, x + 2.6, 89, STEEL, horizontal=True)
+    n = 8
+    for k in range(n):                                                               # the canvas, edge on
+        a0, a1 = 1 + k * 64 / n, 1 + (k + 1) * 64 / n
+        c = ('#2a9ad8', '#fff4e0')[k % 2]
+        P.grad(a0, 3, a1, 9, [(0, mix(c, '#ffffff', 0.3)), (1, C(c))])
+        P.gpoly([(a0, 9), (a1, 9), (a1, 13), (a0, 13)], [(0, mix(c, '#000000', 0.12)), (1, mix(c, '#000000', 0.28))])
+        P.ell((a0, 11.2, a1, 15.2), mix(c, '#000000', 0.2))
+    P.rect(1, 8.8, 65, 9.6, C('#1a4a7a', 130))
+    for x in (16, 49):                                                               # the sign hangs on two cords
+        P.rect(x, 14, x + 0.8, 22, C('#5a4a3a'))
+    P.grr((9, 21, 57, 33), 1.5, [(0, C('#ffe27a')), (1, C('#f0a81a'))])
+    P.rr((10, 22, 56, 32), 1, C('#fff4d0', 90))
+    for k in range(6):                                                               # paper flags on a string
+        x = 10 + k * 8.4
+        P.poly([(x, 37), (x + 6, 37), (x + 3, 43)], C(('#ff5a6e', '#ffc23a', '#3ab85a', '#3fb8e8', '#ff8a3a', '#b08af0')[k]))
+    P.rect(8, 36.4, 58, 37.2, C('#5a4a3a'))
+    P.grad(8, 58, 58, 70, [(0, C('#d8f4ff', 150)), (1, C('#8ac8e8', 150))])          # the glass case
+    for k in range(5):                                                               # pastéis in it
+        x = 12 + k * 9
+        P.grr((x, 62, x + 7, 67), 1.2, [(0, C('#ffd898')), (1, C('#d89a48'))])
+    P.rect(8, 57.2, 58, 58.4, C('#eef2f8'))
+    P.grad(6, 70, 60, 89, [(0, C('#f4f4f4')), (0.2, C('#e0e4ea')), (1, C('#9aa6b8'))])  # the counter
+    P.rect(6, 70, 60, 71.2, C('#ffffff'))
+    for x in range(12, 58, 9):
+        P.rect(x, 73, x + 0.8, 88, C('#66728a', 120))
+    cap(P, 0.6, 65.4)
+    im = done(P, 32)
+    text(im, 33, 24, 'PASTEL', (150, 40, 30, 255), 'tiny', center=True)
+    return im, -1, -1
+
+
 def partition():
     """The wall between the open-plan office and the corridor, seen edge on. Row 0 is world y 0."""
     P = Painter(16, 142)
@@ -195,7 +235,7 @@ def life():
 
 SOLIDS = {
     'cabinet-low': cabinet_low, 'bookcase': lambda: bookcase(2), 'bookcase-tall': lambda: bookcase(4), 'shelf': shelf,
-    'banca': banca, 'bus-stop': bus_stop, 'scaffold': lambda: scaffold(1), 'scaffold-tall': lambda: scaffold(2), 'balcony': balcony, 'plank': plank,
+    'banca': banca, 'bus-stop': bus_stop, 'scaffold': lambda: scaffold(1), 'scaffold-tall': lambda: scaffold(2), 'balcony': balcony, 'plank': plank, 'barraca-alta': barraca_alta,
 }
 SCENERY = {'partition': partition}
 ALL = {**SOLIDS, **SCENERY}

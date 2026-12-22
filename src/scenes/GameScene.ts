@@ -4,7 +4,7 @@ import { music } from '../audio/music';
 import { type SfxName, sfx } from '../audio/sfx';
 import { songFor } from '../audio/songs';
 import { VIEW } from '../config';
-import { type BossEvent, BossFight } from '../game/boss';
+import { type BossEvent, BossFight, HeliBot } from '../game/boss';
 import { JAGUAR, JaguarBot, JaguarFight } from '../game/bossJungle';
 import { TruckBot, TruckFight } from '../game/bossRoad';
 import { Bot } from '../game/bot';
@@ -59,7 +59,7 @@ export class GameScene extends Phaser.Scene {
   private jaguar?: JaguarFight;
   private jaguarView?: JaguarView;
   /** `?debug&bot` lets the test bot play, for watching a phase without playing it. */
-  private bot?: Bot | TruckBot | WayBot | JaguarBot;
+  private bot?: Bot | HeliBot | TruckBot | WayBot | JaguarBot;
   private level!: Level;
   /** The level being played. The pause menu reads it to restart the right one. */
   levelId = '1-1';
@@ -126,7 +126,7 @@ export class GameScene extends Phaser.Scene {
       this.level = this.levelId === 'track' ? buildTestTrack() : parseTiledLevel(this.cache.json.get(`level-${this.levelId}`) as TiledMap);
       this.sim = new Sim(this.level, data);
     }
-    this.bot = DEBUG && params.has('bot') ? (this.truck ? new TruckBot() : this.jaguar ? new JaguarBot(this.jaguar) : this.level.way ? new WayBot() : new Bot()) : undefined;
+    this.bot = DEBUG && params.has('bot') ? (this.fight ? new HeliBot(this.fight) : this.truck ? new TruckBot() : this.jaguar ? new JaguarBot(this.jaguar) : this.level.way ? new WayBot() : new Bot()) : undefined;
     this.acc = 0;
     this.tally = undefined;
     this.over = undefined;
@@ -265,7 +265,7 @@ export class GameScene extends Phaser.Scene {
   private onEvent(e: BossEvent): void {
     const sounds: Partial<Record<BossEvent['type'], SfxName>> = {
       jump: 'jump', land: 'land', slide: 'slide', drop: 'slide', bounce: 'bounce', break: 'snap', grab: 'grab', release: 'swing', hit: 'hit', fall: 'fall', checkpoint: 'checkpoint', extraLife: 'extraLife', over: 'over',
-      bossThrow: 'blip', bossClaw: 'door', bossBrake: 'door', bossStuck: 'gate', bossHit: 'hit', bossDown: 'fall', bossCast: 'cast', bossLeap: 'roar', bossLand: 'land',
+      bossThrow: 'blip', bossPass: 'alarm', bossSweep: 'swoop', bossStretch: 'ahead', bossClaw: 'door', bossBrake: 'door', bossStuck: 'gate', bossHit: 'hit', bossDown: 'fall', bossCast: 'cast', bossLeap: 'roar', bossLand: 'land',
     };
     // In the forest the fast fall is a move of its own, and sounds like one.
     const sound = e.type === 'drop' && this.jungle ? 'dive' : sounds[e.type];
@@ -307,6 +307,15 @@ export class GameScene extends Phaser.Scene {
         break;
       case 'bossThrow':
       case 'bossClaw':
+        this.syncHazardViews();
+        break;
+      case 'bossPattern':
+        this.heli?.pattern(e.pattern);
+        break;
+      case 'bossStretch':
+        // A stretch laid ahead of him, out of the view: its roofs, its signs and its obstacles.
+        for (const s of e.laid.solids) solidView(this, s);
+        for (const s of e.laid.scenery) sceneryView(this, s);
         this.syncHazardViews();
         break;
       case 'bossMiss':
@@ -418,7 +427,7 @@ export class GameScene extends Phaser.Scene {
     // What lives on the road is drawn with the road, by the road's own view.
     if (this.sim.traffic) return;
     for (const h of this.sim.hazards) {
-      if (h.kind.name === 'onca') continue; // the fight's own view draws her
+      if (h.kind.name === 'onca' || h.kind.name === 'rasante') continue; // the fight's own view draws them
       if (!this.hazardViews.has(h)) this.hazardViews.set(h, (this.jungle && jungleHazardView(this, h)) || hazardView(this, h));
     }
   }

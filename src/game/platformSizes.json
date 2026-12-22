@@ -9,5 +9,6 @@
   "scaffold-tall": [64, 88],
   "balcony": [48, 0],
   "awning": [104, 50],
-  "plank": [48, 0]
+  "plank": [48, 0],
+  "barraca-alta": [64, 88]
 }

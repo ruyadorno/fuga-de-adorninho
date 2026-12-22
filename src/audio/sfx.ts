@@ -110,6 +110,13 @@ const EFFECTS = {
     tone({ type: 'sawtooth', from: 228, to: 96, dur: 0.42, gain: 0.12 });
     hiss({ from: 900, to: 220, dur: 0.45, gain: 0.22, kind: 'lowpass' });
   },
+  // The helicopter's rasante: its siren while it shows the pass, the rush as it goes by. And the street ahead changing.
+  alarm: () => tune(['A5', 'E5', 'A5', 'E5'], 0.1, { type: 'square', gain: 0.1 }),
+  swoop: () => {
+    hiss({ from: 500, to: 3000, dur: 0.5, gain: 0.3 });
+    tone({ type: 'sawtooth', from: 90, to: 160, dur: 0.5, gain: 0.16 });
+  },
+  ahead: () => tune(['E5', 'G5', 'B5'], 0.07, { type: 'triangle', gain: 0.2 }),
   gate: () => {
     tone({ type: 'sawtooth', from: 110, to: 70, dur: 0.16, gain: 0.2 });
     hiss({ from: 2000, to: 300, dur: 0.14, gain: 0.2 });

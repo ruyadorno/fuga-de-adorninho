@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { VIEW } from '../config';
 import type { BossFight } from '../game/boss';
+import type { Pattern } from '../game/fightScript';
 import type { Hazard } from '../game/hazards';
+import { GROUND_Y } from '../levels/testTrack';
 import { STR } from '../strings';
 import { BOSS } from '../tuning';
 import type { View } from './greybox';
@@ -12,7 +14,9 @@ import { INK, Layer } from './ui';
 const ANCHORS = anchors as unknown as Record<string, [number, number, number, number]>;
 
 /** How high the helicopter's winch hangs, in game pixels from the top of the view. */
-const HOVER_Y = 84;
+const HOVER_Y = GROUND_Y - BOSS.hoverUp;
+/** The hook's picture is this tall: the chain ends at its top. */
+const HOOK_TALL = 26;
 /** The claw's picture is this tall: the cable ends at its top. */
 const CLAW_TALL = 35;
 
@@ -75,6 +79,14 @@ export class HelicopterView {
   private tail: Phaser.GameObjects.Image;
   private cable: Phaser.GameObjects.Graphics;
   private arrow: Phaser.GameObjects.Image;
+  /** On a rasante: its shadow on the pavement, the hook it drags, and the mark at the edge it will come from. */
+  private shade: Phaser.GameObjects.Ellipse;
+  private hook: Phaser.GameObjects.Image;
+  private warn: Phaser.GameObjects.Image;
+  private line: Phaser.GameObjects.Rectangle;
+  private spark = 0;
+  /** Seconds left of the line that says what the opening is about, the first time it comes. */
+  private dodge = 0;
   private hint: Phaser.GameObjects.BitmapText;
   private hintBand: Phaser.GameObjects.Rectangle;
   private pips: Phaser.GameObjects.Rectangle[] = [];
@@ -96,6 +108,10 @@ export class HelicopterView {
     this.tail = pivoted(scene, 'heli-tail-0', DEPTH.front + 0.1);
     this.rotor = pivoted(scene, 'heli-rotor-0', DEPTH.front + 0.2);
     this.arrow = scene.add.image(0, 0, 'objects', 'land-arrow').setOrigin(0.5, 1).setDepth(DEPTH.front + 1).setVisible(false);
+    this.shade = scene.add.ellipse(0, GROUND_Y + 2, 70, 6, 0x1a0e1e, 0.34).setDepth(DEPTH.shadow).setVisible(false);
+    this.hook = pivoted(scene, 'hook', DEPTH.thing).setVisible(false);
+    this.warn = scene.add.image(0, 0, 'objects', 'land-arrow').setOrigin(0.5, 0.5).setDepth(DEPTH.front + 1).setVisible(false);
+    this.line = scene.add.rectangle(0, 0, VIEW, 1, 0xffe27a, 0.7).setOrigin(0, 0.5).setDepth(DEPTH.front + 0.9).setVisible(false);
     this.ui = new Layer(scene, 44);
     this.ui.text(196, 8, STR.boss.name, INK.white, 'tiny', 1);
     for (let i = 0; i < BOSS.hp; i++) {
@@ -116,15 +132,27 @@ export class HelicopterView {
     this.missed = 1.6;
   }
 
+  /** Call when a pattern of the round begins. The first opening says in words what it is about. */
+  pattern(p: Pattern): void {
+    if (p.kind === 'opening' && this.fight.hp === BOSS.hp && this.missed <= 0) this.dodge = 2.2;
+  }
+
   update(dt: number, camX: number): void {
     const f = this.fight;
     const t = this.scene.time.now / 1000;
     const claw = f.claw;
     const tethered = f.stage === 'claw' && claw !== undefined && !claw.spent;
     const stuck = tethered && claw.data.stuck === 1;
-    const wantX = tethered ? claw.x + claw.kind.w / 2 : f.sim.player.x + BOSS.hover + Math.sin(t * 0.9) * 6;
-    let wantY = HOVER_Y + Math.sin(t * 2.3) * 3;
-    if (f.stage === 'down') {
+    const flight = f.flight;
+    // While he crosses a stretch it keeps further off, and higher.
+    const away = f.stage === 'stretch' ? 22 : 0;
+    const wantX = tethered ? claw.x + claw.kind.w / 2 : f.sim.player.x + BOSS.hover + away + Math.sin(t * 0.9) * 6;
+    let wantY = HOVER_Y - away + Math.sin(t * 2.3) * 3;
+    if (flight) {
+      // On a rasante the rules fly it: it is exactly where they say.
+      this.x = flight.x;
+      this.y = GROUND_Y - flight.up;
+    } else if (f.stage === 'down') {
       // Out of control: it drifts off ahead, sinking, trailing smoke.
       this.fall += dt;
       this.x += (60 + this.fall * 80) * dt;
@@ -137,10 +165,14 @@ export class HelicopterView {
     this.flash = Math.max(0, this.flash - dt);
     this.missed = Math.max(0, this.missed - dt);
     const shake = this.flash > 0 ? Math.sin(t * 70) * 2.5 : 0;
-    const tilt = f.stage === 'down' ? 0.35 : this.flash > 0 ? Math.sin(t * 30) * 0.12 : tethered ? -0.05 : 0.04;
+    // Nose down into a pass, and more so on a low one. Nose up on the climb back.
+    const dive = flight ? (flight.phase === 'back' ? 0.1 : -(flight.low ? 0.2 : 0.09) * (flight.phase === 'tell' ? flight.u : 1)) : 0;
+    const tilt = flight ? dive : f.stage === 'down' ? 0.35 : this.flash > 0 ? Math.sin(t * 30) * 0.12 : tethered ? -0.05 : 0.04;
+    // Its pictures have the nose on the left. Flying the other way they are mirrored about the winch.
+    const face = flight?.face ?? -1;
 
     // Every part shares the winch as its anchor, so they turn about it together.
-    for (const part of [this.body, this.rotor, this.tail]) part.setPosition(this.x + shake, this.y).setRotation(tilt);
+    for (const part of [this.body, this.rotor, this.tail]) part.setPosition(this.x + shake, this.y).setScale(-face, 1).setRotation(-face * tilt);
     const spin = Math.floor(t * 24) % 2;
     this.rotor.setFrame(`heli-rotor-${spin}`);
     this.tail.setFrame(`heli-tail-${spin}`);
@@ -153,14 +185,17 @@ export class HelicopterView {
       this.cable.lineStyle(1.5, 0x2a3040, 1).lineBetween(this.x + shake, this.y, claw.x + claw.kind.w / 2, top);
     }
 
+    this.rasante(dt, camX, t);
+
     // The arrow bobs over the claw's flat top for as long as it can be landed on.
     this.arrow.setVisible(stuck);
     if (stuck) this.arrow.setPosition(claw.x + claw.kind.w / 2, claw.y - claw.kind.h - 7 + Math.sin(t * 9) * 3);
 
     // What to do, in words, until he has shown he knows: the first opening scored.
     const learning = f.hp === BOSS.hp;
+    this.dodge = Math.max(0, this.dodge - dt);
     let hint = '';
-    if (f.stage === 'intro') hint = STR.boss.dodge;
+    if (this.dodge > 0 && f.stage === 'throwing') hint = STR.boss.dodge;
     else if (stuck && learning) hint = STR.boss.stomp;
     else if (this.missed > 0) hint = STR.boss.again;
     this.hint.setText(hint).setVisible(hint !== '' && Math.floor(t * 4) % 4 !== 0);
@@ -177,5 +212,50 @@ export class HelicopterView {
 
     this.pips.forEach((p, i) => p.setFillStyle(i < f.hp ? 0xff5a4a : 0x2a2048));
     this.ui.follow(camX);
+  }
+
+  /**
+   * What a rasante adds to the helicopter: its shadow on the pavement, the hook on its
+   * chain on a high pass, and, before it comes, a mark at the edge and at the height it
+   * will come from. High at the edge means slide, down on the pavement means jump.
+   */
+  private rasante(dt: number, camX: number, t: number): void {
+    const flight = this.fight.flight;
+    this.shade.setVisible(flight !== undefined);
+    this.hook.setVisible(false);
+    this.warn.setVisible(false);
+    this.line.setVisible(false);
+    if (!flight) return;
+    const R = BOSS.rasante;
+    // The lower it flies, the wider and darker its shadow.
+    const near = Math.min(1, Math.max(0, 1 - (flight.up - R.lowUp) / (R.backUp - R.lowUp)));
+    this.shade.setPosition(this.x, GROUND_Y + 2).setScale(0.55 + near * 0.45, 1).setAlpha(0.14 + near * 0.26);
+
+    if (!flight.low && flight.phase !== 'back') {
+      // The hook comes down on its chain while it shows the pass, then drags a little behind the winch.
+      const out = flight.phase === 'tell' ? flight.u : 1;
+      const hx = this.x - flight.face * R.hookTrail * out;
+      const hy = GROUND_Y - (1 - out) * (flight.up - HOOK_TALL - 8);
+      this.hook.setVisible(true).setPosition(hx, hy).setRotation(flight.phase === 'sweep' ? -flight.face * 0.3 : 0);
+      this.cable.lineStyle(1.5, 0x2a3040, 1).lineBetween(this.x, this.y, hx, hy - HOOK_TALL);
+      this.spark -= dt;
+      if (flight.phase === 'sweep' && this.spark <= 0) {
+        this.spark = 0.03;
+        const s = this.scene.add.rectangle(hx, GROUND_Y - 1, 2, 2, Math.random() < 0.5 ? 0xffe27a : 0xffffff).setDepth(DEPTH.thing + 0.1);
+        this.scene.tweens.add({ targets: s, x: hx - flight.face * (8 + Math.random() * 14), y: GROUND_Y - 4 - Math.random() * 12, alpha: 0, duration: 260, onComplete: () => s.destroy() });
+      }
+    }
+
+    // The mark stays up until the helicopter itself is in the view.
+    const inView = this.x > camX + 20 && this.x < camX + VIEW - 20;
+    const coming = flight.phase === 'tell' || (flight.phase === 'sweep' && flight.from === 'behind' && !inView);
+    if (!coming) return;
+    const y = GROUND_Y - (flight.low ? 34 : 7);
+    const blink = (t * 5) % 1 < 0.65;
+    this.warn
+      .setVisible(blink)
+      .setPosition(flight.from === 'ahead' ? camX + VIEW - 11 : camX + 11, y)
+      .setRotation(flight.from === 'ahead' ? Math.PI / 2 : -Math.PI / 2);
+    this.line.setVisible(blink).setPosition(camX, y);
   }
 }
