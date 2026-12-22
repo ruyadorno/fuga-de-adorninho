@@ -104,7 +104,7 @@ export class GameScene extends Phaser.Scene {
     const params = new URLSearchParams(location.search);
     // `?boss` and `?level=1-2` start somewhere else than the first phase.
     const asked = params.get('level');
-    const known = asked && ((PHASES as readonly string[]).includes(asked) || SIDE_MAPS.includes(asked) || asked === JUNGLE_BOSS_PHASE);
+    const known = asked && ((PHASES as readonly string[]).includes(asked) || SIDE_MAPS.includes(asked));
     const wanted = params.has('track') ? 'track' : params.has('boss') ? BOSS_PHASE : known ? asked : PHASES[0];
     this.levelId = data.levelId ?? wanted;
     this.fight = undefined;
@@ -264,10 +264,11 @@ export class GameScene extends Phaser.Scene {
 
   private onEvent(e: BossEvent): void {
     const sounds: Partial<Record<BossEvent['type'], SfxName>> = {
-      jump: 'jump', land: 'land', slide: 'slide', drop: 'slide', bounce: 'jump', break: 'gate', grab: 'hop', release: 'jump', hit: 'hit', fall: 'fall', checkpoint: 'checkpoint', extraLife: 'extraLife', over: 'over',
-      bossThrow: 'blip', bossClaw: 'door', bossBrake: 'door', bossStuck: 'gate', bossHit: 'hit', bossDown: 'fall', bossCast: 'blip', bossLeap: 'sprint', bossLand: 'land',
+      jump: 'jump', land: 'land', slide: 'slide', drop: 'slide', bounce: 'bounce', break: 'snap', grab: 'grab', release: 'swing', hit: 'hit', fall: 'fall', checkpoint: 'checkpoint', extraLife: 'extraLife', over: 'over',
+      bossThrow: 'blip', bossClaw: 'door', bossBrake: 'door', bossStuck: 'gate', bossHit: 'hit', bossDown: 'fall', bossCast: 'cast', bossLeap: 'roar', bossLand: 'land',
     };
-    const sound = sounds[e.type];
+    // In the forest the fast fall is a move of its own, and sounds like one.
+    const sound = e.type === 'drop' && this.jungle ? 'dive' : sounds[e.type];
     if (sound) sfx(sound);
     switch (e.type) {
       case 'land':

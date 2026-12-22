@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type NoteEvent, PITCHED, type Song, noteToFreq, parseMelody } from '../src/audio/notes';
-import { CHASE, DAWN, LORRY, ROAD_SONG, SAMBA, SURF, songFor } from '../src/audio/songs';
+import { CHASE, DAWN, DEEP, HUNT, LORRY, ROAD_SONG, SAMBA, SURF, TRAIL, songFor } from '../src/audio/songs';
 import { buildChase } from '../src/audio/songs/chase';
 import { buildDawn } from '../src/audio/songs/dawn';
 import { drum, lay } from '../src/audio/songs/kit';
@@ -88,6 +88,18 @@ describe('the music of each phase', () => {
     for (const id of ['2-0', '2-1']) expect(songFor(id)).toBe(ROAD_SONG);
     expect(songFor('2-2')).toBe(DAWN);
     expect(songFor('2-3')).toBe(LORRY);
+  });
+
+  it('is the forest theme in the third, darker where the trees close in and faster for the jaguar', () => {
+    for (const id of ['3-0', '3-1']) expect(songFor(id)).toBe(TRAIL);
+    expect(songFor('3-2')).toBe(DEEP);
+    expect(songFor('3-3')).toBe(HUNT);
+    expect(DEEP.bpm).toBeGreaterThan(TRAIL.bpm);
+    expect(HUNT.bpm).toBeGreaterThan(DEEP.bpm);
+    const voices = (song: Song) => new Set(song.events.map((e) => e.voice));
+    expect(voices(TRAIL).has('agogo')).toBe(true);
+    for (const song of [DEEP, HUNT]) expect(voices(song).has('cuica')).toBe(true);
+    for (const song of [TRAIL, DEEP, HUNT]) for (let bar = 0; bar < 16; bar++) expect(song.events.some((e) => e.step === bar * 16)).toBe(true);
   });
 
   it('gives every phase of the game a song, each under a name of its own', () => {

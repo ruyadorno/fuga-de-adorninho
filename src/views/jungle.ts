@@ -4,6 +4,7 @@ import type { Hazard } from '../game/hazards';
 import type { Sim } from '../game/sim';
 import type { Solid } from '../game/types';
 import { vineAngle } from '../game/vine';
+import { isForest } from '../levels/phases';
 import { JUNGLE } from '../tuning';
 import type { View } from './greybox';
 import ART from './jungle.json';
@@ -48,7 +49,7 @@ export const JUNGLE_LAYER_KEYS: readonly string[] = [...new Set([...DEEP, ...Obj
 
 /** The forest phases are Scenario 3. */
 export function isJungle(id: string): boolean {
-  return id.startsWith('3-');
+  return isForest(id);
 }
 
 export function hasJunglePicture(name: string): boolean {

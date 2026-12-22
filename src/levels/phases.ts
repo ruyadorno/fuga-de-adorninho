@@ -1,10 +1,10 @@
 import { TUNING } from '../tuning';
 
 /**
- * The phases of the game in the order they are played: the city, then the road. The last
- * one of a scenario is its boss.
+ * The phases of the game in the order they are played: the city, the road, then the
+ * forest. The last one of a scenario is its boss.
  */
-export const PHASES = ['1-1', '1-2', '1-3', '2-1', '2-2', '2-3'] as const;
+export const PHASES = ['1-1', '1-2', '1-3', '2-1', '2-2', '2-3', '3-1', '3-2', '3-3'] as const;
 
 export type PhaseId = (typeof PHASES)[number];
 
@@ -14,22 +14,29 @@ export const BOSS_PHASE: PhaseId = '1-3';
 /** The lorry fight that ends Scenario 2. Like the helicopter's, its road is built in code. */
 export const ROAD_BOSS_PHASE: PhaseId = '2-3';
 
+/** The jaguar fight that ends Scenario 3, on a trail built in code. */
+export const JUNGLE_BOSS_PHASE: PhaseId = '3-3';
+
+const FIGHTS: readonly PhaseId[] = [BOSS_PHASE, ROAD_BOSS_PHASE, JUNGLE_BOSS_PHASE];
+
 /** Phases that load from a Tiled map in public/assets/levels. */
-export const MAP_PHASES: readonly PhaseId[] = PHASES.filter((p) => p !== BOSS_PHASE && p !== ROAD_BOSS_PHASE);
+export const MAP_PHASES: readonly PhaseId[] = PHASES.filter((p) => !FIGHTS.includes(p));
 
 /** Scenario 2 has no ground: its phases are moving traffic, and have rules and tests of their own. */
 export function isRoad(id: string): boolean {
   return id.startsWith('2-');
 }
 
+/** Scenario 3 is the forest: trails written as the way through them, with tests of their own. */
+export function isForest(id: string): boolean {
+  return id.startsWith('3-');
+}
+
 /**
  * Maps that are not part of the game and open by address only (`?level=2-0`): the test
  * road of Scenario 2 and the test trail of Scenario 3. Cleared, they start again.
  */
-/** The jaguar boss, which has no map. Until the forest joins the game it opens by address only. */
-export const JUNGLE_BOSS_PHASE = '3-3';
-
-export const SIDE_MAPS: readonly string[] = ['2-0', '3-0', '3-1', '3-2'];
+export const SIDE_MAPS: readonly string[] = ['2-0', '3-0'];
 
 /** The phase that follows, or nothing after the last one. */
 export function nextPhase(id: string): PhaseId | undefined {

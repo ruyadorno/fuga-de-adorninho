@@ -85,6 +85,31 @@ const EFFECTS = {
   ding: () => tune(['E6'], 0.5, { type: 'sine', gain: 0.3, dur: 0.6 }),
   door: () => hiss({ from: 300, to: 90, dur: 0.3, gain: 0.3, kind: 'lowpass' }),
   rip: () => hiss({ from: 900, to: 5000, dur: 0.28, gain: 0.34 }),
+  // The forest. A dive whistles down, a hammock twangs, a rotten bough cracks, a vine creaks and lets go.
+  dive: () => tone({ type: 'triangle', from: 980, to: 300, dur: 0.16, gain: 0.2 }),
+  bounce: () => {
+    tone({ type: 'triangle', from: 180, to: 620, dur: 0.2, gain: 0.26 });
+    tone({ from: 240, to: 900, dur: 0.12, gain: 0.08 });
+  },
+  snap: () => {
+    hiss({ from: 3200, to: 500, dur: 0.12, gain: 0.34 });
+    tone({ type: 'sawtooth', from: 170, to: 60, dur: 0.2, gain: 0.22 });
+  },
+  grab: () => {
+    hiss({ from: 700, to: 1500, dur: 0.07, gain: 0.2 });
+    tone({ type: 'triangle', from: 260, to: 200, dur: 0.1, gain: 0.16 });
+  },
+  swing: () => {
+    hiss({ from: 600, to: 2600, dur: 0.16, gain: 0.16 });
+    tone({ from: 380, to: 820, dur: 0.14, gain: 0.16 });
+  },
+  // The fight: the reel of the rod, and her.
+  cast: () => tune(['A5', 'E6', 'A6'], 0.035, { gain: 0.12 }),
+  roar: () => {
+    tone({ type: 'sawtooth', from: 150, to: 62, dur: 0.5, gain: 0.26 });
+    tone({ type: 'sawtooth', from: 228, to: 96, dur: 0.42, gain: 0.12 });
+    hiss({ from: 900, to: 220, dur: 0.45, gain: 0.22, kind: 'lowpass' });
+  },
   gate: () => {
     tone({ type: 'sawtooth', from: 110, to: 70, dur: 0.16, gain: 0.2 });
     hiss({ from: 2000, to: 300, dur: 0.14, gain: 0.2 });

@@ -2,7 +2,7 @@
 
 A mobile browser runner. Adorninho quits his office job in a big Brazilian city and runs all the way to the beach.
 
-This repository holds the first two scenarios of four. Scenario 1 is the city: the office (1-1), the streets (1-2) and the boss in his helicopter (1-3). Scenario 2 is the road: across the roofs of the traffic by night (2-1) and at dawn (2-2), and the boss again in the company lorry (2-3).
+This repository holds the first three scenarios of four. Scenario 1 is the city: the office (1-1), the streets (1-2) and the boss in his helicopter (1-3). Scenario 2 is the road: across the roofs of the traffic by night (2-1) and at dawn (2-2), and the boss again in the company lorry (2-3). Scenario 3 is the forest: a trail over the rivers that leaves the road behind (3-1), the deep forest down to the sea (3-2), and the boss once more, on a jaguar (3-3).
 
 More at [ruyadorno.com](https://ruyadorno.com).
 
@@ -45,6 +45,8 @@ node tools/levels/build-2-1.mjs      # Scenario 2, Phase 1 (the road at night)
 node tools/levels/build-2-2.mjs      # Scenario 2, Phase 2 (the road at dawn)
 python3 tools/art/build_jungle.py    # Scenario 3: the forest's layers, everything he stands on and everything that hurts (a few seconds)
 node tools/levels/build-3-0.mjs      # Scenario 3, the test trail
+node tools/levels/build-3-1.mjs      # Scenario 3, the trail (prints every press and how long there is for it)
+node tools/levels/build-3-2.mjs      # Scenario 3, the deep forest. After either, run build_jungle.py again: the backdrop is planted to the phase's length
 ```
 
 Levels are [Tiled](https://www.mapeditor.org) maps in `public/assets/levels/`, played in the order given in `src/levels/phases.ts`. In a map:
@@ -87,6 +89,10 @@ The forest (Scenario 3) is about pressing the right thing at the right place: th
 - A mark named `hint:dive` in a map shows that line of `STR.jungle` when he gets there.
 - The view is `src/views/jungle.ts`. A river is drawn wherever the floor has a gap.
 - `?level=3-0` opens the test trail, which is not part of the game.
+- The two phases are mostly water, so a press missed is a life. Each is written as the moves that play it (`tools/levels/build-3-1.mjs`, `build-3-2.mjs`) with `Trail` (`src/game/trailPlan.ts`): `hop`, `jump`, `sprint`, `duck`, `land('regia')`, `vine()`, `letGo(20)`, `hazard(...)`, `checkpoint()`. Each thing is put where the move before it lands, by running the real `Sim`, so the way through is the map's `way`.
+- How hard a phase is, is measured. `wayWindows` (`src/game/wayBot.ts`) moves every press earlier and later until the stretch fails, and the builder prints the room each one has in pixels and milliseconds, and refuses a phase with a press under its limit (150 ms in 3-1, 110 ms in 3-2). To make a phase harder or easier, change what he lands on (`regia` 28 wide, `regia-p` 20, `toco` 16, `tora` 44), where on it he lands, whether he is sprinting, and how far apart the checkpoints are. `tests/jungle-phases.test.ts` holds both phases to their numbers.
+- The backdrop of a phase is planted along its whole length (`phase_strips` in `tools/art/build_jungle.py`): 3-1 starts beside the highway and thickens, 3-2 starts dark and opens on the sea. The fight uses a strip of the shore that repeats.
+- The jaguar fight (3-3) is `src/game/bossJungle.ts` (`JaguarFight`, `JaguarBot`), `JAGUAR` in `src/tuning.ts` and `src/views/bossJungle.ts`. The boss casts a steak to the trail or to the low boughs; she leaps over Adorninho to it and falls back along that floor, and hurts on touch. Only a dive on the helmet counts, and the helmet is out of reach from her own floor, so he has to be one floor up. Three hits; a miss repeats the round; nothing is thrown. Her frames are painted by `tools/art/jaguar.py` (slow, cached in `tools/art/.cache/jaguar`).
 
 The lorry boss (`?level=2-3`): its rules are in `src/game/bossRoad.ts`, its numbers in the `TRUCK` block of `src/tuning.ts`, its view in `src/views/bossRoad.ts` and its art in `tools/art/truck.py`. It has no map: the road is a line of coaches in the far lane and the lorry alone in the near one.
 
