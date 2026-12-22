@@ -143,6 +143,30 @@
    68
   ]
  },
+ "guard0-glare": {
+  "seat": 60,
+  "feet": 88,
+  "hand": [
+   72,
+   48
+  ],
+  "nose": [
+   91,
+   58
+  ]
+ },
+ "guard1-glare": {
+  "seat": 60,
+  "feet": 88,
+  "hand": [
+   72,
+   49
+  ],
+  "nose": [
+   92,
+   60
+  ]
+ },
  "buck-ouch": {
   "seat": 60,
   "feet": 98,

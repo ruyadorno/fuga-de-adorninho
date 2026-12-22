@@ -95,7 +95,8 @@ describe('the jaguar boss', () => {
           ahead = fight.x - fight.sim.player.x;
           at = fight.x;
         }
-        if (ahead && fight.stage === 'back') expect(fight.x).toBe(at);
+        // There she stays, turned to face him.
+        if (ahead && fight.stage === 'back') expect([fight.x, fight.face]).toEqual([at, -1]);
         if (ahead && fight.stage !== 'back') break;
       }
       return { ahead, moved: at };

@@ -81,6 +81,9 @@ FALL = dict(STAND, front=(15, 22), rear=(-15, 27), head=(29, 26), nose=-14, jaw=
             tail=[(-25, 30), (-33, 34), (-39, 39), (-42, 45)])
 CHEW = [dict(STAND, front=(13, 19.5), head=(27, 20), nose=-34, jaw=0.5, nf=(17, 2.2), ff=(12, 2.2), tail=[(-23, 23), (-31, 21), (-38, 24), (-41, 31)]),
         dict(STAND, front=(13, 19.5), head=(27.5, 21), nose=-28, jaw=0.0, nf=(17, 2.2), ff=(22, 5), tail=[(-23, 23), (-31, 19), (-39, 19), (-44, 23)])]
+# With the steak under her paws, turned to face him: forequarters low over it, head up, a snarl and a lashing tail.
+GUARD = [dict(STAND, front=(12, 17), rear=(-13, 20.5), head=(25.5, 25.5), nose=-6, jaw=0.9, nf=(22, 2.2), ff=(17, 2.2), tail=[(-23, 24), (-30, 29), (-34, 36), (-31, 42)]),
+         dict(STAND, front=(12, 16.5), rear=(-13, 20.5), head=(26, 24.5), nose=-10, jaw=0.4, nf=(22, 2.2), ff=(17, 2.2), tail=[(-23, 24), (-31, 27), (-38, 32), (-40, 39)])]
 BUCK = dict(STAND, front=(10, 31), rear=(-12, 19), head=(21, 41), nose=22, jaw=1.0, nf=(22, 24), ff=(19, 30), nh=(-9, 2.2), fh=(-16, 2.2),
             tail=[(-22, 20), (-30, 15), (-36, 9), (-43, 8)])
 
@@ -251,7 +254,9 @@ OUCH = dict(RIDE, pitch=-16, head_pitch=-10, face='ouch', near_arm=[(0.2, 23, 5.
 # Lying along her neck for the bote, so that the two of them fit under a low bough.
 FLAT = dict(RIDE, pitch=92, head_pitch=58, head_yaw=24, face='grit',
             near_arm=[(0.2, 23, 5.9), (3.0, 27.0, 8.0), (-1.0, 31.0, 7.6)], far_arm=[(0.2, 23, -5.9), (3.0, 27.0, -8.0), (-1.0, 31.0, -7.6)])
-RIDERS = {'ride': RIDE, 'cast': CAST, 'point': POINT, 'ouch': OUCH, 'flat': FLAT}
+# Staring him down while she stands over the steak: leaning in, one arm out at him.
+GLARE = dict(POINT, pitch=18, head_pitch=6, head_yaw=38, face='grit')
+RIDERS = {'ride': RIDE, 'cast': CAST, 'point': POINT, 'ouch': OUCH, 'flat': FLAT, 'glare': GLARE}
 
 
 def mounted(J, rider='ride', w=112, h=90, x0=-60, y0=-2, ss=4, squash=None, alone=False):
@@ -323,7 +328,7 @@ def mounted(J, rider='ride', w=112, h=90, x0=-60, y0=-2, ss=4, squash=None, alon
     return im, dict(feet=h + y0, seat=-x0, helmet=helmet, hand=hand, nose=(int(round(nose[0] - x0)), int(round(y0 + h - nose[1]))))
 
 
-POSES = {'stand': STAND, 'crouch': CROUCH, 'leap': LEAP, 'fall': FALL, 'chew0': CHEW[0], 'chew1': CHEW[1], 'buck': BUCK, 'lurk': LURK, **{'run%d' % i: gallop(i) for i in range(6)},
+POSES = {'stand': STAND, 'crouch': CROUCH, 'guard0': GUARD[0], 'guard1': GUARD[1], 'leap': LEAP, 'fall': FALL, 'chew0': CHEW[0], 'chew1': CHEW[1], 'buck': BUCK, 'lurk': LURK, **{'run%d' % i: gallop(i) for i in range(6)},
          **{'dash%d' % i: dash(i) for i in range(6)}}
 SHEET = ['run0+ride', 'run1+ride', 'run2+ride', 'run3+ride', 'run4+ride', 'run5+ride', 'run2+point', 'crouch+cast', 'leap+ride', 'fall+ride',
          'chew0+ride', 'chew1+ride', 'buck+ouch', 'stand+ouch', 'stand', 'chew0', 'chew1', 'run2']

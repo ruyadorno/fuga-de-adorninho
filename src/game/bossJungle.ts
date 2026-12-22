@@ -16,8 +16,8 @@ import { WayBot } from './wayBot';
  * The jaguar boss of Scenario 3. The boss rides her and leads her with a steak on a fishing
  * rod. Three rounds, and each ends with the opening: she stalks behind Adorninho, he points
  * the rod at a floor ahead (the trail or the low boughs), the steak swings out to it, and she
- * leaps high over Adorninho to land on it. There she stays and eats, at a set place under the
- * boughs, and touching her costs a life. The boss's pith helmet is the opening: Adorninho has
+ * leaps high over Adorninho to land on it. There she stays, turned to face him over the steak
+ * with the boss glaring at him, at a set place under the boughs, and touching her costs a life. The boss's pith helmet is the opening: Adorninho has
  * to be above it and dive on it. From the floor above hers that takes a jump, then the dive.
  * Three dives end it. Nobody hurts the jaguar, and nothing is thrown. The opening goes by
  * where he is and not by the clock, so it is the same at a run and at a sprint.
@@ -58,9 +58,10 @@ registerHazard({
     if (!h.data.live) return [];
     // On a bote the two of them are one low shape, whichever way she runs.
     if (h.data.flat) return [{ x: h.x - (h.data.face! < 0 ? BODY.front : BODY.back), y: h.y - JAGUAR.bote.flat, w: BODY.back + BODY.front, h: JAGUAR.bote.flat }];
+    const turned = h.data.face! < 0;
     return [
-      { x: h.x - BODY.back, y: h.y - BODY.h, w: BODY.back + BODY.front, h: BODY.h },
-      { x: h.x - RIDER.back, y: h.y - RIDER.top, w: RIDER.back + RIDER.front, h: RIDER.top - BODY.h },
+      { x: h.x - (turned ? BODY.front : BODY.back), y: h.y - BODY.h, w: BODY.back + BODY.front, h: BODY.h },
+      { x: h.x - (turned ? RIDER.front : RIDER.back), y: h.y - RIDER.top, w: RIDER.back + RIDER.front, h: RIDER.top - BODY.h },
     ];
   },
 });
@@ -99,7 +100,7 @@ export class JaguarFight {
   /** Her seat along the trail, and her feet above it. */
   x: number;
   up = 0;
-  /** Which way she faces: -1 when she comes back along the boughs. */
+  /** Which way she faces: -1 when she charges back from ahead, and when she has turned to face him over the steak. */
   face: -1 | 1 = 1;
   /** True while the boss lies flat on her neck: a bote, from its tell to its last charge. */
   flat = false;
@@ -167,7 +168,7 @@ export class JaguarFight {
 
   /** The top of the helmet: along the trail, and above it. */
   get helmet(): { x: number; up: number } {
-    return { x: this.x + JAGUAR.helmetAhead, up: this.up + JAGUAR.helmet };
+    return { x: this.x + this.face * JAGUAR.helmetAhead, up: this.up + JAGUAR.helmet };
   }
 
   /** The height of her leap over the trail, at this moment of it. */
@@ -253,9 +254,11 @@ export class JaguarFight {
       this.x = this.fromX + (this.steakX - this.fromX) * u;
       this.up = this.leapUp(u);
       if (u >= 1) {
+        // Down on it, and round to face him: the two of them stare him down over the steak.
         this.stage = 'back';
         this.up = FLOORS[this.floor]!;
         this.x = this.steakX;
+        this.face = -1;
         events.push({ type: 'bossLand' });
       }
     } else if (this.stage === 'back') {
@@ -275,11 +278,13 @@ export class JaguarFight {
         } else {
           this.stage = 'reel';
           this.timer = JAGUAR.reel;
+          this.face = 1;
         }
       } else if (sim.lives < lives || p.x > this.x + O.past) {
         // She hurt him, or he has gone by her: the opening again, and only the opening.
         this.script.miss();
         events.push({ type: 'bossMiss' });
+        this.face = 1;
         this.stalk(JAGUAR.again);
       }
     } else if (this.stage === 'reel') {

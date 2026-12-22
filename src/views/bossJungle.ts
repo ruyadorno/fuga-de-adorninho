@@ -10,6 +10,8 @@ import { INK, Layer } from './ui';
 /** Where things are in each picture of the jaguar: the boss's seat, her feet, his hand and her nose. */
 const INFO = ONCA as Record<string, { seat: number; feet: number; hand?: number[]; nose?: number[] }>;
 const ATLAS = 'onca';
+/** Where the steak lies while she stands over it, ahead of her seat. */
+const STEAK_AHEAD = 31;
 /** How far she tips in her leap, in radians: up at the start, down at the end. */
 const LEAP_PITCH = 0.2;
 const FLOORS = [0, LOW];
@@ -80,7 +82,7 @@ export class JaguarView {
     if (f.stage === 'point') frame = 'run2-point';
     else if (f.stage === 'cast') frame = 'crouch-cast';
     else if (f.stage === 'leap') frame = f.timer > JAGUAR.leap / 2 ? 'leap-ride' : 'fall-ride';
-    else if (f.stage === 'back') frame = `chew${Math.floor(t * 6) % 2}-ride`;
+    else if (f.stage === 'back') frame = `guard${Math.floor(t * 3) % 2}-glare`;
     else if (f.stage === 'reel') frame = f.timer > JAGUAR.reel * 0.45 ? 'buck-ouch' : 'stand-ouch';
     else if (f.stage === 'down') frame = `chew${Math.floor(t * 6) % 2}`;
     else if (f.stage === 'bote' && f.phase === 'tell') frame = 'lurk-flat';
@@ -113,7 +115,10 @@ export class JaguarView {
     // The rod, its line and the steak. In her mouth it does not show.
     this.line.clear();
     const fishing = info.hand !== undefined && info.nose !== undefined && f.stage !== 'reel' && f.stage !== 'back' && !f.flat && f.stage !== 'drop' && f.stage !== 'away';
-    this.steak.setVisible(fishing);
+    // Once she has it, it lies under her nose while she stares him down.
+    const guarded = f.stage === 'back';
+    this.steak.setVisible(fishing || guarded);
+    if (guarded) this.steak.setPosition(Math.round(f.x + f.face * STEAK_AHEAD), GROUND_Y - f.up - this.steak.height + 1);
     if (fishing) {
       const hx = x + info.hand![0]!;
       const hy = y + info.hand![1]!;
@@ -157,14 +162,15 @@ export class JaguarView {
     // Beaten: she bucks him off, he goes over her tail and out of the picture, and she has her steak.
     if (f.stage === 'down' && !this.thrown) {
       const img = this.scene.add.image(helmet.x, GROUND_Y - helmet.up + 24, ATLAS, 'stand-thrown').setDepth(DEPTH.hero - 0.3);
-      this.thrown = { img, vx: -70, vy: -250 };
+      // Over her tail, whichever way she faces.
+      this.thrown = { img, vx: -70 * f.face, vy: -250 };
     }
     if (this.thrown) {
       const b = this.thrown;
       b.vy += 520 * dt;
       b.img.x += b.vx * dt;
       b.img.y += b.vy * dt;
-      b.img.rotation -= 7 * dt;
+      b.img.rotation -= 7 * dt * Math.sign(-b.vx);
     }
 
     this.pips.forEach((pip, i) => pip.setFillStyle(i < f.hp ? 0xff5a4a : 0x2a2048));
