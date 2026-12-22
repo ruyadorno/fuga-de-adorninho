@@ -86,7 +86,7 @@ The forest (Scenario 3) is about pressing the right thing at the right place: th
 - What hurts is in `src/game/jungleThings.ts`. Sizes of everything come from `src/game/jungleSizes.json`, written by `tools/art/build_jungle.py` with the pictures (`src/views/jungle.json`, the `jungle` atlas and the `jungle-*` layers).
 - A trail is laid out with `JungleBuilder` (`tools/levels/jungle.mjs`): `stand`, `bough`, `rotten`, `stairs`, `vine`, `hazard`. In the map a vine is a point in a layer called `vines` with a `length`, and a solid can be `hammock`, `rotten` or `sinks`.
 - Each combo comes with its `way`: the presses that play it, by place ("1030:hop 1072:duck 1128:up v22:go" hops at 1030, holds Duck from 1072 to 1128, and lets go of the vine when it swings 22 degrees forward). `WayBot` (`src/game/wayBot.ts`) plays the way, and `tests/level-3-0.test.ts` holds the trail to it: no scratch, every vine, bough, hammock and hibiscus.
-- A mark named `hint:dive` in a map shows that line of `STR.jungle` when he gets there.
+- A mark named `hint:dive` in a map shows that line of `STR.jungle` when he gets there. The game's phases use one between them: the dive, at a hammock on dry land at the start of 3-1.
 - The view is `src/views/jungle.ts`. A river is drawn wherever the floor has a gap.
 - `?level=3-0` opens the test trail, which is not part of the game.
 - The two phases are mostly water, so a press missed is a life. Each is written as the moves that play it (`tools/levels/build-3-1.mjs`, `build-3-2.mjs`) with `Trail` (`src/game/trailPlan.ts`): `hop`, `jump`, `sprint`, `duck`, `land('regia')`, `vine()`, `letGo(20)`, `hazard(...)`, `checkpoint()`. Each thing is put where the move before it lands, by running the real `Sim`, so the way through is the map's `way`.

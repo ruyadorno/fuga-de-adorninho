@@ -32,10 +32,17 @@ describe.each(PHASES)('forest phase %s', (id, tight, middle) => {
     expect(sim.lives).toBe(T.startLives + 2); // the heart, and the life for all three hibiscus
   });
 
-  it('is mostly water, with a checkpoint on every island', () => {
+  it('is mostly water, with two stretches between one checkpoint and the next', () => {
     const ground = level.solids.filter((s) => s.name === 'floor').reduce((sum, s) => sum + Math.max(0, Math.min(s.x + s.w, level.finishX) - Math.max(s.x, 0)), 0);
     expect(ground / level.finishX).toBeLessThan(0.5);
-    expect(level.checkpoints.length).toBeGreaterThanOrEqual(8);
+    expect(level.checkpoints.length).toBeGreaterThanOrEqual(4);
+    expect(level.checkpoints.length).toBeLessThanOrEqual(6);
+    const stops = level.checkpoints;
+    for (let i = 1; i < stops.length; i++) expect(stops[i]! - stops[i - 1]!).toBeGreaterThan(900);
+  });
+
+  it('says one thing in words at most', () => {
+    expect(Object.keys(level.marks).filter((m) => m.startsWith('hint:')).length).toBeLessThanOrEqual(1);
   });
 
   it('asks for presses that are tight but can be made', () => {
