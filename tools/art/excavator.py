@@ -14,6 +14,7 @@ import math
 import os
 import random
 
+import numpy as np
 from PIL import Image
 
 from beach_things import cap
@@ -219,6 +220,88 @@ def make(pose='drive0', rider=True):
     return draw(rider=rider, **POSES[pose])
 
 
+def alarm(im, k=0.34):
+    """The second phase: something in it has broken, and it shows. The whole machine flushes red, on and off."""
+    a = np.array(im).astype(np.float32)
+    a[..., :3] = a[..., :3] * (1 - k) + np.array((255, 48, 32), dtype=np.float32) * k
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+
+
+MW, MH = 92, 70
+MX = 54                   # the middle of his head, in the small one
+MINI = {
+    # tip: where its little bucket is, from (MX, the sand)
+    'run0': dict(tip=(-24, -30), deg=-50, tread=0, bob=0),
+    'run1': dict(tip=(-24, -31), deg=-50, tread=1, bob=1),
+    'spin': dict(tip=(-40, -36), deg=-10, tread=1, bob=0),
+    'sweep': dict(tip=(-41, -9), deg=-4, tread=0, bob=1),
+    'stall': dict(tip=(-30, -13), deg=0, tread=0, bob=2, stuck=True),
+    'hit': dict(tip=(-30, -13), deg=0, tread=0, bob=3, stuck=True, ouch=True),
+}
+
+
+def mini(pose='run0'):
+    """The third phase: a small excavator that was inside the big one all along, with the boss crammed into it.
+    It runs in his own lane, both ways. The image's bottom row is the sand. When it stalls, its little bucket
+    rests on the sand with its back up ('step'), and that is the only time his hat can be reached."""
+    p = MINI[pose]
+    B = MH - 1
+    hb = p['bob']
+    back, front = Painter(MW, MH), Painter(MW, MH)
+    piv = (MX - 12, B - 17 + hb)
+    t = (MX + p['tip'][0], B + p['tip'][1])
+    e = ik(piv, t, 23.0, 21.0)
+    beam(back, piv, e, 4.0, 3.0)
+    beam(back, e, t, 3.0, 2.2)
+    ram(back, (MX - 15, B - 15 + hb), lerp(piv, e, 0.55), 1.2)
+    pin(back, e, 2.2)
+    pin(back, piv, 2.2)
+    x0, x1 = MX - 20, MX + 26
+    back.grr((x0, B - 11, x1, B), 5.4, DARK)                                                   # its tracks
+    for k in range(-1, 11):
+        x = x0 + 3 + k * 5 + (2.5 if p['tread'] else 0)
+        if x0 + 4 < x < x1 - 5:
+            back.rect(x, B - 11, x + 1.8, B - 9.6, C('#8486a0'))
+            back.rect(x + 1, B - 1.6, x + 2.8, B, C('#8486a0'))
+    for cx in (x0 + 5.6, x1 - 5.6):
+        back.gell((cx - 3.8, B - 9.4, cx + 3.8, B - 1.8), STEEL)
+    back.rr((x0 + 9, B - 7.6, x1 - 9, B - 4), 1.4, C('#b87c08'))
+    back.grr((MX - 18, B - 16 + hb, MX + 28, B - 11.6 + hb), 1.4, DEEP)                          # its deck
+    back.grr((MX + 11, B - 30 + hb, MX + 29, B - 14 + hb), 3.4, YEL)                             # what there is of an engine
+    for k in range(3):
+        y = B - 28 + hb + k * 4.6
+        back.poly([(MX + 21, y + 2.4), (MX + 29, y), (MX + 29, y + 2), (MX + 21, y + 4.4)], C(INK))
+    back.grad(MX + 14.4, B - 38 + hb, MX + 17.6, B - 29 + hb, STEEL, horizontal=True)
+    back.rect(MX + 9.4, B - 50 + hb, MX + 11.6, B - 14 + hb, C(INK))                             # the post, and the beacon on it
+    back.ell((MX + 5.5, B - 59 + hb, MX + 15.5, B - 49 + hb), C('#ff5030', 150), blur=1.8)
+    back.grr((MX + 7.6, B - 56 + hb, MX + 13.4, B - 50.4 + hb), 2, [(0, C('#ffd0a0')), (1, C('#ff3a1c'))])
+    front.grr((MX - 17, B - 24 + hb, MX + 12, B - 13 + hb), 2, YEL)                              # the side of the cab, up to his chin
+    front.rect(MX - 17, B - 17.4 + hb, MX + 12, B - 16 + hb, C(INK))
+    bucket_small(front, t, p['deg'], p.get('stuck'))
+    im = pop(pixels(back, colors=32))
+    b = pop(bust())
+    top = int(round(B - 50 + hb))
+    im.alpha_composite(b, (MX - b.width // 2, top))
+    hx, hy = (MX - 13 + 4, top - 8) if p.get('ouch') else (MX - 13, top - 1)
+    im.alpha_composite(hat(), (hx, hy))
+    im.alpha_composite(pop(pixels(front, colors=20)))
+    info = dict(seat=MX, feet=B, head=(MX - 8, MX + 9, top))
+    if p.get('stuck'):
+        info['step'] = (int(t[0]) - 15, int(t[0]) - 2, int(t[1]))
+    return alarm(im, 0.16), info
+
+
+def bucket_small(P, at, deg=0.0, stuck=False):
+    P.gpoly(turn([(1, 0), (-16, 0), (-17.5, 6), (-13, 12), (-3, 13.4), (1.5, 7)], at, deg), STEEL)
+    P.poly(turn([(-15, 1.6), (-1, 1.6), (-1, 6), (-4, 11), (-12.6, 10), (-16, 6)], at, deg), C('#3c3e56', 200))
+    for k in range(3):
+        x = -12.6 + k * 4.2
+        P.poly(turn([(x - 1.2, 12), (x + 1.2, 12.4), (x - 0.3, 15)], at, deg), C('#eef2fa'))
+    pin(P, at, 1.6)
+    if stuck:
+        cap(P, at[0] - 16, at[0] - 2, at[1])
+
+
 def ripple(f=0):
     """What the hammer sends along the sand at him: a wave of it, to be jumped."""
     P = Painter(30, 16)
@@ -233,11 +316,11 @@ def ripple(f=0):
 
 if __name__ == '__main__':
     import sys
-    ims = [make(n)[0] for n in POSES] + [ripple(0), ripple(1)]
+    ims = [make(n)[0] for n in POSES] + [alarm(make('breaker-down')[0])] + [mini(n)[0] for n in MINI] + [ripple(0), ripple(1)]
     ims = [i.crop(i.getbbox()) for i in ims]
-    rows = [ims[:5], ims[5:]]
+    rows = [ims[:5], ims[5:10], ims[10:]]
     wide = max(sum(i.width + 8 for i in row) for row in rows) + 8
-    sheet = Image.new('RGBA', (wide, 2 * 170), (244, 222, 160, 255))
+    sheet = Image.new('RGBA', (wide, 3 * 170), (244, 222, 160, 255))
     for j, row in enumerate(rows):
         x = 8
         for im in row:

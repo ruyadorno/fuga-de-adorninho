@@ -462,7 +462,7 @@ ACTORS = {
         ('sit-0', 0.50, 96, 0, 520), ('sit-1', 0.52, 118, 0, 520), ('buoy', 0.56, 40, 0, 360),
         ('swim-1', 0.72, 30, 0, 420), ('swim-0', 0.78, 190, 0, 380), ('swim-3', 0.84, 300, 0, 460), ('swim-5', 0.88, 110, 0, 520),
     ],
-    'sunset': [('sail-2', 0.05, 80, 3, 700), ('traineira-1', 0.2, 330, -5, 900), ('sit-1', 0.5, 150, 0, 600), ('swim-1', 0.8, 60, 0, 520), ('sup-0', 0.44, 420, 4, 800)],
+    'sunset': [],      # an empty sea: the tide in his lane has to read as part of it
     'dusk': [('traineira-2', 0.16, 300, -4, 900), ('sail-0', 0.04, 120, 2, 800)],
 }
 
@@ -636,7 +636,7 @@ class Sea:
                 ImageDraw.Draw(out).line([(int(x) + 45, int(y) - 4), (int(x) + 66, int(self.float_y(d, t, x + 62)) - 4)], fill=(255, 255, 255, 200))
         # and whoever is up and riding
         for i, f, par in self.waves:
-            if i % 2 or not 0.4 < f < 0.9 or mood == 'dusk' or (mood == 'sunset' and i % 4):
+            if i % 2 or not 0.4 < f < 0.9 or mood != 'noon':          # nobody rides at sunset: the sea is empty then
                 continue
             x = (hash01(i, 21) * 300 + 34 * (t - i * self.PERIOD) - cam * par) % 340 - 50
             if -20 < x < V:
@@ -842,7 +842,7 @@ CROWD = {
     'sunset': ('closed', 'couple', 'walkers', 'closed', 'violao', 'surfer', 'couple', 'posto'),
     'dusk': ('closed', 'couple', 'violao', 'closed'),
 }
-DENSITY = {'noon': 0.55, 'sunset': 0.5, 'dusk': 0.34}
+DENSITY = {'noon': 0.55, 'sunset': 0.0, 'dusk': 0.34}     # nobody behind the high tide: the water comes through there
 
 
 def lane(mood):
@@ -944,7 +944,7 @@ class Beach:
         self.lane = lane(mood)
         self.back = back_sand(mood)
         self.groups = {}
-        self.palms = [self._light(jungle.palm(s, h, 'coco')) for s, h in ((4, 118), (5, 140), (6, 100), (7, 128))] if palms else []
+        self.palms = [self._light(jungle.palm(s, h, 'coco')) for s, h in ((4, 118), (5, 140), (6, 100), (7, 128))] if palms and mood != 'sunset' else []
         self.fronds = [self._light(frond(1), 0.7), self._light(frond(2, True), 0.7)]
         self.bushes = [self._light(restinga(k), 0.7) for k in (1, 2, 3)]
         self.plane = (plane(), banner(banner_text)) if banner_text else None
@@ -1069,7 +1069,7 @@ class Beach:
         slot = 260
         for i in range(int((X - 120) // slot), int((X + V + 120) // slot) + 1):
             r = random.Random(500001 + i * 7919)
-            if r.random() < 0.5:
+            if r.random() < 0.5 and self.mood != 'sunset':        # no palm over the high tide, in front or behind
                 im = self.fronds[i % 2]
                 x = int(i * slot + r.uniform(0, 100) - X)
                 out.alpha_composite(im, (x if i % 2 == 0 else x - im.width, -4))

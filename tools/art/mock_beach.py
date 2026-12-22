@@ -199,10 +199,11 @@ class Scene:
         self.over.append(lambda: self._band(s))
 
     def _pips(self, left):
-        text(self.im, 170, 8, 'BOSS', (255, 255, 255, 255), shadow=(26, 16, 36, 255))
-        for i in range(3):
-            x = 200 + i * 11
-            self.d.rectangle([x, 8, x + 8, 15], fill=(255, 90, 74, 255) if i < left else (40, 30, 60, 255), outline=(255, 255, 255, 255))
+        """The last fight has nine lives, three to a phase."""
+        text(self.im, 122, 8, 'FINAL BOSS', (255, 255, 255, 255), shadow=(26, 16, 36, 255))
+        for i in range(9):
+            x = 176 + i * 6 + (i // 3) * 3
+            self.d.rectangle([x, 8, x + 4, 15], fill=(255, 90, 74, 255) if i < left else (40, 30, 60, 255), outline=(255, 255, 255, 255))
 
     def _band(self, s):
         w = text_width(s) + 12
@@ -319,7 +320,7 @@ def boss_bite():
     S.put(im, c + 204 - info['seat'], -1)
     mark(S, 92, 144)
     S.hero('aloha-jump', 2, c + 40, 44)
-    S.boss_pips(3)
+    S.boss_pips(9)
     S.band('THE MARK SHOWS WHERE THE BUCKET WILL DIG')
     return S.done()
 
@@ -332,7 +333,7 @@ def boss_raise():
     S.put(im, c + 186 - info['seat'], -1)
     mark(S, 186 - 60, 186 - 28)
     S.hero('aloha-run', 1, c + 44, 0)
-    S.boss_pips(3)
+    S.boss_pips(9)
     S.band('THE MARK SHOWS WHERE THE BUCKET LANDS')
     return S.done()
 
@@ -347,7 +348,7 @@ def boss_dive():
     a = grade(T.arrow(), 'noon')
     S.im.alpha_composite(a, (sx + (hl + hr) // 2 - 6, sy + hy - 16))
     S.im.alpha_composite(MJ.adorninho('dive'), (sx + (hl + hr) // 2 - 32 - 6, sy + hy - 24 - 61))
-    S.boss_pips(3)
+    S.boss_pips(9)
     S.band('ON TO THE BUCKET, A JUMP, AND DIVE ON HIM')
     return S.done()
 
@@ -356,12 +357,12 @@ def boss_breaker():
     """4-3, the hard round: it changes the bucket for the hammer, and every blow sends a wave of sand along the lane."""
     c = 3000
     S = Scene('dusk', c, t=3.0)
-    im, info = the_digger('breaker-down')
-    S.put(im, c + 196 - info['seat'], -1)
+    im, info = excavator.make('breaker-down')
+    S.put(grade(excavator.alarm(im), 'sunset'), c + 196 - info['seat'], -1)
     for k, x in enumerate((36, 96)):
         S.put(grade(excavator.ripple(k), 'sunset'), c + x, -1)
     S.hero('aloha-jump', 2, c + 52, 38)
-    S.boss_pips(1)
+    S.boss_pips(5)
     S.band('THE HAMMER SENDS WAVES OF SAND: JUMP THEM')
     return S.done()
 
@@ -615,7 +616,7 @@ def _boss_frame(fr):
     t, cam = fr['t'], fr['cam']
     S = Scene('dusk', cam + 2600, t=t)     # somewhere along the beach
     S.cam = cam
-    hp = 3 if fr['hit'] is None else 2
+    hp = 9 if fr['hit'] is None else 8
     for tb in BITES:                       # what the bucket has dug
         hx, hw = hole_at(tb)
         if t >= tb + 0.04:
@@ -722,6 +723,10 @@ def sheet_boss():
     def c(pose):
         im = excavator.make(pose)[0]
         return im.crop(im.getbbox())
+
+    def m(pose):
+        im = excavator.mini(pose)[0]
+        return im.crop(im.getbbox())
     dashes = Image.new('RGBA', (50, 8), (0, 0, 0, 0))
     d = ImageDraw.Draw(dashes)
     for x in range(0, 50, 9):
@@ -730,14 +735,18 @@ def sheet_boss():
     pit = T.hole(46)
     pit = pit.crop((0, 0, pit.width, 20))
     return MJ.labelled([
-        ('THE BOSS AT THE LEVERS OF THE COMPANY\'S EXCAVATOR. IT DRIVES AHEAD OF HIM WITH ITS HOUSE TURNED ROUND, SO HE IS ALWAYS IN SIGHT', [
+        ('THE FINAL BOSS, NINE LIVES. PHASE 1: THE COMPANY\'S EXCAVATOR DRIVES AHEAD OF HIM WITH ITS HOUSE TURNED ROUND', [
             (c('drive0'), 'DRIVING', 'TWO FRAMES, THE TRACKS TURN'), (c('drive1'), '', '')]),
         ('THE ATTACK: THE BUCKET BITES THE LANE AND LEAVES A HOLE', [
             (dashes, 'THE MARK', '0.9 S OF WARNING'), (c('reach'), 'THE BUCKET COMES OVER', ''), (c('bite'), 'IT BITES', ''), (pit, 'A HOLE STAYS', 'JUMP')]),
-        ('THE OPENING: THE ONLY MOMENT HE CAN BE HIT', [
+        ('THE OPENING, IN PHASES 1 AND 2: THE ONLY MOMENT HE CAN BE HIT', [
             (c('raise'), 'THE BUCKET GOES UP', 'A MARK SHOWS WHERE IT LANDS'), (c('stuck'), 'IT STICKS', 'ITS PALE BACK IS A STEP'), (c('hit'), 'HIT', 'A DIVE ON HIS HARD HAT')]),
-        ('ONE OF THE TRICKS IT HIDES: THE HAMMER, FOR THE HARD ROUND', [
-            (c('breaker-up'), 'O ROMPEDOR', 'IT CHANGES TOOL'), (c('breaker-down'), 'EVERY BLOW', 'SENDS A WAVE OF SAND'), (excavator.ripple(0), 'THE WAVE', 'JUMP'), (excavator.ripple(1), '', '')]),
+        ('PHASE 2, WHEN THREE LIVES ARE GONE: IT BREAKS DOWN. IT BLINKS RED, WORKS TWICE AS FAST AND CHANGES TOOL', [
+            (c('breaker-up'), 'O ROMPEDOR', 'A HAMMER ON THE ARM'), (excavator.alarm(c('breaker-down')), 'EVERY BLOW', 'SENDS A WAVE OF SAND'),
+            (excavator.ripple(0), 'THE WAVE', 'HOP'), (excavator.ripple(1), '', '')]),
+        ('PHASE 3, WHEN SIX ARE GONE: A SMALL ONE DRIVES OUT OF THE BIG ONE, IN HIS OWN LANE, BOTH WAYS', [
+            (m('run0'), 'IT CHARGES', 'JUMP IT'), (m('spin'), 'ARM OUT, IT SPINS', 'SLIDE'), (m('sweep'), 'ARM DOWN', 'JUMP'),
+            (m('stall'), 'IT STALLS', 'ITS BUCKET IS THE STEP'), (m('hit'), 'HIT', '')]),
     ], width=700, bg=(196, 150, 110, 255))
 
 
@@ -764,7 +773,7 @@ def sheet_life():
             (G_('parasol', 1), 'FAMILIES', ''), (G_('parasol', 4), '', ''), (G_('towel', 2), '', ''), (G_('kids', 1), 'A CASTLE GOING UP', ''), (G_('volei', 1), 'FUTEVÔLEI', ''),
             (G_('vendor', 1), 'PICOLÉ', ''), (G_('floats', 2), 'BOIAS', 'THE WALKING SHOP'), (G_('surfer', 1), '', ''), (G_('walkers', 3), '', ''), (G_('posto', 1), 'SALVA-VIDAS', ''),
             (G_('boards', 1), 'PRANCHAS', '')]),
-        ('AT SUNSET', [(G_('closed', 1), 'PACKED UP', ''), (G_('couple', 2), 'WATCHING IT GO DOWN', ''), (G_('violao', 1), 'LUAU', '')]),
+        ('AT THE LAST LIGHT, BEHIND THE BOSS. AT SUNSET THE SAND BEHIND THE HIGH TIDE IS EMPTY', [(G_('closed', 1), 'PACKED UP', ''), (G_('couple', 2), 'WATCHING IT GO DOWN', ''), (G_('violao', 1), 'LUAU', '')]),
     ], width=640, bg=(60, 150, 190, 255))
 
 
@@ -772,7 +781,7 @@ def sheet_scenery():
     """The three lights, four views along each."""
     rows = []
     for mood, title in (('noon', 'PHASE 4-1, MIDDAY: A VERY BLUE SKY, A FEW CLOUDS, A FULL BEACH AND A BUSY SEA'),
-                        ('sunset', 'PHASE 4-2, SUNSET: THE SAME BEACH. THE TIDE IS IN, THE SEA IS NEARLY EMPTY, THE LAMPS COME ON'),
+                        ('sunset', 'PHASE 4-2, SUNSET: THE SAME BEACH. THE TIDE IS IN AND THE SEA IS EMPTY, SO THE WATER IN HIS LANE IS PART OF IT'),
                         ('dusk', 'PHASE 4-3, THE BOSS: THE LAST LIGHT')):
         b = the_beach(mood)
         strip = Image.new('RGBA', (4 * (V + 3) - 3, V + 26), (10, 10, 14, 255))
