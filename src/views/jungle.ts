@@ -13,8 +13,38 @@ import { DEPTH } from './objects';
 const PICTURES = ART.pictures as unknown as Record<string, [number, number, number, number]>;
 const ATLAS = 'jungle';
 
+/** A layer of scenery: a strip that repeats (`w`), or a long one in `pieces` laid end to end. */
+interface LayerArt {
+  name: string;
+  y: number;
+  factor: number;
+  h: number;
+  w?: number;
+  pieces?: number[];
+  front?: boolean;
+  /** Shown as strongly as the forest is dark, or dense, where he is. */
+  follow?: 'dark' | 'dense';
+}
+/** A phase's own scenery. `use` borrows a strip of the deep forest. One number of `dark` and `dense` every view's width. */
+interface PhaseArt {
+  layers: Array<Partial<LayerArt> & { use?: string }>;
+  dark: number[];
+  dense: number[];
+}
+const DEEP = ART.layers as LayerArt[];
+const PHASES = ART.phases as unknown as Record<string, PhaseArt>;
+
+/** The layers of a phase, back to front. A phase with no scenery of its own is in the deep forest. */
+function layersOf(id: string): LayerArt[] {
+  const own = PHASES[id];
+  if (!own) return DEEP;
+  return own.layers.map((l) => (l.use ? { ...DEEP.find((d) => d.name === l.use)!, follow: l.follow } : (l as LayerArt)));
+}
+
+const keysOf = (l: LayerArt): string[] => (l.pieces ? l.pieces.map((_, k) => `jungle-${l.name}-${k}`) : [`jungle-${l.name}`]);
+
 /** Every scenery picture of the forest, as painted by tools/art/build_jungle.py. */
-export const JUNGLE_LAYER_KEYS: readonly string[] = [...ART.layers.map((l) => `jungle-${l.name}`), 'jungle-water'];
+export const JUNGLE_LAYER_KEYS: readonly string[] = [...new Set([...DEEP, ...Object.keys(PHASES).flatMap(layersOf)].flatMap(keysOf)), 'jungle-water'];
 
 /** The forest phases are Scenario 3. */
 export function isJungle(id: string): boolean {
@@ -78,7 +108,7 @@ interface Perch {
  * what the Sim says.
  */
 export class JungleView {
-  private strips: Array<{ sprite: Phaser.GameObjects.TileSprite; factor: number; w: number }> = [];
+  private strips: Array<{ sprite?: Phaser.GameObjects.TileSprite; pieces?: Array<{ img: Phaser.GameObjects.Image; x: number; w: number }>; factor: number; w: number; follow?: number[] }> = [];
   private perches: Perch[] = [];
   private vines: Phaser.GameObjects.Image[] = [];
   private flutter: Array<{ img: Phaser.GameObjects.Image; x: number; y: number; phase: number }> = [];
@@ -89,10 +119,23 @@ export class JungleView {
   ) {
     let back = 0;
     let front = 0;
-    for (const l of ART.layers) {
-      const depth = l.front ? FRONT + front++ * 0.1 : (back++ * BACK_TOP) / ART.layers.length;
-      const sprite = scene.add.tileSprite(0, l.y, VIEW, l.h, `jungle-${l.name}`).setOrigin(0, 0).setDepth(depth);
-      this.strips.push({ sprite, factor: l.factor, w: l.w });
+    const layers = layersOf(sim.level.id);
+    const own = PHASES[sim.level.id];
+    for (const l of layers) {
+      const depth = l.front ? FRONT + front++ * 0.1 : (back++ * BACK_TOP) / layers.length;
+      const follow = l.follow && own ? own[l.follow] : undefined;
+      if (l.pieces) {
+        let x = 0;
+        const pieces = l.pieces.map((w, k) => {
+          const img = scene.add.image(0, l.y, `jungle-${l.name}-${k}`).setOrigin(0, 0).setDepth(depth);
+          x += w;
+          return { img, x: x - w, w };
+        });
+        this.strips.push({ pieces, factor: l.factor, w: x, follow });
+      } else {
+        const sprite = scene.add.tileSprite(0, l.y, VIEW, l.h, `jungle-${l.name}`).setOrigin(0, 0).setDepth(depth);
+        this.strips.push({ sprite, factor: l.factor, w: l.w ?? VIEW, follow });
+      }
     }
     this.rivers();
     for (const s of sim.solids) {
@@ -156,8 +199,21 @@ export class JungleView {
   /** Call every frame. `back` is how many seconds before the Sim's last step this frame shows. */
   update(camX: number, back: number): void {
     for (const s of this.strips) {
-      s.sprite.x = camX;
-      s.sprite.tilePositionX = Math.round((camX * s.factor) % s.w);
+      const along = Math.round(camX * s.factor);
+      // How dark or dense the forest is at the middle of the view, between the two numbers nearest it.
+      const at = Math.max(0, (camX + VIEW / 2) / VIEW);
+      const k = Math.min(Math.floor(at), (s.follow?.length ?? 2) - 2);
+      const alpha = s.follow ? s.follow[k]! + (s.follow[k + 1]! - s.follow[k]!) * Math.min(1, at - k) : 1;
+      if (s.sprite) {
+        s.sprite.x = camX;
+        s.sprite.tilePositionX = along % s.w;
+        s.sprite.setAlpha(alpha).setVisible(alpha > 0.01);
+      }
+      for (const piece of s.pieces ?? []) {
+        const x = piece.x - along;
+        piece.img.setVisible(x < VIEW && x + piece.w > 0);
+        piece.img.x = camX + x;
+      }
     }
     const now = this.now();
     for (const perch of this.perches) this.drawPerch(perch, now);

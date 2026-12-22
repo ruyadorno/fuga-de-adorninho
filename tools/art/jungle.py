@@ -506,6 +506,7 @@ class Forest:
         self.rays = self._rays()
         self.loop = {}       # layer -> after how many slots its planting repeats (for a strip that tiles)
         self.front_vines = True   # vines hanging in front of the lane: fine in a picture, in the way in play
+        self.curtain_loop = 0     # after how many of its slots the curtain of phase 2 repeats (0: never)
         if phase == '3-1':
             self.hills = {n: road.LAYERS[n]('day') for n in ('hills-far', 'hills-mid', 'hills-near')}
             self.highway = highway(self.kit)
@@ -719,7 +720,7 @@ class Forest:
         mask = Image.new('L', (V, V), 0)
         d = ImageDraw.Draw(mask)
         for i in range(int(X // slot) - 3, int((X + V) // slot) + 4):
-            r = random.Random(77 * 100003 + i * 7919)
+            r = random.Random(77 * 100003 + (i % self.curtain_loop if self.curtain_loop else i) * 7919)
             st = self.at((i * slot - 110) / f)
             gap = st['sea'] > 0 and r.random() < st['sea'] * 0.95
             x = int(i * slot - X)

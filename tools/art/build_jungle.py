@@ -119,6 +119,80 @@ def strips(out_dir):
     return layers, forest.kit
 
 
+PIECE = 1024    # a long strip is cut into pictures this wide: no phone is asked for a texture wider than that
+
+
+class Planted(jungle.Forest):
+    """A phase of the game: the forest changes along it as the painter says, over the phase's own length."""
+
+    def __init__(self, phase, length):
+        jungle.LENGTH = float(length)
+        super().__init__(phase)
+        self.front_vines = False
+
+
+class Shore(Planted):
+    """The last of the forest, where the boss waits: as the end of phase 2, all the way along."""
+
+    def at(self, x):
+        return super().at(0.93 * jungle.LENGTH)
+
+
+def _save_long(im, out_dir, name):
+    """Cuts a long strip into pieces, cropped to the rows it uses. Returns its place for the view."""
+    box = im.getbbox()
+    if box is None:
+        raise SystemExit(f'the strip "{name}" came out empty')
+    y0, y1 = box[1], box[3]
+    pieces = []
+    for k, x in enumerate(range(0, im.width, PIECE)):
+        part = im.crop((x, y0, min(x + PIECE, im.width), y1))
+        part.save(os.path.join(out_dir, f'jungle-{name}-{k}.png'))
+        pieces.append(part.width)
+    return {'name': name, 'y': y0, 'h': y1 - y0, 'pieces': pieces}
+
+
+def phase_strips(out_dir, phase, length):
+    """The scenery of one phase, planted along its whole length: what changes on the way is in long strips,
+    the rest is the deep forest's strips, shown as strongly as the forest is dense or dark there."""
+    forest = Planted(phase, length)
+    layers = []
+    if phase == '3-1':
+        # The country he has just left: sky, hills and fields, and the road on its bank until it swings away.
+        back = forest.view(length * 0.6, only={'back'})
+        back.crop((0, 0, V, 200)).save(os.path.join(out_dir, f'jungle-{phase}-back.png'))
+        layers.append({'name': f'{phase}-back', 'y': 0, 'factor': 0, 'w': V, 'h': 200})
+        end = int(0.36 * length * 0.5)
+        road = Image.new('RGBA', (end, V), (0, 0, 0, 0))
+        road.alpha_composite(forest.highway.crop((0, 0, min(end, forest.highway.width), 100)), (0, 100))
+        layers.append({**_save_long(road, out_dir, f'{phase}-road'), 'factor': 0.5})
+    else:
+        # The sea, and the dark of the forest that hides it and opens in gaps toward the end.
+        forest.sky.crop((0, 0, V, 200)).save(os.path.join(out_dir, f'jungle-{phase}-back.png'))
+        layers.append({'name': f'{phase}-back', 'y': 0, 'factor': 0, 'w': V, 'h': 200})
+        wide = V + int(length * 0.2)
+        curtain = Image.new('RGBA', (wide + V, V), (0, 0, 0, 0))
+        for x in range(0, wide, V):
+            tile = Image.new('RGBA', (V, V), (0, 0, 0, 0))
+            forest._curtain(tile, x / 0.2)
+            curtain.paste(tile, (x, 0))
+        layers.append({**_save_long(curtain.crop((0, 0, wide, 200)), out_dir, f'{phase}-curtain'), 'factor': 0.2})
+    by_part = {part: (factor, front) for part, factor, _, _, front in STRIPS}
+    for part in ('far', 'mist', 'mid', 'shade', 'rays', 'near', 'under', 'trail', 'top', 'bottom'):
+        factor, front = by_part[part]
+        if part in ('far', 'mid', 'near'):
+            canvas = Image.new('RGBA', (V + int(length * factor), V), (0, 0, 0, 0))
+            layers.append({**_save_long(forest.view(0, only={part}, canvas=canvas), out_dir, f'{phase}-{part}'), 'factor': factor})
+        else:
+            # mist and shade follow the dark; the rays and the leaves in front come with the trees
+            follow = {'mist': 'dark', 'shade': 'dark', 'rays': 'dense', 'top': 'dense', 'bottom': 'dense'}.get(part)
+            layers.append({'use': f'deep-{part}', **({'follow': follow} if follow else {})})
+    # how dark and how dense it is along the way, one number every 240 pixels
+    xs = range(0, int(length) + 2 * V, V)
+    dense = [1.0 if phase != '3-1' else max(0.0, min(1.0, (forest.at(x)['d'] - 0.4) / 0.25)) for x in xs]
+    return {'layers': layers, 'dark': [round(forest.at(x)['dark'], 3) for x in xs], 'dense': [round(v, 3) for v in dense]}
+
+
 def halves(im):
     """A bough in two pieces, for when it breaks."""
     mid = im.width // 2
@@ -175,6 +249,15 @@ if __name__ == '__main__':
         pictures[f'bank-{side}'] = [0, 0, 5, 50]
 
     layers, kit = strips(out_layers)
+    # Each phase's own scenery, as long as the phase's map says it is.
+    phases = {}
+    for phase in ('3-1', '3-2'):
+        path = os.path.join(ROOT, 'public', 'assets', 'levels', f'{phase}.json')
+        if not os.path.exists(path):
+            continue
+        marks = next(l for l in json.load(open(path))['layers'] if l['name'] == 'marks')['objects']
+        length = next(m['x'] for m in marks if m['name'] == 'finish') + 260
+        phases[phase] = phase_strips(out_layers, phase, length)
     for k in range(2):      # a trunk for the brackets of fungus to grow on
         im = kit.get('trunk-mid', k)
         items.append((f'tronco-{k}', im))
@@ -186,7 +269,7 @@ if __name__ == '__main__':
         json.dump({'frames': frames, 'meta': {'app': 'tools/art/build_jungle.py', 'image': 'jungle.png', 'format': 'RGBA8888', 'size': {'w': sheet.width, 'h': sheet.height}, 'scale': '1'}}, f, indent=1)
 
     with open(os.path.join(ROOT, 'src', 'views', 'jungle.json'), 'w') as f:
-        json.dump({'pictures': pictures, 'layers': layers, 'water': {'y': jungle.FLOOR_Y + 4, 'w': 80, 'h': 46}}, f, indent=1)
+        json.dump({'pictures': pictures, 'layers': layers, 'phases': phases, 'water': {'y': jungle.FLOOR_Y + 4, 'w': 80, 'h': 46}}, f, indent=1)
         f.write('\n')
     with open(os.path.join(ROOT, 'src', 'game', 'jungleSizes.json'), 'w') as f:
         json.dump(sizes, f, indent=1)
