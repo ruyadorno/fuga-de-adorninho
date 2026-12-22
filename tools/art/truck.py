@@ -56,17 +56,63 @@ def sooty(im):
     return Image.fromarray(a.astype(np.uint8), 'RGBA')
 
 
-def arm(up=True):
-    """His arm out of the window: raised to throw, or flung wide when he is hit."""
-    P = Painter(26, 36)
-    pts = [(6, 33), (15, 20), (11, 7)] if up else [(20, 30), (10, 26), (3, 18)]
-    P.line(pts, C('#10141f'), 6.6)
-    P.line(pts, C('#262e4a'), 5.0)
-    P.line([(x - 0.8, y - 0.6) for x, y in pts], C('#3a4670'), 1.6)
-    hx, hy = pts[-1]
-    P.rect(hx - 3, hy + 1.6, hx + 3, hy + 3, C('#ffffff'))                   # a shirt cuff
-    P.gell((hx - 3.4, hy - 3.6, hx + 3.4, hy + 2.6), [(0, C('#ffe4d0')), (1, C('#e08a68'))])
-    return pop(pixels(P, colors=10))
+SUIT = (C('#262e4a'), C('#353f66'), C('#4a5788'))   # his jacket, as on his shoulders: shade, cloth, light
+SKIN = (C('#c0604a'), C('#f2a888'), C('#ffe4d0'))
+# His near arm in each picture, in picture pixels: shoulder, elbow, wrist. The hand goes on past the wrist.
+ARMS = {
+    'drive': [(127, 58), (121, 63.5), (112.5, 62)],     # resting along the sill of the window
+    'throw': [(127, 58), (132.5, 45.5), (126, 31.5)],   # up over his head: it has just left his hand
+    'hit': [(122, 58), (112, 54.5), (104, 47)],         # flung wide
+}
+
+
+def _limb(P, a, b, wa, wb, col, shift=(0.0, 0.0)):
+    """A tapered piece of arm from a to b, round at both ends."""
+    (ax, ay), (bx, by) = a, b
+    ax, ay, bx, by = ax + shift[0], ay + shift[1], bx + shift[0], by + shift[1]
+    n = math.hypot(bx - ax, by - ay) or 1.0
+    nx, ny = -(by - ay) / n, (bx - ax) / n
+    P.poly([(ax + nx * wa / 2, ay + ny * wa / 2), (bx + nx * wb / 2, by + ny * wb / 2), (bx - nx * wb / 2, by - ny * wb / 2), (ax - nx * wa / 2, ay - ny * wa / 2)], col)
+    P.ell((ax - wa / 2, ay - wa / 2, ax + wa / 2, ay + wa / 2), col)
+    P.ell((bx - wb / 2, by - wb / 2, bx + wb / 2, by + wb / 2), col)
+
+
+def arm(state, w, h):
+    """His near arm out of the window, on a picture of its own the size of the lorry's: sleeve, cuff and hand, lit from above like the rest of him."""
+    P = Painter(w, h)
+    s, e, wr = ARMS[state]
+    n = math.hypot(wr[0] - e[0], wr[1] - e[1]) or 1.0
+    ux, uy = (wr[0] - e[0]) / n, (wr[1] - e[1]) / n
+    # the sleeve: shade all over, then the cloth and a line of light, each a little further up and to the left
+    for col, grow, shift in ((SUIT[0], 0.0, (0.0, 0.0)), (SUIT[1], -1.5, (-0.35, -0.45)), (SUIT[2], -4.2, (-0.9, -1.0))):
+        _limb(P, s, e, 7.4 + grow, 6.4 + grow, col, shift)
+        _limb(P, e, wr, 6.4 + grow, 5.2 + grow, col, shift)
+    # a white cuff across the wrist
+    cuff = (wr[0] + ux * 0.6, wr[1] + uy * 0.6)
+    _limb(P, (cuff[0] - ux * 0.9, cuff[1] - uy * 0.9), (cuff[0] + ux * 0.9, cuff[1] + uy * 0.9), 5.6, 5.6, C('#c8d0e4'))
+    _limb(P, (cuff[0] - ux * 0.9, cuff[1] - uy * 0.9), (cuff[0] + ux * 0.9, cuff[1] + uy * 0.9), 4.0, 4.0, C('#ffffff'), (-0.3, -0.4))
+    # the hand: a palm and a thumb, open except on the sill
+    hx, hy = wr[0] + ux * 4.2, wr[1] + uy * 4.2
+    P.ell((hx - 3.5, hy - 3.5, hx + 3.5, hy + 3.5), SKIN[0])
+    P.ell((hx - 3.3, hy - 3.5, hx + 2.7, hy + 2.5), SKIN[1])
+    P.ell((hx - 2.8, hy - 3.1, hx + 0.8, hy + 0.3), SKIN[2])
+    if state != 'drive':   # fingers spread, the way he let go
+        for da in (-0.5, 0.0, 0.5):
+            ca, sa = math.cos(da), math.sin(da)
+            fx, fy = ux * ca - uy * sa, ux * sa + uy * ca
+            P.line([(hx + fx * 2.4, hy + fy * 2.4), (hx + fx * 5.2, hy + fy * 5.2)], SKIN[1], 1.7)
+            P.line([(hx + fx * 2.4 - 0.3, hy + fy * 2.4 - 0.3), (hx + fx * 4.8 - 0.3, hy + fy * 4.8 - 0.3)], SKIN[2], 0.8)
+    return pop(pixels(P, colors=14), ink=(22, 16, 34))
+
+
+def shoulders(b):
+    """The bust is cut from a whole figure: what is left of its hands along the bottom goes back to jacket."""
+    a = np.array(b)
+    rows = a[-3:]
+    skin = (rows[..., 3] > 0) & (rows[..., 0] > 180) & (rows[..., 2] < 225)
+    rows[skin] = SUIT[1]
+    a[-3:] = rows
+    return Image.fromarray(a, 'RGBA')
 
 
 def boss_truck(tod, state='throw'):
@@ -144,12 +190,11 @@ def boss_truck(tod, state='throw'):
     text(im, 48, int(top) + 9 + UP, 'EXPRESSO', (38, 46, 74, 255), center=True)
     text(im, 48, int(top) + 18 + UP, 'HORA EXTRA', (226, 51, 44, 255), name='arcade', center=True)
     # the boss, leaning out
-    b = bust()
+    b = shoulders(bust())
     if state == 'hit':
         b = sooty(b)
     im.alpha_composite(b, (WINDOW[0] + 1, WINDOW[3] - b.height + 1 + UP))
-    a = arm(state == 'throw')
-    im.alpha_composite(a, (WINDOW[0] + 13, WINDOW[3] - 38 + UP) if state == 'throw' else (WINDOW[0] - 12, WINDOW[3] - 34 + UP))
+    im.alpha_composite(arm(state, im.width, im.height))
     return im, info
 
 
