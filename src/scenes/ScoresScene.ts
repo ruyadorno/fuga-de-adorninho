@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
-import { SURF } from '../audio/songs';
+import { THEME } from '../audio/songs';
 import { VIEW } from '../config';
 import { BOARD_SHOWN, type ScoreEntry, shortDate } from '../game/leaderboard';
 import { intents } from '../input/intents';
@@ -52,7 +52,7 @@ export class ScoresScene extends Phaser.Scene {
   }
 
   override update(time: number, deltaMs: number): void {
-    music.play(SURF);
+    music.play(THEME);
     this.age += deltaMs / 1000;
     for (const t of this.mine) t.alpha = Math.floor(time / 200) % 2 === 0 ? 1 : 0.55;
     const tapped = intents.takeTap();

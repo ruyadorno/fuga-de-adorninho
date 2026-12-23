@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
-import { SURF } from '../audio/songs';
+import { THEME } from '../audio/songs';
 import { VIEW } from '../config';
 import { type Initials, LETTERS, initialsText, startInitials, stepInitials } from '../game/initials';
 import { addScore, isoDay } from '../game/leaderboard';
@@ -43,7 +43,7 @@ export class InitialsScene extends Phaser.Scene {
   }
 
   override update(time: number): void {
-    music.play(SURF);
+    music.play(THEME);
     for (const a of this.arrows) a.alpha = Math.floor(time / 240) % 2 === 0 ? 1 : 0.4;
     const tapped = intents.takeTap();
     if (intents.takePress('duck')) this.act('prev');

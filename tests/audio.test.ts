@@ -1,14 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { type NoteEvent, PITCHED, type Song, noteToFreq, parseMelody } from '../src/audio/notes';
-import { CHASE, DAWN, DEEP, HUNT, LORRY, LUAU, OVERTIME, ROAD_SONG, SAMBA, SAND, SURF, TIDE, TRAIL, songFor } from '../src/audio/songs';
-import { buildBeach } from '../src/audio/songs/beach';
-import { buildChase } from '../src/audio/songs/chase';
-import { buildDawn } from '../src/audio/songs/dawn';
+import * as SONGS from '../src/audio/songs';
+import { BAIAO, BOSS_AIR, BOSS_FOREST, BOSS_ROAD, BOSS_SAND, CARIMBO, CHORO, FORRO, IJEXA, LUAU, SAMBA, THEME, TOADA, AXE, songFor } from '../src/audio/songs';
+import { arrange, voice } from '../src/audio/songs/band';
 import { drum, lay } from '../src/audio/songs/kit';
-import { buildLorry } from '../src/audio/songs/lorry';
-import { buildRoad } from '../src/audio/songs/road';
-import { buildSamba } from '../src/audio/songs/samba';
-import { buildSurf } from '../src/audio/songs/surf';
 import { PHASES } from '../src/levels/phases';
 
 describe('notes', () => {
@@ -42,26 +37,54 @@ describe('a bar of rhythm', () => {
   });
 });
 
-describe.each([
-  ['surf', buildSurf],
-  ['samba', buildSamba],
-  ['chase', buildChase],
-  ['road', buildRoad],
-  ['dawn', buildDawn],
-  ['lorry', buildLorry],
-  ['beach', () => buildBeach('sand')],
-  ['high tide', () => buildBeach('tide')],
-  ['final fight', () => buildBeach('boss')],
-  ['luau', () => buildBeach('luau')],
-])('the %s theme', (_name, build) => {
-  const song = build();
+describe('the band', () => {
+  it('finds the notes of a chord: the bass low, three notes for the strum above it', () => {
+    const c = voice('C');
+    expect(c.root).toBeCloseTo(noteToFreq('C3'));
+    expect(c.lean).toBeCloseTo(noteToFreq('G2'));
+    expect(c.strum.map((f) => Math.round(f))).toEqual(['C4', 'E4', 'G4'].map((n) => Math.round(noteToFreq(n))));
+    // Under a slash chord the bass takes the note it is given and leans back on the root.
+    expect(voice('C/G').root).toBeCloseTo(noteToFreq('G2'));
+    expect(voice('C/G').lean).toBeCloseTo(noteToFreq('C3'));
+    // A seventh chord strums its third, fifth and seventh, and leaves the root to the bass.
+    expect(voice('A7').strum.map((f) => Math.round(f))).toEqual(['A3', 'C#4', 'E4', 'G4'].slice(1).map((n) => Math.round(noteToFreq(n))));
+    expect(voice('D', 2).root).toBeCloseTo(voice('E').root);
+    expect(() => voice('Hm')).toThrow();
+  });
 
-  it('is sixteen full bars', () => {
-    expect(song.steps).toBe(256);
-    const lead = song.events.filter((e) => e.voice === 'lead');
-    const last = lead[lead.length - 1]!;
-    expect(last.step).toBeLessThan(song.steps);
-    expect(Math.max(...lead.map((e) => e.step + e.len))).toBeLessThanOrEqual(song.steps);
+  it('plays a tune from its melody, its chords and its groove', () => {
+    const song = arrange({
+      name: 'test',
+      bpm: 120,
+      lead: 'C5 - - -  E5 - - -  G5 - - -  . . . .',
+      chart: 'C G7+C',
+      kit: { k: drum('kick') },
+      groove: () => ({ bass: 'S... G..n', strum: 'x... ....', drums: ['k... k...'] }),
+    });
+    expect(song.steps).toBe(16);
+    const bass = song.events.filter((e) => e.voice === 'bass').map((e) => [e.step, Math.round(e.freq!)]);
+    // Root and fifth of C, then a half step under G; G, then C for the second beat it shares, and back.
+    expect(bass).toEqual([
+      [0, Math.round(noteToFreq('C3'))],
+      [4, Math.round(noteToFreq('G2'))],
+      [7, Math.round(noteToFreq('F#2'))],
+      [8, Math.round(noteToFreq('G2'))],
+      [12, Math.round(noteToFreq('G2'))],
+      [15, Math.round(noteToFreq('G2'))],
+    ]);
+    expect(song.events.filter((e) => e.voice === 'kick').map((e) => e.step)).toEqual([0, 4, 8, 12]);
+    expect(song.events.filter((e) => e.voice === 'chord')).toHaveLength(6);
+  });
+});
+
+const ALL = Object.entries(SONGS).filter((entry): entry is [string, Song] => typeof entry[1] === 'object');
+
+describe.each(ALL)('the song %s', (_name, song) => {
+  it('is thirty-two full bars, about a minute before it comes round', () => {
+    expect(song.steps).toBe(512);
+    const seconds = (song.steps / 4 / song.bpm) * 60;
+    expect(seconds).toBeGreaterThan(40);
+    expect(seconds).toBeLessThan(80);
   });
 
   it('keeps every note inside the loop and in a sane range', () => {
@@ -78,67 +101,58 @@ describe.each([
         expect(e.vel).toBeLessThanOrEqual(2);
       }
     }
+    const lead = song.events.filter((e) => e.voice === 'lead');
+    expect(Math.max(...lead.map((e) => e.step + e.len))).toBeLessThanOrEqual(song.steps);
   });
 
-  it('has something on the first beat of every bar', () => {
-    for (let bar = 0; bar < 16; bar++) expect(song.events.some((e) => e.step === bar * 16)).toBe(true);
+  it('has the bass on the first beat of every bar', () => {
+    for (let bar = 0; bar < 32; bar++) expect(song.events.some((e) => e.step === bar * 16 && e.voice === 'bass')).toBe(true);
   });
 });
 
 describe('the music of each phase', () => {
-  it('is the running theme in the first scenario and the road theme in the second, each with its variations', () => {
-    for (const id of ['1-1', 'track']) expect(songFor(id)).toBe(SURF);
+  it('has the rhythm of its place: choro and samba in the city, baião and forró on the road, carimbó and toada in the forest, axé and ijexá on the beach', () => {
+    for (const id of ['1-1', 'track']) expect(songFor(id)).toBe(CHORO);
     expect(songFor('1-2')).toBe(SAMBA);
-    expect(songFor('1-3')).toBe(CHASE);
-    for (const id of ['2-0', '2-1']) expect(songFor(id)).toBe(ROAD_SONG);
-    expect(songFor('2-2')).toBe(DAWN);
-    expect(songFor('2-3')).toBe(LORRY);
-  });
-
-  it('is the forest theme in the third, darker where the trees close in and faster for the jaguar', () => {
-    for (const id of ['3-0', '3-1']) expect(songFor(id)).toBe(TRAIL);
-    expect(songFor('3-2')).toBe(DEEP);
-    expect(songFor('3-3')).toBe(HUNT);
-    expect(DEEP.bpm).toBeGreaterThan(TRAIL.bpm);
-    expect(HUNT.bpm).toBeGreaterThan(DEEP.bpm);
-    const voices = (song: Song) => new Set(song.events.map((e) => e.voice));
-    expect(voices(TRAIL).has('agogo')).toBe(true);
-    for (const song of [DEEP, HUNT]) expect(voices(song).has('cuica')).toBe(true);
-    for (const song of [TRAIL, DEEP, HUNT]) for (let bar = 0; bar < 16; bar++) expect(song.events.some((e) => e.step === bar * 16)).toBe(true);
-  });
-
-  it('is the beach theme in the fourth: an ijexá with the tide in, a maracatu for the last fight, and slow by the fire', () => {
-    for (const id of ['4-0', '4-1']) expect(songFor(id)).toBe(SAND);
-    for (const id of ['4-2', '4-9']) expect(songFor(id)).toBe(TIDE);
-    expect(songFor('4-3')).toBe(OVERTIME);
-    expect(TIDE.bpm).toBeLessThan(SAND.bpm);
-    expect(OVERTIME.bpm).toBeGreaterThan(SAND.bpm);
-    expect(LUAU.bpm).toBeLessThan(TIDE.bpm);
-    const voices = (song: Song) => new Set(song.events.map((e) => e.voice));
-    for (const song of [SAND, TIDE, OVERTIME]) expect(voices(song).has('agogo')).toBe(true);
-    // By the fire nobody has brought a drum kit.
-    for (const drum of ['kick', 'snare', 'hat'] as const) expect(voices(LUAU).has(drum)).toBe(false);
-    expect(new Set([SAND, TIDE, OVERTIME, LUAU].map((s) => s.name)).size).toBe(4);
+    for (const id of ['2-0', '2-1']) expect(songFor(id)).toBe(BAIAO);
+    expect(songFor('2-2')).toBe(FORRO);
+    for (const id of ['3-0', '3-1']) expect(songFor(id)).toBe(CARIMBO);
+    expect(songFor('3-2')).toBe(TOADA);
+    for (const id of ['4-0', '4-1']) expect(songFor(id)).toBe(AXE);
+    for (const id of ['4-2', '4-9']) expect(songFor(id)).toBe(IJEXA);
   });
 
   it('gives every phase of the game a song, each under a name of its own', () => {
     // The player tells songs apart by name: two with the same one would never change over.
-    const songs = PHASES.map((id) => songFor(id));
-    expect(new Set(songs.map((s) => s.name)).size).toBe(PHASES.length);
+    expect(new Set(ALL.map(([, song]) => song.name)).size).toBe(ALL.length);
+    expect(new Set(PHASES.map((id) => songFor(id))).size).toBe(PHASES.length);
   });
 
-  it('picks up speed through each scenario, and from the city to the road', () => {
-    expect(SAMBA.bpm).toBeGreaterThan(SURF.bpm);
-    expect(CHASE.bpm).toBeGreaterThan(SAMBA.bpm);
-    expect(ROAD_SONG.bpm).toBeGreaterThan(CHASE.bpm);
-    expect(DAWN.bpm).toBeGreaterThan(ROAD_SONG.bpm);
-    expect(LORRY.bpm).toBeGreaterThan(DAWN.bpm);
+  it('gives the boss one tune for all four fights, each a half step higher and faster, and faster than anything else', () => {
+    const fights = [BOSS_AIR, BOSS_ROAD, BOSS_FOREST, BOSS_SAND];
+    expect(['1-3', '2-3', '3-3', '4-3'].map((id) => songFor(id))).toEqual(fights);
+    const tune = (song: Song) => song.events.filter((e) => e.voice === 'lead');
+    for (let i = 1; i < fights.length; i++) {
+      expect(fights[i]!.bpm).toBeGreaterThan(fights[i - 1]!.bpm);
+      expect(tune(fights[i]!).map((e) => [e.step, e.len])).toEqual(tune(BOSS_AIR).map((e) => [e.step, e.len]));
+      tune(fights[i]!).forEach((e, n) => expect(e.freq! / tune(BOSS_AIR)[n]!.freq!).toBeCloseTo(2 ** (i / 12)));
+    }
+    for (const [, song] of ALL) if (!fights.includes(song)) expect(song.bpm).toBeLessThan(BOSS_AIR.bpm);
   });
 
-  it('plays a variation on the chips of its theme, with a kit of its own', () => {
+  it('ends by the fire with the tune it opened with, slower, and nobody has brought a drum kit', () => {
+    const tune = (song: Song) => song.events.filter((e) => e.voice === 'lead').map((e) => [e.step, e.freq, e.len]);
+    expect(tune(LUAU)).toEqual(tune(THEME));
+    expect(LUAU.bpm).toBeLessThan(THEME.bpm);
+    const voices = new Set(LUAU.events.map((e) => e.voice));
+    for (const v of ['kick', 'snare', 'hat', 'tom', 'crash'] as const) expect(voices.has(v)).toBe(false);
+  });
+
+  it('brings the instruments of each rhythm', () => {
     const voices = (song: Song) => new Set(song.events.map((e) => e.voice));
-    for (const song of [SAMBA, CHASE, DAWN, LORRY]) for (const v of ['lead', 'bass', 'chord'] as const) expect(voices(song).has(v)).toBe(true);
-    for (const v of ['tom', 'tamborim', 'ganza', 'agogo', 'cuica'] as const) expect(voices(SAMBA).has(v)).toBe(true);
-    expect(voices(DAWN).has('triangle')).toBe(true);
+    for (const v of ['tamborim', 'ganza', 'tom', 'agogo', 'cuica'] as const) expect(voices(SAMBA).has(v)).toBe(true);
+    for (const song of [BAIAO, FORRO, BOSS_ROAD]) expect(voices(song).has('triangle')).toBe(true);
+    for (const song of [CARIMBO, TOADA, BOSS_FOREST]) expect(voices(song).has('ganza')).toBe(true);
+    for (const song of [AXE, IJEXA, BOSS_SAND]) expect(voices(song).has('agogo')).toBe(true);
   });
 });

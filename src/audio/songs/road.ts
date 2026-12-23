@@ -1,70 +1,138 @@
-import { type NoteEvent, type Song, noteToFreq, parseMelody } from '../notes';
+import type { Song } from '../notes';
+import { KIT, arrange } from './band';
 
 /**
- * "Pé na Estrada": the theme of the road. Chiptune surf like the running theme, but
- * faster and in A minor: a lead that keeps bouncing off one low note, like the lines of
- * the road going by, over a bass that never lets up and a beat with the hats running.
- * Sixteen bars: eight of riff, then eight where the road opens out in the major.
+ * The road has the music of the Northeast, which is what a lorry's radio plays.
+ *
+ * "Baião da Rodovia" is the road by night: a baião in A, in the mode the baião is
+ * sung in, minor with its sixth raised. The tune says a note twice and moves on, three
+ * steps, three steps and two, and now and then the accordion runs. The zabumba plays
+ * the same three, three and two, a triangle rings on every off-beat and the stabs are
+ * squeezed. The middle part opens out in C major. Thirty-two bars, A A B A.
  */
-const BAR = 16;
-
-const LEAD = `
-  A4 A5 A4 G5  A4 E5 A4 D5  A4 C5 A4 D5  E5 - C5 -    |
-  A4 A5 A4 G5  A4 E5 A4 D5  C5 - B4 -    A4 - . .     |
-  D5 D6 D5 C6  D5 A5 D5 G5  D5 F5 D5 G5  A5 - F5 -    |
-  A4 A5 A4 G5  A4 E5 A4 D5  C5 - E5 -    A5 - - .     |
-  C5 - F5 -    A5 - - -     G5 - F5 -    C5 - A4 -    |
-  B4 - E5 -    G#5 - - -    F5 - E5 -    D5 - B4 -    |
-  A4 A5 A4 G5  A4 E5 A4 D5  A4 C5 A4 D5  E5 - A5 -    |
-  G#5 - E5 -   B4 - G#4 -   E4 G#4 B4 D5  E5 G#5 B5 - |
-  A5 - - -     - - G5 -     F5 - - -     C5 - F5 -    |
-  B5 - - -     - - A5 -     G5 - - -     D5 - G5 -    |
-  C6 - - -     - - B5 -     G5 - E5 -    G5 - - -     |
-  E5 - G5 -    C6 - B5 -    G5 - E5 -    C5 - - -     |
-  D5 - F5 -    A5 - - -     G5 - F5 -    D5 - - -     |
-  F5 - A5 -    C6 - - -     A5 - F5 -    C5 - - -     |
-  E5 E5 G#5 G#5  B5 B5 G#5 G#5  E5 E5 D5 D5  B4 B4 G#4 G#4 |
-  E5 - - -     - - - -      E4 E4 E4 E4  E4 . E5 .    |
+const BAIAO_A = (last: string) => `
+  E5 - - E5      - - G5 -       A5 - - G5      - - E5 -       |
+  F#5 - - F#5    - - A5 -       B5 A5 F#5 A5   D5 - - -       |
+  E5 - - E5      - - G5 -       A5 - - C6      - - B5 -       |
+  A5 G5 E5 D5    G5 - - -       . . D5 E5      G5 A5 B5 -     |
+  C6 - - C6      - - B5 -       A5 - - G5      - - E5 -       |
+  D6 - - D6      - - C6 -       B5 A5 F#5 A5   D5 - - -       |
+  G5 - - A5      - - B5 -       G5 - - E5      - - D5 -       |
+  ${last}        |
 `;
 
-/** root, fifth and octave for the bass; two notes of the chord for the rhythm stabs. */
-const CHORDS: Readonly<Record<string, { bass: [string, string, string]; stab: [string, string] }>> = {
-  Am: { bass: ['A2', 'E3', 'A3'], stab: ['C4', 'E4'] },
-  Dm: { bass: ['D3', 'A2', 'D3'], stab: ['F4', 'A3'] },
-  F: { bass: ['F2', 'C3', 'F3'], stab: ['A3', 'C4'] },
-  G: { bass: ['G2', 'D3', 'G3'], stab: ['B3', 'D4'] },
-  C: { bass: ['C3', 'G2', 'C3'], stab: ['E4', 'G3'] },
-  E7: { bass: ['E2', 'B2', 'E3'], stab: ['G#3', 'D4'] },
-};
+const BAIAO_B = `
+  C6 - - -       - - B5 -       C6 - - G5      - - E5 -       |
+  D6 - - -       - - C6 -       B5 - - G5      - - D5 -       |
+  C6 - - -       - - B5 -       A5 - - E5      - - C5 -       |
+  B4 - - E5      - - G#5 -      B5 - - -       - - - -        |
+  A5 - - -       - - G5 -       A5 - - C6      - - A5 -       |
+  G5 - - -       - - E5 -       G5 - - C6      - - G5 -       |
+  F#5 - - A5     - - D6 -       C6 - - A5      - - F#5 -      |
+  G#5 - - B5     - - G#5 -      E5 G#5 B5 D6   - - . .        |
+`;
 
-const PROGRESSION = ['Am', 'Am', 'Dm', 'Am', 'F', 'E7', 'Am', 'E7', 'F', 'G', 'C', 'C', 'Dm', 'F', 'E7', 'E7'];
+const BAIAO_CHART_A = 'Am Am | D D | Am Am | G G | Am Am | D D | G Em | Am Am';
+const BAIAO_CHART_B = 'C C | G G | Am Am | E7 E7 | F F | C C | D D | E7 E7';
 
-/** The engine: the root over and over, with the fifth and the octave thrown in at the end of each half bar. */
-const MOTOR = [0, 0, 0, 1, 0, 0, 2, 1];
-
-/** Kick on one and three, snare on two and four, and the hats never stop. */
-const BEAT = 'k.hhs.hhk.hhs.hh';
-const FILL = 'k.hhs.hhk.kss.ss';
-
-export function buildRoad(): Song {
-  const events: NoteEvent[] = [];
-  const lead = parseMelody(LEAD, 'lead');
-  if (lead.steps !== PROGRESSION.length * BAR) throw new Error(`The lead is ${lead.steps} steps long, not ${PROGRESSION.length * BAR}`);
-  events.push(...lead.events);
-  PROGRESSION.forEach((name, bar) => {
-    const chord = CHORDS[name]!;
-    const at = bar * BAR;
-    MOTOR.forEach((n, i) => events.push({ step: at + i * 2, voice: 'bass', freq: noteToFreq(chord.bass[n]!), len: 2 }));
-    // rhythm stabs on the off-beats
-    for (const s of [2, 6, 10, 14]) {
-      for (const n of chord.stab) events.push({ step: at + s, voice: 'chord', freq: noteToFreq(n), len: 1 });
-    }
-    const drums = bar % 8 === 7 ? FILL : BEAT;
-    [...drums].forEach((c, i) => {
-      if (c === 'k') events.push({ step: at + i, voice: 'kick', len: 1 });
-      if (c === 's') events.push({ step: at + i, voice: 'snare', len: 1 });
-      if (c === 'h') events.push({ step: at + i, voice: 'hat', len: 1 });
-    });
+export function buildBaiao(): Song {
+  return arrange({
+    name: 'Baião da Rodovia',
+    bpm: 132,
+    lead:
+      BAIAO_A('E5 - - -       - - - -        . . . .        . . . .') +
+      BAIAO_A('A5 - - -       - - - -        . . E5 G5      A5 B5 C6 -') +
+      BAIAO_B +
+      BAIAO_A('A5 - - -       - - - -        . . . .        . . . .'),
+    chart: [BAIAO_CHART_A, BAIAO_CHART_A, BAIAO_CHART_B, BAIAO_CHART_A].join(' | '),
+    kit: KIT,
+    answers: {
+      7: '. . . .  . . . .  A4 C5 E5 A5  G5 - E5 -',
+      31: '. . . .  . . . .  E5 A5 C6 A5  E5 - . .',
+    },
+    walks: {
+      31: 'A2 - - -  B2 - - -',
+      47: 'E2 - - -  F#2 - G#2 -',
+    },
+    groove: (_half, bar) => {
+      const middle = bar >= 16 && bar < 24;
+      return {
+        bass: 'S..S ..G.',
+        strum: '..X. .x.x',
+        // The zabumba, low skin and thin stick, and the triangle.
+        drums: [middle ? 'K..k ..k.' : 'K..k ....', '.... ..t.', 'iiIi iiIi'],
+      };
+    },
   });
-  return { name: 'Pé na Estrada', bpm: 182, steps: PROGRESSION.length * BAR, events };
+}
+
+/**
+ * "Forró do Amanhecer" is the same road with the sun up: a forró in D major, faster,
+ * the accordion rolling up each chord in sixteenths. The middle part goes to B minor
+ * and sings in threes and twos like the night did, and the trio in G major is all
+ * repeated notes, the way a sanfona is pumped. Thirty-two bars, A B A C.
+ */
+const FORRO_A = `
+  D5 F#5 A5 D6   - A5 F#5 A5    B5 - A5 -      F#5 - - -      |
+  C#5 E5 G5 A5   - G5 E5 G5     A5 - G5 -      E5 - - -       |
+  D5 F#5 A5 D6   - A5 F#5 A5    B5 - D6 -      A5 - - -       |
+  G#5 - B5 E5    - G#5 B5 -     A5 - G5 E5     - C#5 E5 -     |
+  D5 F#5 A5 D6   - A5 F#5 A5    C6 - A5 -      F#5 - - -      |
+  B5 - G5 B5     D6 - B5 -      G5 - B5 D6     - B5 G5 -      |
+  A5 - F#5 A5    D6 - A5 -      G5 - E5 G5     A5 - C#6 -     |
+  D6 - - -       . . . .        . . . .        . . . .        |
+`;
+
+const FORRO_B = `
+  F#5 - - B5     - - D6 -       C#6 - - B5     - - F#5 -      |
+  E5 - - A#5     - - C#6 -      C#6 - - A#5    - - F#5 -      |
+  F#5 - - B5     - - D6 -       C#6 - - B5     - - D6 -       |
+  D#6 - - -      - - C#6 -      B5 - A5 -      F#5 - - -      |
+  G5 - - B5      - - D6 -       B5 - - G5      - - E5 -       |
+  G5 - - A5      - - C#6 -      A5 - - G5      - - E5 -       |
+  F#5 - - A5     - - D6 -       D6 - - B5      - - F#5 -      |
+  G#5 - - B5     - - E5 -       A5 - - -       . . . .        |
+`;
+
+const FORRO_C = `
+  B5 - B5 B5     - D6 - B5      G5 - - D5      - - G5 -       |
+  B5 - B5 B5     - D6 - B5      G5 - - -       . . . .        |
+  A5 - A5 A5     - C6 - A5      F#5 - - D5     - - F#5 -      |
+  A5 - A5 A5     - C6 - A5      F#5 - - -      . . . .        |
+  B5 - B5 B5     - D6 - B5      D6 - - B5      - - F5 -       |
+  E5 - G5 C6     - G5 E5 -      E5 - G5 Bb5    - G5 E5 -      |
+  D5 G5 B5 D6    - B5 G5 -      E5 G#5 B5 D6   - B5 G#5 -     |
+  C#6 - A5 -     G5 - E5 -      A5 - - -       . . . .        |
+`;
+
+const FORRO_CHART_A = 'D D | A7 A7 | D D | E7 A7 | D D7 | G G | D A7 | D D';
+const FORRO_CHART_B = 'Bm Bm | F#7 F#7 | Bm Bm | B7 B7 | Em Em | A7 A7 | D Bm | E7 A7';
+const FORRO_CHART_C = 'G G | G G | D7 D7 | D7 D7 | G G7 | C C#dim | G/D E7 | A7 A7';
+
+export function buildForro(): Song {
+  return arrange({
+    name: 'Forró do Amanhecer',
+    bpm: 146,
+    lead: FORRO_A + FORRO_B + FORRO_A + FORRO_C,
+    chart: [FORRO_CHART_A, FORRO_CHART_B, FORRO_CHART_A, FORRO_CHART_C].join(' | '),
+    kit: KIT,
+    answers: {
+      7: '. . . .  F#5 A5 D6 A5  F#5 - D5 -  . . . .',
+      23: '. . . .  F#5 A5 D6 A5  F#5 - D5 -  . . . .',
+    },
+    walks: {
+      7: 'A2 - - -  B2 - C#3 -',
+      15: 'D3 - - -  C#3 - - -',
+      31: 'A2 - - -  B2 - C#3 -',
+      39: 'A2 - - -  B2 - C#3 -',
+      47: 'D3 - - -  E3 - F#3 -',
+    },
+    groove: (half, bar) => {
+      // The break before it comes round: one chord, and the zabumba alone.
+      if (half === 63) return { bass: 'S... ....', strum: 'x... ....', drums: ['K..k K.kk'] };
+      const drums = ['K..k ..k.', '..t. ..t.', 'iiIi iiIi'];
+      if (bar >= 24) drums.push('XxxX XxxX');
+      return { bass: 'S..r ..G.', strum: '..xx ..X.', drums };
+    },
+  });
 }
