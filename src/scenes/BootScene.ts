@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
 import { DEBUG } from '../app';
+import { STICKER_SIDE } from '../game/stickers';
 import { MAP_PHASES, SIDE_MAPS } from '../levels/phases';
 import { LAYER_KEYS } from '../views/backdrop';
 import { BEACH_LIGHTS, beachAtlas, beachLayerKeys } from '../views/beach';
 import { JUNGLE_LAYER_KEYS } from '../views/jungle';
 import { LIGHTS, roadLayerKeys, thingAtlas, vehicleAtlas } from '../views/road';
+import { SPLASH_SHEET } from '../views/splash';
 import { STORY_PICTURES } from './StoryScene';
 
 /** Loads what every other scene needs, then hands over. */
@@ -21,6 +23,8 @@ export class BootScene extends Phaser.Scene {
     this.load.image('pao', 'sprites/pao.png');
     this.load.image('hibiscus', 'sprites/hibiscus.png');
     this.load.image('life', 'sprites/life.png');
+    this.load.spritesheet(SPLASH_SHEET.key, 'sprites/splash.png', { frameWidth: SPLASH_SHEET.w, frameHeight: SPLASH_SHEET.h });
+    this.load.spritesheet('stickers', 'sprites/stickers.png', { frameWidth: STICKER_SIDE, frameHeight: STICKER_SIDE });
     this.load.atlas('objects', 'sprites/objects.png', 'sprites/objects.json');
     for (const key of LAYER_KEYS) this.load.image(key, `scenery/${key}.png`);
     for (const key of JUNGLE_LAYER_KEYS) this.load.image(key, `scenery/${key}.png`);

@@ -15,6 +15,8 @@ import { INK, Layer } from '../views/ui';
 /** After every game: three initials for the board. Duck and Jump change the letter, Sprint confirms. */
 export class InitialsScene extends Phaser.Scene {
   private score = 0;
+  private phase = '';
+  private finished = false;
   private state: Initials = startInitials();
   private letters: Phaser.GameObjects.BitmapText[] = [];
   private arrows: Phaser.GameObjects.BitmapText[] = [];
@@ -23,8 +25,10 @@ export class InitialsScene extends Phaser.Scene {
     super('Initials');
   }
 
-  create(data: { score?: number }): void {
+  create(data: { score?: number; phase?: string; finished?: boolean }): void {
     this.score = Math.max(0, Math.floor(data.score ?? 0));
+    this.phase = data.phase ?? '';
+    this.finished = data.finished === true;
     this.state = startInitials(storage.lastName());
     fitCamera(this).setBackgroundColor('#120e16');
     Backdrop.endless(this, 'street').update(0);
@@ -60,7 +64,7 @@ export class InitialsScene extends Phaser.Scene {
     const { board, rank } = addScore(storage.board(), entry);
     storage.saveBoard(board);
     storage.saveLastName(entry.name);
-    this.scene.start('Scores', { rank, entry });
+    this.scene.start('Scores', { rank, entry, phase: this.phase, finished: this.finished });
   }
 
   private paint(): void {

@@ -103,7 +103,8 @@ describe.each(ROADS)('the road, phase %s', (id, light) => {
       expect(from.sim.status).toBe('clear');
       expect(from.hits).toBe(0);
     });
-  });
+    // The phase is played once from every checkpoint: about 3 s here, and over the default 5 s on a slow machine.
+  }, 30_000);
 
   it('keeps only the owl, the lapwing and the tyre to answer, five of them, one to a roof', () => {
     const harmless = [...NO_PICTURE, 'sign'];

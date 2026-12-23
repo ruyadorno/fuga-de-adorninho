@@ -520,6 +520,14 @@ export const DIGGER = {
    */
   bucket: { inset: 2, below: 5 },
   /**
+   * Em pane, the exhaust coughs dark smoke: two puffs close together every `every` seconds,
+   * `gap` apart. A puff lives `life` seconds, rises at `rise` pixels a second and trails behind
+   * the machine at `back`, a little more and a little less (`sway`) for one puff and the next. It
+   * is full grown at `grown` of its life and fades over the last `fade` of it. What is left of the
+   * machine once the small one has driven out of it smokes too, at `wreck` times the pace.
+   */
+  smoke: { every: 0.46, gap: 0.12, life: 1.3, rise: 27, back: 20, sway: 6, grown: 0.62, fade: 0.45, wreck: 0.5 },
+  /**
    * The opening of each phase. The bucket is shown for `tell` seconds (and `feint` more, when
    * it stops halfway to fool him) and comes down `ahead` of where he will be by then. It stays
    * `stuck` seconds. `step` is its back as he can stand on it: from the cab's seat, its width,
@@ -600,6 +608,21 @@ export const DIGGER = {
   },
   /** The shortest a press may be in each stretch, in milliseconds: the three of the phases, then the short ones. */
   stretchWindow: [130, 130, 120, 130, 130, 130],
+} as const;
+
+/** The splash he makes when he falls into water: how long it lasts, in seconds. */
+export const SPLASH = { seconds: 0.56 };
+
+/** What the stickers of the album ask for, where it is a number. */
+export const STICKER = {
+  /** "Early for once": seconds under the phase's par time. */
+  early: 5,
+  /** "Six figures": points in one run. */
+  figures: 100000,
+  /** "Rotten luck": the most seconds between breaking the bough and taking the flower under it. */
+  rottenWindow: 2.5,
+  /** Seconds a new sticker stays in the corner of the view. */
+  toast: 2.6,
 } as const;
 
 /** Values worked out from the ones above. */

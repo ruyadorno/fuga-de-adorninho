@@ -6,9 +6,11 @@ from sdf import Scene, finish
 def pao():
     S = Scene()
     S.mat('pao', ['#8a4a10', '#b8741c', '#dea238', '#f4c858', '#ffe690', '#fff8d0'], spec=0.9, gamma=1.0, outline='#4a2606')
-    S.sphere((0, 0, 0), 4.3, 'pao', 'p', 1.2)
-    for a, r in ((0.4, 1.6), (2.2, 1.4), (3.9, 1.7), (5.2, 1.3)):
-        S.sphere((3.2 * math.cos(a), 3.0 * math.sin(a), 2.4), r, 'pao', 'p', 1.2)
+    # A ball, and as round as twelve pixels can make one: the lumps of its crust sit on the face
+    # that is turned to us, inside the outline, so that they shade it and never dent it.
+    S.sphere((0, 0, 0), 5.05, 'pao', 'p', 1.2)
+    for a, r in ((0.4, 1.28), (2.2, 1.12), (3.9, 1.36), (5.2, 1.04)):
+        S.sphere((2.0 * math.cos(a), 2.0 * math.sin(a), 4.0), r, 'pao', 'p', 1.2)
     out, m, d = S.render(12, 12, -6, -6, ss=4)
     return finish(S, out, m, d)
 

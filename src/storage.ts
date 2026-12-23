@@ -1,4 +1,6 @@
 import { type ScoreEntry, cleanBoard } from './game/leaderboard';
+import type { Dare } from './game/share';
+import { type Album, type StickerId, cleanAlbum, paste } from './game/stickers';
 
 /**
  * What the game remembers between visits, in the browser's localStorage.
@@ -40,6 +42,24 @@ export const storage = {
   saveSound: (on: boolean): void => write('sound', on),
   music: (): boolean => read('music') !== false,
   saveMusic: (on: boolean): void => write('music', on),
+
+  /** The friend whose dare came with a shared link, until it is beaten. */
+  dare: (): Dare | undefined => {
+    const v = read('dare');
+    if (typeof v !== 'object' || v === null) return undefined;
+    const d = v as Record<string, unknown>;
+    return typeof d.name === 'string' && /^[A-Z]{3}$/.test(d.name) && typeof d.score === 'number' && d.score > 0 ? { name: d.name, score: d.score } : undefined;
+  },
+  saveDare: (dare: Dare | undefined): void => write('dare', dare ?? null),
+
+  album: (): Album => cleanAlbum(read('album')),
+  /** Pastes stickers into the album. Returns the ones that are new, which is what there is to celebrate. */
+  pasteStickers: (ids: readonly StickerId[], day: string): StickerId[] => {
+    if (ids.length === 0) return [];
+    const { album, fresh } = paste(cleanAlbum(read('album')), ids, day);
+    if (fresh.length > 0) write('album', album);
+    return fresh;
+  },
 
   /** The most hibiscus found in one run of a phase, by phase id. */
   flowers: (phase: string): number => {

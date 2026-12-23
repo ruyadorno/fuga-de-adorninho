@@ -554,3 +554,73 @@ button {
   background: #ffd23a;
   color: #140c2c;
 }
+
+/* The share sheet: the picture that goes out, and four buttons under it. */
+#share {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 6, 24, 0.86);
+}
+#share[hidden] {
+  display: none;
+}
+#share .sheet {
+  --v: var(--view, calc(960 * var(--u)));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--v) * 0.018);
+  width: 86%;
+  font-family: 'Press Start 2P', monospace;
+  font-size: calc(var(--v) * 0.03);
+  text-align: center;
+}
+#share img {
+  display: block;
+  max-width: 100%;
+  height: calc(var(--v) * 0.6);
+  aspect-ratio: 1;
+  object-fit: contain;
+  image-rendering: auto;
+  background: #140c2c;
+  border: calc(var(--v) * 0.006) solid #8a7ad8;
+}
+#share img:not([src]) {
+  visibility: hidden;
+}
+#share p {
+  min-height: 1.2em;
+  margin: 0;
+  color: #ffd23a;
+}
+#share .row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--v) * 0.016);
+  width: 100%;
+}
+#share button {
+  padding: calc(var(--v) * 0.03) 2%;
+  border: 0;
+  background: #2a2058;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#share button:disabled {
+  opacity: 0.4;
+}
+#share button.on,
+#share button:focus-visible {
+  background: #4a3a98;
+  outline: calc(var(--v) * 0.005) solid #ffd23a;
+}
+#share button:active {
+  background: #ffd23a;
+  color: #140c2c;
+}
