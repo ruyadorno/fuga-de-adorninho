@@ -11,7 +11,9 @@ import { thingAtlas } from './road';
 import { INK, Layer } from './ui';
 
 /** Where things are in each picture: the middle of the boss's head, and the row of the sand. */
-const INFO = ART as Record<string, { seat: number; feet: number }>;
+const INFO = ART as Record<string, { seat: number; feet: number; stack?: number[] }>;
+/** The ages of a puff of smoke, as pictures (tools/art/excavator.py). */
+const PUFFS = 4;
 /** The tyre and the spanner are the lorry driver's own, in the light they were painted for his fight. */
 const THROWN = thingAtlas('dawn');
 /** How far apart the links of the chain are drawn. */
@@ -36,6 +38,10 @@ export class DiggerView {
   private ball: Phaser.GameObjects.Image;
   private links: Phaser.GameObjects.Image[] = [];
   private thrown: Phaser.GameObjects.Image[] = [];
+  /** Smoke from the exhaust: each puff with its age, how far it has risen and trailed, and how fast it trails. */
+  private puffs: Array<{ img: Phaser.GameObjects.Image; age: number; up: number; back: number; speed: number }> = [];
+  private sinceBurst = 0;
+  private coughs = 0;
   private arrow: Phaser.GameObjects.Image;
   private warn: Phaser.GameObjects.Image;
   private lane: Phaser.GameObjects.Rectangle;
@@ -67,6 +73,50 @@ export class DiggerView {
     }
     this.hintBand = this.ui.add(scene.add.rectangle(0, 20, VIEW, 28, INK.dark, 0.78).setOrigin(0, 0), 43.5);
     this.hint = this.ui.text(VIEW / 2, 24, '', INK.yellow).setCenterAlign().setLineSpacing(3);
+  }
+
+  /**
+   * Dark smoke out of the exhaust of the big machine, where it is drawn now. `pace` is how hard
+   * it smokes: nothing while it is whole, in coughs of two once it has broken down. The plume
+   * stays with the machine and leans back the way they have come.
+   */
+  private smoke(dt: number, pace: number): void {
+    const S = DIGGER.smoke;
+    const info = INFO[this.big.frame.name];
+    const stack = info?.stack;
+    if (!info || !stack) return;
+    // The fight runs to the right, so what it leaves behind trails to the left, over the machine.
+    const behind = -1;
+    for (const p of this.puffs) {
+      if (!p.img.visible) continue;
+      p.age += dt;
+      if (p.age >= S.life) {
+        p.img.setVisible(false);
+        continue;
+      }
+      const k = p.age / S.life;
+      p.up += S.rise * dt * (1 - 0.5 * k);
+      p.back += p.speed * dt;
+      p.img
+        .setFrame(`fumo-${Math.min(PUFFS - 1, Math.floor((k / S.grown) * PUFFS))}`)
+        .setAlpha(Math.min(1, (1 - k) / S.fade))
+        .setPosition(Math.round(this.big.x + stack[0]! + behind * p.back), Math.round(this.big.y + stack[1]! - 2 - p.up));
+    }
+    if (pace <= 0) return;
+    this.sinceBurst += dt * pace;
+    // A cough is two puffs: the second leaves `gap` after the first.
+    const due = this.coughs % 2 === 0 ? S.every : S.gap;
+    if (this.sinceBurst < due) return;
+    this.sinceBurst = 0;
+    this.coughs++;
+    let puff = this.puffs.find((p) => !p.img.visible);
+    if (!puff) {
+      puff = { img: this.scene.add.image(0, 0, ATLAS, 'fumo-0').setDepth(DEPTH.hero - 0.35), age: 0, up: 0, back: 0, speed: 0 };
+      this.puffs.push(puff);
+    }
+    puff.age = puff.up = puff.back = 0;
+    puff.speed = S.back + (this.coughs % 2 === 0 ? S.sway : -S.sway);
+    puff.img.setFrame('fumo-0').setAlpha(1).setVisible(true).setPosition(this.big.x + stack[0]!, this.big.y + stack[1]! - 2);
   }
 
   /** Call when he has dived on the hard hat. */
@@ -116,6 +166,8 @@ export class DiggerView {
       place(this.big, `big-${frame}${f.face > 0 ? '-r' : ''}${red ? '-red' : ''}`, f.x, -1);
       this.big.setAlpha(blink);
     }
+
+    this.smoke(dt, f.mini ? DIGGER.smoke.wreck : f.phase === 1 ? 1 : 0);
 
     // The small one.
     this.small.setVisible(f.mini);

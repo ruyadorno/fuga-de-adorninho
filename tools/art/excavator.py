@@ -231,7 +231,48 @@ def make(pose='drive0', rider=True, right=False):
     im = im.transpose(Image.FLIP_LEFT_RIGHT)
     last = im.width - 1
     letter(im, last - (HX + 46), info['feet'], POSES[pose]['bob'])
-    return im, dict(info, seat=last - info['seat'], tip=(last - info['tip'][0], info['tip'][1]))
+    return im, dict(info, seat=last - info['seat'], tip=(last - info['tip'][0], info['tip'][1]), stack=(last - info['stack'][0], info['stack'][1]))
+
+
+PUFFS = 4
+
+
+def puff(k):
+    """
+    Dark smoke from the exhaust, once something in the machine has broken: one puff at four
+    ages. It leaves the pipe small and black and swells as it rises. The fight lets it fade.
+    """
+    from PIL import ImageDraw
+    side = (7, 10, 13, 16)[k]
+    rnd = random.Random(52 + k)
+    shade = Image.new('L', (side, side), 0)
+    d = ImageDraw.Draw(shade)
+    mid = (side - 1) / 2
+    # A puff is a few balls of smoke that have run together: one in the middle, the rest round it.
+    balls = [(mid, mid, side * 0.3)]
+    for n in range(3 + k):
+        a = math.tau * (n + rnd.uniform(-0.2, 0.2)) / (3 + k)
+        r = side * rnd.uniform(0.17, 0.24)
+        reach = side / 2 - r - 0.5
+        balls.append((mid + math.cos(a) * reach, mid + math.sin(a) * reach * 0.9, r))
+    for x, y, r in balls:
+        d.ellipse((x - r, y - r, x + r, y + r), fill=255)
+    inside = np.array(shade) > 0
+    out = np.zeros((side, side, 4), dtype=np.uint8)
+    dark, body, lit = (26, 23, 34), (50, 46, 62), (86, 80, 102)
+
+    def has(x, y):
+        return 0 <= x < side and 0 <= y < side and inside[y, x]
+
+    for y in range(side):
+        for x in range(side):
+            if not inside[y, x]:
+                continue
+            # Lit from above and from the left, like everything else on the beach, and darkest underneath.
+            top = not has(x, y - 1) or not has(x - 1, y)
+            under = not has(x, y + 1) or not has(x + 1, y) or not has(x + 1, y + 1)
+            out[y, x] = (lit if top and not under and k > 0 else dark if under else body) + (255,)
+    return Image.fromarray(out, 'RGBA')
 
 
 def alarm(im, k=0.34):

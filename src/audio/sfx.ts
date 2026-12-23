@@ -75,7 +75,13 @@ const EFFECTS = {
     hiss({ from: 1200, to: 200, dur: 0.2, gain: 0.3, kind: 'lowpass' });
   },
   fall: () => tone({ type: 'triangle', from: 700, to: 90, dur: 0.7, gain: 0.3 }),
+  // Into the water: a slap, and the spray coming down after it.
+  splash: () => {
+    hiss({ from: 900, to: 180, dur: 0.16, gain: 0.34, kind: 'lowpass' });
+    hiss({ at: 0.05, from: 2600, to: 5200, dur: 0.42, gain: 0.2 });
+  },
   checkpoint: () => tune(['E5', 'B5'], 0.09, { type: 'triangle', gain: 0.26 }),
+  sticker: () => tune(['A5', 'C#6', 'E6', 'A6'], 0.06, { type: 'triangle', gain: 0.28 }),
   extraLife: () => tune(['E5', 'G5', 'B5', 'E6', 'B5', 'E6'], 0.08),
   clear: () => tune(['E5', 'E5', 'E5', 'G5', 'B5', 'A5', 'B5', 'E6'], 0.11),
   over: () => tune(['B4', 'G4', 'E4', 'B3'], 0.22, { type: 'triangle', gain: 0.3 }),

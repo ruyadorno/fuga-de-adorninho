@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { GAME_URL } from '../src/config';
+import { dareUrl, parseDare, phasesCleared, placeOf, points, progressRow, runText } from '../src/game/share';
+import { PHASES } from '../src/levels/phases';
+
+const run = (phase: string, finished = false) => ({ name: 'RUY', score: 48200, phase, finished });
+
+describe('a shared run', () => {
+  it('counts the phases cleared before the one it ended in', () => {
+    expect(phasesCleared(run('1-1'))).toBe(0);
+    expect(phasesCleared(run('2-2'))).toBe(4);
+    expect(phasesCleared(run('4-3', true))).toBe(PHASES.length);
+  });
+
+  it('names the place of the postcard by the scenario it ended in', () => {
+    expect(placeOf(run('1-3'))).toBe('city');
+    expect(placeOf(run('2-1'))).toBe('road');
+    expect(placeOf(run('3-2'))).toBe('forest');
+    expect(placeOf(run('4-3'))).toBe('beach');
+    expect(placeOf(run('4-3', true))).toBe('ending');
+  });
+
+  it('draws twelve squares, green for each phase cleared', () => {
+    const row = progressRow(run('2-2'));
+    expect(row).toBe('🏢🟩🟩🟩 🛣️🟩⬛⬛ 🌴⬛⬛⬛ 🏖️⬛⬛⬛');
+    expect(progressRow(run('4-3', true))).not.toContain('⬛');
+  });
+
+  it('writes points the same on every device', () => {
+    expect(points(999)).toBe('999');
+    expect(points(48200)).toBe('48,200');
+    expect(points(1234567)).toBe('1,234,567');
+  });
+
+  it('ends with a dare that leads back to the game', () => {
+    const text = runText(run('2-2'), { found: 5, total: 24 }, GAME_URL);
+    const lines = text.split('\n');
+    expect(lines).toHaveLength(4);
+    expect(lines[2]).toContain('48,200');
+    expect(lines[2]).toContain('5 of 24');
+    expect(lines[3]?.endsWith(`${GAME_URL}?beat=48200&by=RUY`)).toBe(true);
+    expect(runText(run('2-2'), { found: 5, total: 24 }, GAME_URL, { name: 'ANA', score: 100 })).toContain('ANA');
+  });
+});
+
+describe('a dare in the address', () => {
+  it('comes back out of the link it was put in', () => {
+    const url = dareUrl(GAME_URL, { name: 'RUY', score: 48200 });
+    expect(parseDare(new URL(url).search)).toEqual({ name: 'RUY', score: 48200 });
+  });
+
+  it('is ignored unless it is three capitals and a score the board can show', () => {
+    expect(parseDare('')).toBeUndefined();
+    expect(parseDare('?beat=100')).toBeUndefined();
+    expect(parseDare('?beat=100&by=ru')).toBeUndefined();
+    expect(parseDare('?beat=100&by=<b>')).toBeUndefined();
+    expect(parseDare('?beat=0&by=RUY')).toBeUndefined();
+    expect(parseDare('?beat=-5&by=RUY')).toBeUndefined();
+    expect(parseDare('?beat=1e9&by=RUY')).toBeUndefined();
+    expect(parseDare('?beat=12345678&by=RUY')).toBeUndefined();
+    expect(parseDare('?level=1-2&beat=100&by=RUY')).toEqual({ name: 'RUY', score: 100 });
+  });
+});

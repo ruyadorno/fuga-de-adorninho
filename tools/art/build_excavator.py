@@ -6,7 +6,8 @@ the wave of sand its hammer sends.
 
 Writes public/assets/sprites/escavadeira.png and .json, and src/views/escavadeira.json, which
 says where things are in each picture: the middle of the boss's head ('seat'), the row of the
-sand ('feet'), and where the tool at the end of the arm is ('tip').
+sand ('feet'), where the tool at the end of the arm is ('tip'), and the top of the exhaust
+('stack'), which is where its smoke comes from.
 """
 import json
 import os
@@ -25,22 +26,25 @@ if __name__ == '__main__':
         im, info = excavator.make(pose)
         items.append((f'big-{pose}', im))
         items.append((f'big-{pose}-red', excavator.alarm(im)))
-        where[f'big-{pose}'] = where[f'big-{pose}-red'] = {'seat': info['seat'], 'feet': info['feet'], 'tip': list(info['tip'])}
+        where[f'big-{pose}'] = where[f'big-{pose}-red'] = {'seat': info['seat'], 'feet': info['feet'], 'tip': list(info['tip']), 'stack': list(info['stack'])}
     # Turned round, for the sweeps that come from behind him.
     for pose in ('drive0', 'drive1', 'reach', 'bite'):
         im, info = excavator.make(pose, right=True)
         items.append((f'big-{pose}-r', im))
         items.append((f'big-{pose}-r-red', excavator.alarm(im)))
-        where[f'big-{pose}-r'] = where[f'big-{pose}-r-red'] = {'seat': info['seat'], 'feet': info['feet'], 'tip': list(info['tip'])}
+        where[f'big-{pose}-r'] = where[f'big-{pose}-r-red'] = {'seat': info['seat'], 'feet': info['feet'], 'tip': list(info['tip']), 'stack': list(info['stack'])}
     im, info = excavator.make('stuck', rider=False)
     items.append(('big-wreck', im))
-    where['big-wreck'] = {'seat': info['seat'], 'feet': info['feet'], 'tip': list(info['tip'])}
+    where['big-wreck'] = {'seat': info['seat'], 'feet': info['feet'], 'tip': list(info['tip']), 'stack': list(info['stack'])}
     for pose in excavator.MINI:
         im, info = excavator.mini(pose)
         items.append((f'mini-{pose}', im))
         where[f'mini-{pose}'] = {'seat': info['seat'], 'feet': info['feet']}
     for f in range(2):
         items.append((f'vaga-{f}', excavator.ripple(f)))
+    # What the exhaust puffs out once the machine has broken down.
+    for k in range(excavator.PUFFS):
+        items.append((f'fumo-{k}', excavator.puff(k)))
     # What he swings in the first two phases.
     items.append(('bola', excavator.ball()))
     items.append(('elo', excavator.link()))

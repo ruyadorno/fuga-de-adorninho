@@ -77,6 +77,11 @@ export function foundEveryFlower(found: (phase: string) => number): boolean {
   return MAP_PHASES.every((id) => found(id) >= FLOWERS_PER_PHASE);
 }
 
+/** How many hibiscus have been found of all there are, for the album and the postcards. */
+export function flowersFound(found: (phase: string) => number): { found: number; total: number } {
+  return { found: MAP_PHASES.reduce((sum, id) => sum + Math.min(FLOWERS_PER_PHASE, found(id)), 0), total: MAP_PHASES.length * FLOWERS_PER_PHASE };
+}
+
 /** He leaves the office in shirt and tie, and tears them off on the way out of the door. */
 export function outfitFor(id: string): 'office' | 'aloha' {
   return id === '1-1' ? 'office' : 'aloha';
