@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COUNTER } from '../src/config';
-import { campaignOf, counterEndpoint, countUrl, countsHere } from '../src/game/counter';
+import { campaignOf, counterEndpoint, countUrl, countsHere, eventPath } from '../src/game/counter';
 
 const HERE = 'https://example.goatcounter.com/count';
 
@@ -21,6 +21,11 @@ describe('the visit counter', () => {
     expect(Object.fromEntries(visit.searchParams)).toEqual({ p: '/fuga-de-adorninho/', t: "Adorninho's Escape", r: 'https://ruyadorno.com/', s: '390,844,3', q: 'ref=hn', rnd: 'abc' });
     const event = new URL(countUrl(HERE, { path: 'share-run-copy', event: true }, 'abc'));
     expect(Object.fromEntries(event.searchParams)).toEqual({ p: 'share-run-copy', e: 'true', rnd: 'abc' });
+  });
+
+  it('names what is done in the game apart from the other pages the account counts', () => {
+    expect(eventPath('play')).toBe('game-play');
+    expect(eventPath('clear-2-1')).toBe('game-clear-2-1');
   });
 
   it('passes on the tags of a campaign and nothing else of an address', () => {

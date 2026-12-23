@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { GAME_URL } from '../src/config';
+import { COUNTER, GAME_URL } from '../src/config';
 import { stickerPageHtml, stickerPageUrl } from '../src/game/stickerPage';
 import { type PhaseEnd, STICKERS, cleanAlbum, countStickers, forFlower, forGameOver, forHit, forPhaseClear, forRunStart, paste } from '../src/game/stickers';
 import { STR } from '../src/strings';
@@ -120,7 +120,8 @@ describe('the page of a sticker', () => {
     expect(html).toContain(`<meta property="og:url" content="${GAME_URL}s/sextou/" />`);
     expect(html).toContain('href="../../"');
     const addresses = html.match(/https?:\/\/[^"'\s<]+/g) ?? [];
-    expect(addresses.every((a) => a.startsWith('https://ruyadorno.com/'))).toBe(true);
+    // The one address that is not the game's own is the visit counter's.
+    expect(addresses.filter((a) => !a.startsWith('https://ruyadorno.com/'))).toEqual(COUNTER ? [COUNTER] : []);
   });
 
   it('keeps a secret sticker secret, and tells how the others are earned', () => {
@@ -129,7 +130,7 @@ describe('the page of a sticker', () => {
   });
 
   it('counts its own opening only when there is a counter', () => {
-    expect(stickerPageHtml('claw')).not.toContain('<script>');
+    expect(stickerPageHtml('claw', '')).not.toContain('<script>');
     const counted = stickerPageHtml('claw', 'https://example.goatcounter.com/count');
     expect(counted).toContain('"https://example.goatcounter.com/count"');
     expect(counted).toContain('"ruyadorno.com"');

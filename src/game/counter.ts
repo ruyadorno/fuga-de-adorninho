@@ -23,6 +23,14 @@ export interface Hit {
   query?: string;
 }
 
+/**
+ * The name an event of the game is counted under. The account counts other pages too, so
+ * everything done in the game says that it was done in the game.
+ */
+export function eventPath(name: string): string {
+  return `game-${name}`;
+}
+
 /** The request that counts one hit. `rnd` only keeps it from being answered out of a cache. */
 export function countUrl(endpoint: string, hit: Hit, rnd: string): string {
   const q = new URLSearchParams({ p: hit.path });
