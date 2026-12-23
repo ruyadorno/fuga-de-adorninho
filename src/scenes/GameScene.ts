@@ -10,6 +10,7 @@ import { JAGUAR, JaguarBot, JaguarFight } from '../game/bossJungle';
 import { TruckBot, TruckFight } from '../game/bossRoad';
 import { Bot } from '../game/bot';
 import { WayBot } from '../game/wayBot';
+import { runSteps } from '../game/frameLoop';
 import type { Hazard } from '../game/hazards';
 import { isoDay } from '../game/leaderboard';
 import { counter } from '../counter';
@@ -19,7 +20,6 @@ import type { Level } from '../game/level';
 import { type TiledMap, parseTiledLevel } from '../game/tiled';
 import { bodyRect, isSprinting, poseOf } from '../game/player';
 import { type Pickup, Sim, type SimStart } from '../game/sim';
-import type { PlayerInput } from '../game/types';
 import { intents } from '../input/intents';
 import { BEACH_BOSS_PHASE, BOSS_PHASE, JUNGLE_BOSS_PHASE, PHASES, ROAD_BOSS_PHASE, SIDE_MAPS, foundEveryFlower, isBeach, livesAfter, nextPhase, outfitFor, sideMapAfter } from '../levels/phases';
 import { buildTestTrack } from '../levels/testTrack';
@@ -286,33 +286,18 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
-    // One set of presses per frame, used by the first step only.
-    const input: PlayerInput = {
-      jumpPressed: intents.takePress('jump'),
-      jumpHeld: intents.isDown('jump'),
-      duckPressed: intents.takePress('duck'),
-      duckHeld: intents.isDown('duck'),
-      sprintPressed: intents.takePress('sprint'),
-      sprintHeld: intents.isDown('sprint'),
-    };
-    this.acc += dt;
     this.played += dt;
-    let first = true;
-    while (this.acc >= TUNING.step) {
-      this.acc -= TUNING.step;
+    this.acc = runSteps(this.acc + dt, TUNING.step, intents, (input) => {
       this.prevX = this.sim.player.x;
       this.prevY = this.sim.player.y;
       this.prevView = this.sim.viewX;
-      const stepInput = this.bot ? this.bot.decide(this.sim, TUNING.step) : first ? input : { ...input, jumpPressed: false, duckPressed: false, sprintPressed: false };
-      first = false;
+      const stepInput = this.bot ? this.bot.decide(this.sim, TUNING.step) : input;
       const events: BossEvent[] = (this.fight ?? this.truck ?? this.jaguar ?? this.digger)?.step(stepInput, TUNING.step) ?? this.sim.step(stepInput, TUNING.step);
       for (const e of events) this.onEvent(e);
-      if (this.shouldBoardLift()) {
-        this.ride = 0;
-        this.acc = 0;
-        break;
-      }
-    }
+      if (!this.shouldBoardLift()) return true;
+      this.ride = 0;
+      return false;
+    });
 
     this.draw(dt, this.acc / TUNING.step);
   }
