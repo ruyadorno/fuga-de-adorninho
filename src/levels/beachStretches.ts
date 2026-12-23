@@ -90,8 +90,8 @@ const vila = (): TrailPiece =>
   );
 
 /**
- * The short ones, all on dry sand, for whenever obstacles come again after a missed opening
- * or after a fall back to a checkpoint: like the building site, and shorter.
+ * The short ones, all on dry sand, for the obstacles a missed opening brings: like the
+ * building site, and shorter. The stretches of the rounds are never laid for a miss.
  *
  * Cadeiras, at a run: a lounger with a chair against it, a chair, a stack with a chair.
  */

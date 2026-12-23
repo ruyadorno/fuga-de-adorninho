@@ -466,28 +466,29 @@ export const BEACH = {
 export const DIGGER = {
   hp: 9,
   /**
-   * Three rounds to a phase: an attack, a stretch of beach, another attack. Each ends with the
-   * opening. A phase has three attacks (form 0 the one that teaches, 1 the hard one, 2 the
-   * variation: the ball on its chain in the first two phases, what the small machine throws
-   * in the third), and a won fight shows two of them. A stretch's form is the phase.
+   * Three rounds to a phase, each ending with the opening: an attack; a stretch of beach and
+   * then an attack, because the opening never comes straight after obstacles; another attack.
+   * A phase has three attacks (form 0 the one that teaches, 1 the hard one, 2 the variation:
+   * the ball on its chain in the first two phases, what the small machine throws in the
+   * third), and a won fight shows all three. A stretch's form is the phase: the second
+   * phase's is always the one over the water, however often that round is played.
    */
   rounds: [0, 1, 2].flatMap((phase) => [
     [{ kind: 'attack', form: 0 }, { kind: 'opening', form: phase * 3 }],
-    [{ kind: 'stretch', form: phase }, { kind: 'opening', form: phase * 3 + 1 }],
-    [{ kind: 'attack', form: phase === 1 ? 1 : 2 }, { kind: 'opening', form: phase * 3 + 2 }],
+    [{ kind: 'stretch', form: phase }, { kind: 'attack', form: 2 }, { kind: 'opening', form: phase * 3 + 1 }],
+    [{ kind: 'attack', form: 1 }, { kind: 'opening', form: phase * 3 + 2 }],
   ]) as ReadonlyArray<ReadonlyArray<{ kind: 'attack' | 'stretch' | 'opening'; form: number }>>,
   /**
    * After a missed opening, by phase: what comes before the opening is offered again. One
-   * entry to a miss, in this order and round again, and never the thing he has just been
-   * through. An entry is an attack, a stretch (3, 4 and 5 are the short dry ones) or both.
+   * entry to a miss, in this order and round again, and never with the attack he has just
+   * been through. An entry is an attack, or a stretch (3, 4 and 5, the short dry ones) and
+   * then an attack: it always ends with an attack.
    */
   after: [
-    [[['attack', 1]], [['stretch', 3]], [['attack', 2], ['stretch', 4]], [['attack', 0]], [['stretch', 5], ['attack', 1]], [['attack', 2]]],
-    [[['attack', 2]], [['stretch', 4]], [['attack', 0], ['stretch', 5]], [['attack', 1]], [['stretch', 3], ['attack', 2]], [['attack', 0]]],
-    [[['attack', 1]], [['stretch', 5]], [['attack', 2], ['stretch', 3]], [['attack', 0]], [['stretch', 4], ['attack', 1]], [['attack', 2]]],
+    [[['attack', 1]], [['stretch', 3], ['attack', 2]], [['attack', 0]], [['stretch', 4], ['attack', 1]], [['attack', 2]], [['stretch', 5], ['attack', 0]]],
+    [[['attack', 2]], [['stretch', 4], ['attack', 0]], [['attack', 1]], [['stretch', 5], ['attack', 2]], [['attack', 0]], [['stretch', 3], ['attack', 1]]],
+    [[['attack', 1]], [['stretch', 5], ['attack', 2]], [['attack', 0]], [['stretch', 3], ['attack', 1]], [['attack', 2]], [['stretch', 4], ['attack', 0]]],
   ] as ReadonlyArray<ReadonlyArray<ReadonlyArray<readonly ['attack' | 'stretch', number]>>>,
-  /** The stretches that are laid once in a fight and never again (the one over the water): a short dry one takes their place. */
-  once: [1] as readonly number[],
   /** He sits further left in this fight, to leave room for the machine ahead of him. */
   cameraLead: 40,
   intro: 2.4,

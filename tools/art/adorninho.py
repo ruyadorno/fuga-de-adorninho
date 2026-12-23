@@ -55,7 +55,7 @@ DEFAULT = dict(
     far_foot=(0.2, 2.4, 0.0),
     tie='hang',         # 'hang' or 'fly'
     tie_flap=0.0,       # moves the flying tie's tip up and down
-    face='smile',       # 'smile', 'ouch', 'blink', 'grit', 'sad'; with a moustache also 'shout'
+    face='smile',       # 'smile', 'ouch', 'blink', 'grit', 'sad'; with a moustache also 'shout', 'content', 'grin'
     stance=3.0,         # half the distance between the feet, across the body
 )
 
@@ -140,7 +140,7 @@ def build(outfit='office', pose=None):
     for sg in (1, -1):
         S.sphere(Hd((-0.8, -1.4, (RZ - 0.4) * sg)), 2.2, 'skin', 'head', 1.0)
         a2 = math.radians(50) * sg
-        S.sphere(Hd((RX * 0.88 * math.cos(a2), -4.3, RZ * 0.88 * math.sin(a2))), 1.6, 'blush')
+        S.sphere(Hd((RX * 0.88 * math.cos(a2), -4.3, RZ * 0.88 * math.sin(a2))), P.get('cheek', 1.6), 'blush')
     S.sphere(Hd((RX * 0.99, -2.7, 0.0)), 1.55, 'skin', 'head', 0.9)   # nose
     S.ell(Hd((-1.7, 2.1, 0)), (10.3, 10.9, 9.6), hy, 'hair', 'hair')
 
@@ -303,6 +303,12 @@ def face(im, S, matpx, info, shift=0.0):
             for i, j in pts:
                 put(x0 + i, y0 + j, DARK)
             continue
+        if mode == 'grin':      # laughing: eyes shut into two arches
+            for i in range(wide):
+                put(x0 + i, y0 + 1, DARK)
+            put(x0 - 1, y0 + 2, DARK)
+            put(x0 + wide, y0 + 2, DARK)
+            continue
         if mode == 'blink':     # closed, happy eyes
             for i in range(wide):
                 put(x0 + i, y0 + 3, DARK)
@@ -320,6 +326,10 @@ def face(im, S, matpx, info, shift=0.0):
                 put(x0 + i, y0 + j, DARK)
         put(x0 if wide == 2 else x0 + 1, y0 + 1, HI)
         put(x0 + wide - 1, y0 + 3, GLOSS)
+    if info.get('brows') == 'soft':    # brows lifted clear of the eyes: nothing left to be cross about
+        for x0, y0, wide in eyes:
+            for i in range(0, wide + 1):
+                put(x0 + i, y0 - 2, info.get('brow_colour', (58, 54, 70)))
     if info.get('brows') == 'angry':   # heavy brows that dip toward the nose
         mid = sum(x0 + wide / 2 for x0, _, wide in eyes) / 2
         for x0, y0, wide in eyes:
@@ -343,11 +353,33 @@ def face(im, S, matpx, info, shift=0.0):
     wd = x1 - x0 + 1
     if info.get('moustache'):   # a thick moustache and a hard mouth under it
         light, dark = (214, 214, 228), (150, 150, 170)
+        red = (110, 20, 30)
+        if mode == 'grin':      # a smile nobody can miss: the moustache lifted over two rows of teeth, and the mouth open under them
+            for i in range(-1, wd + 1):
+                put(x0 + i, y0 - 2, dark)
+                put(x0 + i, y0 - 1, dark)
+                put(x0 + i, y0, (255, 255, 255))
+                put(x0 + i, y0 + 1, (255, 255, 255))
+            for j in (-1, 0, 1):
+                put(x0 - 2, y0 + j, light if j < 0 else red)
+                put(x1 + 2, y0 + j, light if j < 0 else red)
+            for j in (2, 3, 4):
+                for i in range(-1 + (j - 2), wd + 1 - (j - 2)):
+                    put(x0 + i, y0 + j, (236, 110, 100) if j == 3 and 0 < i < wd - 1 else red)
+            return
         for i in range(-1, wd + 1):
             put(x0 + i, y0 - 1, light)
             put(x0 + i, y0, dark if 0 <= i < wd else light)
         put(x0 - 2, y0, light)
         put(x1 + 2, y0, light)
+        if mode == 'content':   # pleased: a small smile under it, a row of teeth and its corners up
+            for i in range(0, wd):
+                put(x0 + i, y0 + 1, (255, 255, 255))
+            put(x0 - 1, y0 + 1, red)
+            put(x1 + 1, y0 + 1, red)
+            for i in range(0, wd):
+                put(x0 + i, y0 + 2, red)
+            return
         if mode == 'shout':     # bellowing: the mouth wide open under it
             for j in (1, 2, 3):
                 for i in range(1, wd - 1):

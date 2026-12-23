@@ -58,10 +58,16 @@ def hero(tag, index=0):
     return sheet.crop((f['x'], f['y'], f['x'] + f['w'], f['y'] + f['h']))
 
 
-def boss_man(hat=True):
-    """The boss on his feet, facing left, in his hard hat."""
+def boss_man(hat=True, mood=None):
+    """The boss on his feet, facing left, in his hard hat. `mood` is how he takes it: nothing (as he was
+    in the fights), 'content' (a small smile, his cheeks red, his fists down) or 'grin' (a smile nobody can miss)."""
+    import adorninho as A
     import boss
-    im = boss.boss_figure().transpose(Image.FLIP_LEFT_RIGHT)
+    look = dict(boss.BOSS_LOOK)
+    if mood:
+        look.update(face=mood, brows='soft', cheek=2.0, near_arm=(25, 60), far_arm=(10, 40))
+        look['mats'] = dict(look['mats'], blush=['#e83a3a', '#f24a48'])
+    im = A.sprite('office', look).transpose(Image.FLIP_LEFT_RIGHT)
     if hat:
         a = np.array(im)
         ys, xs = np.nonzero(a[..., 3])
@@ -77,6 +83,81 @@ def view(mood, cam, t=0.0, banner=None):
     if key not in _cache:
         _cache[key] = beach.Beach(mood, banner_text=banner)
     return _cache[key].view(cam, t)
+
+
+def quiet_view(mood, cam, t=0.0):
+    """The beach before anybody else is on it: nobody on the sand or on the sea, and nothing in the sky."""
+    key = (mood, 'quiet')
+    if key not in _cache:
+        b = beach.Beach(mood)
+        b.sea.actors = lambda *a, **k: None
+        b._crowd = lambda *a, **k: None
+        b._air = lambda *a, **k: None
+        _cache[key] = b
+    return _cache[key].view(cam, t)
+
+
+def stand():
+    """The coconut stand as it is from the sand beside it, and not from over its roof at a run: taller than he is. 116 by 100."""
+    T = beach_things
+    w, h = 116, 100
+    P = Painter(w, h)
+    P.grad(12, 22, 104, 64, [(0, C('#126468')), (1, C('#1c8c88'))])                  # the back wall, in shadow
+    for x in range(12, 104, 9):
+        P.rect(x, 22, x + 0.8, 64, C('#0c4c54', 170))
+    P.grad(14, 40, 102, 42.4, [(0, C('#ffe0a8')), (1, C('#c89050'))])                 # a shelf at the back, and what is on it
+    for x in (22, 32, 42, 78, 88):
+        T.coconut(P, x, 36, 4.0)
+    T.post(P, 6, 18, h, 3.6)
+    T.post(P, 106.4, 18, h, 3.6)
+    P.grad(3, 64, 113, h, [(0, C('#34c8bc')), (0.5, C('#20a8a4')), (1, C('#147c80'))])   # the counter front, painted planks
+    for y in (72, 81, 90):
+        P.rect(3, y, 113, y + 0.7, C('#0c5c64', 170))
+    P.grad(1, 60.6, 115, 65, [(0, C('#ffe0a8')), (1, C('#c89050'))])
+    for x, y in ((16, 56), (25.4, 56), (34.8, 56), (44.2, 56), (20.7, 48.6), (30.1, 48.6), (39.5, 48.6), (25.4, 41.4), (34.8, 41.4)):   # coconuts for sale, in a heap
+        T.coconut(P, x, y, 4.7)
+    T.coconut(P, 98, 55.4, 5.0, straw=True)                                           # one open, a straw in it
+    T.thatch(P, 0, w, 1, 20, 3, fringe=4.5)
+    T.sign(P, 49, 44, 93, 59.6, '#fff4d0', '#6a4a1c')
+    im = T.done(P, 32)
+    text(im, 71, 46, 'COCO', (30, 120, 60, 255), center=True)
+    text(im, 71, 52, 'GELADO', (30, 120, 60, 255), center=True)
+    return im
+
+
+def surfboard(h=88, lean=6.0):
+    """A surfboard stood on its tail, leaning a little: taller than he is, cream with a red band and a hibiscus on it."""
+    half = [(0.0, 0.6), (0.06, 3.6), (0.16, 6.2), (0.3, 8.2), (0.46, 9.0), (0.62, 8.6), (0.78, 7.2), (0.9, 5.4), (0.97, 3.4), (1.0, 1.6)]
+    a = math.radians(lean)
+    w = 20 + int(h * math.sin(a)) + 4
+    P = Painter(w, h + 3)
+
+    def at(u, k):
+        """A point of the board: u from nose to tail, k across it from -1 to 1."""
+        i = max(j for j in range(len(half)) if half[j][0] <= u)
+        j = min(i + 1, len(half) - 1)
+        f = 0 if j == i else (u - half[i][0]) / (half[j][0] - half[i][0])
+        hw = half[i][1] + (half[j][1] - half[i][1]) * f
+        y = 1.5 + u * h
+        x = 11 + k * hw
+        d = (h + 1.5 - y)
+        return (x + d * math.sin(a), y + (1 - math.cos(a)) * d * 0.2)
+
+    us = [n / 40 for n in range(41)]
+    edge = lambda k0, k1: [at(u, k0) for u in us] + [at(u, k1) for u in reversed(us)]
+    P.poly(edge(-1, 1), C('#fff4d8'))
+    P.poly(edge(0.45, 1), C('#e8c890'))                                        # the rail in shade
+    P.poly(edge(-1, -0.6), C('#ffffff'))
+    band = lambda u0, u1, col: P.poly([at(u0, -1), at(u0, 1), at(u1, 1), at(u1, -1)], C(col))
+    band(0.3, 0.38, '#e8303c')
+    band(0.4, 0.425, '#ffb020')
+    P.line([at(0.03, 0), at(0.98, 0)], C('#c89858'), 0.8)                       # the stringer
+    im = beach_things.done(P, 14)
+    hib = Image.open(os.path.join(SPRITES, 'hibiscus.png')).convert('RGBA')
+    hib = hib.crop((0, 0, hib.height, hib.height)).resize((9, 9), Image.NEAREST)
+    x, y = at(0.17, 0)
+    im.alpha_composite(hib, (int(x - 4), int(y - 4)))
+    return im
 
 
 def feet(full, im, x, ground=GROUND, flip=False):
@@ -163,18 +244,21 @@ def shot_tide():
 
 def shot_coconut():
     """2. Adorninho brings him a coconut."""
+    import adorninho as A
     full = view('dusk', 720, 5.0)
-    kiosk = atlas('beach-dusk', 'kiosk-coco')
-    full.alpha_composite(kiosk, (-30, GROUND - kiosk.height + 2))
-    shadow(full, 112, 26)
-    put_hero(full, hero('aloha-idle'), 112)
-    shadow(full, 170, 28)
-    feet(full, boss_man(hat=False), 170)
-    # The hat is on the sand, and the coconut is between them.
-    feet(full, excavator.hat(), 205, GROUND + 3)
+    # The stand he got it from, behind him: its roof is over his head here.
+    kiosk = beach.grade(stand(), 'dusk')
+    full.alpha_composite(kiosk, (-22, GROUND - 4 - kiosk.height))
+    # He holds it out in both hands, and the boss has not been given anything in a long time.
+    shadow(full, 128, 26)
+    put_hero(full, A.sprite('aloha', dict(near_arm=(50, 95), far_arm=(35, 85))), 128)
     P = Painter(W, 240)
-    beach_things.coconut(P, 141, GROUND - 31, 5.0, straw=True)
+    beach_things.coconut(P, 128 - 32 + 42, GROUND - 61 + 36.5, 5.0, straw=True)
     full.alpha_composite(pop(pixels(P, colors=12)))
+    shadow(full, 178, 28)
+    feet(full, boss_man(hat=False, mood='content'), 178)
+    # The hat is on the sand.
+    feet(full, excavator.hat(), 214, GROUND + 3)
     return crop(full)
 
 
@@ -215,7 +299,7 @@ def shot_luau():
         g = beach.group(kind, 70 + k)
         lit.alpha_composite(g, (x - g.width // 2, GROUND - 2 - g.height))
     put_hero(lit, hero('aloha-celebrate', 1), 78, GROUND + 4)
-    man = boss_man(hat=False)
+    man = boss_man(hat=False, mood='grin')
     feet(lit, man, 166, GROUND + 4)
     dog = atlas('objects', 'caramelo-1')
     feet(lit, dog, 204, GROUND + 8)
@@ -246,22 +330,17 @@ def shot_luau():
     return crop(full)
 
 
-def shot_jump():
-    """4. Next morning, off the arm of the machine and into the waves."""
-    full = view('noon', 2300, 11.0)
-    big, info = excavator.make('raise', rider=False)
-    sunk = 46
-    full.alpha_composite(big, (150 - info['seat'], GROUND + sunk - info['feet']))
-    full = tide(full, 186, 0.9, seed=7)
-    tip = (150 - info['seat'] + info['tip'][0], GROUND + sunk - info['feet'] + info['tip'][1])
-    put_hero(full, hero('aloha-jump', 1), tip[0] - 26, tip[1] - 4, flip=True)
-    # Where he left it, and where he is going.
-    P = Painter(W, 240)
-    for k in range(3):
-        P.line([(tip[0] - 6 + k * 5, tip[1] - 2 - k * 4), (tip[0] + 2 + k * 5, tip[1] + 4 - k * 4)], C('#ffffff', 200), 1.0)
-    for k, (dx, w) in enumerate(((0, 30), (2, 18))):
-        P.ell((30 - w / 2 + dx, GROUND + 14 + k * 2 - 2.5, 30 + w / 2 + dx, GROUND + 14 + k * 2 + 2.5), C('#ffffff', 150 - k * 40))
-    full.alpha_composite(pixels(P, colors=6, hard=False, alpha_steps=6))
+def shot_morning():
+    """4. Next morning: him, a surfboard and the waves, and nobody else up yet."""
+    import adorninho as A
+    full = quiet_view('noon', 2300, 11.0)
+    # A gull, for company.
+    full.alpha_composite(beach.gull(0), (176, TOP + 34))
+    board = surfboard()
+    shadow(full, 123, 20, GROUND - 2, 60)
+    full.alpha_composite(board, (109, GROUND - board.height - 1))
+    shadow(full, 104, 26)
+    put_hero(full, A.sprite('aloha', dict(near_arm=(100, 100), far_arm=(-8, 14), head_yaw=50.0)), 104)
     return crop(full)
 
 
@@ -320,7 +399,7 @@ def shot_flowers():
 
 
 if __name__ == '__main__':
-    shots = [shot_tide(), shot_coconut(), shot_luau(), shot_jump(), shot_welcome()]
+    shots = [shot_tide(), shot_coconut(), shot_luau(), shot_morning(), shot_welcome()]
     for i, im in enumerate(shots):
         im.convert('RGB').save(os.path.join(OUT, 'ending-%d.png' % (i + 1)))
     extra = shot_flowers()

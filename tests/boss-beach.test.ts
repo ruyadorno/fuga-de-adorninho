@@ -49,10 +49,11 @@ describe('the final boss (4-3)', () => {
       expect(round[round.length - 1]!.kind).toBe('opening');
       expect(round.slice(0, -1).some((p) => p.kind === 'opening')).toBe(false);
     }
-    // Each phase: an attack, a stretch, another attack.
-    expect(DIGGER.rounds.map((r) => r[0]!.kind)).toEqual(['attack', 'stretch', 'attack', 'attack', 'stretch', 'attack', 'attack', 'stretch', 'attack']);
-    // The ball on its chain closes the first phase, and what the small machine throws closes the fight.
-    expect(DIGGER.rounds.map((r) => r[0]!.form)).toEqual([0, 0, 2, 0, 1, 1, 0, 2, 2]);
+    // Each phase: an attack, a stretch and then its variation, its hard attack.
+    const phase = ['attack 0, opening', 'stretch, attack 2, opening', 'attack 1, opening'];
+    const said = DIGGER.rounds.map((r) => r.map((p) => (p.kind === 'attack' ? `attack ${p.form}` : p.kind)).join(', '));
+    expect(said).toEqual([...phase, ...phase, ...phase]);
+    expect(DIGGER.rounds.map((r) => r[0]!.form)).toEqual([0, 0, 1, 0, 1, 1, 0, 2, 1]);
     expect(DIGGER.hp).toBe(9);
   });
 
@@ -92,6 +93,16 @@ describe('the final boss (4-3)', () => {
   it('plays its three stretches in order, with nothing of the boss in them', () => {
     const laid = whole.events.filter((e) => e.type === 'bossStretch').map((e) => (e.type === 'bossStretch' ? e.laid.name : ''));
     expect(laid).toEqual(beachStretches().slice(0, PHASE_STRETCHES).map((p) => p.name));
+  });
+
+  it('never opens straight after obstacles: an attack comes between a stretch and the opening', () => {
+    const order = whole.events.flatMap((e) => (e.type === 'bossPattern' ? [e.pattern.kind] : []));
+    expect(order.filter((k) => k === 'stretch').length).toBe(3);
+    order.forEach((kind, i) => {
+      if (kind === 'stretch') expect(order[i + 1]).toBe('attack');
+    });
+    for (const round of DIGGER.rounds) round.forEach((p, i) => p.kind === 'stretch' && expect(round[i + 1]!.kind).toBe('attack'));
+    for (const deck of DIGGER.after) for (const entry of deck) expect(entry[entry.length - 1]![0]).toBe('attack');
   });
 
   it('has a ball on a chain in its first two phases and throws the lorry driver\'s things in the third', () => {
@@ -138,27 +149,27 @@ describe('a mistake in the final fight', () => {
 
   it('is to miss again and again: what comes before the next opening is never the same thing twice running', { timeout: 30_000 }, () => {
     // Four openings of the first round let go by (each costs a life on the bucket).
-    const { events } = play(-1, 80, (f, seen) => f.stage === 'stuck' && seen.filter((e) => e.type === 'bossMiss').length < 4);
+    const { events } = play(-1, 90, (f, seen) => f.stage === 'stuck' && seen.filter((e) => e.type === 'bossMiss').length < 4);
     const between = patterns(events).join(', ').split(', opening 0').map((s) => s.replace(/^, /, '')).slice(0, 5);
-    expect(between).toEqual(['attack 0', 'attack 1', 'stretch 3', 'attack 2, stretch 4', 'attack 0']);
-    for (let i = 1; i < between.length; i++) expect(between[i]).not.toBe(between[i - 1]);
-    // Every phase's list: an attack, a stretch or both, a short dry stretch when it is a stretch, and no two alike in a row.
+    expect(between).toEqual(['attack 0', 'attack 1', 'stretch 3, attack 2', 'attack 0', 'stretch 4, attack 1']);
+    // Every phase's list: an attack, or a short dry stretch and then an attack, and never the same attack twice running.
     for (const deck of DIGGER.after) {
       expect(deck.length).toBeGreaterThanOrEqual(6);
       deck.forEach((entry, i) => {
-        expect(String(entry)).not.toBe(String(deck[(i + 1) % deck.length]));
+        const attack = (e: typeof entry): string => String(e[e.length - 1]);
+        expect(attack(entry)).not.toBe(attack(deck[(i + 1) % deck.length]!));
         for (const [kind, form] of entry) if (kind === 'stretch') expect(form).toBeGreaterThanOrEqual(PHASE_STRETCHES);
       });
     }
   });
 
-  it('lays the stretch over the water once: after a fall in it, obstacles come again as a short dry stretch', { timeout: 60_000 }, () => {
+  it('lays the stretch over the water every time the second phase reaches it, and nowhere else', { timeout: 60_000 }, () => {
+    // He falls in it: the phase again from its start, and the water again after its first hit.
     const { fight, events } = play(-1, 600, (f, seen) => f.round === 4 && f.stage === 'away' && !has(seen, 'fall'));
     const names = beachStretches().map((p) => p.name);
     const laid = events.flatMap((e) => (e.type === 'bossStretch' ? [e.laid.name] : []));
-    expect(laid).toEqual([names[0], names[1], names[PHASE_STRETCHES], names[2]]);
-    expect(DIGGER.once).toEqual([1]);
-    // Only the one that is laid once has water in it.
+    expect(laid).toEqual([names[0], names[1], names[1], names[2]]);
+    // It is the only one with water in it, and a miss never brings it.
     const wet = beachStretches().map((p) => (layTrail(p, 0).waters ?? []).some(([a, b]) => b - a > BEACH.holeMax));
     expect(wet).toEqual([false, true, false, false, false, false]);
     expect(fight.sim.status).toBe('clear');

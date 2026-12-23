@@ -1,4 +1,4 @@
-import { PHASE_STRETCHES, beachStretches } from '../levels/beachStretches';
+import { beachStretches } from '../levels/beachStretches';
 import { BEACH_BOSS_PHASE } from '../levels/phases';
 import { GROUND_Y } from '../levels/testTrack';
 import { DIGGER, TUNING, type Tuning, derived } from '../tuning';
@@ -39,9 +39,9 @@ import { WayBot } from './wayBot';
  * what the lorry's driver threw, a tyre along the sand (jump) and a spanner at his head (slide).
  *
  * A missed opening does not come again by itself, and what comes before the next one is not
- * the same thing every time: `DIGGER.after` has, for each phase, an attack, a short stretch or
- * both for each miss in turn. The stretch over the water is laid once in a fight; when
- * obstacles come again they are a short dry stretch. The fight has two checkpoints and no
+ * the same thing every time: `DIGGER.after` has, for each phase, an attack, or a short dry
+ * stretch and then an attack, for each miss in turn. The opening never comes straight after
+ * obstacles: an attack is always between them. The fight has two checkpoints and no
  * more, one after each three hits. A fall (into a hole) puts the fight back to the last of
  * them: the phase from its first round, with the boss's three lives of it back, and his own
  * back up to the five he started with. A game continued after a game over starts there too.
@@ -200,9 +200,6 @@ export class DiggerFight {
   /** How many openings have been missed, and the last thing played that was not an opening. */
   private misses = 0;
   private last?: Pattern;
-  /** The stretches laid so far that are laid only once, and how many short ones have taken a place. */
-  private laidOnce = new Set<number>();
-  private shorts = 0;
   /** What is still to be thrown, and when the next thing is. */
   /** The ball: its middle along the sand, how far over the sand, and whether it lies out behind him. */
   private ballX = 0;
@@ -409,7 +406,7 @@ export class DiggerFight {
   /** What comes before the opening is offered again after a miss: the next of the phase's list, and never what he has just been through. */
   private interlude(): Pattern[] {
     const deck = D.after[Math.min(2, this.changed)]!;
-    const same = (entry: (typeof deck)[number]): boolean => entry[0]![0] === this.last?.kind && entry[0]![1] === this.last.form;
+    const same = (entry: (typeof deck)[number]): boolean => entry.some(([kind, form]) => kind === this.last?.kind && form === this.last.form);
     let pick = deck[this.misses++ % deck.length]!;
     if (same(pick)) pick = deck[this.misses++ % deck.length]!;
     return pick.map(([kind, form]) => ({ kind, form }));
@@ -435,14 +432,7 @@ export class DiggerFight {
       events.push({ type: 'bossClaw' });
     } else if (pattern.kind === 'stretch') {
       const pieces = beachStretches();
-      let form = pattern.form % pieces.length;
-      // The one over the water is laid once in a fight: after that a short dry one takes its place.
-      if (D.once.includes(form)) {
-        if (this.laidOnce.has(form)) form = PHASE_STRETCHES + (this.shorts++ % (pieces.length - PHASE_STRETCHES));
-        else this.laidOnce.add(form);
-      }
-      this.last = pattern;
-      this.stretch = this.lay(pieces[form]!, events);
+      this.stretch = this.lay(pieces[pattern.form % pieces.length]!, events);
       this.stage = 'away';
     } else if (this.mini && pattern.form === 2) {
       this.last = pattern;
