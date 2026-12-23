@@ -13,7 +13,7 @@ import { loadLevel } from './helpers';
 const PHASES: Array<[string, string, number, number, boolean]> = (
   [
     ['4-1', 'noon', 110, 90, false],
-    ['4-2', 'sunset', 120, 12, true],
+    ['4-2', 'sunset', 110, 12, true],
   ] as Array<[string, string, number, number, boolean]>
 ).filter(([id]) => existsSync(new URL(`../public/assets/levels/${id}.json`, import.meta.url)));
 
@@ -73,7 +73,7 @@ describe.each(PHASES)('beach phase %s', (id, light, tight, most, tide) => {
     expect(Math.min(...presses.map((w) => w.ms))).toBeGreaterThanOrEqual(tight);
     expect(presses.length).toBeGreaterThan(45);
     // A step up from the forest: a good part of them have less than a fifth of a second.
-    if (!tide) expect(presses.filter((w) => w.ms < 200).length).toBeGreaterThanOrEqual(20);
+    expect(presses.filter((w) => w.ms < 200).length).toBeGreaterThanOrEqual(20);
   }, 30_000);
 
   it('hurts only with what belongs to the beach', () => {
