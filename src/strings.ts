@@ -39,7 +39,7 @@ export const STR = {
     scoreReset: 'SCORE GOES BACK TO 0',
     shareScore: 'SAVE & SHARE YOUR CURRENT SCORE',
     shareGoOn: 'AND CONTINUE THE GAME',
-    keepScore: 'SAVE YOUR CURRENT SCORE',
+    shareEnd: 'AND END THE GAME',
     choose: 'CHOOSE',
     ok: 'OK',
     captions: ['"BACK TO YOUR DESK,\nADORNINHO!"', 'The beach will have\nto wait. For now.'],

@@ -33,7 +33,8 @@ export interface InitialsSceneData {
 
 /**
  * After every game: three initials for the board. Duck and Jump change the letter, Sprint
- * confirms. From there it is the board, or the share sheet and back into the game.
+ * confirms. Then the score goes out as a postcard, and behind the share sheet is the board, or
+ * the game again for whoever chose to go on.
  */
 export class InitialsScene extends Phaser.Scene {
   private score = 0;
@@ -46,8 +47,8 @@ export class InitialsScene extends Phaser.Scene {
   /** The postcard with the letters as they stand, painted ahead so that it is ready at the last press. */
   private card?: { name: string; file: Promise<File | undefined> };
   private still = 0;
-  /** True once the share sheet is up: when it closes, the game goes on. */
-  private sharing = false;
+  /** Where to go when the share sheet closes, once it is up. */
+  private after?: () => void;
 
   constructor() {
     super('Initials');
@@ -60,7 +61,7 @@ export class InitialsScene extends Phaser.Scene {
     this.resume = data.resume;
     this.card = undefined;
     this.still = SETTLED;
-    this.sharing = false;
+    this.after = undefined;
     this.state = startInitials(storage.lastName());
     fitCamera(this).setBackgroundColor('#120e16');
     Backdrop.endless(this, 'street').update(0);
@@ -82,11 +83,11 @@ export class InitialsScene extends Phaser.Scene {
   override update(time: number, deltaMs: number): void {
     music.play(THEME);
     for (const a of this.arrows) a.alpha = Math.floor(time / 240) % 2 === 0 ? 1 : 0.4;
-    if (this.sharing) {
-      if (!shareSheet.isOpen) this.scene.start('Game', this.resume);
+    if (this.after) {
+      if (!shareSheet.isOpen) this.after();
       return;
     }
-    if (this.resume) this.paintAhead(deltaMs / 1000);
+    this.paintAhead(deltaMs / 1000);
     const tapped = intents.takeTap();
     if (intents.takePress('duck')) this.act('prev');
     if (intents.takePress('jump')) this.act('next');
@@ -103,12 +104,12 @@ export class InitialsScene extends Phaser.Scene {
     const { board, rank } = addScore(storage.board(), entry);
     storage.saveBoard(board);
     storage.saveLastName(entry.name);
-    if (this.resume) this.share(entry.name);
-    else this.scene.start('Scores', { rank, entry, phase: this.phase, finished: this.finished });
+    const resume = this.resume;
+    this.share(entry.name, resume ? () => this.scene.start('Game', resume) : () => this.scene.start('Scores', { rank, entry, phase: this.phase, finished: this.finished }));
   }
 
   private run(name: string): RunEnd {
-    return { name, score: this.score, phase: this.phase, finished: false, going: true };
+    return { name, score: this.score, phase: this.phase, finished: this.finished, going: this.resume !== undefined };
   }
 
   private postcard(name: string): Promise<HTMLCanvasElement> {
@@ -134,14 +135,15 @@ export class InitialsScene extends Phaser.Scene {
     this.card = { name, file };
   }
 
-  /** The score is on the board: out it goes as a postcard, and the game waits behind the sheet. */
-  private share(name: string): void {
+  /** The score is on the board: out it goes as a postcard, and what comes next waits behind the sheet. */
+  private share(name: string, after: () => void): void {
     const run = this.run(name);
-    // A friend's dare is answered by a score kept here as much as by one kept at the end.
+    // A friend's dare is answered by a score kept here as much as by one kept at the end. The
+    // board says so and takes the dare down; a game that goes on never gets there, so it does.
     const dare = storage.dare();
     const beaten = dare && run.score > dare.score ? dare : undefined;
-    if (beaten) storage.saveDare(undefined);
-    this.sharing = true;
+    if (beaten && this.resume) storage.saveDare(undefined);
+    this.after = after;
     shareSheet.open({
       what: 'run',
       picture: () => this.postcard(name),
@@ -149,7 +151,7 @@ export class InitialsScene extends Phaser.Scene {
       text: runText(run, flowersFound(storage.flowers), GAME_URL, beaten),
       fileName: this.fileName(name),
       auto: true,
-      done: STR.share.goOn,
+      done: this.resume ? STR.share.goOn : undefined,
     });
   }
 
