@@ -1,0 +1,92 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { Sim, type SimEvent } from '../src/game/sim';
+import { WayBot, wayWindows } from '../src/game/wayBot';
+import { TUNING as T } from '../src/tuning';
+import { beachAtlas, beachLight, hasBeachPicture } from '../src/views/beach';
+import { loadLevel } from './helpers';
+
+/**
+ * The beach phases that are written so far: the hour of each, the shortest a press may be in
+ * milliseconds, the most things that may hurt, and whether the tide is in (most of it is water).
+ */
+const PHASES: Array<[string, string, number, number, boolean]> = (
+  [
+    ['4-1', 'noon', 150, 40, false],
+    ['4-2', 'sunset', 120, 12, true],
+  ] as Array<[string, string, number, number, boolean]>
+).filter(([id]) => existsSync(new URL(`../public/assets/levels/${id}.json`, import.meta.url)));
+
+/** What may hurt on the beach. Nothing is thrown at him before the boss. */
+const HURTS = ['chair', 'chair-blue', 'chair-green', 'castle', 'castle-big', 'lounger', 'table-red', 'table-yellow', 'stack-red', 'stack-yellow', 'stack-white', 'varal', 'boards', 'cart', 'crab', 'gaivota', 'coco', 'fogueira', 'caramelo', 'bola'];
+
+describe.each(PHASES)('beach phase %s', (id, light, tight, most, tide) => {
+  const level = loadLevel(id);
+  const sim = new Sim(level);
+  const bot = new WayBot();
+  const events: SimEvent[] = [];
+  for (let time = 0; time < 240 && (sim.status === 'running' || sim.status === 'falling'); time += T.step) events.push(...sim.step(bot.decide(sim, T.step), T.step));
+
+  it('can be finished by its own way without a scratch, with every prize', () => {
+    expect(events.filter((e) => e.type === 'hit' || e.type === 'fall')).toEqual([]);
+    expect(sim.status).toBe('clear');
+    expect(sim.hibiscusTotal).toBe(3);
+    expect(sim.hibiscus).toBe(3);
+    expect(sim.lives).toBe(T.startLives + 2); // the heart, and the life for all three hibiscus
+  });
+
+  it('is played in its own hour, with two stretches between one checkpoint and the next', () => {
+    expect(beachLight(level, null)).toBe(light);
+    expect(level.checkpoints.length).toBeGreaterThanOrEqual(3);
+    expect(level.checkpoints.length).toBeLessThanOrEqual(5);
+    const stops = level.checkpoints;
+    for (let i = 1; i < stops.length; i++) expect(stops[i]! - stops[i - 1]!).toBeGreaterThan(900);
+    const ground = level.solids.filter((s) => s.name === 'floor').reduce((sum, s) => sum + Math.max(0, Math.min(s.x + s.w, level.finishX) - Math.max(s.x, 0)), 0);
+    if (tide) expect(ground / level.finishX).toBeLessThan(0.6);
+    else expect(ground / level.finishX).toBeGreaterThan(0.9);
+  });
+
+  it('keeps one flower for whoever dives on to a parasol', () => {
+    // The way again with Duck left alone: some flower is out of reach.
+    const again = new Sim(level);
+    const player = new WayBot();
+    for (let time = 0; time < 240 && again.status === 'running'; time += T.step) {
+      const input = player.decide(again, T.step);
+      again.step({ ...input, duckHeld: false, duckPressed: false }, T.step);
+      // Without Duck he cannot slide either: what happens after the first hit does not count.
+      if (again.lives < T.startLives) break;
+    }
+    const high = level.pickups.map((pk, i) => ({ pk, i })).filter(({ pk }) => pk.kind === 'hibiscus' && 204 - pk.y > 150);
+    expect(high.length).toBeGreaterThanOrEqual(1);
+    for (const { i } of high) {
+      expect(sim.pickups[i]!.taken).toBe(true);
+      expect(again.pickups[i]!.taken).toBe(false);
+    }
+  });
+
+  it('says nothing in words', () => {
+    expect(Object.keys(level.marks).filter((m) => m.startsWith('hint:'))).toEqual([]);
+  });
+
+  it('asks for presses that are tight but can be made', () => {
+    const presses = wayWindows(level).filter((w) => w.step.act !== 'up' && w.step.act !== 'run');
+    expect(Math.min(...presses.map((w) => w.ms))).toBeGreaterThanOrEqual(tight);
+    expect(presses.length).toBeGreaterThan(45);
+  }, 30_000);
+
+  it('hurts only with what belongs to the beach', () => {
+    expect(level.hazards.filter((h) => !HURTS.includes(h.kind)).map((h) => h.kind)).toEqual([]);
+    expect(level.hazards.length).toBeLessThanOrEqual(most);
+  });
+
+  it('has a picture in its atlas for everything in it', () => {
+    const names = [
+      ...level.hazards.map((h) => h.kind).filter((k) => k !== 'caramelo' && k !== 'bola'), // those two come from the city
+      ...level.solids.map((s) => s.name ?? 'floor').filter((n) => n !== 'floor' && n !== 'restaurante-sala'),
+      ...level.scenery.map((s) => s.name),
+    ];
+    expect([...new Set(names)].filter((n) => !hasBeachPicture(n))).toEqual([]);
+    const atlas = JSON.parse(readFileSync(new URL(`../public/assets/sprites/${beachAtlas(beachLight(level, null))}.json`, import.meta.url), 'utf8')) as { frames: Record<string, unknown> };
+    expect([...new Set(names)].filter((n) => !(n in atlas.frames) && !(`${n}-0` in atlas.frames))).toEqual([]);
+  });
+});
