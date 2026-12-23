@@ -1,4 +1,5 @@
 import { beachStretches } from '../levels/beachStretches';
+import { BEACH_BOSS_PHASE } from '../levels/phases';
 import { GROUND_Y } from '../levels/testTrack';
 import { DIGGER, TUNING, type Tuning, derived } from '../tuning';
 import './beachThings';
@@ -36,8 +37,7 @@ import { WayBot } from './wayBot';
  */
 export { DIGGER };
 
-/** The fight has no map, but it has a place in the game. */
-export const BEACH_BOSS_PHASE = '4-3';
+export { BEACH_BOSS_PHASE };
 
 const D = DIGGER;
 const SPAWN = 48;
@@ -119,7 +119,7 @@ export class DiggerFight {
   stage: DiggerStage = 'intro';
   /** The seat of the machine that is fighting (the big one, or the small one in phase 3), along the sand. */
   x: number;
-  /** Which way the small machine faces: -1 toward the left, as the big one always does. */
+  /** Which way the machine faces: -1 toward the left, at him. The big one turns its house round only to sweep from behind. */
   face: -1 | 1 = -1;
   /** Seconds left of the stage, and seconds since it began. */
   timer: number = D.intro;
@@ -209,7 +209,8 @@ export class DiggerFight {
       if (this.biting > 0) return 'bite';
       if (this.marks.length) return 'reach';
     }
-    if (this.stage === 'pass' && this.pass?.what === 'arm') return this.pass.phase === 'tell' ? 'raise' : 'reach';
+    // A varredura shows its height from the start: the bucket down by the sand, or held out at his head.
+    if (this.stage === 'pass' && this.pass?.what === 'arm') return this.pass.low ? 'bite' : 'reach';
     return 'carry';
   }
 
@@ -251,11 +252,10 @@ export class DiggerFight {
       follow(5);
       this.hammer(events);
     } else if (this.stage === 'pass') {
-      if (!this.mini) follow(5);
       this.sweep(dt, events);
     } else if (this.stage === 'away') {
       // Off ahead while he crosses, and back when he is over.
-      this.x += (p.x + D.hidden + 60 - this.x) * Math.min(1, dt * 2);
+      this.x += (p.x + D.hidden + D.pass.arm.reach + 40 - this.x) * Math.min(1, dt * 2);
       if (this.stretch && p.x >= this.stretch.end && p.grounded) {
         this.script.next();
         this.begin(this.script.pattern, events);
@@ -313,6 +313,7 @@ export class DiggerFight {
     events.push({ type: 'bossPattern', pattern });
     this.quiet();
     this.clock = 0;
+    if (!this.mini) this.face = -1;
     const p = this.sim.player;
     if (pattern.kind === 'opening') {
       const o = this.opening;
@@ -468,7 +469,9 @@ export class DiggerFight {
     } else {
       const speed = P[pass.what].speed[ahead ? 0 : 1];
       pass.x += (ahead ? -speed : speed) * dt;
-      const gone = ahead ? pass.x + size[0] < p.x - D.cameraLead - 12 : pass.x > p.x + D.viewAhead + 8;
+      // The big machine goes out of the view with its arm, all of it, before it turns round.
+      const body = this.mini ? 0 : P.arm.reach + P.arm.body;
+      const gone = ahead ? pass.x + size[0] + body < p.x - D.cameraLead - 12 : pass.x > p.x + D.viewAhead + 8;
       if (gone) {
         this.pass = undefined;
         this.passIndex++;
@@ -476,10 +479,12 @@ export class DiggerFight {
         if (this.passIndex >= this.passes.length) this.rest = P.after;
       }
     }
-    // The small machine is where its pass is: it ends on the other side of him.
-    if (this.pass && this.mini) {
-      this.x = this.pass.x + size[0] / 2;
+    // The machine is where its pass is, and ends on the other side of him. The small one is the
+    // pass itself; the big one holds its bucket out before it, and turns its house to the side it comes from.
+    if (this.pass) {
       this.face = ahead ? -1 : 1;
+      const at = this.pass.x + size[0] / 2 - this.face * (this.mini ? 0 : P.arm.reach);
+      this.x = this.mini || this.pass.phase === 'run' ? at : this.x + (at - this.x) * Math.min(1, dt * 7);
     }
   }
 
@@ -648,7 +653,7 @@ export class DiggerBot {
     if (f.stage === 'stuck') {
       const hat = f.hat;
       const step = f.bucket;
-      const from = step && !f.mini ? GROUND_Y - step.y : 0;
+      const from = step ? GROUND_Y - step.y : 0;
       if (up >= from - 1) {
         // From here a held jump is over the hat when it is high enough to dive.
         const gap = hat.x - p.x;

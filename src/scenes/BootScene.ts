@@ -26,6 +26,7 @@ export class BootScene extends Phaser.Scene {
     for (const key of JUNGLE_LAYER_KEYS) this.load.image(key, `scenery/${key}.png`);
     this.load.atlas('jungle', 'sprites/jungle.png', 'sprites/jungle.json');
     this.load.atlas('onca', 'sprites/onca.png', 'sprites/onca.json');
+    this.load.atlas('escavadeira', 'sprites/escavadeira.png', 'sprites/escavadeira.json');
     for (const light of BEACH_LIGHTS) {
       for (const key of beachLayerKeys(light)) this.load.image(key, `scenery/${key}.png`);
       this.load.atlas(beachAtlas(light), `sprites/${beachAtlas(light)}.png`, `sprites/${beachAtlas(light)}.json`);

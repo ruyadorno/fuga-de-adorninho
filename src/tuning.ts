@@ -513,7 +513,7 @@ export const DIGGER = {
    * O rompedor: a hammer on the arm. Every blow sends a wave of sand along the lane at him.
    * `reach` is from the seat to the hammer's point, `speed` how fast the wave travels.
    */
-  hammer: { tell: 0.6, first: 1.3, every: 1.05, blows: 5, reach: 80, speed: 20, wave: [30, 14], after: 1.4 },
+  hammer: { tell: 0.8, first: 1.3, every: 1.05, blows: 5, reach: 80, speed: 20, wave: [30, 14], after: 1.4 },
   /**
    * What passes through his lane: the big machine's arm (a varredura), the small machine
    * itself (a investida) and its arm as it spins (o pião). A mark at the edge it comes from
@@ -524,21 +524,22 @@ export const DIGGER = {
     tell: 0.9,
     gap: 0.5,
     after: 0.8,
-    arm: { speed: [150, 300], low: [40, 22], high: [40, 44] },
+    /** `reach` is from the big machine's seat to the middle of its bucket held out, `body` how far the machine goes on behind its seat. */
+    arm: { speed: [150, 300], low: [40, 22], high: [40, 44], reach: 110, body: 100 },
     mini: { speed: [170, 290], low: [44, 28], high: [44, 28] },
     spin: { speed: [190, 310], low: [46, 20], high: [46, 44] },
     /** By phase and form: what passes, in order. Phase 0 has none. */
     forms: [
       [[], []],
-      [[], [['arm', 'ahead', 'low'], ['arm', 'ahead', 'high'], ['arm', 'ahead', 'low'], ['arm', 'ahead', 'high']]],
+      [[], [['arm', 'ahead', 'low'], ['arm', 'behind', 'high'], ['arm', 'ahead', 'high'], ['arm', 'behind', 'low']]],
       [
-        [['mini', 'ahead', 'low'], ['mini', 'behind', 'low'], ['mini', 'ahead', 'low']],
+        [['mini', 'ahead', 'low'], ['mini', 'behind', 'low'], ['mini', 'ahead', 'low'], ['mini', 'behind', 'low']],
         [['spin', 'ahead', 'high'], ['spin', 'behind', 'low'], ['spin', 'ahead', 'low'], ['spin', 'behind', 'high']],
       ],
     ] as ReadonlyArray<ReadonlyArray<ReadonlyArray<readonly [string, string, string]>>>,
   },
   /** The shortest a press may be in each stretch, in milliseconds. */
-  stretchWindow: [150, 150, 130],
+  stretchWindow: [130, 130, 120],
 } as const;
 
 /** Values worked out from the ones above. */

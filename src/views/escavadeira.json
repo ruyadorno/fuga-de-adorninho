@@ -1,0 +1,242 @@
+{
+ "big-drive0": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   66,
+   87
+  ]
+ },
+ "big-drive0-red": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   66,
+   87
+  ]
+ },
+ "big-drive1": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   66,
+   86
+  ]
+ },
+ "big-drive1-red": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   66,
+   86
+  ]
+ },
+ "big-reach": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   37,
+   105
+  ]
+ },
+ "big-reach-red": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   37,
+   105
+  ]
+ },
+ "big-bite": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   36,
+   150
+  ]
+ },
+ "big-bite-red": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   36,
+   150
+  ]
+ },
+ "big-raise": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   64,
+   35
+  ]
+ },
+ "big-raise-red": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   64,
+   35
+  ]
+ },
+ "big-stuck": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   103,
+   137
+  ]
+ },
+ "big-stuck-red": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   103,
+   137
+  ]
+ },
+ "big-hit": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   103,
+   137
+  ]
+ },
+ "big-hit-red": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   103,
+   137
+  ]
+ },
+ "big-breaker-up": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   54,
+   101
+  ]
+ },
+ "big-breaker-up-red": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   54,
+   101
+  ]
+ },
+ "big-breaker-down": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   54,
+   126
+  ]
+ },
+ "big-breaker-down-red": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   54,
+   126
+  ]
+ },
+ "big-drive0-r": {
+  "seat": 93,
+  "feet": 163,
+  "tip": [
+   161,
+   87
+  ]
+ },
+ "big-drive0-r-red": {
+  "seat": 93,
+  "feet": 163,
+  "tip": [
+   161,
+   87
+  ]
+ },
+ "big-drive1-r": {
+  "seat": 93,
+  "feet": 163,
+  "tip": [
+   161,
+   86
+  ]
+ },
+ "big-drive1-r-red": {
+  "seat": 93,
+  "feet": 163,
+  "tip": [
+   161,
+   86
+  ]
+ },
+ "big-reach-r": {
+  "seat": 93,
+  "feet": 163,
+  "tip": [
+   190,
+   105
+  ]
+ },
+ "big-reach-r-red": {
+  "seat": 93,
+  "feet": 163,
+  "tip": [
+   190,
+   105
+  ]
+ },
+ "big-bite-r": {
+  "seat": 93,
+  "feet": 163,
+  "tip": [
+   191,
+   150
+  ]
+ },
+ "big-bite-r-red": {
+  "seat": 93,
+  "feet": 163,
+  "tip": [
+   191,
+   150
+  ]
+ },
+ "big-wreck": {
+  "seat": 134,
+  "feet": 163,
+  "tip": [
+   103,
+   137
+  ]
+ },
+ "mini-run0": {
+  "seat": 54,
+  "feet": 69
+ },
+ "mini-run1": {
+  "seat": 54,
+  "feet": 69
+ },
+ "mini-spin": {
+  "seat": 54,
+  "feet": 69
+ },
+ "mini-sweep": {
+  "seat": 54,
+  "feet": 69
+ },
+ "mini-stall": {
+  "seat": 54,
+  "feet": 69
+ },
+ "mini-hit": {
+  "seat": 54,
+  "feet": 69
+ }
+}

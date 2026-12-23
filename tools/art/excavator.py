@@ -134,7 +134,7 @@ POSES = {
 }
 
 
-def draw(tip=(-68, -76), deg=-48.0, tool='bucket', tread=0.0, bob=0.0, stuck=False, ouch=False, lamp=False, rider=True):
+def draw(tip=(-68, -76), deg=-48.0, tool='bucket', tread=0.0, bob=0.0, stuck=False, ouch=False, lamp=False, rider=True, label=True):
     B = H - 1
     TB = B - LIFT
     hb = bob
@@ -200,8 +200,8 @@ def draw(tip=(-68, -76), deg=-48.0, tool='bucket', tread=0.0, bob=0.0, stuck=Fal
     else:
         bucket(front, t, deg, stuck)
     im = pop(pixels(back, colors=40))
-    text(im, HX + 46, B - 52 + int(round(hb)), 'HORA', (38, 46, 74, 255), center=True)
-    text(im, HX + 46, B - 44 + int(round(hb)), 'EXTRA', (226, 51, 44, 255), center=True)
+    if label:
+        letter(im, HX + 46, B, hb)
     info = dict(seat=HX, feet=B, tip=(int(t[0]), int(t[1])), elbow=(int(e[0]), int(e[1])), stack=(HX + 62, int(B - 85 + hb)))
     if rider:
         b = pop(bust())
@@ -216,8 +216,22 @@ def draw(tip=(-68, -76), deg=-48.0, tool='bucket', tread=0.0, bob=0.0, stuck=Fal
     return im, info
 
 
-def make(pose='drive0', rider=True):
-    return draw(rider=rider, **POSES[pose])
+def letter(im, x, B, hb):
+    """The company's name on the engine cover."""
+    text(im, x, B - 52 + int(round(hb)), 'HORA', (38, 46, 74, 255), center=True)
+    text(im, x, B - 44 + int(round(hb)), 'EXTRA', (226, 51, 44, 255), center=True)
+
+
+def make(pose='drive0', rider=True, right=False):
+    """A named pose. `right` is the same with its house turned round, to sweep from behind him:
+    the picture mirrored, with the lettering the right way round."""
+    if not right:
+        return draw(rider=rider, **POSES[pose])
+    im, info = draw(rider=rider, label=False, **POSES[pose])
+    im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    last = im.width - 1
+    letter(im, last - (HX + 46), info['feet'], POSES[pose]['bob'])
+    return im, dict(info, seat=last - info['seat'], tip=(last - info['tip'][0], info['tip'][1]))
 
 
 def alarm(im, k=0.34):

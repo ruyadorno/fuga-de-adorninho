@@ -270,6 +270,11 @@ export class BeachView {
     for (const s of laid.scenery) this.prop(s);
   }
 
+  /** A hole that a fight has just dug in the lane. */
+  dig(x0: number, x1: number): void {
+    this.gap(x0, x1, this.sim.level.spawn.y, 0, 0);
+  }
+
   /** Wherever the sand is cut: a hole a child dug, when it is narrow, and otherwise the tide. */
   private gaps(): void {
     const floors = this.sim.level.solids.filter((s) => s.name === 'floor');

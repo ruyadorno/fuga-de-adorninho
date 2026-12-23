@@ -45,6 +45,12 @@ export function isBeach(id: string): boolean {
  */
 export const SIDE_MAPS: readonly string[] = ['2-0', '3-0', '4-0', '4-9', '4-1', '4-2'];
 
+/** The final fight, on sand built in code. It opens by address only (`?level=4-3`) until the act is whole. */
+export const BEACH_BOSS_PHASE = '4-3';
+
+/** Fights that are not part of the game yet. Cleared, they start again. */
+export const SIDE_FIGHTS: readonly string[] = [BEACH_BOSS_PHASE];
+
 /** The test beach is two maps, one for each hour: clearing one starts the other. */
 const SIDE_AFTER: Readonly<Record<string, string>> = { '4-0': '4-9', '4-9': '4-0' };
 
