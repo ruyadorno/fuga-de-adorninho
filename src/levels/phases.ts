@@ -1,10 +1,10 @@
 import { TUNING } from '../tuning';
 
 /**
- * The phases of the game in the order they are played: the city, the road, then the
- * forest. The last one of a scenario is its boss.
+ * The phases of the game in the order they are played: the city, the road, the forest,
+ * then the beach. The last one of a scenario is its boss.
  */
-export const PHASES = ['1-1', '1-2', '1-3', '2-1', '2-2', '2-3', '3-1', '3-2', '3-3'] as const;
+export const PHASES = ['1-1', '1-2', '1-3', '2-1', '2-2', '2-3', '3-1', '3-2', '3-3', '4-1', '4-2', '4-3'] as const;
 
 export type PhaseId = (typeof PHASES)[number];
 
@@ -17,7 +17,10 @@ export const ROAD_BOSS_PHASE: PhaseId = '2-3';
 /** The jaguar fight that ends Scenario 3, on a trail built in code. */
 export const JUNGLE_BOSS_PHASE: PhaseId = '3-3';
 
-const FIGHTS: readonly PhaseId[] = [BOSS_PHASE, ROAD_BOSS_PHASE, JUNGLE_BOSS_PHASE];
+/** The final fight that ends Scenario 4 and the game, on sand built in code. */
+export const BEACH_BOSS_PHASE: PhaseId = '4-3';
+
+const FIGHTS: readonly PhaseId[] = [BOSS_PHASE, ROAD_BOSS_PHASE, JUNGLE_BOSS_PHASE, BEACH_BOSS_PHASE];
 
 /** Phases that load from a Tiled map in public/assets/levels. */
 export const MAP_PHASES: readonly PhaseId[] = PHASES.filter((p) => !FIGHTS.includes(p));
@@ -40,16 +43,9 @@ export function isBeach(id: string): boolean {
 /**
  * Maps that are not part of the game and open by address only (`?level=2-0`): the test
  * road of Scenario 2, the test trail of Scenario 3 and the test beach of Scenario 4 (midday,
- * and 4-9 at sunset with the tide in). The beach's own phases wait here too until the act is
- * whole. Cleared, they start again.
+ * and 4-9 at sunset with the tide in). Cleared, they start again.
  */
-export const SIDE_MAPS: readonly string[] = ['2-0', '3-0', '4-0', '4-9', '4-1', '4-2'];
-
-/** The final fight, on sand built in code. It opens by address only (`?level=4-3`) until the act is whole. */
-export const BEACH_BOSS_PHASE = '4-3';
-
-/** Fights that are not part of the game yet. Cleared, they start again. */
-export const SIDE_FIGHTS: readonly string[] = [BEACH_BOSS_PHASE];
+export const SIDE_MAPS: readonly string[] = ['2-0', '3-0', '4-0', '4-9'];
 
 /** The test beach is two maps, one for each hour: clearing one starts the other. */
 const SIDE_AFTER: Readonly<Record<string, string>> = { '4-0': '4-9', '4-9': '4-0' };
@@ -71,6 +67,14 @@ export function nextPhase(id: string): PhaseId | undefined {
  */
 export function livesAfter(id: string, lives: number): number {
   return nextPhase(id) ? lives + TUNING.clearLives : lives;
+}
+
+/** Every phase with a map hides this many hibiscus. */
+export const FLOWERS_PER_PHASE = 3;
+
+/** True when every hibiscus of the game has been found: `found` says how many a phase has given up at best. */
+export function foundEveryFlower(found: (phase: string) => number): boolean {
+  return MAP_PHASES.every((id) => found(id) >= FLOWERS_PER_PHASE);
 }
 
 /** He leaves the office in shirt and tie, and tears them off on the way out of the door. */

@@ -18,7 +18,7 @@ import { bodyRect, isSprinting, poseOf } from '../game/player';
 import { type Pickup, Sim, type SimStart } from '../game/sim';
 import type { PlayerInput } from '../game/types';
 import { intents } from '../input/intents';
-import { BEACH_BOSS_PHASE, BOSS_PHASE, JUNGLE_BOSS_PHASE, PHASES, ROAD_BOSS_PHASE, SIDE_FIGHTS, SIDE_MAPS, isBeach, livesAfter, nextPhase, outfitFor, sideMapAfter } from '../levels/phases';
+import { BEACH_BOSS_PHASE, BOSS_PHASE, JUNGLE_BOSS_PHASE, PHASES, ROAD_BOSS_PHASE, SIDE_MAPS, foundEveryFlower, isBeach, livesAfter, nextPhase, outfitFor, sideMapAfter } from '../levels/phases';
 import { buildTestTrack } from '../levels/testTrack';
 import { storage } from '../storage';
 import { STR } from '../strings';
@@ -112,7 +112,7 @@ export class GameScene extends Phaser.Scene {
     const params = new URLSearchParams(location.search);
     // `?boss` and `?level=1-2` start somewhere else than the first phase.
     const asked = params.get('level');
-    const known = asked && ((PHASES as readonly string[]).includes(asked) || SIDE_MAPS.includes(asked) || SIDE_FIGHTS.includes(asked));
+    const known = asked && ((PHASES as readonly string[]).includes(asked) || SIDE_MAPS.includes(asked));
     const wanted = params.has('track') ? 'track' : params.has('boss') ? BOSS_PHASE : known ? asked : PHASES[0];
     this.levelId = data.levelId ?? wanted;
     this.fight = undefined;
@@ -542,9 +542,10 @@ export class GameScene extends Phaser.Scene {
       else {
         const next = nextPhase(this.levelId);
         // A map that is not part of the game has nothing after it: it starts again.
-        if (SIDE_MAPS.includes(this.levelId) || SIDE_FIGHTS.includes(this.levelId)) this.scene.start('Game', { levelId: sideMapAfter(this.levelId) });
+        if (SIDE_MAPS.includes(this.levelId)) this.scene.start('Game', { levelId: sideMapAfter(this.levelId) });
         else if (next) this.scene.start('Game', { levelId: next, lives: livesAfter(this.levelId, this.sim.lives), score: total, coins: this.sim.coins });
-        else this.scene.start('Initials', { score: total });
+        // The game is won: what happened next, with one picture more for whoever found every hibiscus.
+        else this.scene.start('Story', { tale: foundEveryFlower(storage.flowers) ? 'endingAll' : 'ending', score: total });
       }
     }
   }

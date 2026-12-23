@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createHazard } from '../src/game/hazards';
 import '../src/game/hazards-phase1';
-import { MAP_PHASES, isForest, isRoad } from '../src/levels/phases';
+import { MAP_PHASES, isBeach, isForest, isRoad } from '../src/levels/phases';
 import { TUNING as T } from '../src/tuning';
 import { loadLevel } from './helpers';
 
@@ -12,7 +12,7 @@ const FLOOR = 204;
  * the upper floors are safe from what stands below them, and from the drop at their end.
  */
 // The road has no floors and no perches: tests/road-phases.test.ts keeps it fair. The forest is held to the way through it, in tests/jungle-phases.test.ts.
-describe.each(MAP_PHASES.filter((p) => !isRoad(p) && !isForest(p)))('fair play in phase %s', (id) => {
+describe.each(MAP_PHASES.filter((p) => !isRoad(p) && !isForest(p) && !isBeach(p)))('fair play in phase %s', (id) => {
   const level = loadLevel(id);
   const perches = level.solids.filter((s) => s.oneWay && s.y < FLOOR);
   const fixed = level.hazards.map(createHazard).filter((h) => !h.kind.update);

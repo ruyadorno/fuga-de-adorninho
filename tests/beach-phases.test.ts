@@ -2,12 +2,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Sim, type SimEvent } from '../src/game/sim';
 import { WayBot, wayWindows } from '../src/game/wayBot';
+import { FLOWERS_PER_PHASE, PHASES as GAME, SIDE_MAPS, foundEveryFlower, nextPhase } from '../src/levels/phases';
 import { TUNING as T } from '../src/tuning';
 import { beachAtlas, beachLight, hasBeachPicture } from '../src/views/beach';
 import { loadLevel } from './helpers';
 
 /**
- * The beach phases that are written so far: the hour of each, the shortest a press may be in
+ * The two beach phases: the hour of each, the shortest a press may be in
  * milliseconds, the most things that may hurt, and whether the tide is in (most of it is water).
  */
 const PHASES: Array<[string, string, number, number, boolean]> = (
@@ -90,5 +91,21 @@ describe.each(PHASES)('beach phase %s', (id, light, tight, most, tide) => {
     expect([...new Set(names)].filter((n) => !hasBeachPicture(n))).toEqual([]);
     const atlas = JSON.parse(readFileSync(new URL(`../public/assets/sprites/${beachAtlas(beachLight(level, null))}.json`, import.meta.url), 'utf8')) as { frames: Record<string, unknown> };
     expect([...new Set(names)].filter((n) => !(n in atlas.frames) && !(`${n}-0` in atlas.frames))).toEqual([]);
+  });
+});
+
+describe('the end of the game', () => {
+  it('comes after the final fight on the beach', () => {
+    expect(GAME.slice(-3)).toEqual(['4-1', '4-2', '4-3']);
+    expect(nextPhase('3-3')).toBe('4-1');
+    expect(nextPhase('4-3')).toBeUndefined();
+    for (const id of ['4-1', '4-2', '4-3']) expect(SIDE_MAPS.includes(id)).toBe(false);
+  });
+
+  it('has one picture more for whoever found every hibiscus', () => {
+    expect(foundEveryFlower(() => FLOWERS_PER_PHASE)).toBe(true);
+    expect(foundEveryFlower((id) => (id === '3-2' ? FLOWERS_PER_PHASE - 1 : FLOWERS_PER_PHASE))).toBe(false);
+    // A fight hides none, so it is never asked for.
+    expect(foundEveryFlower((id) => (id.endsWith('-3') ? 0 : FLOWERS_PER_PHASE))).toBe(true);
   });
 });

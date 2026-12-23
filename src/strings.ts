@@ -17,6 +17,18 @@ export const STR = {
     skip: 'SKIP',
   },
   game: { checkpoint: 'CHECKPOINT', extraLife: 'EXTRA LIFE!', gameOver: 'GAME OVER', pao: 'COLLECT THE PÃO DE QUEIJO\nTO SCORE EXTRA POINTS!' },
+  ending: {
+    captions: [
+      'The tide came in\nfor the machines too.',
+      'Nobody had ever\nbrought him a coconut.',
+      'That night the whole\nbeach threw a luau.',
+      'And in the morning,\nat last, the waves.',
+      'Welcome to the beach,\nAdorninho.',
+    ],
+    /** One more, for whoever found every hibiscus in the game. */
+    flowers: 'And a hibiscus for every\nday off still to come.',
+    next: 'NEXT',
+  },
   over: {
     title: 'GAME OVER',
     continue: 'CONTINUE',

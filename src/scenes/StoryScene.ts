@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { audio } from '../audio/engine';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
-import { SURF } from '../audio/songs';
+import { LUAU, SURF } from '../audio/songs';
 import { VIEW } from '../config';
 import { intents } from '../input/intents';
 import { storage } from '../storage';
@@ -18,7 +18,14 @@ const TALES = {
   intro: { pictures: STR.story.captions.map((_, i) => `story-${i + 1}`), captions: STR.story.captions as readonly string[] },
   /** The end of a game given up in the city: the boss has him back at his desk. */
   over: { pictures: STR.over.captions.map(() => 'story-over'), captions: STR.over.captions as readonly string[] },
+  /** The game won: the tide, the coconut, the luau, the waves. */
+  ending: { pictures: STR.ending.captions.map((_, i) => `ending-${i + 1}`), captions: STR.ending.captions as readonly string[] },
+  /** The same, and the hammock, for whoever found every hibiscus. */
+  endingAll: { pictures: [...STR.ending.captions.map((_, i) => `ending-${i + 1}`), 'ending-flowers'], captions: [...STR.ending.captions, STR.ending.flowers] as readonly string[] },
 } as const;
+
+/** The tales a game ends with: they lead to the board, with the score. */
+const LAST: readonly string[] = ['over', 'ending', 'endingAll'];
 
 export type Tale = keyof typeof TALES;
 
@@ -68,7 +75,7 @@ export class StoryScene extends Phaser.Scene {
         { intents: ['sprint', 'jump'], text: STR.story.next },
       ]);
     } else {
-      ui.legend([{ intents: ['sprint'], text: STR.over.next }]);
+      ui.legend([{ intents: ['sprint'], text: this.tale === 'over' ? STR.over.next : STR.ending.next }]);
     }
     this.show(0);
     audio.setDucked(true);
@@ -85,7 +92,7 @@ export class StoryScene extends Phaser.Scene {
   }
 
   override update(_time: number, deltaMs: number): void {
-    music.play(SURF);
+    music.play(this.tale === 'ending' || this.tale === 'endingAll' ? LUAU : SURF);
     const dt = deltaMs / 1000;
     this.fade = Math.max(0, this.fade - dt * 3.5);
     this.shade.setAlpha(this.fade);
@@ -99,7 +106,8 @@ export class StoryScene extends Phaser.Scene {
       if (Math.floor(this.typed) % 3 === 0) sfx('tick');
     }
 
-    if (intents.takePress('duck')) return this.finish();
+    // Only the opening story can be skipped: an ending is seen to its end.
+    if (this.tale === 'intro' && intents.takePress('duck')) return this.finish();
     const tapped = intents.takeTap();
     const sprint = intents.takePress('sprint');
     const jump = intents.takePress('jump');
@@ -117,7 +125,7 @@ export class StoryScene extends Phaser.Scene {
 
   private finish(): void {
     sfx('confirm');
-    if (this.tale === 'over') {
+    if (LAST.includes(this.tale)) {
       this.scene.start('Initials', { score: this.score });
       return;
     }
