@@ -72,7 +72,7 @@ The office flies three flags, drawn in `tools/art/flags.py`: Brazil, the state o
 
 Things in the street lane are drawn with a dark outline all round (`bold` in `tools/art/objects.py`) and the shop fronts are pushed back with a little haze (`recede` in `tools/art/paint.py`), so an obstacle never melts into the background.
 
-Add `?debug` to the address for numbers and hit boxes, `?debug&x=3000` to start further along a level, `?track` for the grey-box test track, `?controls` for the controls test, `?level=1-2` to start at another phase (`?level=2-1` is the road) and `?boss` to go straight to the helicopter. `?debug&bot` lets the test bot play, which is handy for watching a phase.
+Add `?debug` to the address for numbers and hit boxes, `?debug&x=3000` to start further along a level, `?track` for the grey-box test track, `?controls` for the controls test, `?level=1-2` to start at another phase (`?level=2-1` is the road) and `?boss` to go straight to the helicopter. `?debug&bot` lets the test bot play, which is handy for watching a phase. `?music=choro` and `?music=marchinha` play a tune that is being tried out for the office in place of the running theme (`TAKES` in `src/audio/songs/index.ts`).
 
 The road (Scenario 2) has no ground: every roof is a vehicle that moves, and the road is a script of traffic that depends only on the phase clock.
 

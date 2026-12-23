@@ -37,3 +37,24 @@ export function line(src: string, bars: number, vel?: number): NoteEvent[] {
   if (vel !== undefined) for (const e of events) e.vel = vel;
   return events;
 }
+
+/** Any other written part: a counter line, a run for the bass. It starts at the given step. */
+export function part(src: string, voice: Voice, at = 0, vel?: number): NoteEvent[] {
+  const { events } = parseMelody(src, voice, at);
+  if (vel !== undefined) for (const e of events) e.vel = vel;
+  return events;
+}
+
+/** Half a bar: the two beats of a bar of choro, samba or march. */
+export const HALF = BAR / 2;
+
+/**
+ * Reads a chord chart: one name for each half bar, or two joined by "+" when they
+ * share it, a beat each. Bar lines "|" are ignored.
+ */
+export function chart(src: string): string[][] {
+  return src
+    .split(/\s+/)
+    .filter((tok) => tok && tok !== '|')
+    .map((tok) => tok.split('+'));
+}

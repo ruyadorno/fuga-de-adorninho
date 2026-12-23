@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type NoteEvent, PITCHED, type Song, noteToFreq, parseMelody } from '../src/audio/notes';
-import { CHASE, DAWN, DEEP, HUNT, LORRY, LUAU, OVERTIME, ROAD_SONG, SAMBA, SAND, SURF, TIDE, TRAIL, songFor } from '../src/audio/songs';
+import { CHASE, DAWN, DEEP, HUNT, LORRY, LUAU, OVERTIME, ROAD_SONG, SAMBA, SAND, SURF, TAKES, TIDE, TRAIL, songFor } from '../src/audio/songs';
 import { buildBeach } from '../src/audio/songs/beach';
 import { buildChase } from '../src/audio/songs/chase';
 import { buildDawn } from '../src/audio/songs/dawn';
@@ -82,6 +82,26 @@ describe.each([
 
   it('has something on the first beat of every bar', () => {
     for (let bar = 0; bar < 16; bar++) expect(song.events.some((e) => e.step === bar * 16)).toBe(true);
+  });
+});
+
+describe.each(Object.entries(TAKES))('the take "%s"', (_name, song) => {
+  it('is thirty-two full bars, with every note inside the loop and in a sane range', () => {
+    expect(song.steps).toBe(512);
+    expect(Math.max(...song.events.map((e) => e.step + (PITCHED.has(e.voice) ? e.len : 0)))).toBeLessThanOrEqual(song.steps);
+    for (const e of song.events) {
+      expect(e.step).toBeGreaterThanOrEqual(0);
+      expect(e.freq !== undefined).toBe(PITCHED.has(e.voice));
+      if (e.freq !== undefined) {
+        expect(e.freq).toBeGreaterThan(60);
+        expect(e.freq).toBeLessThan(1400);
+      }
+    }
+  });
+
+  it('has the bass on the first beat of every bar, and a name no song of the game has', () => {
+    for (let bar = 0; bar < 32; bar++) expect(song.events.some((e) => e.step === bar * 16 && e.voice === 'bass')).toBe(true);
+    expect(PHASES.map((id) => songFor(id).name)).not.toContain(song.name);
   });
 });
 

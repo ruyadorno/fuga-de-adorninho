@@ -1,9 +1,11 @@
 import type { Song } from '../notes';
 import { buildBeach } from './beach';
 import { buildChase } from './chase';
+import { buildChoro } from './choro';
 import { buildDawn } from './dawn';
 import { buildForest } from './forest';
 import { buildLorry } from './lorry';
+import { buildMarchinha } from './marchinha';
 import { buildRoad } from './road';
 import { buildSamba } from './samba';
 import { buildSurf } from './surf';
@@ -37,6 +39,16 @@ export const TIDE = buildBeach('tide');
 export const OVERTIME = buildBeach('boss');
 /** and by the fire when it is all over. */
 export const LUAU = buildBeach('luau');
+
+/**
+ * Tunes being tried out for the office in place of the running theme. None is part of
+ * the game yet: `?music=choro` or `?music=marchinha` in the address plays one where
+ * the running theme would play in a phase.
+ */
+export const TAKES: Readonly<Record<string, Song>> = {
+  choro: buildChoro(),
+  marchinha: buildMarchinha(),
+};
 
 /** Each phase that has a variation of its own. The others play the theme of their scenario. */
 const BY_PHASE: Readonly<Record<string, Song>> = {

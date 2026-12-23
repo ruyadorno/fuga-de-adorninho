@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import { DEBUG, DEBUG_DRAW, app } from '../app';
 import { music } from '../audio/music';
+import type { Song } from '../audio/notes';
 import { type SfxName, sfx } from '../audio/sfx';
-import { songFor } from '../audio/songs';
+import { SURF, TAKES, songFor } from '../audio/songs';
 import { VIEW } from '../config';
 import { type BossEvent, BossFight, HeliBot } from '../game/boss';
 import { DIGGER, DiggerBot, DiggerFight } from '../game/bossBeach';
@@ -54,6 +55,7 @@ export interface GameSceneData extends SimStart {
  */
 export class GameScene extends Phaser.Scene {
   private sim!: Sim;
+  private take?: Song;
   private fight?: BossFight;
   private heli?: HelicopterView;
   /** The lorry fight of Scenario 2, when the phase is that one. */
@@ -117,6 +119,8 @@ export class GameScene extends Phaser.Scene {
     const known = asked && ((PHASES as readonly string[]).includes(asked) || SIDE_MAPS.includes(asked));
     const wanted = params.has('track') ? 'track' : params.has('boss') ? BOSS_PHASE : known ? asked : PHASES[0];
     this.levelId = data.levelId ?? wanted;
+    // `?music=choro` plays a tune that is being tried out, where the running theme would play.
+    this.take = TAKES[params.get('music') ?? ''];
     this.fight = undefined;
     this.truck = undefined;
     this.jaguar = undefined;
@@ -242,7 +246,8 @@ export class GameScene extends Phaser.Scene {
     if (app.paused) return;
     const dt = Math.min(deltaMs / 1000, 0.1);
 
-    music.play(songFor(this.levelId));
+    const song = songFor(this.levelId);
+    music.play(song === SURF && this.take ? this.take : song);
     if (this.ending !== undefined) {
       this.endPhase(dt);
       return;
