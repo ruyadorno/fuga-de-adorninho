@@ -1,3 +1,4 @@
+import './beachThings';
 import './jungleThings';
 import './roadThings';
 import { hazardKind } from './hazards';

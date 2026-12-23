@@ -32,11 +32,25 @@ export function isForest(id: string): boolean {
   return id.startsWith('3-');
 }
 
+/** Scenario 4 is the beach: written like the forest, with a kit of its own. */
+export function isBeach(id: string): boolean {
+  return id.startsWith('4-');
+}
+
 /**
  * Maps that are not part of the game and open by address only (`?level=2-0`): the test
- * road of Scenario 2 and the test trail of Scenario 3. Cleared, they start again.
+ * road of Scenario 2, the test trail of Scenario 3 and the test beach of Scenario 4 (midday,
+ * and 4-9 at sunset with the tide in). Cleared, they start again.
  */
-export const SIDE_MAPS: readonly string[] = ['2-0', '3-0'];
+export const SIDE_MAPS: readonly string[] = ['2-0', '3-0', '4-0', '4-9'];
+
+/** The test beach is two maps, one for each hour: clearing one starts the other. */
+const SIDE_AFTER: Readonly<Record<string, string>> = { '4-0': '4-9', '4-9': '4-0' };
+
+/** What a map that is not part of the game leads to: itself, unless it is half of a pair. */
+export function sideMapAfter(id: string): string {
+  return SIDE_AFTER[id] ?? id;
+}
 
 /** The phase that follows, or nothing after the last one. */
 export function nextPhase(id: string): PhaseId | undefined {

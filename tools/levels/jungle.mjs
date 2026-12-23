@@ -5,7 +5,11 @@ import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import { G, LevelBuilder } from './tiled.mjs';
 
-const SIZES = JSON.parse(readFileSync(fileURLToPath(new URL('../../src/game/jungleSizes.json', import.meta.url)), 'utf8'));
+const sizes = (name) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../src/game/${name}Sizes.json`, import.meta.url)), 'utf8'));
+// The forest's kit and the beach's: a beach phase is written the same way, with other things to stand on.
+const FOREST = sizes('jungle');
+const SHORE = sizes('beach');
+const SIZES = { perches: { ...FOREST.perches, ...SHORE.perches }, hazards: { ...FOREST.hazards, ...SHORE.hazards }, vines: FOREST.vines };
 
 export const LOW = 44;
 export const HIGH = 88;
@@ -20,7 +24,7 @@ export class JungleBuilder extends LevelBuilder {
   /** Something to stand on, by name. `top` is its height above the trail, for the things that have none of their own. */
   stand(name, x, top) {
     const size = SIZES.perches[name];
-    if (!size) throw new Error(`No size for "${name}" in jungleSizes.json`);
+    if (!size) throw new Error(`No size for "${name}" in jungleSizes.json or beachSizes.json`);
     const up = size.top ?? top;
     if (up === undefined) throw new Error(`"${name}" needs a height`);
     const properties = [];
@@ -30,7 +34,10 @@ export class JungleBuilder extends LevelBuilder {
     flag('rotten');
     flag('sinks');
     const height = size.block ? up : (size.slab ?? 6);
-    return this.obj('solids', { name, x, y: G - up, width: size.w, height, ...(properties.length ? { properties } : {}) });
+    this.obj('solids', { name, x, y: G - up, width: size.w, height, ...(properties.length ? { properties } : {}) });
+    // What comes with it: the room over a restaurant's terrace.
+    for (const [other, dx] of size.with ?? []) this.stand(other, x + dx);
+    return this;
   }
 
   /** A bough: 48, 80 or 112 pixels long, on the low or the high floor. */
@@ -71,6 +78,8 @@ export class JungleBuilder extends LevelBuilder {
   toJSON() {
     const map = super.toJSON();
     map.properties.push({ name: 'way', type: 'string', value: this.steps.join(' ') });
+    // The hour a beach is painted in: "noon", "sunset" or "dusk".
+    if (this.light) map.properties.push({ name: 'light', type: 'string', value: this.light });
     return map;
   }
 }
@@ -80,9 +89,9 @@ export class JungleBuilder extends LevelBuilder {
  * and says what he does and what he comes down on; the trail puts each thing where the move
  * lands. The map is then played by the bot with its own way, and every press is measured: how
  * many pixels early and late it still works, and how long that is. `tight` is the shortest a
- * press may be, in milliseconds.
+ * press may be, in milliseconds. `light` is the hour a beach phase is painted in.
  */
-export async function writeTrail(id, plan, url, { tight = 120, quiet = false } = {}) {
+export async function writeTrail(id, plan, url, { tight = 120, quiet = false, light } = {}) {
   const root = fileURLToPath(new URL('../..', import.meta.url));
   const server = await createServer({ root, configFile: false, appType: 'custom', logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true, include: [] } });
   try {
@@ -96,6 +105,7 @@ export async function writeTrail(id, plan, url, { tight = 120, quiet = false } =
     const L = new JungleBuilder(id, laid.width, Math.round(laid.seconds * 1.2));
     for (const [method, ...args] of laid.ops) L[method](...args);
     L.way(laid.way);
+    L.light = light;
     L.write(url);
 
     const level = parseTiledLevel(L.toJSON());

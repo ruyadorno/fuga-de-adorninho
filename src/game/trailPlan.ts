@@ -1,29 +1,21 @@
 import { GROUND_Y } from '../levels/testTrack';
 import { JUNGLE, TUNING } from '../tuning';
+import './beachThings';
+import './hazards-phase1';
 import './jungleThings';
-import SIZES from './jungleSizes.json';
+import { HAZARD_SIZES, PERCHES } from './kit';
 import type { Level } from './level';
 import { Sim, type SimEvent } from './sim';
 import type { Solid } from './types';
 import { WayBot, type WayStep } from './wayBot';
 
-interface PerchSize {
-  w: number;
-  top?: number;
-  block?: boolean;
-  slab?: number;
-  hammock?: boolean;
-  rotten?: boolean;
-  sinks?: boolean;
-}
-const PERCHES = SIZES.perches as Record<string, PerchSize>;
 const DT = TUNING.step;
 const SWING = (JUNGLE.vineSwing * Math.PI) / 180;
 
-/** Something of the forest to stand on, by its name in jungleSizes.json: its left edge, and its top above the trail. */
+/** Something of the forest or of the beach to stand on, by its name in their sizes: its left edge, and its top above the trail. */
 export function perchSolid(name: string, x: number, top: number): Solid {
   const size = PERCHES[name];
-  if (!size) throw new Error(`No size for "${name}" in jungleSizes.json`);
+  if (!size) throw new Error(`No size for "${name}" in jungleSizes.json or beachSizes.json`);
   const s: Solid = { name, x, y: GROUND_Y - top, w: size.w, h: size.block ? top : (size.slab ?? 6) };
   if (!size.block && !size.slab) s.oneWay = true;
   if (size.hammock) s.hammock = true;
@@ -90,6 +82,8 @@ export class Trail {
     const s = perchSolid(name, x, top);
     this.sim.addSolid(s);
     this.ops.push(['stand', name, x, top]);
+    // What comes with it (the room over a restaurant's terrace): the level builder puts those down by itself.
+    for (const [other, dx] of PERCHES[name]!.with ?? []) this.sim.addSolid(perchSolid(other, x + dx, PERCHES[other]!.top!));
     return s;
   }
 
@@ -168,7 +162,7 @@ export class Trail {
    */
   land(name: string, at?: number, top?: number): this {
     const size = PERCHES[name];
-    if (!size) throw new Error(`No size for "${name}" in jungleSizes.json`);
+    if (!size) throw new Error(`No size for "${name}" in jungleSizes.json or beachSizes.json`);
     const height = size.top ?? top;
     if (height === undefined) throw new Error(`"${name}" needs a height`);
     const x = Math.round(this.comesDown(height) - (at ?? size.w / 2));
@@ -225,6 +219,14 @@ export class Trail {
     return this;
   }
 
+  /** A hole in the ground, `w` wide, that starts `dx` ahead of him. The ground goes on after it. */
+  pit(dx: number, w: number): this {
+    this.bank(dx);
+    const from = Math.round(this.x + dx) + w;
+    this.floor(from, from + 16);
+    return this;
+  }
+
   /**
    * A vine whose knot is where his hands will be `ahead` pixels further along his flight.
    * He takes it a little before that, as soon as he can reach it.
@@ -264,7 +266,7 @@ export class Trail {
 
   /** An obstacle, its left edge `dx` ahead of him, standing `base` above the trail. */
   hazard(kind: string, dx: number, base = 0): this {
-    const size = (SIZES.hazards as Record<string, number[]>)[kind];
+    const size = HAZARD_SIZES[kind];
     if (!size) throw new Error(`No size for obstacle "${kind}"`);
     const x = Math.round(this.x + dx);
     this.sim.addHazard({ kind, x, y: GROUND_Y - base });

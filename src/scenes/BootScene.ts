@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DEBUG } from '../app';
 import { MAP_PHASES, SIDE_MAPS } from '../levels/phases';
 import { LAYER_KEYS } from '../views/backdrop';
+import { BEACH_LIGHTS, beachAtlas, beachLayerKeys } from '../views/beach';
 import { JUNGLE_LAYER_KEYS } from '../views/jungle';
 import { LIGHTS, roadLayerKeys, thingAtlas, vehicleAtlas } from '../views/road';
 import { STORY_PICTURES } from './StoryScene';
@@ -25,6 +26,10 @@ export class BootScene extends Phaser.Scene {
     for (const key of JUNGLE_LAYER_KEYS) this.load.image(key, `scenery/${key}.png`);
     this.load.atlas('jungle', 'sprites/jungle.png', 'sprites/jungle.json');
     this.load.atlas('onca', 'sprites/onca.png', 'sprites/onca.json');
+    for (const light of BEACH_LIGHTS) {
+      for (const key of beachLayerKeys(light)) this.load.image(key, `scenery/${key}.png`);
+      this.load.atlas(beachAtlas(light), `sprites/${beachAtlas(light)}.png`, `sprites/${beachAtlas(light)}.json`);
+    }
     this.load.image('title-logo', 'scenery/title-logo.png');
     for (const key of STORY_PICTURES) this.load.image(key, `scenery/${key}.png`);
     for (const id of [...MAP_PHASES, ...SIDE_MAPS]) this.load.json(`level-${id}`, `levels/${id}.json`);

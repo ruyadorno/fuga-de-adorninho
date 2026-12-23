@@ -1,0 +1,1449 @@
+{
+ "type": "map",
+ "version": "1.10",
+ "tiledversion": "1.11.0",
+ "orientation": "orthogonal",
+ "renderorder": "right-down",
+ "width": 132,
+ "height": 15,
+ "tilewidth": 16,
+ "tileheight": 16,
+ "infinite": false,
+ "nextlayerid": 7,
+ "nextobjectid": 104,
+ "tilesets": [],
+ "properties": [
+  {
+   "name": "id",
+   "type": "string",
+   "value": "4-9"
+  },
+  {
+   "name": "parTime",
+   "type": "float",
+   "value": 23
+  },
+  {
+   "name": "way",
+   "type": "string",
+   "value": "123:jump 250:jump 392:jump 674:hop 741:jump 825:jump 956:jump 1156:jump 1251:jump 1293:duck 1313:up 1431:jump 1510:hop 1684:jump"
+  },
+  {
+   "name": "light",
+   "type": "string",
+   "value": "sunset"
+  }
+ ],
+ "layers": [
+  {
+   "id": 1,
+   "name": "solids",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 1,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 465,
+     "height": 100,
+     "name": "floor",
+     "x": -64,
+     "y": 204
+    },
+    {
+     "id": 19,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 44,
+     "height": 6,
+     "name": "parasol-orange",
+     "x": 425,
+     "y": 161,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "hammock",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 22,
+     "height": 6,
+     "name": "boia",
+     "x": 519,
+     "y": 200,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "hammock",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 21,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 44,
+     "height": 6,
+     "name": "parasol-pink",
+     "x": 565,
+     "y": 161,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "hammock",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 22,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 22,
+     "height": 6,
+     "name": "bodyboard",
+     "x": 659,
+     "y": 202,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 23,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 72,
+     "height": 6,
+     "name": "canoa",
+     "x": 698,
+     "y": 192,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 24,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 38,
+     "height": 6,
+     "name": "colchao",
+     "x": 807,
+     "y": 201,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "sinks",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 25,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 96,
+     "height": 6,
+     "name": "deck-96",
+     "x": 884,
+     "y": 188,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 26,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 145,
+     "height": 100,
+     "name": "floor",
+     "x": 1020,
+     "y": 204
+    },
+    {
+     "id": 62,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 64,
+     "height": 6,
+     "name": "deck-64",
+     "x": 1214,
+     "y": 188,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 63,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 44,
+     "height": 6,
+     "name": "parasol-aqua",
+     "x": 1279,
+     "y": 161,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "hammock",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 65,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 72,
+     "height": 6,
+     "name": "canoa",
+     "x": 1383,
+     "y": 192,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 66,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 22,
+     "height": 6,
+     "name": "bodyboard-aqua",
+     "x": 1495,
+     "y": 202,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 67,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 22,
+     "height": 6,
+     "name": "boia",
+     "x": 1539,
+     "y": 200,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "hammock",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 68,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 96,
+     "height": 6,
+     "name": "deck-96",
+     "x": 1607,
+     "y": 188,
+     "properties": [
+      {
+       "name": "oneWay",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 69,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 420,
+     "height": 100,
+     "name": "floor",
+     "x": 1748,
+     "y": 204
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "hazards",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 4,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 14,
+     "height": 39,
+     "name": "stack-white",
+     "x": 153,
+     "y": 165
+    },
+    {
+     "id": 5,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 20,
+     "height": 24,
+     "name": "fogueira",
+     "x": 274,
+     "y": 180
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "pickups",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 6,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 124,
+     "y": 188,
+     "point": true
+    },
+    {
+     "id": 7,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 135,
+     "y": 162,
+     "point": true
+    },
+    {
+     "id": 8,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 151,
+     "y": 140,
+     "point": true
+    },
+    {
+     "id": 9,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 174,
+     "y": 142,
+     "point": true
+    },
+    {
+     "id": 10,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 188,
+     "y": 168,
+     "point": true
+    },
+    {
+     "id": 11,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 201,
+     "y": 190,
+     "point": true
+    },
+    {
+     "id": 12,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 229,
+     "y": 190,
+     "point": true
+    },
+    {
+     "id": 13,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 254,
+     "y": 182,
+     "point": true
+    },
+    {
+     "id": 14,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 266,
+     "y": 155,
+     "point": true
+    },
+    {
+     "id": 15,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 285,
+     "y": 136,
+     "point": true
+    },
+    {
+     "id": 16,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 308,
+     "y": 151,
+     "point": true
+    },
+    {
+     "id": 17,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 319,
+     "y": 179,
+     "point": true
+    },
+    {
+     "id": 18,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 338,
+     "y": 190,
+     "point": true
+    },
+    {
+     "id": 27,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 398,
+     "y": 174,
+     "point": true
+    },
+    {
+     "id": 28,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 416,
+     "y": 144,
+     "point": true
+    },
+    {
+     "id": 29,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 445,
+     "y": 144,
+     "point": true
+    },
+    {
+     "id": 30,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 458,
+     "y": 121,
+     "point": true
+    },
+    {
+     "id": 31,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 478,
+     "y": 95,
+     "point": true
+    },
+    {
+     "id": 32,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 502,
+     "y": 104,
+     "point": true
+    },
+    {
+     "id": 33,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 516,
+     "y": 136,
+     "point": true
+    },
+    {
+     "id": 34,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 526,
+     "y": 170,
+     "point": true
+    },
+    {
+     "id": 35,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 537,
+     "y": 168,
+     "point": true
+    },
+    {
+     "id": 36,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 554,
+     "y": 139,
+     "point": true
+    },
+    {
+     "id": 37,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 581,
+     "y": 138,
+     "point": true
+    },
+    {
+     "id": 38,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 596,
+     "y": 125,
+     "point": true
+    },
+    {
+     "id": 39,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 614,
+     "y": 98,
+     "point": true
+    },
+    {
+     "id": 40,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 640,
+     "y": 101,
+     "point": true
+    },
+    {
+     "id": 41,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 654,
+     "y": 131,
+     "point": true
+    },
+    {
+     "id": 42,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 664,
+     "y": 164,
+     "point": true
+    },
+    {
+     "id": 43,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 675,
+     "y": 186,
+     "point": true
+    },
+    {
+     "id": 44,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 694,
+     "y": 165,
+     "point": true
+    },
+    {
+     "id": 45,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 722,
+     "y": 178,
+     "point": true
+    },
+    {
+     "id": 46,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 746,
+     "y": 166,
+     "point": true
+    },
+    {
+     "id": 47,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 762,
+     "y": 136,
+     "point": true
+    },
+    {
+     "id": 48,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 788,
+     "y": 125,
+     "point": true
+    },
+    {
+     "id": 49,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 806,
+     "y": 154,
+     "point": true
+    },
+    {
+     "id": 50,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 815,
+     "y": 183,
+     "point": true
+    },
+    {
+     "id": 51,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 833,
+     "y": 169,
+     "point": true
+    },
+    {
+     "id": 52,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 850,
+     "y": 140,
+     "point": true
+    },
+    {
+     "id": 53,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 877,
+     "y": 139,
+     "point": true
+    },
+    {
+     "id": 54,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 892,
+     "y": 169,
+     "point": true
+    },
+    {
+     "id": 55,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 922,
+     "y": 174,
+     "point": true
+    },
+    {
+     "id": 56,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 955,
+     "y": 174,
+     "point": true
+    },
+    {
+     "id": 57,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 970,
+     "y": 143,
+     "point": true
+    },
+    {
+     "id": 58,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 991,
+     "y": 120,
+     "point": true
+    },
+    {
+     "id": 59,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1014,
+     "y": 135,
+     "point": true
+    },
+    {
+     "id": 60,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1027,
+     "y": 168,
+     "point": true
+    },
+    {
+     "id": 64,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "hibiscus",
+     "x": 1355,
+     "y": 64,
+     "point": true
+    },
+    {
+     "id": 70,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1163,
+     "y": 174,
+     "point": true
+    },
+    {
+     "id": 71,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1181,
+     "y": 144,
+     "point": true
+    },
+    {
+     "id": 72,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1210,
+     "y": 144,
+     "point": true
+    },
+    {
+     "id": 73,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1224,
+     "y": 174,
+     "point": true
+    },
+    {
+     "id": 74,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1254,
+     "y": 168,
+     "point": true
+    },
+    {
+     "id": 75,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1268,
+     "y": 138,
+     "point": true
+    },
+    {
+     "id": 76,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1291,
+     "y": 119,
+     "point": true
+    },
+    {
+     "id": 77,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1301,
+     "y": 147,
+     "point": true
+    },
+    {
+     "id": 78,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1310,
+     "y": 118,
+     "point": true
+    },
+    {
+     "id": 79,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1324,
+     "y": 87,
+     "point": true
+    },
+    {
+     "id": 80,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1346,
+     "y": 65,
+     "point": true
+    },
+    {
+     "id": 81,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1369,
+     "y": 84,
+     "point": true
+    },
+    {
+     "id": 82,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1381,
+     "y": 115,
+     "point": true
+    },
+    {
+     "id": 83,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1389,
+     "y": 145,
+     "point": true
+    },
+    {
+     "id": 84,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1397,
+     "y": 178,
+     "point": true
+    },
+    {
+     "id": 85,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1430,
+     "y": 178,
+     "point": true
+    },
+    {
+     "id": 86,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1445,
+     "y": 147,
+     "point": true
+    },
+    {
+     "id": 87,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1466,
+     "y": 124,
+     "point": true
+    },
+    {
+     "id": 88,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1489,
+     "y": 139,
+     "point": true
+    },
+    {
+     "id": 89,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1502,
+     "y": 172,
+     "point": true
+    },
+    {
+     "id": 90,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1514,
+     "y": 178,
+     "point": true
+    },
+    {
+     "id": 91,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1538,
+     "y": 169,
+     "point": true
+    },
+    {
+     "id": 92,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1556,
+     "y": 172,
+     "point": true
+    },
+    {
+     "id": 93,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1572,
+     "y": 143,
+     "point": true
+    },
+    {
+     "id": 94,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1598,
+     "y": 134,
+     "point": true
+    },
+    {
+     "id": 95,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1615,
+     "y": 164,
+     "point": true
+    },
+    {
+     "id": 96,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1642,
+     "y": 174,
+     "point": true
+    },
+    {
+     "id": 97,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1675,
+     "y": 174,
+     "point": true
+    },
+    {
+     "id": 98,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1694,
+     "y": 152,
+     "point": true
+    },
+    {
+     "id": 99,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1712,
+     "y": 125,
+     "point": true
+    },
+    {
+     "id": 100,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1738,
+     "y": 128,
+     "point": true
+    },
+    {
+     "id": 101,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1752,
+     "y": 158,
+     "point": true
+    },
+    {
+     "id": 102,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "pao",
+     "x": 1762,
+     "y": 190,
+     "point": true
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "marks",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 2,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "spawn",
+     "x": 48,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 61,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "checkpoint",
+     "x": 1094,
+     "y": 204,
+     "point": true
+    },
+    {
+     "id": 103,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "finish",
+     "x": 1902,
+     "y": 204,
+     "point": true
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "scenery",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 3,
+     "rotation": 0,
+     "visible": true,
+     "type": "",
+     "width": 0,
+     "height": 0,
+     "name": "placa-mare",
+     "x": 248,
+     "y": 204,
+     "point": true
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "vines",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": []
+  }
+ ]
+}

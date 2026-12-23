@@ -17,7 +17,7 @@ import { bodyRect, isSprinting, poseOf } from '../game/player';
 import { type Pickup, Sim, type SimStart } from '../game/sim';
 import type { PlayerInput } from '../game/types';
 import { intents } from '../input/intents';
-import { BOSS_PHASE, JUNGLE_BOSS_PHASE, PHASES, ROAD_BOSS_PHASE, SIDE_MAPS, livesAfter, nextPhase, outfitFor } from '../levels/phases';
+import { BOSS_PHASE, JUNGLE_BOSS_PHASE, PHASES, ROAD_BOSS_PHASE, SIDE_MAPS, isBeach, livesAfter, nextPhase, outfitFor, sideMapAfter } from '../levels/phases';
 import { buildTestTrack } from '../levels/testTrack';
 import { storage } from '../storage';
 import { STR } from '../strings';
@@ -25,6 +25,7 @@ import { BOSS, JUNGLE, TUNING } from '../tuning';
 import { hud } from '../ui/hud';
 import { type ViewCamera, fitCamera } from '../view';
 import { Backdrop, remixStretches } from '../views/backdrop';
+import { BeachView, beachHazardView, beachLight } from '../views/beach';
 import { HelicopterView } from '../views/boss';
 import { JaguarView } from '../views/bossJungle';
 import { TruckView } from '../views/bossRoad';
@@ -76,6 +77,8 @@ export class GameScene extends Phaser.Scene {
   private road?: RoadView;
   /** The forest of Scenario 3, when the phase is one. */
   private jungle?: JungleView;
+  /** The beach of Scenario 4, when the phase is one. */
+  private beach?: BeachView;
   private prevView = 0;
   private shade!: Phaser.GameObjects.Rectangle;
   /** Seconds into the lift ride, while it lasts. */
@@ -141,7 +144,11 @@ export class GameScene extends Phaser.Scene {
     this.road = undefined;
     this.backdrop = undefined;
     this.jungle = undefined;
-    if (isJungle(this.levelId)) {
+    this.beach = undefined;
+    if (isBeach(this.levelId)) {
+      // `?light=sunset` repaints a beach, for comparing.
+      this.beach = new BeachView(this, this.sim, beachLight(this.level, params.get('light')));
+    } else if (isJungle(this.levelId)) {
       this.jungle = new JungleView(this, this.sim);
     } else if (this.sim.traffic) {
       const light = params.get('light') ?? this.level.light;
@@ -153,7 +160,7 @@ export class GameScene extends Phaser.Scene {
       this.backdrop = new Backdrop(this, this.level);
     }
     for (const s of this.level.solids) {
-      if (this.jungle || s.name === 'floor' || solidView(this, s)) continue;
+      if (this.jungle || this.beach || s.name === 'floor' || solidView(this, s)) continue;
       if (s.y + s.h >= VIEW) continue; // a floor without a name
       this.add.rectangle(s.x, s.y, s.w, s.h, s.oneWay ? 0x6c7a89 : 0x4a5562).setOrigin(0, 0).setDepth(DEPTH.behind);
       this.add.rectangle(s.x, s.y, s.w, 2, 0x9aa7b4).setOrigin(0, 0).setDepth(DEPTH.behind);
@@ -267,8 +274,8 @@ export class GameScene extends Phaser.Scene {
       jump: 'jump', land: 'land', slide: 'slide', drop: 'slide', bounce: 'bounce', break: 'snap', grab: 'grab', release: 'swing', hit: 'hit', fall: 'fall', checkpoint: 'checkpoint', extraLife: 'extraLife', over: 'over',
       bossThrow: 'blip', bossPass: 'alarm', bossCharge: 'growl', bossSweep: 'swoop', bossStretch: 'ahead', bossTraffic: 'ahead', bossShove: 'horn', bossClaw: 'door', bossBrake: 'door', bossStuck: 'gate', bossHit: 'hit', bossDown: 'fall', bossCast: 'cast', bossLeap: 'roar', bossLand: 'land',
     };
-    // In the forest the fast fall is a move of its own, and sounds like one.
-    const sound = e.type === 'drop' && this.jungle ? 'dive' : sounds[e.type];
+    // In the forest and on the beach the fast fall is a move of its own, and sounds like one.
+    const sound = e.type === 'drop' && (this.jungle || this.beach) ? 'dive' : sounds[e.type];
     if (sound) sfx(sound);
     switch (e.type) {
       case 'land':
@@ -276,6 +283,7 @@ export class GameScene extends Phaser.Scene {
         break;
       case 'bounce':
         this.jungle?.thrown();
+        this.beach?.thrown();
         break;
       case 'hit':
         this.cameras.main.shake(120, 0.004);
@@ -371,6 +379,7 @@ export class GameScene extends Phaser.Scene {
     this.view.lookAt(this.camX, 0);
     this.backdrop?.update(this.camX);
     this.jungle?.update(this.camX, this.back());
+    this.beach?.update(this.camX);
     this.jaguarView?.update(dt, this.camX);
     if (this.jungle) this.hero.swingForward = this.jungle.swingingForward(this.sim.clock - this.back());
     this.shade.setPosition(this.camX, 0);
@@ -436,7 +445,7 @@ export class GameScene extends Phaser.Scene {
     if (this.sim.traffic) return;
     for (const h of this.sim.hazards) {
       if (h.kind.name === 'onca' || h.kind.name === 'rasante') continue; // the fight's own view draws them
-      if (!this.hazardViews.has(h)) this.hazardViews.set(h, (this.jungle && jungleHazardView(this, h)) || hazardView(this, h));
+      if (!this.hazardViews.has(h)) this.hazardViews.set(h, (this.jungle && jungleHazardView(this, h)) || (this.beach && beachHazardView(this, h, this.beach.light)) || hazardView(this, h));
     }
   }
 
@@ -514,7 +523,7 @@ export class GameScene extends Phaser.Scene {
       else {
         const next = nextPhase(this.levelId);
         // A map that is not part of the game has nothing after it: it starts again.
-        if (SIDE_MAPS.includes(this.levelId)) this.scene.start('Game', { levelId: this.levelId });
+        if (SIDE_MAPS.includes(this.levelId)) this.scene.start('Game', { levelId: sideMapAfter(this.levelId) });
         else if (next) this.scene.start('Game', { levelId: next, lives: livesAfter(this.levelId, this.sim.lives), score: total, coins: this.sim.coins });
         else this.scene.start('Initials', { score: total });
       }

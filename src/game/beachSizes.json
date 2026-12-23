@@ -1,0 +1,202 @@
+{
+ "perches": {
+  "parasol-red": {
+   "w": 44,
+   "top": 43,
+   "hammock": true
+  },
+  "parasol-yellow": {
+   "w": 44,
+   "top": 43,
+   "hammock": true
+  },
+  "parasol-blue": {
+   "w": 44,
+   "top": 43,
+   "hammock": true
+  },
+  "parasol-brasil": {
+   "w": 44,
+   "top": 43,
+   "hammock": true
+  },
+  "parasol-orange": {
+   "w": 44,
+   "top": 43,
+   "hammock": true
+  },
+  "parasol-pink": {
+   "w": 44,
+   "top": 43,
+   "hammock": true
+  },
+  "parasol-aqua": {
+   "w": 44,
+   "top": 43,
+   "hammock": true
+  },
+  "crates-1": {
+   "w": 20,
+   "top": 11,
+   "block": true
+  },
+  "crates-2": {
+   "w": 20,
+   "top": 22,
+   "block": true
+  },
+  "crates-3": {
+   "w": 20,
+   "top": 33,
+   "block": true
+  },
+  "isopor": {
+   "w": 18,
+   "top": 12,
+   "block": true
+  },
+  "kiosk-coco": {
+   "w": 84,
+   "top": 44
+  },
+  "kiosk-bar": {
+   "w": 116,
+   "top": 44
+  },
+  "barraca-acai": {
+   "w": 60,
+   "top": 44
+  },
+  "barraca-milho": {
+   "w": 60,
+   "top": 44
+  },
+  "barraca-tapioca": {
+   "w": 60,
+   "top": 44
+  },
+  "restaurante": {
+   "w": 96,
+   "top": 44,
+   "with": [
+    [
+     "restaurante-sala",
+     92
+    ]
+   ]
+  },
+  "restaurante-sala": {
+   "w": 64,
+   "top": 88,
+   "slab": 44
+  },
+  "posto": {
+   "w": 42,
+   "top": 88
+  },
+  "canoa": {
+   "w": 72,
+   "top": 12
+  },
+  "deck-64": {
+   "w": 64,
+   "top": 16
+  },
+  "deck-96": {
+   "w": 96,
+   "top": 16
+  },
+  "bodyboard": {
+   "w": 22,
+   "top": 2
+  },
+  "bodyboard-aqua": {
+   "w": 22,
+   "top": 2
+  },
+  "colchao": {
+   "w": 38,
+   "top": 3,
+   "sinks": true
+  },
+  "boia": {
+   "w": 22,
+   "top": 4,
+   "hammock": true
+  }
+ },
+ "hazards": {
+  "chair": [
+   16,
+   19
+  ],
+  "chair-blue": [
+   16,
+   19
+  ],
+  "chair-green": [
+   16,
+   19
+  ],
+  "castle": [
+   18,
+   15
+  ],
+  "castle-big": [
+   34,
+   27
+  ],
+  "lounger": [
+   38,
+   15
+  ],
+  "table-red": [
+   46,
+   28
+  ],
+  "table-yellow": [
+   46,
+   28
+  ],
+  "stack-red": [
+   14,
+   36
+  ],
+  "stack-yellow": [
+   14,
+   33
+  ],
+  "stack-white": [
+   14,
+   39
+  ],
+  "varal": [
+   72,
+   60
+  ],
+  "boards": [
+   30,
+   52
+  ],
+  "cart": [
+   36,
+   26
+  ],
+  "crab": [
+   16,
+   10
+  ],
+  "gaivota": [
+   22,
+   38
+  ],
+  "coco": [
+   10,
+   10
+  ],
+  "fogueira": [
+   20,
+   24
+  ]
+ }
+}

@@ -434,6 +434,23 @@ export const JUNGLE = {
   caimanUnder: 1.6,
 } as const;
 
+/** The beach of Scenario 4. A parasol and an inner tube are the forest's hammock, and an air mattress its caiman. */
+export const BEACH = {
+  /** The ice lolly cart is pushed toward him at this speed, pixels a second. */
+  cartSpeed: 20,
+  /** The ghost crab: seconds out of its burrow and seconds in it, and how far it scuttles from the burrow and back. */
+  crabOut: 1.1,
+  crabIn: 0.9,
+  crabReach: 26,
+  /** A coconut lets go when he is this far from where it lands, and takes this long to fall: its shadow is the warning. */
+  cocoTrigger: 78,
+  cocoFall: 0.9,
+  /** How high up the palm it hangs, above the sand. */
+  cocoHeight: 100,
+  /** A gap in the sand narrower than this is a hole a child dug. Anything wider is the tide. */
+  holeMax: 40,
+} as const;
+
 /** Values worked out from the ones above. */
 export function derived(t: Tuning = TUNING): { gravity: number; jumpSpeed: number; jumpCutSpeed: number } {
   const gravity = (2 * t.jumpHeight) / (t.jumpRiseTime * t.jumpRiseTime);
