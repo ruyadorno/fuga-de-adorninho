@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { wentIn } from '../src/game/splash';
+import { under, wentIn } from '../src/game/splash';
 import { DIGGER, SPLASH } from '../src/tuning';
 import ART from '../src/views/escavadeira.json';
 import { SPLASH_SHEET } from '../src/views/splash';
@@ -23,6 +23,13 @@ describe('the splash', () => {
 
   it('is not made by a new life coming back up', () => {
     expect(wentIn([river], 150, 260, 180)).toBeUndefined();
+  });
+
+  it('is the sound of a fall into water, and of no other fall', () => {
+    expect(under([river], 150, 264)).toBe(true);
+    expect(under([river], 90, 264)).toBe(false);
+    expect(under([river], 150, 200)).toBe(false);
+    expect(under([], 150, 264)).toBe(false);
   });
 
   it('has the sheet its painter makes', () => {

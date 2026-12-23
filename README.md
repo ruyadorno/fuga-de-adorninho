@@ -79,7 +79,7 @@ node tools/levels/build-4-3.mjs      # Scenario 4: prints the press windows of t
 
 The photographs, the key art and one sticker show the game as it is, pão de queijo included: after changing a picture that is in them, run `photos.cjs`, `share.py` and `stickers.py` again, in that order.
 
-Wherever he falls into water he makes a splash (`src/views/splash.ts`): the forest and the beach tell it where their water is, and it watches his feet (`wentIn` in `src/game/splash.ts`). A hole in the sand is not water and makes none.
+Wherever he falls into water he makes a splash (`src/views/splash.ts`): the forest and the beach tell it where their water is, and it watches his feet (`wentIn` in `src/game/splash.ts`). A hole in the sand is not water and makes none. The splash has its own sound (`splash` in `src/audio/sfx.ts`), and a fall into water plays that in place of the whistle of a fall.
 
 Levels are [Tiled](https://www.mapeditor.org) maps in `public/assets/levels/`, played in the order given in `src/levels/phases.ts`. In a map:
 

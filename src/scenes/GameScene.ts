@@ -318,8 +318,10 @@ export class GameScene extends Phaser.Scene {
       bossThrow: 'blip', bossPass: 'alarm', bossCharge: 'growl', bossSweep: 'swoop', bossStretch: 'ahead', bossTraffic: 'ahead', bossShove: 'horn', bossClaw: 'door', bossBrake: 'door', bossStuck: 'gate', bossHit: 'hit', bossDown: 'fall', bossCast: 'cast', bossLeap: 'roar', bossLand: 'land', bossDig: 'gate', bossChange: 'alarm',
     };
     // In the forest and on the beach the fast fall is a move of its own, and sounds like one.
+    // A fall into water has made its own sound already, the splash (src/views/splash.ts).
+    const splashed = e.type === 'fall' && (this.jungle?.wet() || this.beach?.wet());
     const sound = e.type === 'drop' && (this.jungle || this.beach) ? 'dive' : sounds[e.type];
-    if (sound) sfx(sound);
+    if (sound && !splashed) sfx(sound);
     switch (e.type) {
       case 'land':
         this.hero.landed();

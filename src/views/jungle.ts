@@ -235,6 +235,11 @@ export class JungleView {
     piece.tilePositionY = top - this.trail.y;
   }
 
+  /** Whether the fall he has just had was into water. */
+  wet(): boolean {
+    return this.splash.wet;
+  }
+
   /** Call when he is thrown by something: the hammock under him sags for a moment. */
   thrown(): void {
     const p = this.sim.player;

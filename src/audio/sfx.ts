@@ -75,10 +75,18 @@ const EFFECTS = {
     hiss({ from: 1200, to: 200, dur: 0.2, gain: 0.3, kind: 'lowpass' });
   },
   fall: () => tone({ type: 'triangle', from: 700, to: 90, dur: 0.7, gain: 0.3 }),
-  // Into the water: a slap, and the spray coming down after it.
+  // Into the water: the slap of the surface and the hollow plunge under it, the spray coming
+  // down in three waves, and bubbles coming up. It is the sound of that fall, so `fall` is not
+  // played over it.
   splash: () => {
-    hiss({ from: 900, to: 180, dur: 0.16, gain: 0.34, kind: 'lowpass' });
-    hiss({ at: 0.05, from: 2600, to: 5200, dur: 0.42, gain: 0.2 });
+    hiss({ from: 3200, to: 500, dur: 0.22, gain: 0.7, kind: 'lowpass' });
+    tone({ type: 'sine', from: 260, to: 90, dur: 0.18, gain: 0.12 });
+    hiss({ at: 0.04, from: 1500, to: 3800, dur: 0.5, gain: 0.8 });
+    hiss({ at: 0.16, from: 2400, to: 5200, dur: 0.5, gain: 0.5 });
+    hiss({ at: 0.3, from: 3200, to: 6000, dur: 0.45, gain: 0.32 });
+    tone({ type: 'sine', at: 0.17, from: 410, to: 860, dur: 0.07, gain: 0.14 });
+    tone({ type: 'sine', at: 0.26, from: 560, to: 1180, dur: 0.06, gain: 0.12 });
+    tone({ type: 'sine', at: 0.36, from: 470, to: 990, dur: 0.07, gain: 0.1 });
   },
   checkpoint: () => tune(['E5', 'B5'], 0.09, { type: 'triangle', gain: 0.26 }),
   sticker: () => tune(['A5', 'C#6', 'E6', 'A6'], 0.06, { type: 'triangle', gain: 0.28 }),

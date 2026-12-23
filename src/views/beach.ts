@@ -354,6 +354,11 @@ export class BeachView {
     piece.tilePositionY = top - this.lane.y;
   }
 
+  /** Whether the fall he has just had was into water. */
+  wet(): boolean {
+    return this.splash.wet;
+  }
+
   /** Call when he is thrown by something: the parasol under him gives for a moment. */
   thrown(): void {
     const p = this.sim.player;
