@@ -10,7 +10,7 @@ Writes into public/assets/frame/:
 The look matches the approved gameplay sketch (v5). Sizes are in "design pixels": the
 sketch canvas was 1080 wide, the same shape as an iPhone 16 screen. Buttons are
 rendered at SCALE times that size so they stay sharp on desktop screens. The logo of the
-frame is not made here: tools/art/logo.py makes it from the original Adorninho logo.
+frame is not made here: tools/art/logo.cjs renders it from its drawing.
 Needs numpy and Pillow.
 """
 import os

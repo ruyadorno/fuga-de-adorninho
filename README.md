@@ -50,7 +50,7 @@ python3 tools/art/build_sprites.py   # Adorninho's sprite sheet and the pickups 
 python3 tools/art/build_scenery.py   # backgrounds, obstacles and props (about half a minute)
 python3 tools/art/story.py           # the title logo, the opening story and the game over picture
 python3 tools/art/frame.py           # leather and button textures of the frame
-python3 tools/art/logo.py            # the frame's logo, "Adorninho.com", from the original logo in tools/art/originals/
+node tools/art/logo.cjs              # the frame's logo, from its drawing in tools/art/originals/ (needs Playwright)
 python3 tools/art/bitmap_font.py     # the pixel fonts
 node tools/levels/build-1-1.mjs      # Scenario 1, Phase 1 (the office) as a Tiled map
 python3 tools/art/build_road.py      # Scenario 2: the road's layers, night and dawn, and every vehicle (a few seconds)
