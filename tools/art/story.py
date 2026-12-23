@@ -11,10 +11,11 @@ import math
 import os
 import sys
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import logo as lettering  # noqa: E402
 import objects  # noqa: E402
 import scenery  # noqa: E402
 import walks  # noqa: E402
@@ -24,7 +25,6 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(ROOT, 'public', 'assets', 'scenery')
 SPRITES = os.path.join(ROOT, 'public', 'assets', 'sprites')
 W, H = 240, 176
-LOB = os.path.join(ROOT, 'node_modules', '@fontsource', 'lobster', 'files', 'lobster-latin-400-normal.woff')
 
 
 def hero(tag, index=0):
@@ -218,17 +218,15 @@ def shot_over():
 
 
 def logo():
-    """Adorninho's Escape, in fat script letters with a sunrise in them."""
+    """Adorninho's Escape: the logo's own fat script letters, with a sunrise in them."""
     S = 4
-    size = 40
-    f = ImageFont.truetype(LOB, size * S)
-    txt = "Adorninho's"
-    box = f.getbbox(txt)
-    w, h = (box[2] - box[0]) // S + 12, 76
+    tall = 25                                                     # an ascender, in game pixels
+    word, _ = lettering.wordmark(tall * S, "Adorninho's")
+    w, h = word.width // S + 12, 76
     mask = Image.new('L', (w * S, h * S), 0)
-    ImageDraw.Draw(mask).text((6 * S - box[0], 4 * S - box[1]), txt, font=f, fill=255)
+    mask.paste(word, (6 * S, 11 * S))
     P = Painter(w, h)
-    P.grad(0, 2, w, 46, [(0, C('#fffbd0')), (0.45, C('#ffd23a')), (0.8, C('#ff7a2a')), (1, C('#e2386a'))], mask=mask)
+    P.grad(0, 9, w, 43, [(0, C('#fffbd0')), (0.45, C('#ffd23a')), (0.8, C('#ff7a2a')), (1, C('#e2386a'))], mask=mask)
     letters = pixels(P, colors=16)
     fat = outline(outline(letters, 0.0), 0.0).copy()             # two pixels of dark edge
     a = fat.load()
