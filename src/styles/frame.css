@@ -97,7 +97,7 @@ button {
 #logo {
   grid-column: 1 / span 2;
   grid-row: 1;
-  height: calc(146 * var(--u));
+  height: calc(136 * var(--u));
   align-self: center;
   justify-self: start;
   margin-left: calc(-8 * var(--u));
@@ -410,7 +410,7 @@ button {
   padding: calc(50 * var(--u)) 0;
 }
 #frame.wide #hud {
-  width: min(calc(1700 * var(--u)), calc(100vw - 150 * var(--u)));
+  width: min(calc(1560 * var(--u)), calc(100vw - 150 * var(--u)));
   grid-template-columns: minmax(0, 1fr) calc(400 * var(--u)) calc(230 * var(--u)) calc(270 * var(--u)) calc(260 * var(--u));
   grid-template-rows: calc(96 * var(--u));
   column-gap: calc(18 * var(--u));
@@ -418,7 +418,7 @@ button {
 }
 #frame.wide #logo {
   grid-column: 1;
-  height: calc(120 * var(--u));
+  height: calc(112 * var(--u));
   max-width: 100%;
   object-fit: contain;
   object-position: left center;
