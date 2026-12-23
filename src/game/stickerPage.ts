@@ -1,4 +1,5 @@
-import { GAME_TITLE, GAME_URL } from '../config';
+import { COUNTER, GAME_TITLE, GAME_URL } from '../config';
+import { counterEndpoint } from './counter';
 import { STR } from '../strings';
 import { fill } from './share';
 import { STICKERS, type StickerId, isSecret } from './stickers';
@@ -16,8 +17,9 @@ function escape(s: string): string {
  * The page of one sticker, as a whole HTML document. It is written at build time
  * (vite.config.ts) and stands two folders under the game, so its own links are relative while
  * the addresses a link preview reads are whole ones. A secret sticker does not say how it is earned.
+ * With a visit counter, the page counts its own opening the way the game does (src/counter.ts).
  */
-export function stickerPageHtml(id: StickerId): string {
+export function stickerPageHtml(id: StickerId, counter: string | undefined = counterEndpoint(COUNTER)): string {
   const words = STR.stickers[id];
   const page = STR.stickerPage;
   const title = escape(fill(page.title, { name: words.name }));
@@ -26,6 +28,12 @@ export function stickerPageHtml(id: StickerId): string {
   const said = escape(secret ? `${page.secret} ${page.free}` : `${words.how}. ${page.dare} ${page.free}`);
   const url = stickerPageUrl(id);
   const picture = `${GAME_URL}assets/share/sticker-${id}.png`;
+  const count = counter
+    ? `
+    <script>
+      if (!navigator.webdriver && location.hostname === ${JSON.stringify(new URL(GAME_URL).hostname)}) new Image().src = ${JSON.stringify(counter)} + '?p=' + encodeURIComponent(location.pathname) + '&t=' + encodeURIComponent(document.title) + '&r=' + encodeURIComponent(document.referrer) + '&rnd=' + Math.random().toString(36).slice(2, 8);
+    </script>`
+    : '';
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -63,7 +71,7 @@ export function stickerPageHtml(id: StickerId): string {
       <p>${how}</p>
       <p>${escape(page.about)}</p>
       <a href="../../">${escape(page.play)}</a>
-    </main>
+    </main>${count}
   </body>
 </html>
 `;

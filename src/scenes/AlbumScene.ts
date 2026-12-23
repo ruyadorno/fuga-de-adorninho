@@ -118,6 +118,7 @@ export class AlbumScene extends Phaser.Scene {
     } else if (this.at === SHARE) {
       sfx('confirm');
       shareSheet.open({
+        what: 'album',
         picture: () => paintAlbumCard(STICKERS.map((s) => this.album[s.id] !== undefined)),
         text: `${fill(STR.share.album, { count, total: STICKERS.length })} ${STR.share.play} ${GAME_URL}`,
         fileName: 'adorninho-album',
@@ -129,6 +130,7 @@ export class AlbumScene extends Phaser.Scene {
       sfx('confirm');
       const words = STR.stickers[sticker.id];
       shareSheet.open({
+        what: 'sticker',
         // A secret sticker keeps its secret when it is shown to somebody else.
         picture: () => paintStickerCard({ index: this.at, name: words.name, how: isSecret(sticker.id) ? STR.album.secretHow : words.how, count, total: STICKERS.length }),
         text: stickerText(words.name, count, STICKERS.length, stickerPageUrl(sticker.id)),

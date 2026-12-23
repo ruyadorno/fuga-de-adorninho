@@ -12,6 +12,7 @@ import { Bot } from '../game/bot';
 import { WayBot } from '../game/wayBot';
 import type { Hazard } from '../game/hazards';
 import { isoDay } from '../game/leaderboard';
+import { counter } from '../counter';
 import { type StickerId, forFlower, forGameOver, forHit, forPhaseClear, forRunStart } from '../game/stickers';
 import '../game/hazards-phase1';
 import type { Level } from '../game/level';
@@ -243,7 +244,10 @@ export class GameScene extends Phaser.Scene {
     this.falls = 0;
     this.played = 0;
     this.brokeAt = undefined;
-    if (this.oneGo && data.oneGo === undefined) this.earn(forRunStart(new Date().getDay()));
+    if (this.oneGo && data.oneGo === undefined) {
+      this.earn(forRunStart(new Date().getDay()));
+      this.count('play');
+    }
     // The very first thing a new game says: what the golden things are.
     const fresh = this.levelId === PHASES[0] && !continued && startX <= 0;
     this.hint = fresh ? new Hint(this, STR.game.pao, 'pao', TUNING.paoHint) : undefined;
@@ -410,6 +414,7 @@ export class GameScene extends Phaser.Scene {
         this.ending = 0;
         this.pushHud();
         this.earn(forGameOver(this.levelId, this.sim.score));
+        this.count(`over-${this.levelId}`);
         break;
       default:
         break;
@@ -518,7 +523,14 @@ export class GameScene extends Phaser.Scene {
   /** Pastes stickers into the album and announces the ones that are new. */
   private earn(ids: readonly StickerId[]): void {
     if (!this.album || ids.length === 0) return;
-    this.stickers.push(storage.pasteStickers(ids, isoDay()));
+    const fresh = storage.pasteStickers(ids, isoDay());
+    this.stickers.push(fresh);
+    for (const id of fresh) counter.event(`sticker-${id}`);
+  }
+
+  /** Tells the visit counter of something a person did in a phase of the game. */
+  private count(name: string): void {
+    if (this.album) counter.event(name);
   }
 
   private showToast(text: string, seconds = 1.2): void {
@@ -578,6 +590,7 @@ export class GameScene extends Phaser.Scene {
       storage.saveFlowers(this.level.id, result.hibiscus);
       hud.set({ score: result.total });
       const pao = this.sim.pickups.filter((k) => k.def.kind === 'pao');
+      this.count(`clear-${this.levelId}`);
       this.earn(
         forPhaseClear({
           phase: this.levelId,

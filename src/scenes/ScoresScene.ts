@@ -110,6 +110,7 @@ export class ScoresScene extends Phaser.Scene {
   private share(run: RunEnd): void {
     const flowers = flowersFound(storage.flowers);
     shareSheet.open({
+      what: 'run',
       picture: () => paintPostcard({ place: placeOf(run), name: run.name, score: run.score, cleared: phasesCleared(run), flowers }),
       text: runText(run, flowers, GAME_URL, this.beaten),
       fileName: `adorninho-${run.name.toLowerCase()}-${run.score}`,

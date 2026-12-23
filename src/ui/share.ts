@@ -1,3 +1,4 @@
+import { counter } from '../counter';
 import type { Intents } from '../input/intents';
 import { STR } from '../strings';
 
@@ -7,6 +8,8 @@ import { STR } from '../strings';
  * share sheet only from inside a tap, which the game loop, a frame later, is not.
  */
 export interface ShareCard {
+  /** What is being shared, for the counter: a run, the game, a sticker, the album. */
+  what: 'run' | 'game' | 'sticker' | 'album';
   /** Paints the picture. Called once, when the sheet opens. */
   picture: () => Promise<HTMLCanvasElement>;
   /** The text that goes with it, its link included. */
@@ -104,8 +107,10 @@ export function setupShareSheet(view: HTMLElement, intents: Intents): void {
     if (!card) return;
     const data: ShareData = { text: card.text };
     if (file && navigator.canShare?.({ files: [file] })) data.files = [file];
+    const what = card.what;
     try {
       await navigator.share(data);
+      counter.event(`share-${what}-send`);
     } catch (e) {
       // Closing the phone's sheet without choosing is not a failure.
       if (e instanceof DOMException && e.name === 'AbortError') return;
@@ -114,7 +119,13 @@ export function setupShareSheet(view: HTMLElement, intents: Intents): void {
   };
   const sendButton = canSend ? button(STR.share.send, () => void send()) : undefined;
   button(STR.share.copy, () => {
-    if (card) void copy(card.text).then((ok) => ok && say(STR.share.copied));
+    if (!card) return;
+    const what = card.what;
+    void copy(card.text).then((ok) => {
+      if (!ok) return;
+      say(STR.share.copied);
+      counter.event(`share-${what}-copy`);
+    });
   });
   const saveButton = button(STR.share.save, () => {
     if (!url || !card) return;
@@ -123,6 +134,7 @@ export function setupShareSheet(view: HTMLElement, intents: Intents): void {
     a.download = `${card.fileName}.png`;
     a.click();
     say(STR.share.saved);
+    counter.event(`share-${card.what}-save`);
   });
   button(STR.share.close, () => close());
 

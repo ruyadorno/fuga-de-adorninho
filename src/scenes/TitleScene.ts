@@ -100,7 +100,7 @@ export class TitleScene extends Phaser.Scene {
   private choose(): void {
     sfx('confirm');
     const item = ITEMS[this.selected];
-    if (item === 'share') shareSheet.open({ picture: paintKeyArt, text: gameText(GAME_URL), fileName: 'adorninhos-escape' });
+    if (item === 'share') shareSheet.open({ what: 'game', picture: paintKeyArt, text: gameText(GAME_URL), fileName: 'adorninhos-escape' });
     else if (item === 'album') this.scene.start('Album');
     else if (item === 'scores') this.scene.start('Scores', {});
     else if (item === 'story') this.scene.start('Story', { next: 'Title' });

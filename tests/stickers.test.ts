@@ -128,6 +128,13 @@ describe('the page of a sticker', () => {
     expect(stickerPageHtml('scratch')).toContain(STR.stickers.scratch.how.replace(/&/g, '&amp;'));
   });
 
+  it('counts its own opening only when there is a counter', () => {
+    expect(stickerPageHtml('claw')).not.toContain('<script>');
+    const counted = stickerPageHtml('claw', 'https://example.goatcounter.com/count');
+    expect(counted).toContain('"https://example.goatcounter.com/count"');
+    expect(counted).toContain('"ruyadorno.com"');
+  });
+
   it('escapes what it writes into the page', () => {
     for (const s of STICKERS) expect(stickerPageHtml(s.id)).not.toMatch(/content="[^"]*<[^"]*"/);
   });

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { audio } from './audio/engine';
 import { GAME_TITLE, HOME_URL } from './config';
+import { counter } from './counter';
 import { parseDare } from './game/share';
 import { bindInputs } from './input/bind';
 import { intents } from './input/intents';
@@ -26,6 +27,8 @@ setupShareSheet(frame.view, intents);
 // A link a friend shared carries their score: it waits on the title and on the board until it is beaten.
 const dare = parseDare(location.search);
 if (dare) storage.saveDare(dare);
+counter.visit();
+if (dare) counter.event('dare-in');
 app.soundOn = storage.sound();
 app.musicOn = storage.music();
 
