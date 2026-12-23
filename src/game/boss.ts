@@ -117,7 +117,11 @@ export type BossEvent =
   /** Something of a toll plaza is about to cross the road: its sign, or (warned) its low canopy. */
   | { type: 'bossToll'; warned: boolean }
   /** A stretch of level has been laid ahead of him. */
-  | { type: 'bossStretch'; laid: Laid };
+  | { type: 'bossStretch'; laid: Laid }
+  /** The excavator's bucket has bitten a hole out of the lane. */
+  | { type: 'bossDig'; x0: number; x1: number }
+  /** The final boss goes into its next phase: 1 the machine gone wrong, 2 the small one. */
+  | { type: 'bossChange'; phase: number };
 
 type Stage = 'intro' | 'pass' | 'stretch' | 'throwing' | 'claw' | 'reel' | 'down';
 

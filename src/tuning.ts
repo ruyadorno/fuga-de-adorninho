@@ -448,7 +448,97 @@ export const BEACH = {
   /** How high up the palm it hangs, above the sand. */
   cocoHeight: 100,
   /** A gap in the sand narrower than this is a hole a child dug. Anything wider is the tide. */
-  holeMax: 40,
+  holeMax: 58,
+} as const;
+
+/**
+ * The final boss, at the end of Scenario 4: the boss on an excavator, with nine lives in three
+ * phases. The machine as it is, the machine gone wrong (red, and everything sooner), and a
+ * small one that drives out of it and runs in his lane.
+ */
+export const DIGGER = {
+  hp: 9,
+  /**
+   * Three rounds to a phase: its new attack, a stretch of beach, its hard attack. Each ends
+   * with the opening. An attack's form is 0 or 1; a stretch's is the phase.
+   */
+  rounds: [0, 1, 2].flatMap((phase) => [
+    [{ kind: 'attack', form: 0 }, { kind: 'opening', form: phase * 3 }],
+    [{ kind: 'stretch', form: phase }, { kind: 'opening', form: phase * 3 + 1 }],
+    [{ kind: 'attack', form: 1 }, { kind: 'opening', form: phase * 3 + 2 }],
+  ]) as ReadonlyArray<ReadonlyArray<{ kind: 'attack' | 'stretch' | 'opening'; form: number }>>,
+  /** He sits further left in this fight, to leave room for the machine ahead of him. */
+  cameraLead: 40,
+  intro: 2.4,
+  /** How far the sand of the fight goes on. */
+  length: 200_000,
+  /** How far ahead of him the cab of the big machine drives, and where the small one waits out of the view. */
+  ahead: 150,
+  hidden: 280,
+  /** How far ahead of him the view ends, and how far ahead a stretch is laid. */
+  viewAhead: 205,
+  stretchLead: 250,
+  /** A fall in the water of a stretch puts him back this far before the bank; a fall in a hole, this far beyond it. */
+  bankBack: 60,
+  holeOn: 34,
+  /** Seconds: the machine shakes its bucket free after a hit, waits before trying an opening again, and changes between phases. */
+  reel: 1.5,
+  again: 0.9,
+  change: 2.6,
+  /** How high the hard hat throws him, as a part of a jump, and what a hit is worth. */
+  bounce: 0.8,
+  scoreHit: 500,
+  /** He has gone by the opening when he is this far beyond the hat. */
+  past: 46,
+  /**
+   * The opening of each phase. The bucket is shown for `tell` seconds (and `feint` more, when
+   * it stops halfway to fool him) and comes down `ahead` of where he will be by then. It stays
+   * `stuck` seconds. `step` is its back as he can stand on it: from the cab's seat, its width,
+   * its height. `hat` is the top of the hard hat above the sand, `half` half its width.
+   */
+  open: [
+    { tell: 0.9, feint: 0, ahead: 112, stuck: 2.5, hat: 72, half: 9, step: [-58, 21, 26] },
+    { tell: 0.9, feint: 0.5, ahead: 100, stuck: 1.6, hat: 72, half: 9, step: [-58, 21, 26] },
+    { tell: 0.9, feint: 0, ahead: 126, stuck: 2.5, hat: 50, half: 9, step: [-45, 13, 13] },
+  ],
+  /**
+   * A caçamba: the bucket bites a hole out of the lane. The mark shows the place `tell`
+   * seconds before, `ahead` of where he will be by then. `reach` is from the cab's seat to the
+   * middle of the bite, `box` how high the bucket hurts while it bites, for `bite` seconds.
+   * `forms` are the moments of the bites, in seconds from the start: one at a time, then in
+   * pairs with `pair` pixels of sand left between the two holes.
+   */
+  strike: { tell: 0.9, ahead: 40, hole: 50, reach: 103, bite: 0.18, box: 44, pair: 44, after: 1.3, forms: [[1.5, 3.2, 4.9], [1.5, 2.05, 4.1, 4.65, 6.7, 7.25]] },
+  /**
+   * O rompedor: a hammer on the arm. Every blow sends a wave of sand along the lane at him.
+   * `reach` is from the seat to the hammer's point, `speed` how fast the wave travels.
+   */
+  hammer: { tell: 0.6, first: 1.3, every: 1.05, blows: 5, reach: 80, speed: 20, wave: [30, 14], after: 1.4 },
+  /**
+   * What passes through his lane: the big machine's arm (a varredura), the small machine
+   * itself (a investida) and its arm as it spins (o pião). A mark at the edge it comes from
+   * shows the height for `tell` seconds: low is jumped, high is slid under. `speed` is along
+   * the sand from ahead, and from behind. `low` and `high` are the boxes that hurt.
+   */
+  pass: {
+    tell: 0.9,
+    gap: 0.5,
+    after: 0.8,
+    arm: { speed: [150, 300], low: [40, 22], high: [40, 44] },
+    mini: { speed: [170, 290], low: [44, 28], high: [44, 28] },
+    spin: { speed: [190, 310], low: [46, 20], high: [46, 44] },
+    /** By phase and form: what passes, in order. Phase 0 has none. */
+    forms: [
+      [[], []],
+      [[], [['arm', 'ahead', 'low'], ['arm', 'ahead', 'high'], ['arm', 'ahead', 'low'], ['arm', 'ahead', 'high']]],
+      [
+        [['mini', 'ahead', 'low'], ['mini', 'behind', 'low'], ['mini', 'ahead', 'low']],
+        [['spin', 'ahead', 'high'], ['spin', 'behind', 'low'], ['spin', 'ahead', 'low'], ['spin', 'behind', 'high']],
+      ],
+    ] as ReadonlyArray<ReadonlyArray<ReadonlyArray<readonly [string, string, string]>>>,
+  },
+  /** The shortest a press may be in each stretch, in milliseconds. */
+  stretchWindow: [150, 150, 130],
 } as const;
 
 /** Values worked out from the ones above. */

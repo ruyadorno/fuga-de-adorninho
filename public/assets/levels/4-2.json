@@ -72,7 +72,7 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 114,
+     "width": 108,
      "height": 100,
      "name": "floor",
      "x": 707,
@@ -83,10 +83,10 @@
      "rotation": 0,
      "visible": true,
      "type": "",
-     "width": 80,
+     "width": 74,
      "height": 100,
      "name": "floor",
-     "x": 872,
+     "x": 878,
      "y": 204
     },
     {

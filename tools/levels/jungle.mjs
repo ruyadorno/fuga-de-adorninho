@@ -109,9 +109,13 @@ export async function writeTrail(id, plan, url, { tight = 120, quiet = false, li
     L.write(url);
 
     const level = parseTiledLevel(L.toJSON());
-    const sim = new Sim(level);
+    // Lives to spare, so that a heart on the way cannot hide a scratch.
+    const sim = new Sim(level, { lives: 50 });
     const lives = sim.lives;
     wayRun(sim);
+    const flowers = sim.hibiscusTotal > 0 && sim.hibiscus === sim.hibiscusTotal ? 1 : 0;
+    const hearts = sim.pickups.filter((pk) => pk.taken && pk.def.kind === 'life').length;
+    if (sim.lives < lives + flowers + hearts) throw new Error(`${id}: the way through the map as written costs ${lives + flowers + hearts - sim.lives} of his lives: something stands where he passes`);
     if (process.env.TRAIL_DEBUG) console.log(laid.way, '\n', JSON.stringify(sim.vines), sim.player.vine, sim.player.x, sim.player.y, sim.clock, JSON.stringify(level.vines));
     if (sim.status !== 'clear' || sim.lives < lives) throw new Error(`${id}: the bot does not get through the map as written (stopped at ${sim.player.x.toFixed(0)}, ${sim.status})`);
     const windows = wayWindows(level);

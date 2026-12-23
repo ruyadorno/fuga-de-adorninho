@@ -26,7 +26,7 @@ await writeTrail('4-2', (T) => {
   // 2. A primeira língua: the sign, a narrow tongue of water, a wider one with a bodyboard in it,
   // and a third at a sprint with two boards and an inner tube.
   T.scenery('placa-mare', 20).run(70).mark();
-  T.bank().jump().shore(130, 14).run(56);
+  T.bank(4).jump().shore(130, 8).run(56);
   T.bank().jump().land('bodyboard').hop(3).shore(150, 14).run(60).bread(26);
   T.sprint().run(30).bank().jump().land('bodyboard-aqua', 8).hop(2).land('bodyboard', 8).hop(2).land('boia').shore(420, 14).ease().bread(26);
   at('2 done');

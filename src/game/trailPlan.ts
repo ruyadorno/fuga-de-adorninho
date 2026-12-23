@@ -110,6 +110,12 @@ export class Trail {
     return this;
   }
 
+  /** Goes on until he next comes down on something: the ground, or whatever is under him. */
+  touch(): this {
+    this.tickUntil(['land', 'bounce', 'break'], 'Coming down');
+    return this;
+  }
+
   /** A tap on Jump, `after` more pixels. */
   hop(after = 0): this {
     return this.press('hop', after);
