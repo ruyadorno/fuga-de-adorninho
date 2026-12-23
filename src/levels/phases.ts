@@ -77,9 +77,15 @@ export function foundEveryFlower(found: (phase: string) => number): boolean {
   return MAP_PHASES.every((id) => found(id) >= FLOWERS_PER_PHASE);
 }
 
-/** How many hibiscus have been found of all there are, for the album and the postcards. */
-export function flowersFound(found: (phase: string) => number): { found: number; total: number } {
-  return { found: MAP_PHASES.reduce((sum, id) => sum + Math.min(FLOWERS_PER_PHASE, found(id)), 0), total: MAP_PHASES.length * FLOWERS_PER_PHASE };
+/** Every hibiscus there is in the game. */
+export const FLOWERS_IN_GAME = MAP_PHASES.length * FLOWERS_PER_PHASE;
+
+/**
+ * The hibiscus of one game, of all there are, for its postcard: what that game found, and not
+ * the best of every game played on the device, which is what the ending and the album go by.
+ */
+export function flowersOfGame(found: number): { found: number; total: number } {
+  return { found: Math.max(0, Math.min(FLOWERS_IN_GAME, Math.floor(found))), total: FLOWERS_IN_GAME };
 }
 
 /** He leaves the office in shirt and tie, and tears them off on the way out of the door. */

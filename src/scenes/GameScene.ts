@@ -52,6 +52,8 @@ export interface GameSceneData extends SimStart {
   outfit?: Outfit;
   /** True while the game is the one begun at the first phase, never continued. Left out, the phase decides. */
   oneGo?: boolean;
+  /** The hibiscus this game found in the phases it has cleared so far, for its postcard. */
+  found?: number;
 }
 
 /**
@@ -114,6 +116,8 @@ export class GameScene extends Phaser.Scene {
   private album = false;
   private whole = true;
   private oneGo = false;
+  /** The hibiscus of the phases this game cleared before this one. */
+  private found = 0;
   private lost = 0;
   private falls = 0;
   /** Seconds of play in this phase, and when in them he last broke a rotten bough. */
@@ -240,6 +244,7 @@ export class GameScene extends Phaser.Scene {
     this.album = !this.bot && (PHASES as readonly string[]).includes(this.levelId);
     this.whole = !continued && startX <= 0;
     this.oneGo = data.oneGo ?? (this.levelId === PHASES[0] && this.whole);
+    this.found = data.found ?? 0;
     this.lost = 0;
     this.falls = 0;
     this.played = 0;
@@ -622,15 +627,17 @@ export class GameScene extends Phaser.Scene {
     this.tally.update(dt);
     const tapped = intents.takeTap();
     if (intents.takePress('sprint') || tapped) {
-      const total = this.sim.result().total;
+      const result = this.sim.result();
+      const total = result.total;
+      const found = this.found + result.hibiscus;
       if (!this.tally.complete) this.tally.finish();
       else {
         const next = nextPhase(this.levelId);
         // A map that is not part of the game has nothing after it: it starts again.
         if (SIDE_MAPS.includes(this.levelId)) this.scene.start('Game', { levelId: sideMapAfter(this.levelId) });
-        else if (next) this.scene.start('Game', { levelId: next, lives: livesAfter(this.levelId, this.sim.lives), score: total, coins: this.sim.coins, oneGo: this.oneGo });
+        else if (next) this.scene.start('Game', { levelId: next, lives: livesAfter(this.levelId, this.sim.lives), score: total, coins: this.sim.coins, oneGo: this.oneGo, found });
         // The game is won: what happened next, with one picture more for whoever found every hibiscus.
-        else this.scene.start('Story', { tale: foundEveryFlower(storage.flowers) ? 'endingAll' : 'ending', score: total, phase: this.levelId });
+        else this.scene.start('Story', { tale: foundEveryFlower(storage.flowers) ? 'endingAll' : 'ending', score: total, phase: this.levelId, flowers: found });
       }
     }
   }
@@ -646,14 +653,16 @@ export class GameScene extends Phaser.Scene {
     if (!intents.takePress('sprint') && !tapped) return;
     sfx('confirm');
     // Fresh lives, the same phase from its last checkpoint, and the score starts over.
-    const again: GameSceneData = { levelId: this.levelId, checkpoint: this.sim.checkpoint, flowers: this.sim.flowersKept(), oneGo: false };
+    const again: GameSceneData = { levelId: this.levelId, checkpoint: this.sim.checkpoint, flowers: this.sim.flowersKept(), oneGo: false, found: this.found };
+    // What the game has found counts on its postcard, the flowers of this phase too.
+    const flowers = this.found + this.sim.hibiscus;
     if (menu.choice === 'continue') {
       this.scene.start('Game', again);
     } else if (menu.choice === 'share') {
       // The same, by way of the board: the score is kept there and shared before the game goes on.
-      this.scene.start('Initials', { score: this.sim.score, phase: this.levelId, resume: again });
+      this.scene.start('Initials', { score: this.sim.score, phase: this.levelId, flowers, resume: again });
     } else {
-      this.scene.start('Story', { tale: 'over', score: this.sim.score, phase: this.levelId });
+      this.scene.start('Story', { tale: 'over', score: this.sim.score, phase: this.levelId, flowers });
     }
   }
 

@@ -7,7 +7,7 @@ import { type Initials, LETTERS, initialsText, startInitials, stepInitials } fro
 import { addScore, isoDay } from '../game/leaderboard';
 import { type RunEnd, phasesCleared, placeOf, runText } from '../game/share';
 import { intents } from '../input/intents';
-import { flowersFound } from '../levels/phases';
+import { flowersOfGame } from '../levels/phases';
 import { storage } from '../storage';
 import { STR } from '../strings';
 import { paintPostcard } from '../ui/postcard';
@@ -24,6 +24,8 @@ export interface InitialsSceneData {
   score?: number;
   phase?: string;
   finished?: boolean;
+  /** The hibiscus the game found. */
+  flowers?: number;
   /**
    * A game to go on with once the score is on the board: the choice to share the score at a
    * game over. The postcard is shared from here, and then the game starts again as this says.
@@ -40,6 +42,7 @@ export class InitialsScene extends Phaser.Scene {
   private score = 0;
   private phase = '';
   private finished = false;
+  private flowers = 0;
   private resume?: GameSceneData;
   private state: Initials = startInitials();
   private letters: Phaser.GameObjects.BitmapText[] = [];
@@ -58,6 +61,7 @@ export class InitialsScene extends Phaser.Scene {
     this.score = Math.max(0, Math.floor(data.score ?? 0));
     this.phase = data.phase ?? '';
     this.finished = data.finished === true;
+    this.flowers = data.flowers ?? 0;
     this.resume = data.resume;
     this.card = undefined;
     this.still = SETTLED;
@@ -105,7 +109,7 @@ export class InitialsScene extends Phaser.Scene {
     storage.saveBoard(board);
     storage.saveLastName(entry.name);
     const resume = this.resume;
-    this.share(entry.name, resume ? () => this.scene.start('Game', resume) : () => this.scene.start('Scores', { rank, entry, phase: this.phase, finished: this.finished }));
+    this.share(entry.name, resume ? () => this.scene.start('Game', resume) : () => this.scene.start('Scores', { rank, entry, phase: this.phase, finished: this.finished, flowers: this.flowers }));
   }
 
   private run(name: string): RunEnd {
@@ -114,7 +118,7 @@ export class InitialsScene extends Phaser.Scene {
 
   private postcard(name: string): Promise<HTMLCanvasElement> {
     const run = this.run(name);
-    return paintPostcard({ place: placeOf(run), name, score: run.score, cleared: phasesCleared(run), flowers: flowersFound(storage.flowers) });
+    return paintPostcard({ place: placeOf(run), name, score: run.score, cleared: phasesCleared(run), flowers: flowersOfGame(this.flowers) });
   }
 
   private fileName(name: string): string {
@@ -148,7 +152,7 @@ export class InitialsScene extends Phaser.Scene {
       what: 'run',
       picture: () => this.postcard(name),
       file: this.card?.name === name ? this.card.file : undefined,
-      text: runText(run, flowersFound(storage.flowers), GAME_URL, beaten),
+      text: runText(run, flowersOfGame(this.flowers), GAME_URL, beaten),
       fileName: this.fileName(name),
       auto: true,
       done: this.resume ? STR.share.goOn : undefined,

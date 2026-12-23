@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_URL } from '../src/config';
 import { dareUrl, parseDare, phasesCleared, placeOf, points, progressRow, runText } from '../src/game/share';
-import { PHASES } from '../src/levels/phases';
+import { FLOWERS_IN_GAME, PHASES, flowersOfGame } from '../src/levels/phases';
 
 const run = (phase: string, finished = false) => ({ name: 'RUY', score: 48200, phase, finished });
 
@@ -46,6 +46,14 @@ describe('a shared run', () => {
     expect(lines[2]).toContain('5 of 24');
     expect(lines[3]?.endsWith(`${GAME_URL}?beat=48200&by=RUY`)).toBe(true);
     expect(runText(run('2-2'), { found: 5, total: 24 }, GAME_URL, { name: 'ANA', score: 100 })).toContain('ANA');
+  });
+});
+
+describe('the hibiscus on a postcard', () => {
+  it('are the ones that game found, of all there are', () => {
+    expect(flowersOfGame(0)).toEqual({ found: 0, total: FLOWERS_IN_GAME });
+    expect(flowersOfGame(5)).toEqual({ found: 5, total: 24 });
+    expect(flowersOfGame(99).found).toBe(24);
   });
 });
 
