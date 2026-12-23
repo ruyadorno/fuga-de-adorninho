@@ -11,6 +11,7 @@ import ART from './beach.json';
 import type { View } from './greybox';
 import { DEPTH } from './objects';
 import { SEA_PERIOD, Sea, type SeaArt, hash01 } from './sea';
+import { Splash } from './splash';
 
 /** The beach is painted three times over: at midday, at sunset and in the last light. */
 export const BEACH_LIGHTS = ['noon', 'sunset', 'dusk'] as const;
@@ -166,6 +167,7 @@ interface Tide {
  * he stands on, and the leaves in front. It only draws what the Sim says.
  */
 export class BeachView {
+  private splash: Splash;
   readonly light: BeachLight;
   private art: LightArt;
   private atlas: string;
@@ -193,6 +195,7 @@ export class BeachView {
     light: BeachLight,
   ) {
     this.light = light;
+    this.splash = new Splash(scene, sim, `beach-${light}-tide`);
     this.art = LIGHTS[light];
     this.atlas = beachAtlas(light);
     const layers = this.art.layers;
@@ -312,7 +315,8 @@ export class BeachView {
     const scene = this.scene;
     const top = this.art.shore + 1;
     const lip = ground + 3;
-    const key = `beach-${this.light}-tide`;
+    const key = `beach-${this.light}-tide` as const;
+    this.splash.add(x0, x1, lip);
     // The water runs a little way under each drawn edge, so that no sand shows between the two.
     const from = x0 + EDGE_IN - 2;
     const wide = Math.max(0, x1 - x0 - EDGE_IN * 2 + 4);
@@ -366,6 +370,7 @@ export class BeachView {
 
   /** Call every frame. */
   update(camX: number): void {
+    this.splash.update();
     const now = seconds(this.scene);
     for (const img of this.fixed) img.x = camX;
     for (const s of this.strips) {

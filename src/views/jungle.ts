@@ -11,6 +11,7 @@ import { JUNGLE } from '../tuning';
 import type { View } from './greybox';
 import ART from './jungle.json';
 import { DEPTH } from './objects';
+import { Splash } from './splash';
 
 /** Where each picture sits against the thing it shows, and its size: [dx, dy, width, height]. */
 const PICTURES = ART.pictures as unknown as Record<string, [number, number, number, number]>;
@@ -113,6 +114,7 @@ interface Perch {
  * what the Sim says.
  */
 export class JungleView {
+  private splash: Splash;
   private strips: Array<{ sprite?: Phaser.GameObjects.TileSprite; pieces?: Array<{ img: Phaser.GameObjects.Image; x: number; w: number }>; factor: number; w: number; follow?: number[] }> = [];
   private perches: Perch[] = [];
   /** The strip of ground he runs on, for drawing pieces of it again in front of him at the rivers. */
@@ -124,6 +126,7 @@ export class JungleView {
     private scene: Phaser.Scene,
     private sim: Sim,
   ) {
+    this.splash = new Splash(scene, sim, 'jungle-water');
     let back = 0;
     let front = 0;
     const layers = layersOf(sim.level.id);
@@ -212,6 +215,7 @@ export class JungleView {
     this.scene.add.tileSprite(x0, y, x1 - x0, h, 'jungle-water').setOrigin(0, 0).setDepth(BACK_TOP + 0.2);
     this.scene.add.image(x0, y, ATLAS, 'bank-l').setOrigin(0, 0).setDepth(BACK_TOP + 0.3);
     this.scene.add.image(x1 - 5, y, ATLAS, 'bank-r').setOrigin(0, 0).setDepth(BACK_TOP + 0.3);
+    this.splash.add(x0, x1, ground + 3);
     const lip = this.scene.add.tileSprite(x0 + 5, ground + 3, x1 - x0 - 10, VIEW - ground - 3, 'jungle-water').setOrigin(0, 0).setDepth(DEPTH.hero + 0.5);
     lip.tilePositionY = ground + 3 - y;
     // The banks and the ground beside them are in front of him too once he is below the trail: he falls in the river, not past it.
@@ -248,6 +252,7 @@ export class JungleView {
 
   /** Call every frame. `back` is how many seconds before the Sim's last step this frame shows. */
   update(camX: number, back: number): void {
+    this.splash.update();
     for (const s of this.strips) {
       const along = Math.round(camX * s.factor);
       // How dark or dense the forest is at the middle of the view, between the two numbers nearest it.

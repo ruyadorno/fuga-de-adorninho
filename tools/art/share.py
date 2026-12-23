@@ -91,14 +91,70 @@ def face():
     return icon
 
 
+APP = 64
+
+
+def running():
+    """
+    Adorninho at full size, running on the beach at midday: the app's icon, 64 pixels square.
+    The beach is the game's own, without its crowd and with the sea drawn up close behind him,
+    so that sky, sea and sand all fit in a square that he nearly fills.
+    """
+    def layer(name):
+        return Image.open(os.path.join(ASSETS, 'scenery', f'beach-noon-{name}.png')).convert('RGBA')
+
+    # The beach as the game stacks it (src/views/beach.json), 240 high.
+    scene = Image.new('RGBA', (APP, 240))
+    left = 87
+    scene.alpha_composite(layer('sky').crop((left, 0, left + APP, 106)), (0, 0))
+    scene.alpha_composite(layer('coast').crop((96 + left, 0, 96 + left + APP, 52)), (0, 53))
+    scene.alpha_composite(layer('sea').crop((left, 0, left + APP, 66)), (0, 104))
+    scene.alpha_composite(layer('back').crop((left, 0, left + APP, 26)), (0, 164))
+    scene.alpha_composite(layer('lane').crop((left, 0, left + APP, 52)), (0, 188))
+    icon = Image.new('RGBA', (APP, APP))
+    # The sky down to the horizon, with the lighthouse on it.
+    icon.alpha_composite(scene.crop((0, 82, APP, 104)), (0, 0))
+    # The sea, all of its colours in a third of its height.
+    for y in range(16):
+        icon.alpha_composite(scene.crop((0, 104 + int(y * 54 / 16), APP, 105 + int(y * 54 / 16))), (0, 22 + y))
+    # Wet sand, dry sand, and the lane he runs on.
+    icon.alpha_composite(scene.crop((0, 164, APP, 176)), (0, 38))
+    icon.alpha_composite(scene.crop((0, 188, APP, 202)), (0, 50))
+    # The line of foam where the sea meets the sand.
+    px = icon.load()
+    for x in range(APP):
+        dip = (0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1)[x % 16]
+        px[x, 37 + dip] = (255, 255, 255, 255)
+        px[x, 38 + dip] = (232, 250, 250, 255)
+    meta = json.load(open(os.path.join(ASSETS, 'sprites', 'adorninho.json')))
+    tag = next(t for t in meta['meta']['frameTags'] if t['name'] == 'aloha-run')
+    f = meta['frames'][tag['from'] + 4]['frame']               # the longest stride
+    hero = Image.open(os.path.join(ASSETS, 'sprites', 'adorninho.png')).convert('RGBA').crop((f['x'], f['y'], f['x'] + f['w'], f['y'] + f['h']))
+    box = hero.getbbox()
+    hero = hero.crop(box)
+    feet = 60
+    x0 = (APP - hero.width) // 2
+    # His shadow on the sand.
+    shadow = Image.new('RGBA', (APP, APP))
+    sp = shadow.load()
+    for y in range(feet - 2, feet + 2):
+        half = 13 if y in (feet - 1, feet) else 10
+        for x in range(APP // 2 - half, APP // 2 + half):
+            sp[x, y] = (150, 104, 60, 110)
+    icon.alpha_composite(shadow)
+    icon.alpha_composite(hero, (x0, feet - hero.height))
+    return icon
+
+
 def icons():
-    icon = face()
-    for name, size in (('favicon.png', 64), ('apple-touch-icon.png', 180), ('icon-192.png', 192), ('icon-512.png', 512)):
-        whole = (size // 32) * 32
-        im = icon.resize((whole, whole), Image.NEAREST)
-        if whole != size:
-            im = im.resize((size, size), Image.LANCZOS)       # 180 is not a whole number of game pixels
-        im.convert('RGB').save(os.path.join(PUBLIC, name))
+    """The browser tab shows his face; a phone's home screen shows him whole, running on the beach."""
+    face().resize((64, 64), Image.NEAREST).convert('RGB').save(os.path.join(PUBLIC, 'favicon.png'))
+    app = running()
+    for name, size in (('apple-touch-icon.png', 180), ('icon-192.png', 192), ('icon-512.png', 512)):
+        k = -(-size // APP)                                       # whole game pixels, then trimmed evenly
+        im = app.resize((APP * k, APP * k), Image.NEAREST)
+        cut = (APP * k - size) // 2
+        im.crop((cut, cut, cut + size, cut + size)).convert('RGB').save(os.path.join(PUBLIC, name))
 
 
 if __name__ == '__main__':

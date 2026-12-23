@@ -562,8 +562,8 @@
   },
   "elo": {
    "frame": {
-    "x": 468,
-    "y": 2326,
+    "x": 23,
+    "y": 2398,
     "w": 6,
     "h": 6
    },
@@ -578,6 +578,86 @@
    "sourceSize": {
     "w": 6,
     "h": 6
+   }
+  },
+  "fumo-0": {
+   "frame": {
+    "x": 14,
+    "y": 2398,
+    "w": 7,
+    "h": 7
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 7,
+    "h": 7
+   },
+   "sourceSize": {
+    "w": 7,
+    "h": 7
+   }
+  },
+  "fumo-1": {
+   "frame": {
+    "x": 2,
+    "y": 2398,
+    "w": 10,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 10,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 10,
+    "h": 10
+   }
+  },
+  "fumo-2": {
+   "frame": {
+    "x": 486,
+    "y": 2326,
+    "w": 13,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 13,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 13,
+    "h": 13
+   }
+  },
+  "fumo-3": {
+   "frame": {
+    "x": 468,
+    "y": 2326,
+    "w": 16,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 16
    }
   },
   "mini-hit": {
@@ -747,7 +827,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 512,
-   "h": 2398
+   "h": 2410
   },
   "scale": "1"
  }
