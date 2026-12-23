@@ -602,6 +602,18 @@ export const DIGGER = {
   stretchWindow: [130, 130, 120, 130, 130, 130],
 } as const;
 
+/** What the stickers of the album ask for, where it is a number. */
+export const STICKER = {
+  /** "Early for once": seconds under the phase's par time. */
+  early: 5,
+  /** "Six figures": points in one run. */
+  figures: 100000,
+  /** "Rotten luck": the most seconds between breaking the bough and taking the flower under it. */
+  rottenWindow: 2.5,
+  /** Seconds a new sticker stays in the corner of the view. */
+  toast: 2.6,
+} as const;
+
 /** Values worked out from the ones above. */
 export function derived(t: Tuning = TUNING): { gravity: number; jumpSpeed: number; jumpCutSpeed: number } {
   const gravity = (2 * t.jumpHeight) / (t.jumpRiseTime * t.jumpRiseTime);

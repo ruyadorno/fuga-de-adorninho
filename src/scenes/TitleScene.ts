@@ -2,20 +2,26 @@ import Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { THEME } from '../audio/songs';
-import { HOME_URL, VIEW } from '../config';
+import { GAME_URL, HOME_URL, VIEW } from '../config';
+import { fill, gameText } from '../game/share';
+import { STICKERS, countStickers } from '../game/stickers';
 import { intents } from '../input/intents';
 import { storage } from '../storage';
 import { STR } from '../strings';
 import { TUNING } from '../tuning';
 import { hud } from '../ui/hud';
+import { paintKeyArt } from '../ui/postcard';
+import { shareSheet } from '../ui/share';
 import { type ViewCamera, fitCamera } from '../view';
 import { Backdrop } from '../views/backdrop';
 import { createAdorninhoAnims } from '../views/player';
 import { INK, Layer } from '../views/ui';
 
-const ITEMS = ['play', 'story', 'scores'] as const;
+const ITEMS = ['play', 'story', 'scores', 'album', 'share'] as const;
+const TOP = 105;
+const LINE = 13;
 
-/** The title: the logo over the street, Adorninho already running, and a three line menu. */
+/** The title: the logo over the street, Adorninho already running, and the menu. */
 export class TitleScene extends Phaser.Scene {
   private view!: ViewCamera;
   private backdrop!: Backdrop;
@@ -46,16 +52,21 @@ export class TitleScene extends Phaser.Scene {
     this.ui = new Layer(this);
     this.ui.shade(0.42);
     this.logo = this.ui.add(this.add.image(VIEW / 2, 50, 'title-logo'));
-    this.ui.panel(62, 104, 116, 74);
-    this.labels = ITEMS.map((key, i) => this.ui.text(84, 112 + i * 16, STR.title[key], INK.white, 'arcade', 0));
-    this.cursor = this.ui.text(72, 112, '>', INK.yellow, 'arcade', 0);
-    this.ui.text(VIEW / 2, 164, HOME_URL.replace('https://', ''), INK.dim, 'tiny');
+    this.ui.panel(54, 97, 132, 92);
+    const album = `${STR.title.album} ${countStickers(storage.album())}/${STICKERS.length}`;
+    this.labels = ITEMS.map((key, i) => this.ui.text(76, TOP + i * LINE, key === 'album' ? album : STR.title[key], INK.white, 'arcade', 0));
+    this.cursor = this.ui.text(64, TOP, '>', INK.yellow, 'arcade', 0);
+    // A friend's dare, when a shared link brought one, stands where the address otherwise does.
+    const dare = storage.dare();
+    if (dare) this.ui.text(VIEW / 2, 176, fill(STR.dare.open, { name: dare.name, score: String(dare.score).padStart(6, '0') }), INK.pink, 'tiny');
+    else this.ui.text(VIEW / 2, 176, HOME_URL.replace('https://', ''), INK.dim, 'tiny');
     this.ui.legend([
       { intents: ['duck', 'jump'], text: STR.title.choose },
       { intents: ['sprint'], text: STR.title.ok },
     ]);
     this.paint();
     intents.flush();
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => shareSheet.close());
   }
 
   override update(time: number, deltaMs: number): void {
@@ -69,6 +80,7 @@ export class TitleScene extends Phaser.Scene {
     this.logo.y = 50 + Math.sin(time / 500) * 2;
     this.cursor.alpha = Math.floor(time / 240) % 2 === 0 ? 1 : 0.5;
 
+    if (shareSheet.isOpen) return;
     // The buttons move the way their arrows point: Duck goes down the list, Jump goes up.
     const step = (intents.takePress('duck') ? 1 : 0) - (intents.takePress('jump') ? 1 : 0);
     if (step !== 0) {
@@ -82,13 +94,15 @@ export class TitleScene extends Phaser.Scene {
 
   private paint(): void {
     this.labels.forEach((l, i) => l.setTint(i === this.selected ? INK.yellow : INK.white));
-    this.cursor.y = 112 + this.selected * 16;
+    this.cursor.y = TOP + this.selected * LINE;
   }
 
   private choose(): void {
     sfx('confirm');
     const item = ITEMS[this.selected];
-    if (item === 'scores') this.scene.start('Scores', {});
+    if (item === 'share') shareSheet.open({ picture: paintKeyArt, text: gameText(GAME_URL), fileName: 'adorninhos-escape' });
+    else if (item === 'album') this.scene.start('Album');
+    else if (item === 'scores') this.scene.start('Scores', {});
     else if (item === 'story') this.scene.start('Story', { next: 'Title' });
     else if (!storage.seenStory()) this.scene.start('Story', { next: 'Game' });
     else this.scene.start('Game', { levelId: '1-1' });

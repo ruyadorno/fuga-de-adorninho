@@ -11,6 +11,8 @@ import { TruckBot, TruckFight } from '../game/bossRoad';
 import { Bot } from '../game/bot';
 import { WayBot } from '../game/wayBot';
 import type { Hazard } from '../game/hazards';
+import { isoDay } from '../game/leaderboard';
+import { type StickerId, forFlower, forGameOver, forHit, forPhaseClear, forRunStart } from '../game/stickers';
 import '../game/hazards-phase1';
 import type { Level } from '../game/level';
 import { type TiledMap, parseTiledLevel } from '../game/tiled';
@@ -39,6 +41,7 @@ import { DEPTH, LiftView, hazardView, sceneryView, solidView } from '../views/ob
 import { pickupView } from '../views/pickups';
 import { type Outfit, PlayerView } from '../views/player';
 import { type Light, ROAD_DEPTH, RoadView, heroDepth } from '../views/road';
+import { StickerToast } from '../views/stickerToast';
 import { FlowerCounter, Tally } from '../views/tally';
 
 /** Where to start: which phase, and what is carried into it. A checkpoint means a game continued after a game over. */
@@ -46,6 +49,8 @@ export interface GameSceneData extends SimStart {
   /** A phase id such as "1-1" (see src/levels/phases.ts), or "track" for the grey-box test track. */
   levelId?: string;
   outfit?: Outfit;
+  /** True while the game is the one begun at the first phase, never continued. Left out, the phase decides. */
+  oneGo?: boolean;
 }
 
 /**
@@ -103,6 +108,16 @@ export class GameScene extends Phaser.Scene {
   /** Seconds since the phase ended, one way or the other. */
   private ending?: number;
   private wasSprinting = false;
+  /** What the sticker album wants to know of this phase: how it began and what it cost. */
+  private stickers!: StickerToast;
+  private album = false;
+  private whole = true;
+  private oneGo = false;
+  private lost = 0;
+  private falls = 0;
+  /** Seconds of play in this phase, and when in them he last broke a rotten bough. */
+  private played = 0;
+  private brokeAt?: number;
 
   constructor() {
     super('Game');
@@ -219,6 +234,16 @@ export class GameScene extends Phaser.Scene {
     this.toast = this.add.bitmapText(0, 60, 'arcade', '').setOrigin(0.5).setDepth(50).setVisible(false);
     if (DEBUG_DRAW) this.debugText = this.add.bitmapText(0, 4, 'tiny', '').setDepth(60);
     this.flowers = new FlowerCounter(this, this.sim.hibiscusTotal);
+    // The album counts games played by a person in the phases of the game, and nothing else.
+    this.stickers = new StickerToast(this);
+    this.album = !this.bot && (PHASES as readonly string[]).includes(this.levelId);
+    this.whole = !continued && startX <= 0;
+    this.oneGo = data.oneGo ?? (this.levelId === PHASES[0] && this.whole);
+    this.lost = 0;
+    this.falls = 0;
+    this.played = 0;
+    this.brokeAt = undefined;
+    if (this.oneGo && data.oneGo === undefined) this.earn(forRunStart(new Date().getDay()));
     // The very first thing a new game says: what the golden things are.
     const fresh = this.levelId === PHASES[0] && !continued && startX <= 0;
     this.hint = fresh ? new Hint(this, STR.game.pao, 'pao', TUNING.paoHint) : undefined;
@@ -262,6 +287,7 @@ export class GameScene extends Phaser.Scene {
       sprintHeld: intents.isDown('sprint'),
     };
     this.acc += dt;
+    this.played += dt;
     let first = true;
     while (this.acc >= TUNING.step) {
       this.acc -= TUNING.step;
@@ -301,9 +327,16 @@ export class GameScene extends Phaser.Scene {
       case 'hit':
         this.cameras.main.shake(120, 0.004);
         this.pushHud();
+        this.lost++;
+        this.earn(forHit(e.by));
         break;
       case 'fall':
         this.pushHud();
+        this.lost++;
+        this.falls++;
+        break;
+      case 'break':
+        this.brokeAt = this.played;
         break;
       case 'respawn':
         this.syncHazardViews();
@@ -314,7 +347,10 @@ export class GameScene extends Phaser.Scene {
       case 'pickup':
         this.pushHud();
         if (e.kind !== 'life') sfx(e.kind === 'hibiscus' ? 'hibiscus' : 'pao'); // a life has its own jingle
-        if (e.kind === 'hibiscus') this.flowers.show(e.found);
+        if (e.kind === 'hibiscus') {
+          this.flowers.show(e.found);
+          this.earn(forFlower(this.brokeAt === undefined ? undefined : this.played - this.brokeAt));
+        }
         break;
       case 'extraLife':
         this.pushHud();
@@ -373,6 +409,7 @@ export class GameScene extends Phaser.Scene {
         this.showToast(STR.game.gameOver, 10);
         this.ending = 0;
         this.pushHud();
+        this.earn(forGameOver(this.levelId, this.sim.score));
         break;
       default:
         break;
@@ -431,6 +468,7 @@ export class GameScene extends Phaser.Scene {
       this.toastTimer -= dt;
       this.toast.setPosition(this.camX + VIEW / 2, 60).setVisible(this.toastTimer > 0);
     }
+    this.stickers.update(dt, this.camX);
     this.debugText
       ?.setPosition(this.camX + 4, 4)
       .setText(`${poseOf(p)} vx ${p.vx.toFixed(0)} vy ${p.vy.toFixed(0)}\nx ${p.x.toFixed(0)} t ${this.sim.time.toFixed(1)}`);
@@ -477,6 +515,12 @@ export class GameScene extends Phaser.Scene {
     hud.set({ score: this.sim.score, lives: Math.max(0, this.sim.lives), stage: this.level.id, coins: this.sim.coins });
   }
 
+  /** Pastes stickers into the album and announces the ones that are new. */
+  private earn(ids: readonly StickerId[]): void {
+    if (!this.album || ids.length === 0) return;
+    this.stickers.push(storage.pasteStickers(ids, isoDay()));
+  }
+
   private showToast(text: string, seconds = 1.2): void {
     this.toast.setText(text).setVisible(true);
     this.toastTimer = seconds;
@@ -494,6 +538,7 @@ export class GameScene extends Phaser.Scene {
     const at = (when: number): boolean => before < when && t >= when;
     if (before > 0) this.coast(dt);
     this.toast.setPosition(this.camX + VIEW / 2, 60);
+    this.stickers.update(dt, this.camX);
 
     this.heli?.update(dt, this.camX);
     this.jaguarView?.update(dt, this.camX);
@@ -532,6 +577,25 @@ export class GameScene extends Phaser.Scene {
       const result = this.sim.result();
       storage.saveFlowers(this.level.id, result.hibiscus);
       hud.set({ score: result.total });
+      const pao = this.sim.pickups.filter((k) => k.def.kind === 'pao');
+      this.earn(
+        forPhaseClear({
+          phase: this.levelId,
+          boss: Boolean(this.fight || this.truck || this.jaguar || this.digger),
+          whole: this.whole,
+          livesLost: this.lost,
+          falls: this.falls,
+          secondsUnderPar: this.level.parTime > 0 ? this.level.parTime - result.time : 0,
+          flowers: result.hibiscus,
+          flowersTotal: result.hibiscusTotal,
+          pao: pao.filter((k) => k.taken).length,
+          paoTotal: pao.length,
+          total: result.total,
+          oneGo: this.oneGo,
+          everyFlower: foundEveryFlower(storage.flowers),
+          weekday: new Date().getDay(),
+        }),
+      );
       // A phase cleared is worth a life for the next one. It shows on the frame as its line appears.
       const lives = livesAfter(this.levelId, this.sim.lives);
       this.tally = new Tally(this, result, this.fight || this.truck || this.jaguar || this.digger ? STR.tally.bossTitle : STR.tally.title, lives - this.sim.lives);
@@ -549,9 +613,9 @@ export class GameScene extends Phaser.Scene {
         const next = nextPhase(this.levelId);
         // A map that is not part of the game has nothing after it: it starts again.
         if (SIDE_MAPS.includes(this.levelId)) this.scene.start('Game', { levelId: sideMapAfter(this.levelId) });
-        else if (next) this.scene.start('Game', { levelId: next, lives: livesAfter(this.levelId, this.sim.lives), score: total, coins: this.sim.coins });
+        else if (next) this.scene.start('Game', { levelId: next, lives: livesAfter(this.levelId, this.sim.lives), score: total, coins: this.sim.coins, oneGo: this.oneGo });
         // The game is won: what happened next, with one picture more for whoever found every hibiscus.
-        else this.scene.start('Story', { tale: foundEveryFlower(storage.flowers) ? 'endingAll' : 'ending', score: total });
+        else this.scene.start('Story', { tale: foundEveryFlower(storage.flowers) ? 'endingAll' : 'ending', score: total, phase: this.levelId });
       }
     }
   }
@@ -569,10 +633,10 @@ export class GameScene extends Phaser.Scene {
     sfx('confirm');
     if (menu.choice === 'continue') {
       // Fresh lives, the same phase from its last checkpoint, and the score starts over.
-      const again: GameSceneData = { levelId: this.levelId, checkpoint: this.sim.checkpoint, flowers: this.sim.flowersKept() };
+      const again: GameSceneData = { levelId: this.levelId, checkpoint: this.sim.checkpoint, flowers: this.sim.flowersKept(), oneGo: false };
       this.scene.start('Game', again);
     } else {
-      this.scene.start('Story', { tale: 'over', score: this.sim.score });
+      this.scene.start('Story', { tale: 'over', score: this.sim.score, phase: this.levelId });
     }
   }
 

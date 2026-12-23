@@ -38,6 +38,8 @@ export interface StorySceneData {
   next?: 'Game' | 'Title';
   /** The score the ended game takes to the board. */
   score?: number;
+  /** The phase the game ended in, for its postcard. */
+  phase?: string;
 }
 
 /**
@@ -47,6 +49,7 @@ export class StoryScene extends Phaser.Scene {
   private next: 'Game' | 'Title' = 'Game';
   private tale: Tale = 'intro';
   private score = 0;
+  private phase = '';
   private index = 0;
   private picture!: Phaser.GameObjects.Image;
   private caption!: Phaser.GameObjects.BitmapText;
@@ -62,6 +65,7 @@ export class StoryScene extends Phaser.Scene {
     this.next = data.next ?? 'Game';
     this.tale = data.tale ?? 'intro';
     this.score = data.score ?? 0;
+    this.phase = data.phase ?? '';
     this.index = 0;
     fitCamera(this).setBackgroundColor('#0a0618');
     this.picture = this.add.image(0, 6, TALES[this.tale].pictures[0]!).setOrigin(0, 0);
@@ -126,7 +130,7 @@ export class StoryScene extends Phaser.Scene {
   private finish(): void {
     sfx('confirm');
     if (LAST.includes(this.tale)) {
-      this.scene.start('Initials', { score: this.score });
+      this.scene.start('Initials', { score: this.score, phase: this.phase, finished: this.tale !== 'over' });
       return;
     }
     storage.saveSeenStory();

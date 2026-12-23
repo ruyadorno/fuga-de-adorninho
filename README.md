@@ -12,6 +12,18 @@ The three buttons under the play view are Duck, Sprint and Jump. On a keyboard t
 
 A game starts with five lives, and every phase cleared gives one more. Lives left at the end of a phase pay a bonus that grows with each one (1, 3, 6, 10, 15 thousand for one to five), so a clean phase is worth far more than a scraped one. After a game over the game can be continued from the last checkpoint of the same phase, with fresh lives and the score back at zero: anyone can see the story through, and a place on the board has to be earned in one go. Ending the game instead keeps the score for the board.
 
+## Sharing and the sticker album
+
+Everything here works without a server and without anybody else's script: the game is still a static page.
+
+- **A link preview.** `index.html` carries Open Graph tags, so a link to the game in a chat or a post shows the key art (`public/assets/share/key-art.png`, 1200 by 630), a title and a line about it. Their addresses are whole ones on ruyadorno.com (`GAME_URL` in `src/config.ts`), because a preview does not follow relative ones.
+- **A postcard of the run.** After a run, Duck on the board is SHARE. It opens a sheet over the play view (`src/ui/share.ts`) with a postcard painted then and there (`src/ui/postcard.ts`): a photograph of the place the run reached, a greeting in Portuguese, the initials and the score, twelve squares for the phases and the hibiscus found. With it goes a text (`src/game/share.ts`): the same twelve squares as emoji, one line, and a link. On a phone SHARE hands picture and text to the phone's own share sheet (the Web Share API); COPY TEXT and SAVE PICTURE work everywhere. SHARE on the title menu shares the game itself.
+- **A dare.** The link of a shared run is the game's address with `?beat=<score>&by=<initials>`. Whoever opens it sees "RUY MADE 48,200. BEAT IT!" on the title and on the board until a run of theirs beats it. Only three capitals and a score up to 9,999,999 are taken from an address (`parseDare`).
+- **The sticker album.** The game's achievements are twenty stickers (`src/game/stickers.ts` says what earns each, `STR.stickers` names them): the journey, skill, the flowers, and four secrets that show as a question mark until earned. A new one slides in at the top of the play view (`src/views/stickerToast.ts`), and ALBUM on the title menu opens the album (`src/scenes/AlbumScene.ts`), where an earned sticker can be shared. The album is kept in the browser, like the board. The test bot earns none.
+- **A page for each sticker.** A shared sticker links to `s/<id>/`, a small page the build writes for each of them (`src/game/stickerPage.ts`, called from `vite.config.ts`), so that the chat shows that sticker's own picture. The page of a secret sticker does not say how it is earned.
+
+The order of `STICKERS` is the order of the pictures on the sheet (`ORDER` in `tools/art/stickers.py`), and a test holds the two together. The numbers a sticker asks for are `STICKER` in `src/tuning.ts`.
+
 ## Develop
 
 Requires Node 22 or newer (CI uses Node 24).
@@ -53,6 +65,9 @@ node tools/levels/build-3-3.mjs      # Scenario 3, the two stretches of the jagu
 python3 tools/art/build_beach.py     # Scenario 4: the beach's layers in three lights (midday, sunset, last light), its kit and the tide's edge (a few seconds)
 python3 tools/art/build_excavator.py # Scenario 4: the final boss's excavator in every pose, the small one, the wave of sand, the ball and its chain
 python3 tools/art/ending.py          # the six pictures of the ending, put together from the beach's own art
+node tools/art/photos.cjs            # photographs of the game for the postcards and the key art (needs `npm run dev` running, and Playwright)
+python3 tools/art/share.py           # what a shared link shows: the postcards' photographs, the key art of a link preview, the icons
+python3 tools/art/stickers.py        # the sheet of the album's twenty stickers, and the picture each one's page shows
 node tools/levels/build-4-0.mjs      # Scenario 4, the test beach: 4-0 at midday and 4-9 at sunset with the tide in
 node tools/levels/build-4-1.mjs      # Scenario 4, Phase 1 (Praia lotada): prints every press and how long there is for it
 node tools/levels/build-4-2.mjs      # Scenario 4, Phase 2 (Maré alta), the same
@@ -153,9 +168,9 @@ The helicopter boss: its rules are in `src/game/boss.ts`, its numbers in the `BO
 | `src/game/` | Pure game logic with no Phaser imports, covered by tests |
 | `src/scenes/` | Phaser scenes |
 | `src/views/` | What draws the game: Adorninho, obstacles, pickups and the scrolling backgrounds |
-| `src/ui/` | The HTML frame: HUD displays and buttons |
+| `src/ui/` | The HTML frame: HUD displays and buttons, the share sheet and the pictures it shares |
 | `src/audio/` | Sound effects and music, synthesized in the browser by the instruments of `voices.ts`. The songs are in `src/audio/songs/`, and `songFor` there says which phase plays which. Each place has the rhythm of a part of Brazil: a choro in the office and a samba in the streets; a baião on the road by night and a forró at dawn; a carimbó on the trail and a toada in the deep forest; an axé on the beach at midday and an ijexá with the tide in. The boss has one tune, a maracatu, a half step higher and a little faster at each of his four fights. The title, the opening story and the scores play the tune of the game, a carnival marchinha, and the ending plays it again slowly as a bossa nova. A song is thirty-two bars, about a minute. Most are a lead sheet for the band of `band.ts`: the melody written out, a chord for each half bar, and a groove for the bass, the strum and the drums |
-| `src/storage.ts` | What is kept between visits: the board, the last initials, sound settings |
+| `src/storage.ts` | What is kept between visits: the board, the last initials, sound settings, the sticker album, a friend's dare |
 | `public/assets/` | Sprites, backgrounds, levels and audio |
 | `tools/` | Scripts that generate art and levels |
 | `.claude/skills/` | The Phaser 4 agent guides that ship in the `phaser` npm package |

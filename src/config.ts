@@ -5,3 +5,5 @@ export const VIEW = TILE * VIEW_TILES; // 240 game pixels, a square
 
 export const GAME_TITLE = "Adorninho's Escape";
 export const HOME_URL = 'https://ruyadorno.com';
+/** Where the game lives. Every shared link points here, wherever the game was played. */
+export const GAME_URL = 'https://ruyadorno.com/fuga-de-adorninho/';

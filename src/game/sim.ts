@@ -11,7 +11,7 @@ export type SimStatus = 'running' | 'falling' | 'clear' | 'over';
 
 export type SimEvent =
   | { type: PlayerEvent }
-  | { type: 'hit'; lives: number }
+  | { type: 'hit'; lives: number; /** The kind of thing that hurt him, by its name. */ by: string }
   | { type: 'fall'; lives: number }
   | { type: 'respawn'; x: number }
   | { type: 'pickup'; kind: PickupDef['kind']; x: number; y: number; found: number; total: number }
@@ -370,7 +370,7 @@ export class Sim {
           h.spent = true;
           this.lives--;
           hurt(p, this.t);
-          events.push({ type: 'hit', lives: this.lives });
+          events.push({ type: 'hit', lives: this.lives, by: h.kind.name });
           break;
         }
       }

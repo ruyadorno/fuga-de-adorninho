@@ -1,0 +1,15 @@
+{
+  "name": "Adorninho's Escape",
+  "short_name": "Adorninho",
+  "description": "Run from the office all the way to the beach. A free three-button runner.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0b0c",
+  "theme_color": "#0b0b0c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
