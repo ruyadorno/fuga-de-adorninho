@@ -16,6 +16,16 @@ export interface ShareCard {
   text: string;
   /** The picture's name as a file, without its ending. */
   fileName: string;
+  /** The picture already made into a file, by whoever had the time before the sheet opened. */
+  file?: Promise<File | undefined>;
+  /**
+   * True to hand it to the phone's own share sheet without a press on SHARE: when the press
+   * that opened this sheet is let go, which is the one moment a browser allows it. Where that
+   * does not work, the sheet is there with its buttons.
+   */
+  auto?: boolean;
+  /** What the last button says, when closing the sheet leads on to something. */
+  done?: string;
 }
 
 interface Sheet {
@@ -35,7 +45,8 @@ export const shareSheet: Sheet = {
   close: () => sheet.close(),
 };
 
-function toFile(canvas: HTMLCanvasElement, name: string): Promise<File | undefined> {
+/** A painted picture as a file that can leave the page. */
+export function toFile(canvas: HTMLCanvasElement, name: string): Promise<File | undefined> {
   return new Promise((resolve) => {
     canvas.toBlob((blob) => resolve(blob ? new File([blob], `${name}.png`, { type: 'image/png' }) : undefined), 'image/png');
   });
@@ -86,6 +97,8 @@ export function setupShareSheet(view: HTMLElement, intents: Intents): void {
   let focus = 0;
   /** Sprint acts when it is let go, and only if it went down with the sheet already open. */
   let armed = false;
+  /** True while the press that opened the sheet is still to be let go, on a card that asked to go out by itself. */
+  let auto = false;
 
   const buttons: HTMLButtonElement[] = [];
   const button = (label: string, act: () => void): HTMLButtonElement => {
@@ -103,19 +116,32 @@ export function setupShareSheet(view: HTMLElement, intents: Intents): void {
   };
 
   const canSend = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
-  const send = async (): Promise<void> => {
+  const send = async (unasked = false): Promise<void> => {
     if (!card) return;
-    const data: ShareData = { text: card.text };
+    auto = false;
+    const sent = card;
+    const data: ShareData = { text: sent.text };
     if (file && navigator.canShare?.({ files: [file] })) data.files = [file];
-    const what = card.what;
     try {
       await navigator.share(data);
-      counter.event(`share-${what}-send`);
+      counter.event(`share-${sent.what}-send`);
+      if (card !== sent) return;
+      say(STR.share.sent);
+      // What is left to do is to close the sheet.
+      focus = buttons.length - 1;
+      paintFocus();
     } catch (e) {
-      // Closing the phone's sheet without choosing is not a failure.
-      if (e instanceof DOMException && e.name === 'AbortError') return;
+      // Closing the phone's sheet without choosing is not a failure, and neither is a phone
+      // that would not open it unasked: the button is right there.
+      if (unasked || (e instanceof DOMException && e.name === 'AbortError')) return;
       say(STR.share.again);
     }
+  };
+  /** The press that opened the sheet was let go: the card goes out now, if it asked to and is ready. */
+  const letGo = (): void => {
+    if (!auto) return;
+    auto = false;
+    if (open && sendButton && !sendButton.disabled && file) void send(true);
   };
   const sendButton = canSend ? button(STR.share.send, () => void send()) : undefined;
   button(STR.share.copy, () => {
@@ -136,13 +162,16 @@ export function setupShareSheet(view: HTMLElement, intents: Intents): void {
     say(STR.share.saved);
     counter.event(`share-${card.what}-save`);
   });
-  button(STR.share.close, () => close());
+  const closeButton = button(STR.share.close, () => close());
 
-  const paintFocus = (): void => buttons.forEach((b, i) => b.classList.toggle('on', i === focus));
+  function paintFocus(): void {
+    buttons.forEach((b, i) => b.classList.toggle('on', i === focus));
+  }
 
   const close = (): void => {
     if (!open) return;
     open = false;
+    auto = false;
     root.hidden = true;
     card = undefined;
     file = undefined;
@@ -161,15 +190,16 @@ export function setupShareSheet(view: HTMLElement, intents: Intents): void {
       open = true;
       card = next;
       armed = false;
+      auto = next.auto === true && sendButton !== undefined;
       focus = 0;
       say('');
       paintFocus();
+      closeButton.textContent = next.done ?? STR.share.close;
       root.hidden = false;
       if (sendButton) sendButton.disabled = true;
       saveButton.disabled = true;
-      void next
-        .picture()
-        .then((canvas) => toFile(canvas, next.fileName))
+      const paint = (): Promise<File | undefined> => next.picture().then((canvas) => toFile(canvas, next.fileName));
+      void (next.file ? next.file.catch(() => undefined).then((made) => made ?? paint()) : paint())
         .then((made) => {
           if (card !== next || !made) return;
           file = made;
@@ -190,11 +220,13 @@ export function setupShareSheet(view: HTMLElement, intents: Intents): void {
   intents.onChange((intent, down) => {
     if (!open) return;
     if (intent === 'sprint') {
-      if (down) armed = true;
-      else if (armed) {
+      if (down) {
+        armed = true;
+        auto = false;
+      } else if (armed) {
         armed = false;
         buttons[focus]?.click();
-      }
+      } else letGo();
       return;
     }
     if (!down) return;
@@ -203,6 +235,8 @@ export function setupShareSheet(view: HTMLElement, intents: Intents): void {
     while (buttons[focus]!.disabled);
     paintFocus();
   });
+  // A tap on the play view opens the sheet as well as a button does, and is let go like this.
+  window.addEventListener('pointerup', letGo);
   window.addEventListener('keydown', (e) => {
     if (open && e.code === 'Escape') {
       e.stopImmediatePropagation();

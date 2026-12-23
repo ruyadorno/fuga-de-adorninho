@@ -20,6 +20,12 @@ describe('a shared run', () => {
     expect(placeOf(run('4-3', true))).toBe('ending');
   });
 
+  it('is in the street, not back at the desk, when the game goes on in the city', () => {
+    expect(placeOf({ ...run('1-2'), going: true })).toBe('street');
+    expect(placeOf({ ...run('2-1'), going: true })).toBe('road');
+    expect(runText({ ...run('1-2'), going: true }, { found: 1, total: 24 }, GAME_URL)).not.toContain('desk');
+  });
+
   it('draws twelve squares, green for each phase cleared', () => {
     const row = progressRow(run('2-2'));
     expect(row).toBe('🏢🟩🟩🟩 🛣️🟩⬛⬛ 🌴⬛⬛⬛ 🏖️⬛⬛⬛');

@@ -26,7 +26,7 @@ OUT = os.path.join(ASSETS, 'share')
 # A postcard's picture is the size of a story picture, so the two can stand in for each other.
 CARD_W, CARD_H = 240, 176
 # The rows of each photograph that go on its postcard: his feet and what he stands on stay in.
-CARD_TOP = {'road': 54, 'forest': 56, 'beach': 44}
+CARD_TOP = {'city': 52, 'road': 54, 'forest': 56, 'beach': 44}
 
 # The key art is drawn at a third of its size and enlarged, like everything else in the game.
 KEY_W, KEY_H, KEY_SCALE = 400, 210, 3

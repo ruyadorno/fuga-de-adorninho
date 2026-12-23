@@ -7,8 +7,12 @@ import { STR } from '../strings';
  * dares whoever opens it. Pure text in, pure text out; the picture is painted elsewhere.
  */
 
-/** Where a run ended, as far as a postcard cares: one of the four scenarios, or the ending. */
-export const PLACES = ['city', 'road', 'forest', 'beach', 'ending'] as const;
+/**
+ * Where a run ended, as far as a postcard cares: one of the four scenarios, or the ending. The
+ * city has two cards: back at the desk for a game that ended there, and the street for a score
+ * shared from a game that goes on.
+ */
+export const PLACES = ['city', 'road', 'forest', 'beach', 'ending', 'street'] as const;
 export type Place = (typeof PLACES)[number];
 
 /** The end of a run: who, how many points, and how far. */
@@ -19,6 +23,8 @@ export interface RunEnd {
   phase: string;
   /** True when it ended by winning the game. */
   finished: boolean;
+  /** True when the score was kept and shared at a game over, and the game went on from there. */
+  going?: boolean;
 }
 
 /** A friend's score, carried by the link they shared. */
@@ -39,9 +45,11 @@ export function phasesCleared(run: Pick<RunEnd, 'phase' | 'finished'>): number {
   return Math.max(0, (PHASES as readonly string[]).indexOf(run.phase));
 }
 
-export function placeOf(run: Pick<RunEnd, 'phase' | 'finished'>): Place {
+export function placeOf(run: Pick<RunEnd, 'phase' | 'finished' | 'going'>): Place {
   if (run.finished) return 'ending';
   const scenario = Math.min(SCENARIOS - 1, Math.floor(phasesCleared(run) / PER_SCENARIO));
+  // Nobody is back at his desk while the game goes on.
+  if (scenario === 0 && run.going) return 'street';
   return PLACES[scenario]!;
 }
 

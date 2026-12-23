@@ -18,8 +18,9 @@ const RED = '#cf3340';
 /** One colour a scenario, for the row of phases: the city's dusk, the road's dawn, the forest, the sea. */
 const SCENARIO = ['#e2386a', '#ff9a3c', '#3fae5a', '#2f9fe0'] as const;
 
-/** The picture on each postcard: three photographs of the game, and two pictures of its story. */
+/** The picture on each postcard: four photographs of the game, and two pictures of its story. */
 const PHOTO: Readonly<Record<Place, string>> = {
+  street: 'assets/share/photo-city.png',
   city: 'assets/scenery/story-over.png',
   road: 'assets/share/photo-road.png',
   forest: 'assets/share/photo-forest.png',

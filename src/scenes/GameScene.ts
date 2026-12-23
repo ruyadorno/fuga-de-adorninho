@@ -637,19 +637,21 @@ export class GameScene extends Phaser.Scene {
 
   private chooseAfterGameOver(menu: ContinueMenu): void {
     menu.update(this.time.now);
-    const duck = intents.takePress('duck');
-    const jump = intents.takePress('jump');
-    if (duck !== jump) {
-      menu.move();
+    const step = (intents.takePress('duck') ? 1 : 0) - (intents.takePress('jump') ? 1 : 0);
+    if (step !== 0) {
+      menu.move(step);
       sfx('blip');
     }
     const tapped = intents.takeTap();
     if (!intents.takePress('sprint') && !tapped) return;
     sfx('confirm');
+    // Fresh lives, the same phase from its last checkpoint, and the score starts over.
+    const again: GameSceneData = { levelId: this.levelId, checkpoint: this.sim.checkpoint, flowers: this.sim.flowersKept(), oneGo: false };
     if (menu.choice === 'continue') {
-      // Fresh lives, the same phase from its last checkpoint, and the score starts over.
-      const again: GameSceneData = { levelId: this.levelId, checkpoint: this.sim.checkpoint, flowers: this.sim.flowersKept(), oneGo: false };
       this.scene.start('Game', again);
+    } else if (menu.choice === 'share') {
+      // The same, by way of the board: the score is kept there and shared before the game goes on.
+      this.scene.start('Initials', { score: this.sim.score, phase: this.levelId, resume: again });
     } else {
       this.scene.start('Story', { tale: 'over', score: this.sim.score, phase: this.levelId });
     }

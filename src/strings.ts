@@ -32,10 +32,13 @@ export const STR = {
   over: {
     title: 'GAME OVER',
     continue: 'CONTINUE',
+    share: 'SHARE SCORE',
     end: 'END GAME',
     fromCheckpoint: 'FROM THE LAST CHECKPOINT',
     fromStart: 'FROM THE START OF THE PHASE',
     scoreReset: 'SCORE GOES BACK TO 0',
+    shareScore: 'SAVE & SHARE YOUR CURRENT SCORE',
+    shareGoOn: 'AND CONTINUE THE GAME',
     keepScore: 'SAVE YOUR CURRENT SCORE',
     choose: 'CHOOSE',
     ok: 'OK',
@@ -60,10 +63,13 @@ export const STR = {
     save: 'SAVE PICTURE',
     saved: 'SAVED!',
     close: 'CLOSE',
+    /** In place of CLOSE when the game goes on behind the sheet. */
+    goOn: 'CONTINUE',
+    sent: 'SHARED!',
     again: 'TAP SHARE ONCE MORE',
     /** The text that goes out with a picture. It has to make sense with no picture too. */
     game: 'Adorninho quits the office and runs all the way to the beach. Play free in your browser:',
-    reached: { city: 'Got sent back to my desk', road: 'Made it to the road', forest: 'Made it to the forest', beach: 'Made it to the beach', ending: 'Escaped to the beach!' },
+    reached: { street: 'Still on the run in the city', city: 'Got sent back to my desk', road: 'Made it to the road', forest: 'Made it to the forest', beach: 'Made it to the beach', ending: 'Escaped to the beach!' },
     run: '{reached}: {score} points, {found} of {total} hibiscus',
     beat: 'Beat me:',
     beatYou: 'I beat {name}! Your turn:',
@@ -71,10 +77,10 @@ export const STR = {
     album: 'My sticker album in Adorninho\'s Escape: {count} of {total}.',
     play: 'Play free:',
     /** On the postcard, under the picture. */
-    cardReached: { city: 'BACK AT THE DESK', road: 'MADE IT TO THE ROAD', forest: 'MADE IT TO THE FOREST', beach: 'MADE IT TO THE BEACH', ending: 'ESCAPED TO THE BEACH!' },
+    cardReached: { street: 'ON THE RUN IN THE CITY', city: 'BACK AT THE DESK', road: 'MADE IT TO THE ROAD', forest: 'MADE IT TO THE FOREST', beach: 'MADE IT TO THE BEACH', ending: 'ESCAPED TO THE BEACH!' },
   },
   /** Print on the postcards. A postcard is a thing of the game's world, so it stays in Portuguese. */
-  postcard: { city: 'Saudades da praia', road: 'Lembrança da estrada', forest: 'Lembrança da mata', beach: 'Lembrança da praia', ending: 'Enfim, praia!' },
+  postcard: { street: 'Lembrança da cidade', city: 'Saudades da praia', road: 'Lembrança da estrada', forest: 'Lembrança da mata', beach: 'Lembrança da praia', ending: 'Enfim, praia!' },
   /** The page a sticker has on the site, which is what a shared link to it opens. `{name}` is the sticker's. */
   stickerPage: {
     title: "{name}: a sticker from Adorninho's Escape",
