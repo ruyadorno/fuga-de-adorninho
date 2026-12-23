@@ -1,15 +1,15 @@
 """The Adorninho logo of the frame, made from the original one.
 
     python3 tools/art/logo.py                      the frame's logo, public/assets/frame/logo.png
-    python3 tools/art/logo.py <version> out.png    another version of it, written to out.png
+    python3 tools/art/logo.py <version> out.png    one of the versions below, written to out.png
 
 tools/art/originals/adorninho-logo.png is the logo as the old game "Adorninho contra o Tsunami"
 stored it: 235 by 77 pixels, reading "Adorninho.com GAMES", with the hibiscus behind the "m".
 This script writes it four times that size, in one of three versions:
 
-    word     the word "Adorninho" and the flower, which is moved left to sit behind the "ho"
-    com      "Adorninho.com" and the flower, as they stand in the original
+    com      "Adorninho.com" and the flower, as they stand in the original: the frame's logo
     games    the whole original, "Adorninho.com GAMES"
+    word     the word "Adorninho" and the flower, which is moved left to sit behind the "ho"
 
 Nothing is drawn afresh. The red of the letters and the yellow of the flower are read from the
 original as two maps, enlarged smoothly, cut to a clean edge and laid down again in one flat
@@ -50,7 +50,8 @@ INSIDE = 1.2         # how far in from that edge the original's own pixels take 
 GAMES = (200, 44)    # "GAMES" lies left of this column and below this row
 GAMES_BOX = (105, 50, 186, 71)   # and its white letters, clear of the pale line, inside this box
 WHITE = (255, 255, 255)
-VERSIONS = ('word', 'com', 'games')
+VERSIONS = ('com', 'games', 'word')
+FRAME = 'com'        # the version the frame shows
 # The top edge of the lower left petal, which the "m" hid, from the flower's middle outwards.
 # The gap between that petal and the one above it, where the "o" now lies: filled with yellow.
 NOTCH = [(205.25, 33.1), (195.25, 31.1), (185.25, 30.1), (179.25, 28.1), (181.5, 40.6), (188.25, 49.6), (195.25, 45.6), (205.25, 40.6)]
@@ -89,7 +90,7 @@ def tint(mask, colour):
     return layer
 
 
-def logo(version='word'):
+def logo(version=FRAME):
     src = np.asarray(Image.open(SOURCE).convert('RGBA')).astype(np.float32)
     r, g, b, alpha = src[..., 0], src[..., 1], src[..., 2], src[..., 3] / 255
     redness = np.clip(r - np.maximum(g, b) - np.maximum(g - b, 0), 0, None) * alpha
@@ -166,7 +167,7 @@ def logo(version='word'):
 
 
 if __name__ == '__main__':
-    version, out = (sys.argv[1], sys.argv[2]) if len(sys.argv) > 2 else ('word', OUT)
+    version, out = (sys.argv[1], sys.argv[2]) if len(sys.argv) > 2 else (FRAME, OUT)
     if version not in VERSIONS:
         sys.exit('version is one of: ' + ', '.join(VERSIONS))
     lg = logo(version)
