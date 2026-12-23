@@ -24,6 +24,18 @@ Everything here works without a server and without anybody else's script: the ga
 
 - **A visit counter, switched off.** `COUNTER` in `src/config.ts` is empty, and while it is the game counts nothing and asks nothing of any other site. Set to the address of a [GoatCounter](https://www.goatcounter.com) account (`https://<code>.goatcounter.com/count`), the game counts a visit when the page opens, with where the visitor came from, and a few things by name: `play`, `clear-<phase>`, `over-<phase>`, `sticker-<id>`, `share-<run|game|sticker|album>-<send|copy|save>` and `dare-in` for a visit that came with a dare. No cookie is set, nothing says who is playing, and no script of the counter's is loaded: a hit is one request to that address (`src/counter.ts`, `src/game/counter.ts`). Debug runs, the test bot, automated browsers and a developer's own computer are not counted. Of the address only campaign tags are passed on (`utm_source`, `utm_medium`, `utm_campaign`, `ref`), so a link posted somewhere can end in `?ref=<where>`.
 
+- **The Instagram kit.** `tools/promo/` makes what goes on Instagram, from the game as it is: a vertical video for Reels and Stories, pictures of the game for the feed (1080 by 1350) and for stories (1080 by 1920), and a card for each sticker in both sizes. Nothing of it is in the game or on the site; it is made on a computer and posted by hand.
+
+  ```sh
+  sh tools/promo/fonts.sh                      # once: the two open fonts, into tools/promo/.cache
+  npm run dev                                  # in another terminal
+  node tools/promo/film.cjs                    # films the shots of shots.json as the test bot plays them (about three minutes)
+  node tools/promo/kit.cjs <out dir>           # the pictures: game/, stickers/feed/, stickers/story/, and the video's layers in reel/
+  python3 tools/promo/reel.py <out dir> <music file>   # the video, cut to the bars of the title tune (needs ffmpeg)
+  ```
+
+  What is filmed is `shots.json` (a phase and the seconds of the bot's game). Every word, which frame each picture shows and the video's cut are in `words.json`; the stickers' names and rules are read from the game. The address the pictures show is `ADDRESS` in `kit.cjs`. The music file is a render of the title tune, which the game only plays in the browser.
+
 The order of `STICKERS` is the order of the pictures on the sheet (`ORDER` in `tools/art/stickers.py`), and a test holds the two together. The numbers a sticker asks for are `STICKER` in `src/tuning.ts`.
 
 ## Develop

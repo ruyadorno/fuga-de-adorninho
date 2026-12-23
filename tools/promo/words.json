@@ -1,0 +1,167 @@
+{
+  "cover": {
+    "cta": "PLAY FREE IN YOUR BROWSER",
+    "line": "Quit the office. Run all the way to the beach."
+  },
+  "way": {
+    "title": "The way to the beach",
+    "line": "Twelve phases, four places, one stubborn boss.",
+    "names": [
+      "1. The city",
+      "2. The road",
+      "3. The forest",
+      "4. The beach"
+    ]
+  },
+  "boss": {
+    "title": "The boss wants him back",
+    "line": "Four fights, and never by the same ride twice.",
+    "names": [
+      "By helicopter",
+      "By lorry",
+      "By jaguar",
+      "By excavator"
+    ]
+  },
+  "buttons": {
+    "title": "Three buttons",
+    "line": "Thumbs on a phone, A S D at a desk. The game is in pressing them together.",
+    "names": [
+      "Duck",
+      "Sprint",
+      "Jump"
+    ]
+  },
+  "album": {
+    "title": "Fill the sticker album",
+    "cover": "Álbum de figurinhas",
+    "line": "Twenty stickers to earn. Four of them are secret."
+  },
+  "sticker": {
+    "count": "Sticker {n} of {of}",
+    "kinds": {
+      "journey": "Journey",
+      "skill": "Skill",
+      "collection": "Flowers",
+      "secret": "Secret"
+    },
+    "secret": "A secret sticker. Can you find it?",
+    "cta": "Can you get it too? Play free at"
+  },
+  "reel": {
+    "office": "Today he quits the office",
+    "city": "Run through the city",
+    "road": "Jump the traffic",
+    "forest": "Swing across the forest",
+    "beach": "All the way to the beach",
+    "boss": "The boss wants him back"
+  },
+  "end": {
+    "line": "Three buttons. No download. No account."
+  },
+  "stills": {
+    "cover": [
+      "beach",
+      48
+    ],
+    "city": [
+      "city",
+      18
+    ],
+    "road": [
+      "road",
+      48
+    ],
+    "forest": [
+      "forest",
+      44
+    ],
+    "beach": [
+      "beach",
+      24
+    ],
+    "heli": [
+      "heli",
+      26
+    ],
+    "lorry": [
+      "lorry",
+      16
+    ],
+    "jaguar": [
+      "jaguar",
+      4
+    ],
+    "digger": [
+      "digger",
+      42
+    ],
+    "buttons": [
+      "forest",
+      24
+    ]
+  },
+  "cut": [
+    {
+      "shot": "office",
+      "caption": "office",
+      "bars": 2,
+      "ground": "sky"
+    },
+    {
+      "shot": "city",
+      "caption": "city",
+      "bars": 2,
+      "ground": "sky"
+    },
+    {
+      "shot": "road",
+      "caption": "road",
+      "bars": 2,
+      "ground": "sky"
+    },
+    {
+      "shot": "forest",
+      "caption": "forest",
+      "bars": 2,
+      "ground": "sky"
+    },
+    {
+      "shot": "beach",
+      "caption": "beach",
+      "bars": 2,
+      "ground": "sky"
+    },
+    {
+      "shot": "heli",
+      "caption": "boss",
+      "bars": 1,
+      "ground": "dusk"
+    },
+    {
+      "shot": "lorry",
+      "caption": "boss",
+      "bars": 1,
+      "ground": "dusk"
+    },
+    {
+      "shot": "jaguar",
+      "caption": "boss",
+      "bars": 1,
+      "ground": "dusk"
+    },
+    {
+      "shot": "digger",
+      "caption": "boss",
+      "bars": 1,
+      "ground": "dusk"
+    },
+    {
+      "shot": "sunset",
+      "end": true,
+      "bars": 3,
+      "skip": 0,
+      "top": 170
+    }
+  ]
+}

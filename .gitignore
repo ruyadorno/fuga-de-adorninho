@@ -7,3 +7,4 @@ coverage/
 __pycache__/
 *.pkl
 tools/art/.cache/
+tools/promo/.cache/
