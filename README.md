@@ -150,7 +150,7 @@ The helicopter boss: its rules are in `src/game/boss.ts`, its numbers in the `BO
 | `src/scenes/` | Phaser scenes |
 | `src/views/` | What draws the game: Adorninho, obstacles, pickups and the scrolling backgrounds |
 | `src/ui/` | The HTML frame: HUD displays and buttons |
-| `src/audio/` | Sound effects and music, synthesized in the browser. A song is a list of notes in `src/audio/songs/`, played by the instruments of `voices.ts`, and `songFor` there says which phase plays which. Each scenario has a theme and two variations of it: the running theme in the office, a samba of it in the street and a darker one under the helicopter; the road theme by night, a baião of it at dawn and a heavier one for the lorry |
+| `src/audio/` | Sound effects and music, synthesized in the browser. A song is a list of notes in `src/audio/songs/`, played by the instruments of `voices.ts`, and `songFor` there says which phase plays which. Each scenario has a theme and two variations of it: the running theme in the office, a samba of it in the street and a darker one under the helicopter; the road theme by night, a baião of it at dawn and a heavier one for the lorry; the forest theme on the trail, darker where the trees close in and faster for the jaguar; the beach theme at midday (`beach.ts`), an ijexá of it with the tide in, a maracatu of it for the final fight, and a slow one by the fire for the ending |
 | `src/storage.ts` | What is kept between visits: the board, the last initials, sound settings |
 | `public/assets/` | Sprites, backgrounds, levels and audio |
 | `tools/` | Scripts that generate art and levels |

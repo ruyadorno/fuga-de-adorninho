@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { type NoteEvent, PITCHED, type Song, noteToFreq, parseMelody } from '../src/audio/notes';
-import { CHASE, DAWN, DEEP, HUNT, LORRY, ROAD_SONG, SAMBA, SURF, TRAIL, songFor } from '../src/audio/songs';
+import { CHASE, DAWN, DEEP, HUNT, LORRY, LUAU, OVERTIME, ROAD_SONG, SAMBA, SAND, SURF, TIDE, TRAIL, songFor } from '../src/audio/songs';
+import { buildBeach } from '../src/audio/songs/beach';
 import { buildChase } from '../src/audio/songs/chase';
 import { buildDawn } from '../src/audio/songs/dawn';
 import { drum, lay } from '../src/audio/songs/kit';
@@ -48,6 +49,10 @@ describe.each([
   ['road', buildRoad],
   ['dawn', buildDawn],
   ['lorry', buildLorry],
+  ['beach', () => buildBeach('sand')],
+  ['high tide', () => buildBeach('tide')],
+  ['final fight', () => buildBeach('boss')],
+  ['luau', () => buildBeach('luau')],
 ])('the %s theme', (_name, build) => {
   const song = build();
 
@@ -100,6 +105,20 @@ describe('the music of each phase', () => {
     expect(voices(TRAIL).has('agogo')).toBe(true);
     for (const song of [DEEP, HUNT]) expect(voices(song).has('cuica')).toBe(true);
     for (const song of [TRAIL, DEEP, HUNT]) for (let bar = 0; bar < 16; bar++) expect(song.events.some((e) => e.step === bar * 16)).toBe(true);
+  });
+
+  it('is the beach theme in the fourth: an ijexá with the tide in, a maracatu for the last fight, and slow by the fire', () => {
+    for (const id of ['4-0', '4-1']) expect(songFor(id)).toBe(SAND);
+    for (const id of ['4-2', '4-9']) expect(songFor(id)).toBe(TIDE);
+    expect(songFor('4-3')).toBe(OVERTIME);
+    expect(TIDE.bpm).toBeLessThan(SAND.bpm);
+    expect(OVERTIME.bpm).toBeGreaterThan(SAND.bpm);
+    expect(LUAU.bpm).toBeLessThan(TIDE.bpm);
+    const voices = (song: Song) => new Set(song.events.map((e) => e.voice));
+    for (const song of [SAND, TIDE, OVERTIME]) expect(voices(song).has('agogo')).toBe(true);
+    // By the fire nobody has brought a drum kit.
+    for (const drum of ['kick', 'snare', 'hat'] as const) expect(voices(LUAU).has(drum)).toBe(false);
+    expect(new Set([SAND, TIDE, OVERTIME, LUAU].map((s) => s.name)).size).toBe(4);
   });
 
   it('gives every phase of the game a song, each under a name of its own', () => {
