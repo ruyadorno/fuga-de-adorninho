@@ -328,6 +328,29 @@ def ripple(f=0):
     return pop(pixels(P, colors=8))
 
 
+def ball():
+    """The ball he swings on a chain: old steel, dented, with the ring the chain is shackled to."""
+    P = Painter(24, 27)
+    P.ell((8.5, 0.5, 15.5, 7.5), C(INK))
+    P.ell((10.5, 2.5, 13.5, 5.5), (0, 0, 0, 0))
+    P.ell((0.5, 3.5, 23.5, 26.5), C(INK))
+    P.ell((1.5, 4.5, 22.5, 25.5), C('#3a3c54'))
+    P.ell((2.5, 5, 19.5, 22), C('#5e6480'))
+    P.ell((4.5, 6.5, 14.5, 16.5), C('#8a92aa'))
+    P.ell((6, 8, 10.5, 12.5), C('#d4d8e4'))
+    P.ell((14, 18, 19, 22.5), C('#2e3046'))
+    return pop(pixels(P, colors=8))
+
+
+def link():
+    """One link of its chain."""
+    P = Painter(6, 6)
+    P.ell((0.3, 0.3, 5.7, 5.7), C(INK))
+    P.ell((1.3, 1.3, 4.7, 4.7), C('#a4acc0'))
+    P.ell((2.2, 2.2, 3.8, 3.8), C(INK))
+    return pop(pixels(P, colors=4))
+
+
 if __name__ == '__main__':
     import sys
     ims = [make(n)[0] for n in POSES] + [alarm(make('breaker-down')[0])] + [mini(n)[0] for n in MINI] + [ripple(0), ripple(1)]

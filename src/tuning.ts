@@ -466,14 +466,28 @@ export const BEACH = {
 export const DIGGER = {
   hp: 9,
   /**
-   * Three rounds to a phase: its new attack, a stretch of beach, its hard attack. Each ends
-   * with the opening. An attack's form is 0 or 1; a stretch's is the phase.
+   * Three rounds to a phase: an attack, a stretch of beach, another attack. Each ends with the
+   * opening. A phase has three attacks (form 0 the one that teaches, 1 the hard one, 2 the
+   * variation: the ball on its chain in the first two phases, what the small machine throws
+   * in the third), and a won fight shows two of them. A stretch's form is the phase.
    */
   rounds: [0, 1, 2].flatMap((phase) => [
     [{ kind: 'attack', form: 0 }, { kind: 'opening', form: phase * 3 }],
     [{ kind: 'stretch', form: phase }, { kind: 'opening', form: phase * 3 + 1 }],
-    [{ kind: 'attack', form: 1 }, { kind: 'opening', form: phase * 3 + 2 }],
+    [{ kind: 'attack', form: phase === 1 ? 1 : 2 }, { kind: 'opening', form: phase * 3 + 2 }],
   ]) as ReadonlyArray<ReadonlyArray<{ kind: 'attack' | 'stretch' | 'opening'; form: number }>>,
+  /**
+   * After a missed opening, by phase: what comes before the opening is offered again. One
+   * entry to a miss, in this order and round again, and never the thing he has just been
+   * through. An entry is an attack, a stretch (3, 4 and 5 are the short dry ones) or both.
+   */
+  after: [
+    [[['attack', 1]], [['stretch', 3]], [['attack', 2], ['stretch', 4]], [['attack', 0]], [['stretch', 5], ['attack', 1]], [['attack', 2]]],
+    [[['attack', 2]], [['stretch', 4]], [['attack', 0], ['stretch', 5]], [['attack', 1]], [['stretch', 3], ['attack', 2]], [['attack', 0]]],
+    [[['attack', 1]], [['stretch', 5]], [['attack', 2], ['stretch', 3]], [['attack', 0]], [['stretch', 4], ['attack', 1]], [['attack', 2]]],
+  ] as ReadonlyArray<ReadonlyArray<ReadonlyArray<readonly ['attack' | 'stretch', number]>>>,
+  /** The stretches that are laid once in a fight and never again (the one over the water): a short dry one takes their place. */
+  once: [1] as readonly number[],
   /** He sits further left in this fight, to leave room for the machine ahead of him. */
   cameraLead: 40,
   intro: 2.4,
@@ -482,6 +496,8 @@ export const DIGGER = {
   /** How far ahead of him the cab of the big machine drives, and where the small one waits out of the view. */
   ahead: 150,
   hidden: 280,
+  /** How fast, over his own speed, a machine drives to where it keeps ahead of him (the ball, the throws). */
+  keep: 200,
   /** How far ahead of him the view ends, and how far ahead a stretch is laid. */
   viewAhead: 205,
   stretchLead: 250,
@@ -540,18 +556,48 @@ export const DIGGER = {
     arm: { speed: [150, 300], low: [40, 22], high: [40, 44], reach: 110, body: 100 },
     mini: { speed: [170, 290], low: [44, 28], high: [44, 28] },
     spin: { speed: [190, 310], low: [46, 20], high: [46, 44] },
-    /** By phase and form: what passes, in order. Phase 0 has none. */
+    /** By phase and form: what passes, in order. Form 2 of the first two phases is the ball; phase 0 has no other. */
     forms: [
-      [[], []],
-      [[], [['arm', 'ahead', 'low'], ['arm', 'behind', 'high'], ['arm', 'ahead', 'high'], ['arm', 'behind', 'low']]],
+      [[], [], [['ball', 'ahead', 'low'], ['ball', 'behind', 'low'], ['ball', 'ahead', 'high'], ['ball', 'behind', 'high']]],
+      [
+        [],
+        [['arm', 'ahead', 'low'], ['arm', 'behind', 'high'], ['arm', 'ahead', 'high'], ['arm', 'behind', 'low']],
+        [['ball', 'ahead', 'high'], ['ball', 'behind', 'low'], ['ball', 'ahead', 'low'], ['ball', 'behind', 'high'], ['ball', 'ahead', 'low'], ['ball', 'behind', 'low']],
+      ],
       [
         [['mini', 'ahead', 'low'], ['mini', 'behind', 'low'], ['mini', 'ahead', 'low'], ['mini', 'behind', 'low']],
         [['spin', 'ahead', 'high'], ['spin', 'behind', 'low'], ['spin', 'ahead', 'low'], ['spin', 'behind', 'high']],
       ],
     ] as ReadonlyArray<ReadonlyArray<ReadonlyArray<readonly [string, string, string]>>>,
   },
-  /** The shortest a press may be in each stretch, in milliseconds. */
-  stretchWindow: [130, 130, 120],
+  /**
+   * A bola: a ball on a chain, thrown out through his lane from the arm and hauled back in
+   * from behind him. Low it skims the sand (jump), high it comes at his head (slide). While
+   * it is shown the machine keeps `ahead` of him with the ball hanging `reach` before its seat
+   * at the height it will fly at. `speed` is out and back, by phase.
+   */
+  ball: { ahead: 160, reach: 70, speed: [[150, 250], [185, 290]], low: [22, 22], high: [22, 26] },
+  /**
+   * O arremesso: the small machine keeps `ahead` of him and its driver throws what the lorry's
+   * driver threw: a tyre that bounces along the sand (jump) and a spanner at his head (slide).
+   * A thing leaves the cab `hand` before the seat and above the sand, takes `rise` seconds to
+   * come down to where it flies (it cannot hurt on the way), and travels at `speed`.
+   */
+  throw: {
+    ahead: 184,
+    hand: [8, 40],
+    rise: 0.3,
+    speed: 30,
+    first: 1.1,
+    gap: 1.15,
+    after: 2.2,
+    tyre: [16, 16],
+    tyreBounce: 4,
+    spanner: [18, 9],
+    forms: [['tyre', 'spanner', 'tyre', 'tyre', 'spanner', 'spanner', 'tyre']],
+  },
+  /** The shortest a press may be in each stretch, in milliseconds: the three of the phases, then the short ones. */
+  stretchWindow: [130, 130, 120, 130, 130, 130],
 } as const;
 
 /** Values worked out from the ones above. */

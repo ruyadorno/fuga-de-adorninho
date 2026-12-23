@@ -1,9 +1,10 @@
-// Scenario 4, Phase 3: the three stretches of the final fight.
+// Scenario 4, Phase 3: the stretches of the final fight.
 //
 //   node tools/levels/build-4-3.mjs
 //
-// The fight has no map: its arena is built by src/game/bossBeach.ts, and its three stretches
-// are written as the way through them in src/levels/beachStretches.ts, with the same Trail
+// The fight has no map: its arena is built by src/game/bossBeach.ts, and its stretches (the
+// three of its rounds, then the three short dry ones that come when obstacles repeat) are
+// written as the way through them in src/levels/beachStretches.ts, with the same Trail
 // the beach phases use. The fight lays them into the arena as it is played. This prints how
 // many pixels early and late each press still works, and fails if one is shorter than the
 // fight's limit for that stretch (DIGGER.stretchWindow in src/tuning.ts).

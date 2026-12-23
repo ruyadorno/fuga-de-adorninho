@@ -290,6 +290,12 @@ export class Sim {
     this.vines.push(createVine(def));
   }
 
+  /**
+   * In the final fight a fall is paid for in another way (the fight goes back to its last
+   * checkpoint and gives him his lives back), so it never ends the game.
+   */
+  fallSpares = false;
+
   addHazard(def: HazardDef): void {
     this.hazards.push(createHazard(def));
   }
@@ -406,7 +412,7 @@ export class Sim {
     } else if (lost) {
       this.lives--;
       events.push({ type: 'fall', lives: this.lives });
-      if (this.lives <= 0) {
+      if (this.lives <= 0 && !this.fallSpares) {
         this.status = 'over';
         events.push({ type: 'over' });
       } else {

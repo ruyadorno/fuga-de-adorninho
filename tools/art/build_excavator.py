@@ -41,6 +41,9 @@ if __name__ == '__main__':
         where[f'mini-{pose}'] = {'seat': info['seat'], 'feet': info['feet']}
     for f in range(2):
         items.append((f'vaga-{f}', excavator.ripple(f)))
+    # What he swings in the first two phases.
+    items.append(('bola', excavator.ball()))
+    items.append(('elo', excavator.link()))
     sheet, frames = pack(items)
     out = os.path.join(ROOT, 'public', 'assets', 'sprites')
     sheet.save(os.path.join(out, 'escavadeira.png'))

@@ -110,6 +110,8 @@ export class GameScene extends Phaser.Scene {
 
   create(data: GameSceneData): void {
     const params = new URLSearchParams(location.search);
+    // `?debug&checkpoint=1` starts a phase as a game continued from that checkpoint would.
+    if (DEBUG && data.checkpoint === undefined && params.has('checkpoint')) data = { ...data, checkpoint: Number(params.get('checkpoint')) };
     // `?boss` and `?level=1-2` start somewhere else than the first phase.
     const asked = params.get('level');
     const known = asked && ((PHASES as readonly string[]).includes(asked) || SIDE_MAPS.includes(asked));
@@ -139,7 +141,7 @@ export class GameScene extends Phaser.Scene {
       this.level = this.levelId === 'track' ? buildTestTrack() : parseTiledLevel(this.cache.json.get(`level-${this.levelId}`) as TiledMap);
       this.sim = new Sim(this.level, data);
     }
-    this.bot = DEBUG && params.has('bot') ? (this.fight ? new HeliBot(this.fight) : this.truck ? new TruckBot(this.truck) : this.jaguar ? new JaguarBot(this.jaguar) : this.digger ? new DiggerBot(this.digger) : this.level.way ? new WayBot() : new Bot()) : undefined;
+    this.bot = DEBUG && params.has('bot') ? (this.fight ? new HeliBot(this.fight) : this.truck ? new TruckBot(this.truck) : this.jaguar ? new JaguarBot(this.jaguar) : this.digger ? new DiggerBot(this.digger, Number(params.get('miss') ?? 0)) : this.level.way ? new WayBot() : new Bot()) : undefined;
     this.acc = 0;
     this.tally = undefined;
     this.over = undefined;
@@ -466,7 +468,7 @@ export class GameScene extends Phaser.Scene {
     // What lives on the road is drawn with the road, by the road's own view.
     if (this.sim.traffic) return;
     for (const h of this.sim.hazards) {
-      if (h.kind.name === 'onca' || h.kind.name === 'rasante' || h.kind.name === 'escavadeira' || h.kind.name === 'vaga') continue; // the fight's own view draws them
+      if (h.kind.name === 'onca' || h.kind.name === 'rasante' || h.kind.name === 'escavadeira' || h.kind.name === 'vaga' || h.kind.name.startsWith('lancado-')) continue; // the fight's own view draws them
       if (!this.hazardViews.has(h)) this.hazardViews.set(h, (this.jungle && jungleHazardView(this, h)) || (this.beach && beachHazardView(this, h, this.beach.light)) || hazardView(this, h));
     }
   }

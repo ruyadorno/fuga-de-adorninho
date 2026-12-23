@@ -1,16 +1,21 @@
 import type Phaser from 'phaser';
 import { VIEW } from '../config';
-import { DIGGER, type DiggerFight, type DiggerPose } from '../game/bossBeach';
+import { DIGGER, type DiggerFight, type DiggerPose, isThrown } from '../game/bossBeach';
 import { DUCK_CLEARANCE } from '../game/hazards-phase1';
 import { GROUND_Y } from '../levels/testTrack';
 import { STR } from '../strings';
 import type { BeachView } from './beach';
 import ART from './escavadeira.json';
 import { DEPTH } from './objects';
+import { thingAtlas } from './road';
 import { INK, Layer } from './ui';
 
 /** Where things are in each picture: the middle of the boss's head, and the row of the sand. */
-const INFO = ART as Record<string, { seat: number; feet: number }>;
+const INFO = ART as Record<string, { seat: number; feet: number; tip?: number[] }>;
+/** The tyre and the spanner are the lorry driver's own, in the light they were painted for his fight. */
+const THROWN = thingAtlas('dawn');
+/** How far apart the links of the chain are drawn. */
+const LINK = 6;
 const ATLAS = 'escavadeira';
 const BIG: Record<DiggerPose, string> = { carry: 'drive0', reach: 'reach', bite: 'bite', raise: 'raise', stuck: 'stuck', hit: 'hit', 'hammer-up': 'breaker-up', 'hammer-down': 'breaker-down' };
 const RED = 0xff5a4a;
@@ -19,14 +24,18 @@ const PIP_OFF = 0x2a2048;
 /**
  * The final fight on screen: the excavator on the sand behind his lane, flushed red once it
  * has broken down, the small one that drives out of it, the marks where the bucket will come
- * down, the waves of sand, the mark at the edge something will pass from, the arrow over the
- * hard hat, the hint, and nine lives in three groups. It only draws what the fight says.
+ * down, the waves of sand, the ball on its chain, what the driver throws, the mark at the edge
+ * something will pass from, the arrow over the hard hat, the hint, and nine lives in three
+ * groups. It only draws what the fight says.
  */
 export class DiggerView {
   private big: Phaser.GameObjects.Image;
   private small: Phaser.GameObjects.Image;
   private marks: Array<{ band: Phaser.GameObjects.Rectangle; arrow: Phaser.GameObjects.Image }> = [];
   private waves: Phaser.GameObjects.Image[] = [];
+  private ball: Phaser.GameObjects.Image;
+  private links: Phaser.GameObjects.Image[] = [];
+  private thrown: Phaser.GameObjects.Image[] = [];
   private arrow: Phaser.GameObjects.Image;
   private warn: Phaser.GameObjects.Image;
   private lane: Phaser.GameObjects.Rectangle;
@@ -45,6 +54,7 @@ export class DiggerView {
   ) {
     this.big = scene.add.image(0, 0, ATLAS, 'big-drive0').setOrigin(0, 0).setDepth(DEPTH.hero - 0.4);
     this.small = scene.add.image(0, 0, ATLAS, 'mini-run0').setOrigin(0, 0).setDepth(DEPTH.hero - 0.3).setVisible(false);
+    this.ball = scene.add.image(0, 0, ATLAS, 'bola').setOrigin(0.5, 0.5).setDepth(DEPTH.hero - 0.1).setVisible(false);
     this.arrow = scene.add.image(0, 0, 'objects', 'land-arrow').setOrigin(0.5, 1).setDepth(DEPTH.front).setVisible(false);
     this.warn = scene.add.image(0, 0, 'objects', 'land-arrow').setOrigin(0.5, 0.5).setDepth(DEPTH.front + 1).setVisible(false);
     this.lane = scene.add.rectangle(0, 0, VIEW, 3, RED, 0.8).setOrigin(0, 0.5).setDepth(DEPTH.front + 1).setVisible(false);
@@ -140,6 +150,55 @@ export class DiggerView {
       img.setFrame(`vaga-${Math.floor(t * 8) % 2}`).setPosition(Math.round(h.x), GROUND_Y + 1).setVisible(true);
     });
     for (let i = waves.length; i < this.waves.length; i++) this.waves[i]!.setVisible(false);
+
+    // The ball, and its chain from the end of the arm: taut while it flies out, slack on the sand once it is past him.
+    const ball = f.ball;
+    const tip = INFO[this.big.frame.name]?.tip;
+    this.ball.setVisible(ball !== undefined);
+    let links = 0;
+    if (ball && tip) {
+      const top = ball.y - 11;
+      this.ball.setPosition(Math.round(ball.x), Math.round(ball.y));
+      const x0 = this.big.x + tip[0]!;
+      const y0 = this.big.y + tip[1]!;
+      const far = Math.hypot(ball.x - x0, top - y0);
+      // The further out, the more of it lies on the sand.
+      const sag = Math.max(0, Math.min(1, (far - 110) / 90));
+      const at = (k: number): [number, number] => {
+        const straight = y0 + (top - y0) * k;
+        return [x0 + (ball.x - x0) * k, Math.min(GROUND_Y - 3, straight + (GROUND_Y - 3 - straight) * sag * Math.min(1, Math.sin(k * Math.PI) * 2.4))];
+      };
+      // A link every few pixels along the chain, however it hangs.
+      let [px, py] = at(0);
+      let owed = LINK / 2;
+      for (let n = 1; n <= 120 && links < 70; n++) {
+        const [x, y] = at(n / 120);
+        let d = Math.hypot(x - px, y - py);
+        while (d >= owed && links < 70) {
+          px += ((x - px) * owed) / d;
+          py += ((y - py) * owed) / d;
+          d -= owed;
+          owed = LINK;
+          const img = (this.links[links] ??= this.scene.add.image(0, 0, ATLAS, 'elo').setOrigin(0.5, 0.5).setDepth(DEPTH.hero - 0.2));
+          img.setPosition(Math.round(px), Math.round(py)).setVisible(true);
+          links++;
+        }
+        owed -= d;
+        px = x;
+        py = y;
+      }
+    }
+    for (let i = links; i < this.links.length; i++) this.links[i]!.setVisible(false);
+
+    // What the small machine's driver throws: the lorry driver's tyre and spanner.
+    const thrown = f.sim.hazards.filter((h) => isThrown(h) && !h.spent);
+    thrown.forEach((h, i) => {
+      const img = (this.thrown[i] ??= this.scene.add.image(0, 0, THROWN, 'spanner').setOrigin(0.5, 0.5).setDepth(DEPTH.thing + 0.2));
+      const tyre = h.kind.name === 'lancado-tyre';
+      img.setFrame(tyre ? `tyre-${Math.floor(t * 12) % 2}` : 'spanner').setRotation(tyre ? 0 : -t * 9);
+      img.setPosition(Math.round(h.x + h.kind.w / 2), Math.round(h.y - h.kind.h / 2)).setVisible(true);
+    });
+    for (let i = thrown.length; i < this.thrown.length; i++) this.thrown[i]!.setVisible(false);
 
     // Something through the lane shows itself: a mark at the edge it comes from, and a line at its height.
     const pass = f.pass;

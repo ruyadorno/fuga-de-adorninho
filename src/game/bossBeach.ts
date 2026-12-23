@@ -1,4 +1,4 @@
-import { beachStretches } from '../levels/beachStretches';
+import { PHASE_STRETCHES, beachStretches } from '../levels/beachStretches';
 import { BEACH_BOSS_PHASE } from '../levels/phases';
 import { GROUND_Y } from '../levels/testTrack';
 import { DIGGER, TUNING, type Tuning, derived } from '../tuning';
@@ -33,11 +33,18 @@ import { WayBot } from './wayBot';
  * whoever runs into it instead of jumping on to its back is hurt. The middle round of each
  * phase is a stretch of beach to cross first, with nothing of the boss in it.
  *
- * A missed opening does not come again by itself: the round is played again from its attack
- * or its stretch. The fight has two checkpoints and no more, one after each three hits. A
- * fall (into a hole the bucket dug, or the water of a stretch) puts the fight back to the
- * last of them: the phase from its first round, with the boss's three lives of it back. A
- * game continued after a game over starts there too.
+ * A phase has a third attack, its variation. In the first two it is a bola: a ball on a chain,
+ * thrown out through his lane and hauled back in from behind him, low (jump) or high (slide).
+ * In the third it is o arremesso: the small machine keeps ahead of him and its driver throws
+ * what the lorry's driver threw, a tyre along the sand (jump) and a spanner at his head (slide).
+ *
+ * A missed opening does not come again by itself, and what comes before the next one is not
+ * the same thing every time: `DIGGER.after` has, for each phase, an attack, a short stretch or
+ * both for each miss in turn. The stretch over the water is laid once in a fight; when
+ * obstacles come again they are a short dry stretch. The fight has two checkpoints and no
+ * more, one after each three hits. A fall (into a hole) puts the fight back to the last of
+ * them: the phase from its first round, with the boss's three lives of it back, and his own
+ * back up to the five he started with. A game continued after a game over starts there too.
  */
 export { DIGGER };
 
@@ -70,6 +77,38 @@ registerHazard({
   hurt: (h) => groundBox(h, 8, 3),
 });
 
+/**
+ * What the small machine's driver throws: it leaves the cab, comes down to the height it flies
+ * at, and travels along the lane at him. `up` is how far over the sand its underside is, by its age.
+ */
+function lancado(name: string, answer: 'jump' | 'duck', size: readonly [number, number], up: (age: number) => number): void {
+  const [w, h] = size;
+  registerHazard({
+    name,
+    answer,
+    w,
+    h,
+    init: (hz) => {
+      hz.data.lift = 1;
+    },
+    update: (hz, dt) => {
+      const rise = Math.min(1, hz.age / D.throw.rise);
+      const from = GROUND_Y - D.throw.hand[1];
+      const flying = GROUND_Y - up(hz.age);
+      hz.x -= D.throw.speed * dt;
+      hz.y = from + (flying - from) * (1 - (1 - rise) * (1 - rise));
+      hz.data.lift = 1 - rise;
+    },
+    // On its way down from his hand it is not yet in anybody's way.
+    hurt: (hz) => ((hz.data.lift ?? 1) < 0.2 ? [{ x: hz.x + 2, y: hz.y - h + 2, w: w - 4, h: h - 4 }] : []),
+  });
+}
+lancado('lancado-tyre', 'jump', D.throw.tyre, (age) => D.throw.tyreBounce * Math.abs(Math.sin(age * 6)));
+lancado('lancado-spanner', 'duck', D.throw.spanner, () => DUCK_CLEARANCE + 2);
+
+/** True for what the small machine's driver has thrown. */
+export const isThrown = (h: Hazard): boolean => h.kind.name.startsWith('lancado-');
+
 /** Sand for as long as the fight lasts. A continued game has the phases already won as checkpoints behind it. */
 export function buildDiggerLevel(phase = 0): Level {
   const solids: Solid[] = [{ x: -64, y: GROUND_Y, w: D.length + 64, h: 100, name: 'floor' }];
@@ -91,14 +130,14 @@ export function buildDiggerLevel(phase = 0): Level {
   };
 }
 
-export type DiggerStage = 'intro' | 'strike' | 'hammer' | 'pass' | 'away' | 'aim' | 'stuck' | 'reel' | 'again' | 'change' | 'down';
+export type DiggerStage = 'intro' | 'strike' | 'hammer' | 'pass' | 'throw' | 'away' | 'aim' | 'stuck' | 'reel' | 'again' | 'change' | 'down';
 
 /** How the big machine holds its arm, for the view. */
 export type DiggerPose = 'carry' | 'reach' | 'bite' | 'raise' | 'stuck' | 'hit' | 'hammer-up' | 'hammer-down';
 
 /** Something that passes through his lane: what, from which side, at which height, and where it is. */
 export interface Pass {
-  what: 'arm' | 'mini' | 'spin';
+  what: 'arm' | 'mini' | 'spin' | 'ball';
   from: 'ahead' | 'behind';
   low: boolean;
   /** Showing at the edge, or on its way through. */
@@ -156,6 +195,21 @@ export class DiggerFight {
   private blows = 0;
   private nextBlow = 0;
   private redo = false;
+  /** What is still to be played before the opening is offered again, after a miss. */
+  private extra: Pattern[] = [];
+  /** How many openings have been missed, and the last thing played that was not an opening. */
+  private misses = 0;
+  private last?: Pattern;
+  /** The stretches laid so far that are laid only once, and how many short ones have taken a place. */
+  private laidOnce = new Set<number>();
+  private shorts = 0;
+  /** What is still to be thrown, and when the next thing is. */
+  /** The ball: its middle along the sand, how far over the sand, and whether it lies out behind him. */
+  private ballX = 0;
+  private ballUp = 60;
+  private ballOut = false;
+  private throws: string[] = [];
+  private nextThrow = 0;
   private seat = 0;
   private from = 0;
   private biting = 0;
@@ -165,6 +219,7 @@ export class DiggerFight {
     this.t = t;
     const phase = Math.max(0, Math.min(2, (start.checkpoint ?? -1) + 1));
     this.sim = new Sim(buildDiggerLevel(phase), start, t);
+    this.sim.fallSpares = true;
     this.script.round = phase * 3;
     this.hp = D.hp - phase * 3;
     this.changed = phase;
@@ -203,6 +258,32 @@ export class DiggerFight {
     return { x: this.x, up: o.hat, half: o.half };
   }
 
+  /** True while the ball on its chain is the attack. */
+  get balling(): boolean {
+    return this.stage === 'pass' && this.passes[0]?.[0] === 'ball';
+  }
+
+  /** How wide and how high something through the lane hurts. */
+  passSize(pass: Pass): readonly [number, number] {
+    return (pass.what === 'ball' ? D.ball : D.pass[pass.what])[pass.low ? 'low' : 'high'];
+  }
+
+  /** How fast it travels along the sand. */
+  passSpeed(pass: Pass): number {
+    const side = pass.from === 'ahead' ? 0 : 1;
+    return pass.what === 'ball' ? D.ball.speed[Math.min(1, this.changed)]![side]! : D.pass[pass.what].speed[side]!;
+  }
+
+  /** Where the middle of the ball is, while the ball is the attack: under the arm, in flight, or out behind him. */
+  get ball(): { x: number; y: number } | undefined {
+    return this.balling ? { x: this.ballX, y: GROUND_Y - this.ballUp } : undefined;
+  }
+
+  /** Where the ball hangs from the arm, along the sand: its left edge. */
+  private get ballHome(): number {
+    return this.x - D.ball.reach - D.ball.low[0] / 2;
+  }
+
   /** How the big machine holds its arm. */
   get pose(): DiggerPose {
     if (this.stage === 'stuck') return 'stuck';
@@ -215,6 +296,8 @@ export class DiggerFight {
     }
     // A varredura shows its height from the start: the bucket down by the sand, or held out at his head.
     if (this.stage === 'pass' && this.pass?.what === 'arm') return this.pass.low ? 'bite' : 'reach';
+    // The ball hangs from the arm held up while it is shown, and the arm is flung out with it.
+    if (this.stage === 'pass' && this.balling) return this.pass?.phase === 'run' && this.pass.from === 'ahead' ? 'reach' : 'raise';
     return 'carry';
   }
 
@@ -231,7 +314,11 @@ export class DiggerFight {
       this.script.round = won * 3;
       this.script.fall();
       this.redo = true;
+      this.extra = [];
       this.quiet();
+      // And his own lives are back up to what he started with.
+      if (sim.lives < this.t.startLives) sim.lives = this.t.startLives;
+      for (const e of events) if (e.type === 'fall') e.lives = sim.lives;
       events.push({ type: 'bossBack', hp: this.hp });
     }
     if (sim.status !== 'running') {
@@ -262,13 +349,14 @@ export class DiggerFight {
       this.hammer(events);
     } else if (this.stage === 'pass') {
       this.sweep(dt, events);
+    } else if (this.stage === 'throw') {
+      this.keep(D.throw.ahead, dt);
+      this.face = -1;
+      this.throwing(events);
     } else if (this.stage === 'away') {
       // Off ahead while he crosses, and back when he is over.
       this.x += (p.x + D.hidden + D.pass.arm.reach + 40 - this.x) * Math.min(1, dt * 2);
-      if (this.stretch && p.x >= this.stretch.end && p.grounded) {
-        this.script.next();
-        this.begin(this.script.pattern, events);
-      }
+      if (this.stretch && p.x >= this.stretch.end && p.grounded) this.done(events);
     } else if (this.stage === 'aim') {
       const o = this.opening;
       const u = 1 - Math.max(0, this.timer) / (o.tell + o.feint);
@@ -280,8 +368,8 @@ export class DiggerFight {
       if (this.stomped(before)) this.hit(events);
       else if (sim.lives < lives || this.timer <= 0 || p.x > this.x + D.past) {
         // The bucket pulls free, it has hurt him, or he has gone by. The opening does not come
-        // again by itself: the round is played again from its attack or its stretch.
-        this.script.fall();
+        // again by itself: something else has to be got through first, and not the same thing every time.
+        this.extra = this.interlude();
         events.push({ type: 'bossMiss' });
         this.free();
         this.stage = 'again';
@@ -315,7 +403,16 @@ export class DiggerFight {
       events.push({ type: 'bossChange', phase: won });
       return;
     }
-    this.begin(this.script.pattern, events);
+    this.begin(this.extra.shift() ?? this.script.pattern, events);
+  }
+
+  /** What comes before the opening is offered again after a miss: the next of the phase's list, and never what he has just been through. */
+  private interlude(): Pattern[] {
+    const deck = D.after[Math.min(2, this.changed)]!;
+    const same = (entry: (typeof deck)[number]): boolean => entry[0]![0] === this.last?.kind && entry[0]![1] === this.last.form;
+    let pick = deck[this.misses++ % deck.length]!;
+    if (same(pick)) pick = deck[this.misses++ % deck.length]!;
+    return pick.map(([kind, form]) => ({ kind, form }));
   }
 
   /** Starts a pattern of the round. */
@@ -338,18 +435,37 @@ export class DiggerFight {
       events.push({ type: 'bossClaw' });
     } else if (pattern.kind === 'stretch') {
       const pieces = beachStretches();
-      this.stretch = this.lay(pieces[pattern.form % pieces.length]!, events);
+      let form = pattern.form % pieces.length;
+      // The one over the water is laid once in a fight: after that a short dry one takes its place.
+      if (D.once.includes(form)) {
+        if (this.laidOnce.has(form)) form = PHASE_STRETCHES + (this.shorts++ % (pieces.length - PHASE_STRETCHES));
+        else this.laidOnce.add(form);
+      }
+      this.last = pattern;
+      this.stretch = this.lay(pieces[form]!, events);
       this.stage = 'away';
-    } else if (this.changed === 0) {
+    } else if (this.mini && pattern.form === 2) {
+      this.last = pattern;
+      this.stage = 'throw';
+      this.throws = [...D.throw.forms[0]!];
+      this.nextThrow = D.throw.first;
+    } else if (this.changed === 0 && pattern.form < 2) {
+      this.last = pattern;
       this.stage = 'strike';
       this.bites = D.strike.forms[Math.min(1, pattern.form)]!.map((at) => ({ at, x0: 0, marked: false, done: false }));
     } else if (this.changed === 1 && pattern.form === 0) {
+      this.last = pattern;
       this.stage = 'hammer';
       this.blows = 0;
       this.nextBlow = D.hammer.first;
     } else {
+      this.last = pattern;
       this.stage = 'pass';
-      this.passes = [...D.pass.forms[this.changed]![Math.min(1, pattern.form)]!];
+      this.ballOut = false;
+      this.ballUp = 60;
+      this.ballX = this.x - D.ball.reach;
+      const forms = D.pass.forms[this.changed]!;
+      this.passes = [...forms[Math.min(forms.length - 1, pattern.form)]!];
       this.passIndex = 0;
       this.rest = 0.6;
     }
@@ -363,7 +479,8 @@ export class DiggerFight {
     this.feinting = false;
     this.biting = 0;
     this.box.data.live = 0;
-    for (const h of this.sim.hazards) if (h.kind.name === 'vaga') h.spent = true;
+    this.throws = [];
+    for (const h of this.sim.hazards) if (h.kind.name === 'vaga' || isThrown(h)) h.spent = true;
     this.free();
   }
 
@@ -451,6 +568,17 @@ export class DiggerFight {
     const P = D.pass;
     const p = this.sim.player;
     const pass = this.pass;
+    const balling = this.balling;
+    // With the ball the machine keeps ahead of him, in sight: only the ball goes through the lane.
+    if (balling) {
+      this.keep(D.ball.ahead, dt);
+      this.face = -1;
+      // It hangs at the height it will fly at next, or lies where the last throw left it.
+      const next = pass ?? (this.passes[this.passIndex] ? { low: this.passes[this.passIndex]![2] === 'low' } : undefined);
+      const up = !next ? 60 : next.low ? D.ball.low[1] / 2 : DUCK_CLEARANCE + D.ball.high[1] / 2;
+      this.ballUp += (up - this.ballUp) * Math.min(1, dt * 6);
+      if (!pass) this.ballX = this.ballOut ? p.x - D.cameraLead - 12 - D.ball.low[0] / 2 : this.ballHome + D.ball.low[0] / 2;
+    }
     if (!pass) {
       this.rest -= dt;
       if (this.rest > 0) return;
@@ -461,28 +589,30 @@ export class DiggerFight {
       }
       const what = next[0] as Pass['what'];
       const low = next[2] === 'low';
-      this.pass = { what, from: next[1] as Pass['from'], low, phase: 'tell', x: 0, w: P[what][low ? 'low' : 'high'][0], warned: 0 };
+      this.pass = { what, from: next[1] as Pass['from'], low, phase: 'tell', x: 0, w: 0, warned: 0 };
+      this.pass.w = this.passSize(this.pass)[0];
       events.push({ type: 'bossPass', from: this.pass.from, low });
       return;
     }
-    const size = P[pass.what][pass.low ? 'low' : 'high'];
+    const size = this.passSize(pass);
     const ahead = pass.from === 'ahead';
     pass.warned += dt;
     if (pass.phase === 'tell') {
-      // It waits just out of the view, on the side it will come from.
-      pass.x = ahead ? p.x + D.viewAhead + 8 : p.x - D.cameraLead - 12 - size[0];
+      // It waits just out of the view, on the side it will come from. The ball hangs from the arm, or lies where it flew to.
+      pass.x = ahead ? (balling ? this.ballHome : p.x + D.viewAhead + 8) : p.x - D.cameraLead - 12 - size[0];
       if (pass.warned >= P.tell) {
         pass.phase = 'run';
         this.shortest = Math.min(this.shortest, pass.warned);
         events.push({ type: 'bossSweep' });
       }
     } else {
-      const speed = P[pass.what].speed[ahead ? 0 : 1];
+      const speed = this.passSpeed(pass);
       pass.x += (ahead ? -speed : speed) * dt;
-      // The big machine goes out of the view with its arm, all of it, before it turns round.
-      const body = this.mini ? 0 : P.arm.reach + P.arm.body;
-      const gone = ahead ? pass.x + size[0] + body < p.x - D.cameraLead - 12 : pass.x > p.x + D.viewAhead + 8;
+      // The big machine goes out of the view with its arm, all of it, before it turns round. The ball is back when it is at the arm.
+      const body = this.mini || balling ? 0 : P.arm.reach + P.arm.body;
+      const gone = ahead ? pass.x + size[0] + body < p.x - D.cameraLead - 12 : pass.x > (balling ? this.ballHome : p.x + D.viewAhead + 8);
       if (gone) {
+        this.ballOut = ahead;
         this.pass = undefined;
         this.passIndex++;
         this.rest = P.gap;
@@ -491,15 +621,47 @@ export class DiggerFight {
     }
     // The machine is where its pass is, and ends on the other side of him. The small one is the
     // pass itself; the big one holds its bucket out before it, and turns its house to the side it comes from.
-    if (this.pass) {
+    if (this.pass && balling) this.ballX = this.pass.x + size[0] / 2;
+    if (this.pass && !balling) {
       this.face = ahead ? -1 : 1;
       const at = this.pass.x + size[0] / 2 - this.face * (this.mini ? 0 : P.arm.reach);
       this.x = this.mini || this.pass.phase === 'run' ? at : this.x + (at - this.x) * Math.min(1, dt * 7);
     }
   }
 
-  /** An attack or a stretch has been got through. */
+  /** The machine drives to where it is `ahead` of him, and stays there. */
+  private keep(ahead: number, dt: number): void {
+    const to = this.sim.player.x + ahead - this.x;
+    const step = (D.keep + Math.abs(this.sim.player.vx)) * dt;
+    this.x += Math.max(-step, Math.min(step, to));
+  }
+
+  // --- o arremesso ---
+
+  private throwing(events: BossEvent[]): void {
+    const W = D.throw;
+    const sim = this.sim;
+    const p = sim.player;
+    const next = this.throws[0];
+    if (next && this.clock >= this.nextThrow && Math.abs(this.x - (p.x + W.ahead)) < 4) {
+      this.throws.shift();
+      this.nextThrow = this.clock + W.gap;
+      const x = this.x - W.hand[0] - W[next as 'tyre' | 'spanner'][0];
+      this.shortest = Math.min(this.shortest, (x - p.x - this.t.bodyHalfWidth) / (W.speed + this.t.sprintSpeed));
+      sim.addHazard({ kind: `lancado-${next}`, x, y: GROUND_Y - W.hand[1] });
+      sim.hazards[sim.hazards.length - 1]!.awake = true;
+      events.push({ type: 'bossThrow', kind: next as 'tyre' | 'spanner' });
+    }
+    if (!next && this.clock >= this.nextThrow - W.gap + W.after) this.done(events);
+  }
+
+  /** An attack or a stretch has been got through: whatever else a miss has brought, and then on with the round. */
   private done(events: BossEvent[]): void {
+    const more = this.extra.shift();
+    if (more) {
+      this.begin(more, events);
+      return;
+    }
     this.script.next();
     this.begin(this.script.pattern, events);
   }
@@ -521,9 +683,9 @@ export class DiggerFight {
         lane.w = first[0] - lane.x;
         laid.solids.push({ name: 'floor', x: last[1], y: GROUND_Y, w: end - last[1], h: 100 });
       }
-      // A fall in its water is a fall back to the phase's start, so he comes back beyond it.
-      this.respawnAt(Math.round(laid.end) + D.bankBack);
     }
+    // A fall in it is a fall back to the phase's start, so he comes back beyond it.
+    this.respawnAt(Math.round(laid.end) + D.bankBack);
     for (const s of laid.solids) {
       sim.addSolid(s);
       sim.level.solids.push(s);
@@ -606,7 +768,7 @@ export class DiggerFight {
       d.bh = GROUND_Y - b.y - D.bucket.below;
       d.by = GROUND_Y - d.bh;
     } else if (pass && pass.phase === 'run') {
-      const size = D.pass[pass.what][pass.low ? 'low' : 'high'];
+      const size = this.passSize(pass);
       d.live = 1;
       d.bx = pass.x;
       d.bw = size[0];
@@ -626,7 +788,13 @@ export class DiggerBot {
   private way = new WayBot();
   private lastX = 0;
 
-  constructor(private fight: DiggerFight) {}
+  private wasStuck = false;
+
+  /** `misses`: how many openings it lets go by first, to see what the fight does about it. */
+  constructor(
+    private fight: DiggerFight,
+    private misses = 0,
+  ) {}
 
   decide(sim: Sim, dt: number): PlayerInput {
     const f = this.fight;
@@ -639,6 +807,10 @@ export class DiggerBot {
     if (Math.abs(p.x - this.lastX) > 40) this.way.pickUp(sim.level.way ?? [], p.x);
     this.lastX = p.x;
     if (f.stage === 'away') return this.way.decide(sim, dt);
+    // An opening it was told to let go by: it runs on, into the bucket.
+    if (this.wasStuck && f.stage !== 'stuck' && this.misses > 0) this.misses--;
+    this.wasStuck = f.stage === 'stuck';
+    if (f.stage === 'stuck' && this.misses > 0) return out;
     const up = GROUND_Y - p.y;
 
     // In the air over the hard hat: dive.
@@ -660,11 +832,20 @@ export class DiggerBot {
       const gap = h.x + 8 - (p.x + t.bodyHalfWidth);
       if (gap > -4 && gap < 14) return { ...out, jumpPressed: true };
     }
+    // What the driver has thrown: over the tyre, under the spanner.
+    for (const h of f.sim.hazards) {
+      if (!isThrown(h) || h.spent) continue;
+      const closing = D.throw.speed + p.vx;
+      const gap = h.x - (p.x + t.bodyHalfWidth);
+      if (h.kind.answer === 'jump') {
+        if (gap > 0 && gap < closing * t.jumpRiseTime - h.kind.w / 2) return this.jump(out);
+      } else if (gap < closing * 0.22 && gap > -h.kind.w - 30) return { ...out, duckHeld: true, duckPressed: gap > closing * 0.2 };
+    }
     // Something through the lane: over a low one, under a high one.
     const pass = f.pass;
     if (pass && pass.phase === 'run') {
       const ahead = pass.from === 'ahead';
-      const speed = D.pass[pass.what].speed[ahead ? 0 : 1];
+      const speed = f.passSpeed(pass);
       const closing = ahead ? speed + p.vx : speed - p.vx;
       const gap = ahead ? pass.x - (p.x + t.bodyHalfWidth) : p.x - t.bodyHalfWidth - (pass.x + pass.w);
       if (pass.low) {
