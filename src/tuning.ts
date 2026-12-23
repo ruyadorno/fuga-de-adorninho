@@ -449,6 +449,13 @@ export const BEACH = {
   cocoHeight: 100,
   /** A gap in the sand narrower than this is a hole a child dug. Anything wider is the tide. */
   holeMax: 58,
+  /**
+   * Behind a high tide the beach is deserted. An island shorter than this, with water on both
+   * sides, does not bring the people back.
+   */
+  quietJoin: 400,
+  /** Whoever is out on the sea goes and comes back over this many pixels of running. */
+  quietRamp: 300,
 } as const;
 
 /**

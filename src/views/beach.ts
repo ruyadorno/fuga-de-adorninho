@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { VIEW } from '../config';
 import type { Hazard } from '../game/hazards';
 import type { Level, SceneryDef } from '../game/level';
+import { type Span, clearings, company, quietSpans, shown } from '../game/quiet';
 import type { Sim } from '../game/sim';
 import type { Laid } from '../game/stretch';
 import type { Solid } from '../game/types';
@@ -28,6 +29,8 @@ interface LayerArt {
   /** Pixels a second it drifts by itself, and where it starts. */
   drift?: number;
   offset?: number;
+  /** Where the strip is empty: it is taken away behind a high tide, and ends at one of these. */
+  gaps?: number[];
 }
 interface CastArt {
   name: string;
@@ -166,7 +169,9 @@ export class BeachView {
   readonly light: BeachLight;
   private art: LightArt;
   private atlas: string;
-  private strips: Array<{ sprite: Phaser.GameObjects.TileSprite; factor: number; w: number; drift: number; offset: number }> = [];
+  private strips: Array<{ sprite: Phaser.GameObjects.TileSprite; factor: number; w: number; h: number; drift: number; offset: number; cleared: Span[] }> = [];
+  /** Where the tide is in across the lane: the beach behind it is deserted. */
+  private quiet: Span[] = [];
   private fixed: Phaser.GameObjects.Image[] = [];
   private sea!: Sea;
   private seaTexture!: Phaser.Textures.CanvasTexture;
@@ -191,6 +196,7 @@ export class BeachView {
     this.art = LIGHTS[light];
     this.atlas = beachAtlas(light);
     const layers = this.art.layers;
+    this.quiet = quietSpans(sim.level.solids.filter((s) => s.name === 'floor'), BEACH.holeMax, BEACH.quietJoin);
     let back = 0;
     let front = 0;
     for (const l of layers) {
@@ -202,7 +208,8 @@ export class BeachView {
       else if (!l.factor) this.fixed.push(scene.add.image(0, l.y!, key).setOrigin(0, 0).setDepth(depth));
       else {
         const sprite = scene.add.tileSprite(0, l.y!, VIEW, l.h!, key).setOrigin(0, 0).setDepth(depth);
-        this.strips.push({ sprite, factor: l.factor, w: l.w!, drift: l.drift ?? 0, offset: l.offset ?? 0 });
+        const cleared = l.gaps ? clearings(this.quiet, l.factor, l.offset ?? 0, VIEW, l.gaps, l.w!) : [];
+        this.strips.push({ sprite, factor: l.factor, w: l.w!, h: l.h!, drift: l.drift ?? 0, offset: l.offset ?? 0, cleared });
         if (l.name === 'lane') this.lane = { key, y: l.y!, w: l.w! };
       }
     }
@@ -362,17 +369,25 @@ export class BeachView {
     const now = seconds(this.scene);
     for (const img of this.fixed) img.x = camX;
     for (const s of this.strips) {
-      s.sprite.x = camX;
-      s.sprite.tilePositionX = mod(Math.round(camX * s.factor + now * s.drift + s.offset), s.w);
+      const left = Math.round(camX * s.factor + now * s.drift + s.offset);
+      // The people, the palms and the leaves in front end where a deserted stretch begins.
+      const part = s.cleared.length ? shown(left, VIEW, s.cleared) : ([left, left + VIEW] as Span);
+      s.sprite.setVisible(part !== null);
+      if (!part) continue;
+      if (s.sprite.width !== part[1] - part[0]) s.sprite.setSize(part[1] - part[0], s.h);
+      s.sprite.x = camX + part[0] - left;
+      s.sprite.tilePositionX = mod(part[0], s.w);
     }
+    // Nobody is out on the sea either, and no kite is up, while the tide is across the lane.
+    const seen = company(camX, VIEW, this.quiet, BEACH.quietRamp);
     // The waves are painted every other frame: they are slow, and it halves the work.
     if (this.seaFrame++ % 2 === 0) {
       this.sea.paint(this.seaPixels.data, camX, now);
       this.seaTexture.context.putImageData(this.seaPixels, 0, 0);
       this.seaTexture.refresh();
     }
-    this.afloat(camX, now);
-    this.flying(camX, now);
+    this.afloat(camX, now, seen);
+    this.flying(camX, now, seen);
     for (const perch of this.perches) this.drawPerch(perch, now);
     // The water's edge breathes in and out, and the light on it flickers.
     const frame = `tide-${Math.round((EDGE_FRAMES - 1) / 2 + ((EDGE_FRAMES - 1) / 2) * Math.sin(now * 2.3))}`;
@@ -385,7 +400,7 @@ export class BeachView {
   }
 
   /** The boats, the bathers and whoever is up and riding: each where the swell has it. */
-  private afloat(camX: number, now: number): void {
+  private afloat(camX: number, now: number, seen: number): void {
     const sea = this.sea;
     for (const { img, art } of this.cast) {
       const x = mod(art.x + art.v * now - camX * (0.05 + 0.32 * art.d), art.span) - 80;
@@ -393,7 +408,7 @@ export class BeachView {
       img.setFrame(`cast-${art.name}-${Math.floor(now * (art.kind === 'jetski' ? 8 : 2.2) + art.x) % 2}`);
       img.setFlipX(art.v < 0 && !still);
       img.setPosition(camX + Math.round(x), Math.round(sea.floatY(art.d, now, x)) - art.h + 2 + (art.kind === 'swim' ? 1 : 0));
-      img.setVisible(x < VIEW + 10 && x + img.width > 0);
+      img.setVisible(seen > 0 && x < VIEW + 10 && x + img.width > 0).setAlpha(seen);
     }
     let k = 0;
     for (const w of sea.waves) {
@@ -401,12 +416,12 @@ export class BeachView {
       const x = mod(hash01(w.i, 21) * 300 + 34 * (now - w.i * SEA_PERIOD) - camX * w.par, 340) - 50;
       if (x <= -20 || x >= VIEW) continue;
       const [y, h] = sea.crest(w.i, w.f, x + camX * w.par);
-      this.riders[k++]!.setFrame(`cast-ride-${mod(w.i, 4)}`).setPosition(camX + Math.floor(x) - 10, Math.floor(y - h * 0.5) - 14).setVisible(true);
+      this.riders[k++]!.setFrame(`cast-ride-${mod(w.i, 4)}`).setPosition(camX + Math.floor(x) - 10, Math.floor(y - h * 0.5) - 14).setVisible(seen > 0).setAlpha(seen);
     }
     for (; k < this.riders.length; k++) this.riders[k]!.setVisible(false);
   }
 
-  private flying(camX: number, now: number): void {
+  private flying(camX: number, now: number, seen: number): void {
     this.gulls.forEach((g, n) => {
       const x = mod(hash01(n, 1) * 400 + (14 + 9 * n) * now - camX * 0.05, 420) - 60;
       g.setFrame(`gull-${Math.floor(now * 4 + n) % 2}`).setPosition(camX + Math.floor(x), Math.floor(28 + hash01(n, 2) * 56 + 3 * Math.sin(now * 1.3 + n)));
@@ -417,6 +432,8 @@ export class BeachView {
       img.setPosition(camX + x + Math.round(2 * Math.sin(now * 0.8 + n)), y);
       // Its line goes down behind the sea, to a child somewhere on the sand.
       line.setTo(camX + x + 6, y + 7, camX + x - 50, HORIZON + 80);
+      img.setAlpha(seen);
+      line.setAlpha(seen);
     });
     if (this.plane) {
       const x = Math.floor(mod(300 - 26 * now - camX * 0.06, 620) - 180);

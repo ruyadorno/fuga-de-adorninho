@@ -1,27 +1,29 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { quietSpans } from '../src/game/quiet';
 import { Sim, type SimEvent } from '../src/game/sim';
 import { WayBot, wayWindows } from '../src/game/wayBot';
 import { FLOWERS_PER_PHASE, PHASES as GAME, SIDE_MAPS, foundEveryFlower, nextPhase } from '../src/levels/phases';
-import { TUNING as T } from '../src/tuning';
+import { BEACH, TUNING as T } from '../src/tuning';
 import { beachAtlas, beachLight, hasBeachPicture } from '../src/views/beach';
 import { loadLevel } from './helpers';
 
 /**
  * The two beach phases: the hour of each, the shortest a press may be in
- * milliseconds, the most things that may hurt, and whether the tide is in (most of it is water).
+ * milliseconds, the most things that may hurt, and how much of it is sand, at least and at most
+ * (4-1 is dry but for the tide in its middle; most of 4-2 is water).
  */
-const PHASES: Array<[string, string, number, number, boolean]> = (
+const PHASES: Array<[string, string, number, number, [number, number]]> = (
   [
-    ['4-1', 'noon', 110, 90, false],
-    ['4-2', 'sunset', 110, 12, true],
-  ] as Array<[string, string, number, number, boolean]>
+    ['4-1', 'noon', 110, 90, [0.75, 0.9]],
+    ['4-2', 'sunset', 110, 12, [0, 0.6]],
+  ] as Array<[string, string, number, number, [number, number]]>
 ).filter(([id]) => existsSync(new URL(`../public/assets/levels/${id}.json`, import.meta.url)));
 
 /** What may hurt on the beach. Nothing is thrown at him before the boss. */
 const HURTS = ['chair', 'chair-blue', 'chair-green', 'castle', 'castle-big', 'lounger', 'table-red', 'table-yellow', 'stack-red', 'stack-yellow', 'stack-white', 'varal', 'boards', 'cart', 'crab', 'gaivota', 'coco', 'fogueira', 'caramelo', 'bola'];
 
-describe.each(PHASES)('beach phase %s', (id, light, tight, most, tide) => {
+describe.each(PHASES)('beach phase %s', (id, light, tight, most, sand) => {
   const level = loadLevel(id);
   const sim = new Sim(level);
   const bot = new WayBot();
@@ -43,8 +45,8 @@ describe.each(PHASES)('beach phase %s', (id, light, tight, most, tide) => {
     const stops = level.checkpoints;
     for (let i = 1; i < stops.length; i++) expect(stops[i]! - stops[i - 1]!).toBeGreaterThan(900);
     const ground = level.solids.filter((s) => s.name === 'floor').reduce((sum, s) => sum + Math.max(0, Math.min(s.x + s.w, level.finishX) - Math.max(s.x, 0)), 0);
-    if (tide) expect(ground / level.finishX).toBeLessThan(0.6);
-    else expect(ground / level.finishX).toBeGreaterThan(0.9);
+    expect(ground / level.finishX).toBeGreaterThanOrEqual(sand[0]);
+    expect(ground / level.finishX).toBeLessThanOrEqual(sand[1]);
   });
 
   it('keeps one flower for whoever dives on to a parasol', () => {
@@ -92,6 +94,31 @@ describe.each(PHASES)('beach phase %s', (id, light, tight, most, tide) => {
     const atlas = JSON.parse(readFileSync(new URL(`../public/assets/sprites/${beachAtlas(beachLight(level, null))}.json`, import.meta.url), 'utf8')) as { frames: Record<string, unknown> };
     expect([...new Set(names)].filter((n) => !(n in atlas.frames) && !(`${n}-0` in atlas.frames))).toEqual([]);
   });
+});
+
+describe('the tide in the middle of 4-1', () => {
+  const level = loadLevel('4-1');
+  const water = quietSpans(level.solids.filter((s) => s.name === 'floor'), BEACH.holeMax, BEACH.quietJoin);
+
+  it('is one long stretch of water, where a miss is a fall, with a checkpoint at each end', () => {
+    expect(water.length).toBe(1);
+    const [x0, x1] = water[0]!;
+    expect(x1 - x0).toBeGreaterThan(1500);
+    expect(x0 / level.finishX).toBeGreaterThan(0.3);
+    expect(x1 / level.finishX).toBeLessThan(0.6);
+    expect(level.checkpoints.some((c) => c < x0 && x0 - c < 120)).toBe(true);
+    expect(level.checkpoints.some((c) => c > x1 && c - x1 < 120)).toBe(true);
+    // Nothing in it hurts: the water is the challenge there.
+    expect(level.hazards.filter((h) => h.x > x0 && h.x < x1)).toEqual([]);
+  });
+
+  it('asks for a dive on to a tube and for presses as tight as the next phase', () => {
+    const [x0, x1] = water[0]!;
+    const presses = wayWindows(level).filter((w) => (w.step.x ?? 0) > x0 - 20 && (w.step.x ?? 0) < x1 && w.step.act !== 'up' && w.step.act !== 'run');
+    expect(presses.some((w) => w.step.act === 'duck')).toBe(true);
+    expect(presses.length).toBeGreaterThanOrEqual(14);
+    expect(presses.filter((w) => w.ms < 170).length).toBeGreaterThanOrEqual(4);
+  }, 30_000);
 });
 
 describe('the end of the game', () => {

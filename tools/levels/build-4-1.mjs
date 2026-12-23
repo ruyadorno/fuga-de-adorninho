@@ -1,7 +1,9 @@
-// Scenario 4, Phase 1: Praia lotada. Midday on a crowded beach, all of it on dry sand. He has
-// arrived, and the beach is full: there is hardly a free patch of sand to come down on. It is a
-// step up from the forest: presses close together, half of it at a sprint, and places to land
-// that are a few pixels long.
+// Scenario 4, Phase 1: Praia lotada. Midday on a crowded beach. He has arrived, and the beach is
+// full: there is hardly a free patch of sand to come down on. It is a step up from the forest:
+// presses close together, half of it at a sprint, and places to land that are a few pixels long.
+// On dry sand a miss is a scratch and he runs on, so in the middle the tide is in for two
+// stretches (5 and 6): there a miss is a fall, as it will be for most of the next phase. Behind
+// that water the view shows a deserted beach (src/game/quiet.ts).
 //
 //   node tools/levels/build-4-1.mjs
 //
@@ -10,6 +12,9 @@
 // printed say how early or late each press still works. No press may have less than 110 ms.
 // A checkpoint stands after every second stretch.
 import { LOW, writeTrail } from './jungle.mjs';
+
+/** How wide the small things are (src/game/beachSizes.json). */
+const W = { bodyboard: 22, 'bodyboard-aqua': 22, isopor: 18, colchao: 38 };
 
 await writeTrail('4-1', (T) => {
   const at = (what) => process.env.TRAIL_AT && console.log(what, Math.round(T.x), Math.round(T.up));
@@ -26,6 +31,10 @@ await writeTrail('4-1', (T) => {
     for (const [name, off] of things) T.hazard(name, dx + off);
     return T[press](dx - before);
   };
+  // The precision of the water, as in 4-2: he comes down on the far end of something small, his
+  // feet 2 px past its edge, so the next press has to be there with him (about 240 ms at a run,
+  // 160 at a sprint).
+  const far = (name, past = 2) => T.land(name, W[name] + past);
   const R = {
     loungerChair: (dx) => row(dx, 'jump', 13, ['lounger', 0], ['chair', 34]).run(78),
     bigCastle: (dx) => row(dx, 'jump', 17, ['castle-big', 0], ['castle', 28]).run(78),
@@ -110,7 +119,44 @@ await writeTrail('4-1', (T) => {
   at('4 done');
   T.run(30).checkpoint();
 
-  // 5. Varal e picolé: slide, jump, slide, with a chair to hop on the way out of each line of
+  // 5. A maré, primeira parte: the sea has come up the beach and taken the lane, and from here a
+  // miss is a fall and not a scratch. At a run: a board and a cooler landed on at their far ends,
+  // a parasol, and from its bounce a dive on to a tube, which is the only way up to the roof of
+  // the kiosk that stands in the water. Off the roof on to a parasol, a mattress that will not
+  // wait, the canoe, and an island.
+  T.run(70).mark();
+  T.bank(4).jump();
+  far('bodyboard', 4).hop(1);
+  far('isopor', 4).jump(1);
+  T.land('parasol-red').run(30).duck().land('boia').rise(8).run(40).land('kiosk-coco', 30).bread(22);
+  T.run(20).jump();
+  far('bodyboard-aqua', 4).jump(1);
+  T.land('parasol-yellow');
+  far('colchao', 4).jump(1);
+  T.land('canoa', 12).run(30).jump();
+  far('isopor', 4).hop(1);
+  T.shore(190, 10).bread(26);
+  at('5 done');
+
+  // 6. A maré, segunda parte, at a sprint, as the whole of the next phase is: a cooler, a board
+  // and a cooler, a parasol, a mattress, the jetty, a tube off its end, a board, a cooler and
+  // the sand.
+  T.run(50).mark();
+  T.sprint().run(50).bank(4).jump();
+  T.land('isopor').hop(1);
+  far('bodyboard-aqua').hop(1);
+  far('isopor').jump(1);
+  T.land('parasol-orange');
+  far('colchao').jump(1);
+  T.land('deck-64', 10).run(30).jump();
+  T.land('boia', 18);
+  far('bodyboard').hop(1);
+  far('isopor').jump(1);
+  T.shore(300, 14).more(9000).ease().bread(26);
+  at('6 done');
+  T.run(50).checkpoint();
+
+  // 7. Varal e picolé: slide, jump, slide, with a chair to hop on the way out of each line of
   // cangas. A castle and a chair, a crab's burrow, a palm with a loose coconut and loungers
   // under it, and a stack of chairs before the last line.
   T.run(40).mark();
@@ -123,9 +169,9 @@ await writeTrail('4-1', (T) => {
   S.loungers(34).ease().run(10).bread(26);
   R.stackChair(40);
   T.hazard('varal', 30).duck(14).rise(104).run(30).bread(26);
-  at('5 done');
+  at('7 done');
 
-  // 6. Posto 4: loungers under parasols, and the lifeguard's tower with the third flower. A dive
+  // 8. Posto 4: loungers under parasols, and the lifeguard's tower with the third flower. A dive
   // on to the second parasol throws him as far as the tower; a plain bounce at a run falls short.
   // Off the tower on to a parasol, a cooler and the sand between a chair and a castle.
   T.run(30).mark();
@@ -136,10 +182,10 @@ await writeTrail('4-1', (T) => {
   T.run(8).jump().land('parasol-brasil').land('isopor', 8).hop(2).touch().bread(22);
   T.hazard('chair', -26).hazard('castle-big', 30).jump(10).run(78);
   R.chairBig(24).run(10).bread(26);
-  at('6 done');
+  at('8 done');
   T.run(30).checkpoint();
 
-  // 7. Vila, segunda parte, at a sprint: up the crates and along the first floor, a parasol in
+  // 9. Vila, segunda parte, at a sprint: up the crates and along the first floor, a parasol in
   // every gap between the stalls, a gull over the bar, and down by a cooler.
   T.run(40).mark();
   T.hop().land('crates-1', 10).hop(2).land('crates-2', 10).jump(2).land('barraca-acai', 12).bread(22);
@@ -147,9 +193,9 @@ await writeTrail('4-1', (T) => {
   T.hazard('gaivota', 40, LOW).duck(10).rise(70).run(4).bread(22);
   T.jump().land('parasol-aqua').run(36).prize('life').land('barraca-milho', 20).bread(22);
   T.run(10).hop().land('isopor', 8).hop(2).touch().run(24).bread(26);
-  at('7 done');
+  at('9 done');
 
-  // 8. Corrida final, still at a sprint: the bar's tables with a chair pushed up to each, holes,
+  // 10. Corrida final, still at a sprint: the bar's tables with a chair pushed up to each, holes,
   // chairs in pairs, loungers in pairs, a line of cangas, and the sign that says what is coming.
   T.mark();
   S.tableChair(44, 'table-yellow');
@@ -164,5 +210,5 @@ await writeTrail('4-1', (T) => {
   S.loungersEasy(34);
   S.tableChair(44, 'table-yellow').ease().bread(26);
   T.scenery('placa-mare', 70).run(220);
-  at('8 done');
+  at('10 done');
 }, new URL('../../public/assets/levels/4-1.json', import.meta.url), { tight: 110 });

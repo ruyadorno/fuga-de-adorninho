@@ -139,15 +139,40 @@ def wrap(canvas, im, x, y):
                 im.crop((max(0, -(x + dx)), max(0, -y), im.width, im.height)), (max(0, x + dx), max(0, y)))
 
 
-def save_strip(im, out_dir, mood, name, factor, **more):
-    """Saves a strip cropped to the rows it uses and returns its place for the view."""
+def save_strip(im, out_dir, mood, name, factor, clears=False, **more):
+    """Saves a strip cropped to the rows it uses and returns its place for the view.
+
+    A strip that `clears` is one the view empties behind a high tide: it is told where the
+    strip has nothing in it, so that it ends there and nobody is cut in two.
+    """
     box = im.getbbox()
     y0, y1 = box[1], box[3]
     im.crop((0, y0, im.width, y1)).save(os.path.join(out_dir, f'beach-{mood}-{name}.png'))
+    if clears:
+        more['gaps'] = gaps(im)
     return {'name': name, 'y': y0, 'h': y1 - y0, 'w': im.width, 'factor': factor, **more}
 
 
-def crowd_strip(b, mood):
+def gaps(im, least=4):
+    """The middle of every run of empty columns in a strip that repeats, at least `least` wide."""
+    full = np.array(im)[:, :, 3].any(axis=0)
+    w = len(full)
+    if not full.any():
+        return [0]
+    start = int(np.argmax(full))            # a column with something in it: no run of empty ones crosses it
+    out, run = [], 0
+    for k in range(1, w + 1):
+        x = (start + k) % w
+        if not full[x]:
+            run += 1
+            continue
+        if run >= least:
+            out.append(int((start + k - run + run // 2) % w))
+        run = 0
+    return sorted(out)
+
+
+def crowd_strip(b, mood, people=True):
     """The sand between the wet line and the lane, and who is on it: a strip that repeats."""
     w = CROWD_SLOTS * CROWD_SLOT
     top = SHORE[mood] + 6
@@ -158,7 +183,7 @@ def crowd_strip(b, mood):
     kinds = beach.CROWD[mood]
     for i in range(CROWD_SLOTS):
         r = random.Random(700001 + i * 7919)
-        if r.random() > beach.DENSITY[mood]:
+        if r.random() > beach.DENSITY[mood] or not people:
             continue
         kind = kinds[r.randrange(len(kinds))]
         base = int(top + 3 + r.random() * (FLOOR_Y - 5 - top))
@@ -183,6 +208,14 @@ def palm_strip(b):
             im = b.palms[r.randrange(len(b.palms))]
             wrap(out, im, int(i * PALM_SLOT + r.uniform(0, PALM_SLOT * 0.7)) - im.width // 2, FLOOR_Y + 2 - im.height)
     return out
+
+
+def crowd_only(b, mood):
+    """Who is on the sand, without the sand: the view takes them away behind a high tide."""
+    whole = np.array(crowd_strip(b, mood))
+    sand = np.array(crowd_strip(b, mood, people=False))
+    whole[(whole == sand).all(axis=2)] = 0
+    return Image.fromarray(whole, 'RGBA')
 
 
 def frond_strip(b):
@@ -291,13 +324,17 @@ def build_mood(mood, out_layers, out_sprites, pictures, first):
     colours = {k: (v * 0.66 + np.array(C(AIR)[:3], dtype=np.float32) * 0.34 if noon else v) for k, v in b.sea.col.items()}
     layers.append({'name': 'sea', 'y': HZ, 'h': base.height, 'w': V})
     layers.append({'name': 'cast'})
-    layers.append(save_strip(crowd_strip(b, mood), out_layers, mood, 'back', 0.7))
+    # The sand behind the lane, and whoever is on it in a strip of their own: behind a high tide
+    # the beach is empty (nobody, no palm, no leaves in front), so that the water cuts nothing.
+    layers.append(save_strip(crowd_strip(b, mood, people=False), out_layers, mood, 'back', 0.7))
+    if beach.DENSITY[mood] > 0:
+        layers.append(save_strip(crowd_only(b, mood), out_layers, mood, 'crowd', 0.7, clears=True))
     if b.palms:
-        layers.append(save_strip(palm_strip(b), out_layers, mood, 'palms', 0.86))
+        layers.append(save_strip(palm_strip(b), out_layers, mood, 'palms', 0.86, clears=True))
     b.lane.save(os.path.join(out_layers, f'beach-{mood}-lane.png'))
     layers.append({'name': 'lane', 'y': FLOOR_Y, 'h': b.lane.height, 'w': V, 'factor': 1})
     if mood != 'sunset':      # nothing tall in front of a tide either
-        layers.append(save_strip(frond_strip(b), out_layers, mood, 'fronds', 1.25, front=True))
+        layers.append(save_strip(frond_strip(b), out_layers, mood, 'fronds', 1.25, front=True, clears=True))
     layers.append(save_strip(bush_strip(b), out_layers, mood, 'bushes', 1.35, front=True))
     tide_fill(p, mood).save(os.path.join(out_layers, f'beach-{mood}-tide.png'))
 
