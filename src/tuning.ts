@@ -572,12 +572,13 @@ export const DIGGER = {
     ] as ReadonlyArray<ReadonlyArray<ReadonlyArray<readonly [string, string, string]>>>,
   },
   /**
-   * A bola: a ball on a chain, thrown out through his lane from the arm and hauled back in
-   * from behind him. Low it skims the sand (jump), high it comes at his head (slide). While
-   * it is shown the machine keeps `ahead` of him with the ball hanging `reach` before its seat
-   * at the height it will fly at. `speed` is out and back, by phase.
+   * A bola: a ball on a chain made fast to the top of the machine's body at the back, thrown
+   * out through his lane and hauled back in from behind him. Low it skims the sand (jump),
+   * high it comes at his head (slide). While it is shown the machine keeps `ahead` of him,
+   * near enough for its back to be in the view, with the ball hanging from `anchor` (behind
+   * its seat, and above the sand) at the height it will fly at. `speed` is out and back, by phase.
    */
-  ball: { ahead: 160, reach: 70, speed: [[150, 250], [185, 290]], low: [22, 22], high: [22, 26] },
+  ball: { ahead: 96, anchor: [78, 67], speed: [[150, 250], [185, 290]], low: [22, 22], high: [22, 26] },
   /**
    * O arremesso: the small machine keeps `ahead` of him and its driver throws what the lorry's
    * driver threw: a tyre that bounces along the sand (jump) and a spanner at his head (slide).

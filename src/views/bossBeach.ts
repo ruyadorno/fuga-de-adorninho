@@ -11,7 +11,7 @@ import { thingAtlas } from './road';
 import { INK, Layer } from './ui';
 
 /** Where things are in each picture: the middle of the boss's head, and the row of the sand. */
-const INFO = ART as Record<string, { seat: number; feet: number; tip?: number[] }>;
+const INFO = ART as Record<string, { seat: number; feet: number }>;
 /** The tyre and the spanner are the lorry driver's own, in the light they were painted for his fight. */
 const THROWN = thingAtlas('dawn');
 /** How far apart the links of the chain are drawn. */
@@ -151,16 +151,15 @@ export class DiggerView {
     });
     for (let i = waves.length; i < this.waves.length; i++) this.waves[i]!.setVisible(false);
 
-    // The ball, and its chain from the end of the arm: taut while it flies out, slack on the sand once it is past him.
+    // The ball, and its chain from the top of the body at the back: taut while it hangs, slack on the sand once it is thrown.
     const ball = f.ball;
-    const tip = INFO[this.big.frame.name]?.tip;
     this.ball.setVisible(ball !== undefined);
     let links = 0;
-    if (ball && tip) {
+    if (ball) {
       const top = ball.y - 11;
       this.ball.setPosition(Math.round(ball.x), Math.round(ball.y));
-      const x0 = this.big.x + tip[0]!;
-      const y0 = this.big.y + tip[1]!;
+      const x0 = f.x + DIGGER.ball.anchor[0];
+      const y0 = GROUND_Y - DIGGER.ball.anchor[1];
       const far = Math.hypot(ball.x - x0, top - y0);
       // The further out, the more of it lies on the sand.
       const sag = Math.max(0, Math.min(1, (far - 110) / 90));

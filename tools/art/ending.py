@@ -85,6 +85,53 @@ def view(mood, cam, t=0.0, banner=None):
     return _cache[key].view(cam, t)
 
 
+# Arms as he holds his own when he jumps for joy: fists up, or out at the shoulder.
+ARM_UP = ((0, 23, 6.0), (1.0, 27.5, 10.5), (2.4, 32.5, 11.0))
+ARM_OUT = ((0, 23, 6.0), (1.0, 21.0, 11.2), (3.6, 25.0, 12.6))
+FAR = lambda arm: tuple((x, y, -z) for x, y, z in arm)
+
+# Three of the people the beach has, as big as he is: the same figure in other colours, as the office's people were.
+GUESTS = (
+    dict(   # the colleague who used to bring the cafezinho round, in a shirt of his own at last
+        mats={
+            'skin': ['#5a2c1e', '#8a4a30', '#b06a44', '#cc8a5e', '#e0a67a', '#f0c49a'],
+            'blush': ['#c87860', '#d88a70'],
+            'hair': ['#120a08', '#1e1210', '#2e1c18', '#422a22', '#5a3a2e', '#7a5444'],
+            'aloha': ['#0a4a5a', '#12788a', '#1ea8b4', '#48d0d0', '#a0f0e8'],
+            'flower': ['#c8c8d8', '#e8e8f4', '#ffffff', '#ffffff'],
+            'shorts': ['#7a5a2a', '#a88040', '#d0a860', '#e8c888', '#fff0c0'],
+        },
+        hair='short', body_yaw=60, head_yaw=68, near_arm=ARM_UP, far_arm=FAR(ARM_UP), face='smile',
+    ),
+    dict(   # fair, her hair the colour of straw, clapping
+        mats={
+            'skin': ['#a85a48', '#d88a68', '#f0b090', '#fccdb0', '#ffe4d0', '#fff4e8'],
+            'hair': ['#6a3c10', '#96601c', '#c08a2c', '#e0b048', '#f4d070', '#fff0a8'],
+            'aloha': ['#7a1a5a', '#b02c84', '#e04aa8', '#f47cc4', '#ffb4e0'],
+            'flower': ['#fff0a0', '#ffffff', '#ffffff', '#ffffff'],
+            'shorts': ['#0e4a2a', '#16703c', '#22a050', '#4cc878', '#90f0b0'],
+        },
+        near_arm=(55, 100), far_arm=(40, 92), face='blink',
+    ),
+    dict(   # sunburnt, red curls, one arm up with the song
+        mats={
+            'skin': ['#7a3424', '#b0583c', '#d88458', '#f0a878', '#ffc8a0', '#ffe4c8'],
+            'hair': ['#4a1408', '#74200c', '#a03410', '#c85018', '#e87830', '#ffa860'],
+            'aloha': ['#6a5a08', '#a08c10', '#d8c020', '#f4e048', '#fff490'],
+            'flower': ['#b01e22', '#dd3a28', '#f4623a', '#ff9360'],
+            'shorts': ['#5a1020', '#8a1c30', '#c02c44', '#e85068', '#ff8ca0'],
+        },
+        hair='short', body_yaw=60, head_yaw=68, near_arm=ARM_OUT, far_arm=FAR(ARM_UP), face='smile',
+    ),
+)
+
+
+def guest(k):
+    """One of the three, facing right."""
+    import adorninho as A
+    return A.sprite('aloha', dict(GUESTS[k]))
+
+
 def quiet_view(mood, cam, t=0.0):
     """The beach before anybody else is on it: nobody on the sand or on the sea, and nothing in the sky."""
     key = (mood, 'quiet')
@@ -292,24 +339,24 @@ def shot_luau():
     fire = fire.resize((fire.width * 2, fire.height * 2), Image.NEAREST)
     full = glow(full, 120, GROUND - 14, 118, (255, 150, 60), 0.95)
     feet(full, fire, 120, GROUND + 6)
-    # The two of them on either side of it, and Caramelo, who came all the way from the city.
-    # Round them, in the light of the fire, whoever was on the beach that day.
+    # The two of them on either side of it, three of the beach's people as big as they are, and
+    # Caramelo, who came all the way from the city. Everybody else is behind the fire, in the dark.
     lit = Image.new('RGBA', full.size, (0, 0, 0, 0))
-    for k, (x, kind) in enumerate(((16, 'couple'), (44, 'violao'), (104, 'couple'), (140, 'couple'), (192, 'violao'), (226, 'couple'))):
-        g = beach.group(kind, 70 + k)
-        lit.alpha_composite(g, (x - g.width // 2, GROUND - 2 - g.height))
-    put_hero(lit, hero('aloha-celebrate', 1), 78, GROUND + 4)
+    put_hero(lit, guest(0), 18, GROUND + 1)
+    put_hero(lit, guest(1), 46, GROUND + 6)
+    put_hero(lit, guest(2), 218, GROUND + 2, flip=True)
+    put_hero(lit, hero('aloha-celebrate', 1), 80, GROUND + 4)
     man = boss_man(hat=False, mood='grin')
-    feet(lit, man, 166, GROUND + 4)
+    feet(lit, man, 164, GROUND + 4)
     dog = atlas('objects', 'caramelo-1')
-    feet(lit, dog, 204, GROUND + 8)
+    feet(lit, dog, 192, GROUND + 9)
     a = np.array(lit).astype(np.float32)
     a[..., :3] = a[..., :3] * np.array((0.98, 0.8, 0.66), dtype=np.float32)
     full.alpha_composite(Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA'))
     # A flower behind the boss's ear: he has been given one too.
     hib = Image.open(os.path.join(SPRITES, 'hibiscus.png')).convert('RGBA')
     hib = hib.crop((0, 0, hib.height, hib.height)).resize((9, 9), Image.NEAREST)
-    full.alpha_composite(hib, (173, GROUND + 4 - man.height + 13))
+    full.alpha_composite(hib, (171, GROUND + 4 - man.height + 13))
     # Lamps on a line from palm to palm, and the word for it.
     P = Painter(W, 240)
     pts = [(x, TOP + 46 + 13 * math.sin(math.pi * (x - 18) / 204)) for x in range(18, 223, 4)]

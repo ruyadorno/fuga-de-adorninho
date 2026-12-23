@@ -33,8 +33,9 @@ import { WayBot } from './wayBot';
  * whoever runs into it instead of jumping on to its back is hurt. The middle round of each
  * phase is a stretch of beach to cross first, with nothing of the boss in it.
  *
- * A phase has a third attack, its variation. In the first two it is a bola: a ball on a chain,
- * thrown out through his lane and hauled back in from behind him, low (jump) or high (slide).
+ * A phase has a third attack, its variation. In the first two it is a bola: a ball on a chain
+ * made fast to the back of the machine's body, thrown out through his lane and hauled back in
+ * from behind him, low (jump) or high (slide).
  * In the third it is o arremesso: the small machine keeps ahead of him and its driver throws
  * what the lorry's driver threw, a tyre along the sand (jump) and a spanner at his head (slide).
  *
@@ -276,9 +277,9 @@ export class DiggerFight {
     return this.balling ? { x: this.ballX, y: GROUND_Y - this.ballUp } : undefined;
   }
 
-  /** Where the ball hangs from the arm, along the sand: its left edge. */
+  /** Where the ball hangs behind the machine's body, along the sand: its left edge. */
   private get ballHome(): number {
-    return this.x - D.ball.reach - D.ball.low[0] / 2;
+    return this.x + D.ball.anchor[0] - D.ball.low[0] / 2;
   }
 
   /** How the big machine holds its arm. */
@@ -293,8 +294,8 @@ export class DiggerFight {
     }
     // A varredura shows its height from the start: the bucket down by the sand, or held out at his head.
     if (this.stage === 'pass' && this.pass?.what === 'arm') return this.pass.low ? 'bite' : 'reach';
-    // The ball hangs from the arm held up while it is shown, and the arm is flung out with it.
-    if (this.stage === 'pass' && this.balling) return this.pass?.phase === 'run' && this.pass.from === 'ahead' ? 'reach' : 'raise';
+    // With the ball, the arm is held up out of the way: the chain is made fast to the body.
+    if (this.stage === 'pass' && this.balling) return 'raise';
     return 'carry';
   }
 
@@ -453,7 +454,7 @@ export class DiggerFight {
       this.stage = 'pass';
       this.ballOut = false;
       this.ballUp = 60;
-      this.ballX = this.x - D.ball.reach;
+      this.ballX = this.x + D.ball.anchor[0];
       const forms = D.pass.forms[this.changed]!;
       this.passes = [...forms[Math.min(forms.length - 1, pattern.form)]!];
       this.passIndex = 0;
@@ -588,7 +589,7 @@ export class DiggerFight {
     const ahead = pass.from === 'ahead';
     pass.warned += dt;
     if (pass.phase === 'tell') {
-      // It waits just out of the view, on the side it will come from. The ball hangs from the arm, or lies where it flew to.
+      // It waits just out of the view, on the side it will come from. The ball hangs behind the body, or lies where it flew to.
       pass.x = ahead ? (balling ? this.ballHome : p.x + D.viewAhead + 8) : p.x - D.cameraLead - 12 - size[0];
       if (pass.warned >= P.tell) {
         pass.phase = 'run';
