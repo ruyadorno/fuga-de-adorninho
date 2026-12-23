@@ -128,7 +128,7 @@ def running():
         px[x, 38 + dip] = (232, 250, 250, 255)
     meta = json.load(open(os.path.join(ASSETS, 'sprites', 'adorninho.json')))
     tag = next(t for t in meta['meta']['frameTags'] if t['name'] == 'aloha-run')
-    f = meta['frames'][tag['from'] + 4]['frame']               # the longest stride
+    f = meta['frames'][tag['from'] + 3]['frame']               # both feet wide and near the sand: the pose Ruy picked
     hero = Image.open(os.path.join(ASSETS, 'sprites', 'adorninho.png')).convert('RGBA').crop((f['x'], f['y'], f['x'] + f['w'], f['y'] + f['h']))
     box = hero.getbbox()
     hero = hero.crop(box)
