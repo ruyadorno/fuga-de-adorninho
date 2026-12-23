@@ -59,6 +59,8 @@ export interface Level {
   vines?: VineDef[];
   /** The way through a forest phase, press by press: what the test bot plays. */
   way?: WayStep[];
+  /** A boss fight: an endless run, where new ground pays no points. */
+  fight?: boolean;
 }
 
 export function countPickups(level: Level, kind: PickupKind): number {

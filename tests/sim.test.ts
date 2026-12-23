@@ -105,7 +105,52 @@ describe('a phase', () => {
     expect(lifeBonus(0)).toBe(0);
     expect(lifeBonus(1)).toBe(T.scoreLifeBonus);
     expect(lifeBonus(5)).toBeGreaterThanOrEqual(10 * lifeBonus(1));
-    for (let n = 1; n < 9; n++) expect(lifeBonus(n + 1) - lifeBonus(n)).toBeGreaterThan(lifeBonus(n) - lifeBonus(n - 1));
+    for (let n = 1; n < T.lifeBonusMost; n++) expect(lifeBonus(n + 1) - lifeBonus(n)).toBeGreaterThan(lifeBonus(n) - lifeBonus(n - 1));
+  });
+
+  it('pays nothing more for the lives piled up beyond five', () => {
+    expect(T.lifeBonusMost).toBe(T.startLives);
+    expect(lifeBonus(5)).toBe(15 * T.scoreLifeBonus);
+    for (const n of [6, 12, 28]) expect(lifeBonus(n)).toBe(lifeBonus(5));
+  });
+
+  it('pays a hibiscus once, however often a fall gives it back', () => {
+    const level = tiny({
+      solids: floor([[-64, 400], [440, 2000]]),
+      checkpoints: [200],
+      pickups: [{ kind: 'hibiscus', x: 300, y: GROUND_Y - 14 }],
+    });
+    const sim = new Sim(level);
+    const taken: number[] = [];
+    let before = 0;
+    while (sim.status !== 'over') {
+      for (const e of sim.step(NO_INPUT, T.step)) if (e.type === 'pickup') taken.push(sim.score - before);
+      before = sim.score;
+    }
+    expect(taken.length).toBeGreaterThan(2);
+    expect(taken[0]).toBeGreaterThanOrEqual(T.scoreHibiscus);
+    for (const again of taken.slice(1)) expect(again).toBeLessThan(T.scorePerTile * 2);
+  });
+
+  it('pays for new ground in a phase, and not in a fight', () => {
+    const phase = new Sim(tiny());
+    const fight = new Sim(tiny({ fight: true }));
+    runIdle(phase, 3);
+    runIdle(fight, 3);
+    expect(phase.score).toBeGreaterThan(0);
+    expect(fight.score).toBe(0);
+  });
+
+  it('starts obstacles over after a fall, but not what a fight moves by hand or has thrown', () => {
+    const sim = new Sim(tiny({ solids: floor([[-64, 400], [440, 2000]]), hazards: [{ kind: 'box', x: 900, y: GROUND_Y }] }));
+    const plain = sim.hazards[0]!;
+    const kept = sim.addHazard({ kind: 'box', x: 1000, y: GROUND_Y }, 'keep');
+    const thrown = sim.addHazard({ kind: 'box', x: 1100, y: GROUND_Y }, 'drop');
+    while (!sim.step(NO_INPUT, T.step).some((e) => e.type === 'respawn'));
+    expect(sim.hazards).toHaveLength(2);
+    expect(sim.hazards).not.toContain(plain);
+    expect(sim.hazards).toContain(kept);
+    expect(sim.hazards).not.toContain(thrown);
   });
 });
 

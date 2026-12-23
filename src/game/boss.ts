@@ -3,7 +3,7 @@ import { GROUND_Y } from '../levels/testTrack';
 import { BOSS, FIGHT, TUNING, type Tuning, derived } from '../tuning';
 import { Bot, timeAbove } from './bot';
 import { FightScript, type Pattern } from './fightScript';
-import { type Hazard, type HazardKind, createHazard, groundBox, registerHazard } from './hazards';
+import { type Hazard, type HazardKind, groundBox, registerHazard } from './hazards';
 import type { Level } from './level';
 import { bodyRect } from './player';
 import { Sim, type SimEvent, type SimStart } from './sim';
@@ -161,6 +161,7 @@ export function buildBossLevel(): Level {
     marks: {},
     scenery: [],
     way: [],
+    fight: true,
   };
 }
 
@@ -194,9 +195,8 @@ export class BossFight {
   constructor(start: SimStart = {}, t: Tuning = TUNING) {
     this.t = t;
     this.sim = new Sim(buildBossLevel(), start, t);
-    this.swoop = createHazard({ kind: 'rasante', x: -1000, y: GROUND_Y });
+    this.swoop = this.sim.addHazard({ kind: 'rasante', x: -1000, y: GROUND_Y }, 'keep');
     this.swoop.awake = true;
-    this.sim.hazards.push(this.swoop);
   }
 
   /** The round being played: 0, 1 or 2. */
@@ -231,12 +231,11 @@ export class BossFight {
     } else if (this.stage === 'throwing' && this.timer <= 0) {
       if (this.thrownCount < round.throws.length) {
         const kind = round.throws[this.thrownCount++]!;
-        sim.hazards.push(createHazard({ kind, x: p.x + BOSS.ahead, y: GROUND_Y }));
+        sim.addHazard({ kind, x: p.x + BOSS.ahead, y: GROUND_Y }, 'drop');
         events.push({ type: 'bossThrow', kind });
         this.timer = round.gap;
       } else {
-        this.claw = createHazard({ kind: 'claw', x: p.x + BOSS.ahead - 10, y: GROUND_Y });
-        sim.hazards.push(this.claw);
+        this.claw = sim.addHazard({ kind: 'claw', x: p.x + BOSS.ahead - 10, y: GROUND_Y }, 'keep');
         this.stage = 'claw';
         events.push({ type: 'bossClaw' });
       }

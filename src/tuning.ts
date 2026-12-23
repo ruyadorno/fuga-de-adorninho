@@ -38,6 +38,7 @@ export const TUNING = {
   hitInvulnerable: 1.5,
   hitStun: 0.22, // he staggers this long before running again
   respawnInvulnerable: 1.2,
+  fallDelay: 0.9, // seconds between falling out of the world and standing at the checkpoint
 
   // --- camera ---
   cameraLead: 60, // Adorninho sits this far from the left edge
@@ -50,11 +51,19 @@ export const TUNING = {
   scoreHibiscus: 1000,
   scoreLife: 500,
   scoreTimeBonusPerSecond: 200, // for each second under the phase's par time
-  // Lives left at the end of a phase pay 1, 3, 6, 10, 15... times this (see lifeBonus in
-  // src/game/sim.ts), so a clean phase is worth far more than a scraped one. A game
+  // Lives left at the end of a phase pay 1, 3, 6, 10, 15 times this (see lifeBonus in
+  // src/game/sim.ts), so a clean phase is worth far more than a scraped one. Lives beyond
+  // `lifeBonusMost` pay nothing more: they pile up from phase to phase, and uncapped they
+  // were 85% of a clean game's score. A game
   // continued after a game over starts its score again from zero: finishing the story is
   // always possible, a place on the board has to be earned in one go.
   scoreLifeBonus: 1000,
+  lifeBonusMost: 5,
+
+  // --- obstacles and pickups ---
+  wakeDistance: 15 * TILE, // obstacles start moving one view width ahead
+  pickupRadius: 9,
+  duckClearance: 26, // room left under anything he has to duck: a slide fits, a run does not
 
   // --- hints ---
   paoHint: 5.5, // seconds the first phase names the pão de queijo

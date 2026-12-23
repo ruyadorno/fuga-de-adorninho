@@ -3,7 +3,7 @@ import { GROUND_Y } from '../levels/testTrack';
 import { FIGHT, JAGUAR, TUNING, type Tuning, derived } from '../tuning';
 import type { BossEvent } from './boss';
 import { FightScript, type Pattern } from './fightScript';
-import { type Hazard, createHazard, registerHazard } from './hazards';
+import { type Hazard, registerHazard } from './hazards';
 import type { Level } from './level';
 import { Sim, type SimStart } from './sim';
 import type { Laid } from './stretch';
@@ -77,7 +77,7 @@ export function buildJaguarLevel(): Level {
     // The high bough is short: it has to end before where he dives from a jump off the low one.
     solids.push({ x: x + JAGUAR.highAt, y: GROUND_Y - HIGH, w: 48, h: 6, oneWay: true, name: 'bough-48' });
   }
-  return { id: '3-3', width: length, height: 240, spawn: { x: 48, y: GROUND_Y }, solids, hazards: [], pickups: [], checkpoints: [], finishX: Infinity, parTime: 110, marks: {}, scenery: [], way: [] };
+  return { id: '3-3', width: length, height: 240, spawn: { x: 48, y: GROUND_Y }, solids, hazards: [], pickups: [], checkpoints: [], finishX: Infinity, parTime: 110, marks: {}, scenery: [], way: [], fight: true };
 }
 
 export type JaguarStage = 'intro' | 'stalk' | 'point' | 'cast' | 'leap' | 'back' | 'reel' | 'down' | 'bote' | 'away' | 'chase' | 'drop';
@@ -146,9 +146,8 @@ export class JaguarFight {
     this.t = t;
     this.sim = new Sim(buildJaguarLevel(), start, t);
     this.x = this.sim.player.x - JAGUAR.behind - 90;
-    this.beast = createHazard({ kind: 'onca', x: this.x, y: GROUND_Y });
+    this.beast = this.sim.addHazard({ kind: 'onca', x: this.x, y: GROUND_Y }, 'keep');
     this.beast.awake = true;
-    this.sim.hazards.push(this.beast);
   }
 
   /** The round being played: 0, 1 or 2. */

@@ -38,10 +38,10 @@ function play(checkpoint = -1, limit = 400, idle?: (fight: DiggerFight, events: 
   return { fight, log, events, seconds: time };
 }
 
-describe('the final boss (4-3)', () => {
-  // One fight played to its end, shared by the tests: it is the longest in the game.
-  const whole = play();
+// One fight played to its end, shared by the tests: it is the longest in the game.
+const whole = play();
 
+describe('the final boss (4-3)', () => {
   it('is nine rounds in three phases, and only an opening ends a round', () => {
     expect(BEACH_BOSS_PHASE).toBe('4-3');
     expect(DIGGER.rounds.length).toBe(9);
@@ -190,6 +190,9 @@ describe('a mistake in the final fight', () => {
     expect(patterns(second.events.slice(fell))[0]).toBe('attack 0');
     expect(second.events.filter((e) => e.type === 'bossChange').length).toBe(2);
     expect(second.events.filter((e) => e.type === 'bossHit').length).toBe(10);
+    // Ten hits, and nine of them pay: the one taken again after the fall is not worth points twice.
+    expect(second.fight.sim.score).toBe(9 * DIGGER.scoreHit);
+    expect(whole.fight.sim.score).toBe(9 * DIGGER.scoreHit);
     expect(second.fight.sim.status).toBe('clear');
   });
 

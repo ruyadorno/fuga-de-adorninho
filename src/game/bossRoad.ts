@@ -115,7 +115,7 @@ export function buildTruckLevel(): Level {
     route: [],
     lead: TRUCK.cameraLead,
   };
-  return { ...roadLevel('2-3', traffic, [], 110), light: 'dawn' };
+  return { ...roadLevel('2-3', traffic, [], 110), light: 'dawn', fight: true };
 }
 
 type Stage = 'intro' | 'shove' | 'stretch' | 'ahead' | 'near' | 'away' | 'reel' | 'down';

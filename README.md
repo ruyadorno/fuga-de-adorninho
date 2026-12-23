@@ -2,7 +2,7 @@
 
 A mobile browser runner. Adorninho quits his office job in a big Brazilian city and runs all the way to the beach.
 
-This repository holds the first three scenarios of four. Scenario 1 is the city: the office (1-1), the streets (1-2) and the boss in his helicopter (1-3). Scenario 2 is the road: across the roofs of the traffic by night (2-1) and at dawn (2-2), and the boss again in the company lorry (2-3). Scenario 3 is the forest: a trail over the rivers that leaves the road behind (3-1), the deep forest down to the sea (3-2), and the boss once more, on a jaguar (3-3). Scenario 4, the beach, is under way: `?level=4-0` opens its test beach.
+The game is four scenarios of three phases. Scenario 1 is the city: the office (1-1), the streets (1-2) and the boss in his helicopter (1-3). Scenario 2 is the road: across the roofs of the traffic by night (2-1) and at dawn (2-2), and the boss again in the company lorry (2-3). Scenario 3 is the forest: a trail over the rivers that leaves the road behind (3-1), the deep forest down to the coast (3-2), and the boss once more, on a jaguar (3-3). Scenario 4 is the beach: a crowded one at midday (4-1), the high tide at sunset (4-2), and the last fight, against the boss on an excavator (4-3).
 
 More at [ruyadorno.com](https://ruyadorno.com).
 
@@ -10,7 +10,7 @@ More at [ruyadorno.com](https://ruyadorno.com).
 
 The three buttons under the play view are Duck, Sprint and Jump. On a keyboard they are **A**, **S** and **D**.
 
-A game starts with five lives, and every phase cleared gives one more. Lives left at the end of a phase pay a bonus that grows with each one (1, 3, 6, 10, 15 thousand for one to five), so a clean phase is worth far more than a scraped one. After a game over the game can be continued from the last checkpoint of the same phase, with fresh lives and the score back at zero: anyone can see the story through, and a place on the board has to be earned in one go. Ending the game instead keeps the score for the board and shares it. A third choice, SHARE SCORE, does both: the score goes on the board and out as a postcard, and then the game goes on from that checkpoint with the score at zero.
+A game starts with five lives, and every phase cleared gives one more. Lives left at the end of a phase pay a bonus that grows with each one (1, 3, 6, 10, 15 thousand for one to five), so a clean phase is worth far more than a scraped one. Lives beyond five pay nothing more: they are for getting further, not for points. A boss fight pays for its hits and its bonuses, never for the ground run in it, and nothing pays its points twice: not a hibiscus given back by a fall, nor a life of the final boss taken again. After a game over the game can be continued from the last checkpoint of the same phase, with fresh lives and the score back at zero: anyone can see the story through, and a place on the board has to be earned in one go. Ending the game instead keeps the score for the board and shares it. A third choice, SHARE SCORE, does both: the score goes on the board and out as a postcard, and then the game goes on from that checkpoint with the score at zero.
 
 ## Sharing and the sticker album
 
