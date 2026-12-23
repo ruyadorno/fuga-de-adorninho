@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { sfx } from '../audio/sfx';
 import type { Sim } from '../game/sim';
-import { type Water, wentIn } from '../game/splash';
+import { type Water, under, wentIn } from '../game/splash';
 import { SPLASH } from '../tuning';
 import { DEPTH } from './objects';
 
@@ -48,6 +48,11 @@ export class Splash {
   /** Water across his lane from x0 to x1, with its surface at y. */
   add(x0: number, x1: number, y: number): void {
     this.waters.push({ x0, x1, y });
+  }
+
+  /** Whether it is water he has fallen into: then the splash is the sound of the fall. */
+  get wet(): boolean {
+    return under(this.waters, this.sim.player.x, this.sim.player.y);
   }
 
   update(): void {

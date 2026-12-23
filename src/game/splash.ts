@@ -13,3 +13,8 @@ export function wentIn(waters: readonly Water[], x: number, before: number, now:
   if (now <= before) return undefined;
   return waters.find((w) => x > w.x0 && x < w.x1 && before <= w.y && now > w.y);
 }
+
+/** Whether he is under water: between the banks of one, with his feet below its surface. */
+export function under(waters: readonly Water[], x: number, y: number): boolean {
+  return waters.some((w) => x > w.x0 && x < w.x1 && y > w.y);
+}
