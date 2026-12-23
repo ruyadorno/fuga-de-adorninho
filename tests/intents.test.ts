@@ -19,9 +19,9 @@ describe('intents', () => {
     expect(i.takePress('jump')).toBe(true);
     expect(i.takePress('jump')).toBe(false);
     i.release('jump', 'a');
-    expect(i.takeRelease('jump')).toBe(false);
+    expect(i.isDown('jump')).toBe(true);
     i.release('jump', 'b');
-    expect(i.takeRelease('jump')).toBe(true);
+    expect(i.isDown('jump')).toBe(false);
   });
 
   it('counts a second press from a source that never let go, like a key whose key-up was lost', () => {
@@ -55,8 +55,9 @@ describe('intents', () => {
 
   it('ignores a release from a source that never pressed', () => {
     const i = new Intents();
+    i.press('jump', 'thumb');
     i.release('jump', 'ghost');
-    expect(i.takeRelease('jump')).toBe(false);
+    expect(i.isDown('jump')).toBe(true);
   });
 
   it('maps A, S and D to duck, sprint and jump', () => {

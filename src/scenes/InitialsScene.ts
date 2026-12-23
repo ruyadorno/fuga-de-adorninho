@@ -98,6 +98,11 @@ export class InitialsScene extends Phaser.Scene {
     if (intents.takePress('sprint') || tapped) this.act('confirm');
   }
 
+  /** The points that leaving now would lose: none once the score is on the board. */
+  get atStake(): number {
+    return this.state.done ? 0 : this.score;
+  }
+
   private act(action: 'prev' | 'next' | 'confirm'): void {
     this.state = stepInitials(this.state, action);
     if (action !== 'confirm') this.still = 0;

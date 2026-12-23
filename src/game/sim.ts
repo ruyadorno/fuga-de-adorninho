@@ -60,8 +60,8 @@ export interface SimStart {
 
 /**
  * The bonus for lives left at the end of a phase. Each life is worth more than the one
- * before it: five lives pay fifteen times what one does. The ones beyond five pay nothing
- * more, so the bonus is for how a phase went and not for the lives piled up before it.
+ * before it: five lives pay fifteen times what one does. The ones beyond `lifeBonusMost` pay
+ * nothing more, so that lives piling up from phase to phase do not drown every other score.
  */
 export function lifeBonus(lives: number, t: Tuning = TUNING): number {
   const n = Math.max(0, Math.min(lives, t.lifeBonusMost));

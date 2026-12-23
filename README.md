@@ -10,7 +10,9 @@ More at [ruyadorno.com](https://ruyadorno.com).
 
 The three buttons under the play view are Duck, Sprint and Jump. On a keyboard they are **A**, **S** and **D**.
 
-A game starts with five lives, and every phase cleared gives one more. Lives left at the end of a phase pay a bonus that grows with each one (1, 3, 6, 10, 15 thousand for one to five), so a clean phase is worth far more than a scraped one. Lives beyond five pay nothing more: they are for getting further, not for points. A boss fight pays for its hits and its bonuses, never for the ground run in it, and nothing pays its points twice: not a hibiscus given back by a fall, nor a life of the final boss taken again. After a game over the game can be continued from the last checkpoint of the same phase, with fresh lives and the score back at zero: anyone can see the story through, and a place on the board has to be earned in one go. Ending the game instead keeps the score for the board and shares it. A third choice, SHARE SCORE, does both: the score goes on the board and out as a postcard, and then the game goes on from that checkpoint with the score at zero.
+A game starts with five lives, and every phase cleared gives one more. Lives left at the end of a phase pay a bonus that grows with each one (1, 3, 6, 10, 15 thousand for one to five), so a clean phase is worth far more than a scraped one. It stops growing at ten lives, which pay 55 thousand: they pile up from phase to phase, and would drown every other score. A boss fight pays for its hits and its bonuses, never for the ground run in it, and nothing pays its points twice: not a hibiscus given back by a fall, nor a life of the final boss taken again. After a game over the game can be continued from the last checkpoint of the same phase, with fresh lives and the score back at zero: anyone can see the story through, and a place on the board has to be earned in one go. Ending the game instead keeps the score for the board and shares it. A third choice, SHARE SCORE, does both: the score goes on the board and out as a postcard, and then the game goes on from that checkpoint with the score at zero.
+
+The pause menu's RESTART and QUIT lose the score, so with points at stake they ask first. A phase pauses by itself when the page is hidden or another window comes to the front.
 
 ## Sharing and the sticker album
 
@@ -97,6 +99,10 @@ The office flies three flags, drawn in `tools/art/flags.py`: Brazil, the state o
 Things in the street lane are drawn with a dark outline all round (`bold` in `tools/art/objects.py`) and the shop fronts are pushed back with a little haze (`recede` in `tools/art/paint.py`), so an obstacle never melts into the background.
 
 Add `?debug` to the address for numbers and hit boxes, `?debug&x=3000` to start further along a level, `?track` for the grey-box test track, `?controls` for the controls test, `?level=1-2` to start at another phase (`?level=2-1` is the road) and `?boss` to go straight to the helicopter. `?debug&bot` lets the test bot play, which is handy for watching a phase.
+
+Only a game begun from the title counts, with everything that goes on from it (`counts` in `src/game/handover.ts`, where what one phase hands to the next is worked out). A game begun by one of these shortcuts plays the same, and earns no stickers, keeps no hibiscus and has no score for the board or for a postcard: its game over menu says so, and its end leads to the board without asking for a name. To try the sharing, play from the title.
+
+`tests/whole-game.test.ts` plays the twelve phases in a row with the bots, lives and score handed on as in the game. Their clean game ends at about 890,000 points. The frame's display holds up to 999,999, which is about what a perfect game could make, so anything that pays more needs a seventh digit there.
 
 The road (Scenario 2) has no ground: every roof is a vehicle that moves, and the road is a script of traffic that depends only on the phase clock.
 

@@ -3,6 +3,7 @@ import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { THEME } from '../audio/songs';
 import { GAME_URL, HOME_URL, VIEW } from '../config';
+import { newGame } from '../game/handover';
 import { fill, gameText, points } from '../game/share';
 import { STICKERS, countStickers } from '../game/stickers';
 import { intents } from '../input/intents';
@@ -105,6 +106,6 @@ export class TitleScene extends Phaser.Scene {
     else if (item === 'scores') this.scene.start('Scores', {});
     else if (item === 'story') this.scene.start('Story', { next: 'Title' });
     else if (!storage.seenStory()) this.scene.start('Story', { next: 'Game' });
-    else this.scene.start('Game', { levelId: '1-1' });
+    else this.scene.start('Game', newGame());
   }
 }

@@ -7,6 +7,10 @@ class AppState {
   paused = false;
   soundOn = true;
   musicOn = true;
+  /** The points that RESTART and QUIT would lose right now. Set where the scenes are known (src/main.ts). */
+  atStake: () => number = () => 0;
+  /** True while a phase is up, and so can be restarted. */
+  inPhase: () => boolean = () => false;
   private readonly listeners = new Set<Listener>();
   private readonly commandListeners = new Set<(c: Command) => void>();
 

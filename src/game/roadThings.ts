@@ -92,19 +92,19 @@ function flyer(name: string, answer: Answer, w: number, h: number, f: Flight): v
 }
 
 // The barn owl glides in at head height: a slide goes under it, a jump meets it.
-flyer('owl', 'duck', 30, 13, { up: 27, swing: 1.5, freq: 3, v: -64, life: 8 });
+flyer('owl', 'duck', 30, 13, ROAD.flyers.owl);
 // Bats weave up and down in a string, never lower than a slide: he stays down until the last one is past.
-flyer('bat', 'duck', 14, 9, { up: 21, swing: 8, freq: 4.2, v: -58, life: 8 });
+flyer('bat', 'duck', 14, 9, ROAD.flyers.bat);
 // A spare tyre from a lorry ahead, bouncing back along the roofs.
-flyer('tyre', 'jump', 16, 16, { up: 0, bounce: 4, freq: 6, v: -72, life: 8 });
+flyer('tyre', 'jump', 16, 16, ROAD.flyers.tyre);
 // A can out of a window, skipping along low.
-flyer('can', 'jump', 9, 8, { up: 0, bounce: 4, freq: 9, v: -90, life: 6 });
+flyer('can', 'jump', 9, 8, ROAD.flyers.can);
 // A plastic bag that floats at head height and takes its time.
-flyer('bag', 'duck', 12, 12, { up: 27, swing: 2.5, freq: 2.2, v: -34, life: 12 });
+flyer('bag', 'duck', 12, 12, ROAD.flyers.bag);
 // A pizza box off a motoboy's rack, sailing back flat. Where it flies is the level's choice.
-flyer('pizza', 'duck', 16, 6, { up: 0, v: -120, life: 4 });
+flyer('pizza', 'duck', 16, 6, ROAD.flyers.pizza);
 // A wheel spanner, thrown flat at head height.
-flyer('spanner', 'duck', 18, 9, { up: 28, v: -150, life: 4 });
+flyer('spanner', 'duck', 18, 9, ROAD.flyers.spanner);
 
 /** Something that rides on a vehicle and stays where it is on it. */
 function rider(name: string, answer: Answer, w: number, h: number, hurts = true): void {
@@ -154,7 +154,7 @@ function crossing(name: string, w: number, hurts: boolean): void {
       hz.y = laneRoad(traffic.def.road, ctx.lane ?? 0) - ROAD.bridgeClearance;
       hz.data.warn = since < -ROAD.landWarning || since > 0 ? 0 : 1 + since / ROAD.landWarning;
       hz.data.until = -since;
-      setLive(hz, since > -ROAD.landWarning - 0.4 && since < 1.5);
+      setLive(hz, since > -ROAD.landWarning - ROAD.crossing.before && since < ROAD.crossing.after);
     },
     hurt: (hz) => (hurts && hz.data.live ? [{ x: hz.x, y: hz.y - 120, w, h: 120 }] : []),
   });
@@ -184,19 +184,19 @@ registerHazard({
     const end = ROAD.queroHover + ROAD.queroDive + ROAD.queroSit;
     setLive(hz, v !== undefined && age >= 0 && age <= end + 1);
     if (!v) return;
-    let above = 62;
+    let above: number = ROAD.queroUp;
     let stage = 0;
     if (age >= 0) stage = 1;
     if (age > ROAD.queroHover) {
       const u = Math.min(1, (age - ROAD.queroHover) / ROAD.queroDive);
-      above = 62 * (1 - u * u);
+      above = ROAD.queroUp * (1 - u * u);
       stage = u < 1 ? 2 : 3;
     }
     if (age > end) {
-      above = (age - end) * 130;
+      above = (age - end) * ROAD.queroLeave.up;
       stage = 4;
     }
-    hz.x = v.x + num(hz, 'dx') - hz.kind.w / 2 + (stage === 4 ? (age - end) * 90 : 0);
+    hz.x = v.x + num(hz, 'dx') - hz.kind.w / 2 + (stage === 4 ? (age - end) * ROAD.queroLeave.on : 0);
     hz.y = v.road - num(hz, 'top') - above;
     hz.data.stage = stage;
     hz.data.age = age;

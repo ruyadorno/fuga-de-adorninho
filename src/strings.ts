@@ -40,6 +40,9 @@ export const STR = {
     shareScore: 'SAVE & SHARE YOUR CURRENT SCORE',
     shareGoOn: 'AND CONTINUE THE GAME',
     shareEnd: 'AND END THE GAME',
+    /** For a game begun by a shortcut in the address, which has no score to keep. */
+    notFromTitle: 'THIS GAME DID NOT START ON THE TITLE',
+    notKept: 'ITS SCORE IS NOT KEPT',
     choose: 'CHOOSE',
     ok: 'OK',
     captions: ['"BACK TO YOUR DESK,\nADORNINHO!"', 'The beach will have\nto wait. For now.'],
@@ -114,5 +117,5 @@ export const STR = {
     segunda: { name: 'Segunda-feira', how: 'Start a run on a Monday' },
     sextou: { name: 'Sextou!', how: 'Finish the game on a Friday' },
   },
-  pause: { title: 'PAUSED', resume: 'RESUME', sound: 'SOUND', music: 'MUSIC', on: 'ON', off: 'OFF', restart: 'RESTART PHASE', quit: 'QUIT TO TITLE' },
+  pause: { title: 'PAUSED', resume: 'RESUME', sound: 'SOUND', music: 'MUSIC', on: 'ON', off: 'OFF', restart: 'RESTART PHASE', quit: 'QUIT TO TITLE', lose: 'YOUR SCORE OF {score} WILL BE LOST', keep: 'KEEP PLAYING' },
 } as const;

@@ -12,7 +12,8 @@ export type Span = [number, number];
  * than `join` does not bring the people back: the water on both sides of it is one stretch.
  */
 export function quietSpans(floors: Array<{ x: number; w: number }>, least: number, join: number): Span[] {
-  const sorted = [...floors].sort((a, b) => a.x - b.x);
+  const sorted = [...floors];
+  sorted.sort((a, b) => a.x - b.x);
   const out: Span[] = [];
   for (let i = 0; i + 1 < sorted.length; i++) {
     const x0 = sorted[i]!.x + sorted[i]!.w;

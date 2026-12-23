@@ -51,14 +51,14 @@ export const TUNING = {
   scoreHibiscus: 1000,
   scoreLife: 500,
   scoreTimeBonusPerSecond: 200, // for each second under the phase's par time
-  // Lives left at the end of a phase pay 1, 3, 6, 10, 15 times this (see lifeBonus in
+  // Lives left at the end of a phase pay 1, 3, 6, 10, 15... times this (see lifeBonus in
   // src/game/sim.ts), so a clean phase is worth far more than a scraped one. Lives beyond
   // `lifeBonusMost` pay nothing more: they pile up from phase to phase, and uncapped they
   // were 85% of a clean game's score. A game
   // continued after a game over starts its score again from zero: finishing the story is
   // always possible, a place on the board has to be earned in one go.
   scoreLifeBonus: 1000,
-  lifeBonusMost: 5,
+  lifeBonusMost: 10,
 
   // --- obstacles and pickups ---
   wakeDistance: 15 * TILE, // obstacles start moving one view width ahead
@@ -73,6 +73,30 @@ export const TUNING = {
 } as const;
 
 export type Tuning = typeof TUNING;
+
+/** The end of a phase and the ride in the office's lift: moments in seconds from the start of each. */
+export const SCENE = {
+  /** He tears his shirt off or celebrates, then the count-up comes; or, out of lives, the menu does. */
+  end: { celebrate: 0.7, tally: 2.2, menu: 1.6 },
+  /** Between one line of the count-up and the next, and before the first. */
+  tallyLine: 0.42,
+  tallyFirst: 0.2,
+  /** Each is from when to when: he fades out and in, the doors shut, the floors count down, the view goes dark and light, the doors open. */
+  lift: { out: [0, 0.2], shut: [0.1, 0.45], floors: [0.45, 1.35], dark: [1.2, 1.4], arrive: 1.45, light: [1.5, 1.7], open: [1.75, 2.1], in: [2.05, 2.25], end: 2.3 },
+} as const;
+
+/** The obstacles of Scenario 1 that move. Speeds are toward him, in pixels a second. */
+export const CITY = {
+  chairSpeed: 36,
+  coworkerSpeed: 18,
+  dogSpeed: 60,
+  ballSpeed: 70,
+  /**
+   * Doors that shut as he comes: how far ahead he sets them off, seconds from open to shut, how
+   * far beyond them he is past, and how much of the way they open again each second.
+   */
+  gate: { trigger: 150, closeTime: 1.2, past: 6, reopen: 2.5 },
+} as const;
 
 /**
  * How every boss fight is put together. A round ends with the opening, the one moment the
@@ -105,8 +129,9 @@ export const BOSS = {
   intro: 2.6,
   clawDrop: 0.65,
   clawStuck: 2.6,
-  /** Seconds the helicopter reels after an opening. */
+  /** Seconds the helicopter reels after an opening that hit, and after a missed one. */
   reel: 1.8,
+  reelMiss: 1.08,
   /** What is thrown in each round, and the seconds between throws. */
   rounds: [
     { throws: ['stapler', 'folder', 'stapler'], gap: 1.45 },
@@ -114,7 +139,17 @@ export const BOSS = {
     { throws: ['stapler', 'folder', 'stapler', 'folder', 'folder', 'stapler'], gap: 0.95 },
   ],
   /** Room under a folder: a slide fits, a run does not. */
-  duckClearance: 26,
+  duckClearance: TUNING.duckClearance,
+  /** What he bounces off the claw with, as a part of a jump. */
+  bounce: 0.8,
+  /** Seconds before the first throw of an opening. */
+  firstThrow: 0.5,
+  /** How wide and tall what comes down is. A folder's height is its top over the street. */
+  size: { stapler: [14, 9], folder: [16, 46], claw: [32, 30] },
+  /** The claw's sides hurt: this far in from each side, and from this far below its top. */
+  clawHurt: { inset: 6, below: 14 },
+  /** A landing on the claw counts from this far above its top to this far below, and this far beyond each side. */
+  clawLanding: { above: 3, below: 13, side: 4 },
   /** Game pixels of shuffled street behind the fight: five minutes of running before it settles into one place. */
   streetLength: 30_000,
   scoreOpening: 2000,
@@ -193,6 +228,25 @@ export const ROAD = {
   queroHover: 1.2,
   queroDive: 0.3,
   queroSit: 0.6,
+  /** How high over its spot it hangs, and how fast it goes up and away afterwards. */
+  queroUp: 62,
+  queroLeave: { up: 130, on: 90 },
+  /** What crosses the whole road stays in play from this long before its warning to this long after it. */
+  crossing: { before: 0.4, after: 1.5 },
+  /**
+   * What flies back along a roof. `up` is how high its underside is above the roof, `swing` and
+   * `bounce` how far it goes up from there, `freq` how fast, `v` its speed along the roof (below
+   * zero is toward him) and `life` the seconds it is in play.
+   */
+  flyers: {
+    owl: { up: 27, swing: 1.5, freq: 3, v: -64, life: 8 },
+    bat: { up: 21, swing: 8, freq: 4.2, v: -58, life: 8 },
+    tyre: { up: 0, bounce: 4, freq: 6, v: -72, life: 8 },
+    can: { up: 0, bounce: 4, freq: 9, v: -90, life: 6 },
+    bag: { up: 27, swing: 2.5, freq: 2.2, v: -34, life: 12 },
+    pizza: { up: 0, v: -120, life: 4 },
+    spanner: { up: 28, v: -150, life: 4 },
+  },
 } as const;
 
 /**
@@ -272,9 +326,15 @@ export const TRUCK = {
   layAhead: 226,
   /** The shortest press of a stretch, in milliseconds. */
   stretchWindow: 180,
-  /** Once beaten it loses this much speed each second, and slides this far toward the verge. */
+  /** How hard it can change its speed, in pixels a second each second, and how far from his own pace it goes to keep its place. */
+  pull: 420,
+  slower: 160,
+  faster: 180,
+  /** Once beaten it loses this much speed each second, down to this far under the lane's, and slides this far toward the verge, this fast. */
   stall: 90,
+  stallMost: 220,
   pullOver: 14,
+  pullOverSpeed: 16,
   scoreOpening: 2000,
 } as const;
 
@@ -340,6 +400,15 @@ export const JAGUAR = {
       length: 400,
     },
   },
+  /** The two floors of boughs, above the trail, and how high a hammock hangs over it. */
+  low: 44,
+  high: 88,
+  hammock: 12,
+  /** Her and the rider as the rules see them, around the seat and above her feet. The rider's top is `under` the helmet's. */
+  body: { back: 40, front: 38, h: 30 },
+  rider: { back: 7, front: 11, under: 7 },
+  /** How quickly she settles behind him and comes down to the trail, while she stalks and while she bucks. */
+  settle: { stalk: [6, 8], reel: [2.5, 5] },
   /** The helmet's top above her feet, and half its width. Only a dive on it counts. */
   helmet: 72,
   helmetHalf: 10,

@@ -33,16 +33,14 @@ import { WayBot } from './wayBot';
 export { JAGUAR };
 
 /** The two floors of boughs, above the trail. */
-export const LOW = 44;
-export const HIGH = 88;
+export const LOW = JAGUAR.low;
+export const HIGH = JAGUAR.high;
 const FLOORS = [0, LOW];
 const O = JAGUAR.open;
-/** How high a hammock hangs over the trail. */
-const HAMMOCK_TOP = 12;
+const HAMMOCK_TOP = JAGUAR.hammock;
 
-/** Her and the rider as the rules see them, around the seat (x) and above her feet (y). */
-const BODY = { back: 40, front: 38, h: 30 };
-const RIDER = { back: 7, front: 11, top: JAGUAR.helmet - 7 };
+const BODY = JAGUAR.body;
+const RIDER = { ...JAGUAR.rider, top: JAGUAR.helmet - JAGUAR.rider.under };
 
 registerHazard({
   name: 'onca',
@@ -219,8 +217,8 @@ export class JaguarFight {
         this.begin(this.script.pattern, events);
       }
     } else if (this.stage === 'stalk') {
-      this.x += (behind - this.x) * Math.min(1, dt * 6);
-      this.up += (0 - this.up) * Math.min(1, dt * 8);
+      this.x += (behind - this.x) * Math.min(1, dt * JAGUAR.settle.stalk[0]);
+      this.up += (0 - this.up) * Math.min(1, dt * JAGUAR.settle.stalk[1]);
       // Every round is played at a set place, so the boughs are where the round needs them.
       if (this.timer <= 0 && !spot) this.spot = this.setUp(events);
       else if (spot && p.x >= spot.cue) {
@@ -287,8 +285,8 @@ export class JaguarFight {
         this.stalk(JAGUAR.again);
       }
     } else if (this.stage === 'reel') {
-      this.x += (behind - this.x) * Math.min(1, dt * 2.5);
-      this.up += (0 - this.up) * Math.min(1, dt * 5);
+      this.x += (behind - this.x) * Math.min(1, dt * JAGUAR.settle.reel[0]);
+      this.up += (0 - this.up) * Math.min(1, dt * JAGUAR.settle.reel[1]);
       if (this.timer <= 0) this.begin(this.script.pattern, events);
     }
     this.place();

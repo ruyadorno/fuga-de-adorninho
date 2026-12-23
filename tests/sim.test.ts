@@ -108,10 +108,11 @@ describe('a phase', () => {
     for (let n = 1; n < T.lifeBonusMost; n++) expect(lifeBonus(n + 1) - lifeBonus(n)).toBeGreaterThan(lifeBonus(n) - lifeBonus(n - 1));
   });
 
-  it('pays nothing more for the lives piled up beyond five', () => {
-    expect(T.lifeBonusMost).toBe(T.startLives);
+  it('pays nothing more for the lives piled up beyond ten', () => {
+    expect(T.lifeBonusMost).toBe(10);
     expect(lifeBonus(5)).toBe(15 * T.scoreLifeBonus);
-    for (const n of [6, 12, 28]) expect(lifeBonus(n)).toBe(lifeBonus(5));
+    expect(lifeBonus(10)).toBe(55 * T.scoreLifeBonus);
+    for (const n of [11, 14, 28]) expect(lifeBonus(n)).toBe(lifeBonus(10));
   });
 
   it('pays a hibiscus once, however often a fall gives it back', () => {

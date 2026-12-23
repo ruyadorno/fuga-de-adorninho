@@ -25,7 +25,8 @@ import { WayBot } from './wayBot';
  */
 export { BOSS };
 
-const SIZE = { stapler: [14, 9], folder: [16, 46], claw: [32, 30] } as const;
+const SIZE = BOSS.size;
+const CLAW = BOSS.clawHurt;
 
 function thrown(name: 'stapler' | 'folder', hurt: HazardKind['hurt']): void {
   registerHazard({
@@ -45,7 +46,7 @@ function thrown(name: 'stapler' | 'folder', hurt: HazardKind['hurt']): void {
   });
 }
 thrown('stapler', (h) => groundBox(h, 1));
-thrown('folder', (h) => [{ x: h.x + 1, y: h.y - 46, w: 14, h: 46 - BOSS.duckClearance }]);
+thrown('folder', (h) => [{ x: h.x + 1, y: h.y - SIZE.folder[1], w: SIZE.folder[0] - 2, h: SIZE.folder[1] - BOSS.duckClearance }]);
 
 /** The claw: comes down, sticks, and after a while pulls free. Its sides hurt; its top is the opening. */
 registerHazard({
@@ -74,7 +75,7 @@ registerHazard({
       h.spent = true; // nobody landed on it: it pulls free
     }
   },
-  hurt: (h) => (h.data.stuck ? [{ x: h.x + 6, y: h.y - h.kind.h + 14, w: h.kind.w - 12, h: h.kind.h - 14 }] : []),
+  hurt: (h) => (h.data.stuck ? [{ x: h.x + CLAW.inset, y: h.y - h.kind.h + CLAW.below, w: h.kind.w - CLAW.inset * 2, h: h.kind.h - CLAW.below }] : []),
 });
 
 /** What hurts of the helicopter on a rasante: its body on a low pass, the hook on a high one. The fight puts it in place. */
@@ -247,7 +248,7 @@ export class BossFight {
       }
       if (c.data.stuck && !c.spent && this.landedOn(c)) {
         c.spent = true;
-        p.vy = -derived(this.t).jumpSpeed * 0.8; // bounce off it
+        p.vy = -derived(this.t).jumpSpeed * BOSS.bounce; // bounce off it
         p.grounded = false;
         this.hp--;
         this.script.hit();
@@ -266,7 +267,7 @@ export class BossFight {
         this.script.miss();
         events.push({ type: 'bossMiss' });
         this.stage = 'reel';
-        this.timer = BOSS.reel * 0.6;
+        this.timer = BOSS.reelMiss;
       }
     } else if (this.stage === 'reel' && this.timer <= 0) {
       this.claw = undefined;
@@ -303,7 +304,7 @@ export class BossFight {
     } else {
       this.stage = 'throwing';
       this.thrownCount = 0;
-      this.timer = 0.5;
+      this.timer = BOSS.firstThrow;
     }
   }
 
@@ -405,7 +406,8 @@ export class BossFight {
     const top = c.y - c.kind.h;
     const feet = body.y + body.h;
     // Generous on purpose: this is the one moment of the fight that must never feel unfair.
-    return feet >= top - 3 && feet <= top + 13 && body.x + body.w > c.x - 4 && body.x < c.x + c.kind.w + 4;
+    const { above, below, side } = BOSS.clawLanding;
+    return feet >= top - above && feet <= top + below && body.x + body.w > c.x - side && body.x < c.x + c.kind.w + side;
   }
 }
 

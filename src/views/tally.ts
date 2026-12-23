@@ -2,9 +2,8 @@ import type Phaser from 'phaser';
 import { sfx } from '../audio/sfx';
 import type { PhaseResult } from '../game/sim';
 import { STR } from '../strings';
+import { SCENE } from '../tuning';
 import { INK, Layer } from './ui';
-
-const LINE_EVERY = 0.42; // seconds between lines appearing
 
 function clock(seconds: number): string {
   const s = Math.floor(seconds);
@@ -19,7 +18,7 @@ export class Tally {
   private rewardLine = -1;
   /** Called when the line for the extra life appears, so the scene can count it on the frame. */
   onReward?: () => void;
-  private timer = 0.2;
+  private timer: number = SCENE.tallyFirst;
 
   /** `reward` is the number of lives handed over for clearing the phase: it gets a line of its own. */
   constructor(scene: Phaser.Scene, r: PhaseResult, title: string = STR.tally.title, reward = 0) {
@@ -64,7 +63,7 @@ export class Tally {
     if (this.complete) return;
     this.timer -= dt;
     if (this.timer > 0) return;
-    this.timer = LINE_EVERY;
+    this.timer = SCENE.tallyLine;
     this.reveal();
   }
 

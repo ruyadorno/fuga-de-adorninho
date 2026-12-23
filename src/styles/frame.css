@@ -515,7 +515,9 @@ button {
   justify-content: center;
   background: rgba(10, 6, 24, 0.78);
 }
-#overlay[hidden] {
+#overlay[hidden],
+#overlay .menu[hidden],
+#overlay button[hidden] {
   display: none;
 }
 #overlay .menu {
@@ -535,6 +537,11 @@ button {
   font: inherit;
   font-size: 130%;
   color: #ffd23a;
+}
+#overlay p {
+  margin: 0 0 4%;
+  line-height: 1.7;
+  color: #fff;
 }
 #overlay button {
   padding: 5% 2%;
