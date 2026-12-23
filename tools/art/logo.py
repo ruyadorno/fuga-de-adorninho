@@ -14,8 +14,9 @@ lines are finer than a pixel of the original, so nothing is cut there: the origi
 pixels are kept, sharpened. The black edge and the pale line round everything are laid again
 at the widths the original has. The one place with nothing to read is the corner of the flower
 that the "m" covered: there the lower petal is carried on to the middle of the flower
-(`PATCH`), and the gap that leaves beside the last "o" is filled with the flower's yellow
-(`NOTCH`), so the "o" lies on the flower with its black edge round it, as the "m" did.
+(`PATCH`) and the gap beside it is filled with the flower's yellow (`NOTCH`). The flower is
+moved left until the last "o" ends where the "m" ended, so the letters, with their black edge
+round them, lie over nearly all of that corner as the "m" did.
 Needs numpy and Pillow.
 """
 import os
@@ -32,7 +33,7 @@ K = 4                # the logo is written this many times the original's size
 SS = 2               # and worked on this many times larger still
 WORD_END = 146       # the first column after "Adorninho", in the original's pixels
 FLOWER_START = 176   # the first column of the flower
-SHIFT = 45           # how far left the flower moves, to sit behind the "o" as it sat behind the "m"
+SHIFT = 58           # how far left the flower moves: the "o" ends where the "m" ended, and hides what it hid
 BLACK_EDGE = 3.4     # the black round letters and flower, in the original's pixels
 PALE_EDGE = 1.2      # the pale line round the black
 BLACK = (22, 16, 16)
