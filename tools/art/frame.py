@@ -4,22 +4,21 @@
 
 Writes into public/assets/frame/:
   leather.webp                 seamless black leather tile
-  logo.png                     the Adorninho logo with the hibiscus
   btn-ring-<colour>.webp       ring and dark throat of an action button (9-slice)
   btn-plunger-<colour>.webp    glossy plunger of an action button (9-slice)
 
 The look matches the approved gameplay sketch (v5). Sizes are in "design pixels": the
-sketch canvas was 1080 wide, the same shape as an iPhone 16 screen. Buttons and logo
-are rendered at SCALE times that size so they stay sharp on desktop screens.
-Needs numpy and Pillow, and `npm install` for the Lobster font.
+sketch canvas was 1080 wide, the same shape as an iPhone 16 screen. Buttons are
+rendered at SCALE times that size so they stay sharp on desktop screens. The logo of the
+frame is not made here: tools/art/logo.py makes it from the original Adorninho logo.
+Needs numpy and Pillow.
 """
 import os
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
+from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, 'public', 'assets', 'frame')
-LOB = os.path.join(ROOT, 'node_modules', '@fontsource', 'lobster', 'files', 'lobster-latin-400-normal.woff')
 SCALE = 2
 
 COLOURS = {'blue': (30, 74, 168), 'yellow': (214, 158, 22), 'green': (24, 132, 62)}
@@ -138,70 +137,9 @@ def button_layers(base, w=296, h=456, radius=58, s=SCALE):
     return ring, plunger
 
 
-def hibiscus_vec(size):
-    s = size
-    im = Image.new('RGBA', (s, s), (0, 0, 0, 0))
-
-    def petals(scale, col):
-        layer = Image.new('RGBA', (s, s), (0, 0, 0, 0))
-        for k in range(5):
-            p = Image.new('RGBA', (s, s), (0, 0, 0, 0))
-            d = ImageDraw.Draw(p)
-            w, h = s * 0.30 * scale, s * 0.34 * scale
-            cy = s / 2 - s * 0.24
-            d.ellipse([s / 2 - w / 2, cy - h / 2, s / 2 + w / 2, cy + h / 2], fill=col)
-            layer.alpha_composite(p.rotate(k * 72 + 8, resample=Image.BICUBIC, center=(s / 2, s / 2)))
-        return layer
-
-    im.alpha_composite(petals(1.42, (244, 238, 222, 255)))
-    im.alpha_composite(petals(1.24, (60, 30, 6, 255)))
-    im.alpha_composite(petals(1.0, (255, 205, 40, 255)))
-    hl = petals(0.62, (255, 236, 130, 255))
-    im.alpha_composite(ImageChops.offset(hl, -int(s * 0.012), -int(s * 0.02)))
-    d = ImageDraw.Draw(im)
-    c = s / 2
-    d.ellipse([c - s * 0.075, c - s * 0.075, c + s * 0.075, c + s * 0.075], fill=(214, 40, 30, 255))
-    d.line([(c, c), (c + s * 0.2, c - s * 0.24)], fill=(240, 120, 30, 255), width=max(2, int(s * 0.04)))
-    d.ellipse([c + s * 0.16, c - s * 0.3, c + s * 0.25, c - s * 0.21], fill=(214, 40, 30, 255))
-    return im
-
-
-def logo(size=96 * SCALE):
-    k = size / 96.0
-    img = Image.new('RGBA', (int(560 * k), int(190 * k)), (0, 0, 0, 0))
-    x, y = int(16 * k), int(28 * k)
-    f = ImageFont.truetype(LOB, size)
-    txt = 'Adorninho'
-    tmp = Image.new('RGBA', img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(tmp)
-    d.text((x + 4 * k, y + 7 * k), txt, font=f, fill=(0, 0, 0, 170), stroke_width=int(9 * k), stroke_fill=(0, 0, 0, 170))
-    img.alpha_composite(tmp.filter(ImageFilter.GaussianBlur(5 * k)))
-    d = ImageDraw.Draw(img)
-    d.text((x, y), txt, font=f, fill=(244, 238, 222, 255), stroke_width=int(9 * k), stroke_fill=(244, 238, 222, 255))
-    d.text((x, y), txt, font=f, fill=(42, 8, 10, 255), stroke_width=int(5 * k), stroke_fill=(42, 8, 10, 255))
-    m = Image.new('L', img.size, 0)
-    ImageDraw.Draw(m).text((x, y), txt, font=f, fill=255)
-    bb = m.getbbox()
-    yy = np.clip((np.arange(img.size[1]) - bb[1]) / (bb[3] - bb[1]), 0, 1)[:, None]
-    arr = np.zeros((img.size[1], img.size[0], 4), np.uint8)
-    top, bot = (255, 98, 72), (206, 28, 36)
-    for i in range(3):
-        arr[..., i] = top[i] + (bot[i] - top[i]) * yy
-    arr[..., 3] = np.asarray(m)
-    img.alpha_composite(Image.fromarray(arr, 'RGBA'))
-    hi = ImageChops.multiply(m, ImageChops.invert(shift(m, 0, 5 * k)))
-    comp(img, hi.filter(ImageFilter.GaussianBlur(0.8 * k)), (255, 200, 170), 0.55)
-    fs = int(size * 0.98)
-    img.alpha_composite(hibiscus_vec(fs), (bb[2] - int(fs * 0.16), max(0, bb[1] - int(fs * 0.28))))
-    return img.crop(img.getbbox())
-
-
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     leather().save(os.path.join(OUT, 'leather.webp'), quality=90, method=6)
-    lg = logo()
-    lg.save(os.path.join(OUT, 'logo.png'), optimize=True)
-    print('logo', lg.size)
     for name, base in COLOURS.items():
         ring, plunger = button_layers(base)
         ring.save(os.path.join(OUT, f'btn-ring-{name}.webp'), quality=92, method=6)
