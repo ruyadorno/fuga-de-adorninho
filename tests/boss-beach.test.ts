@@ -4,6 +4,7 @@ import { BEACH_BOSS_PHASE, DIGGER, DiggerBot, DiggerFight } from '../src/game/bo
 import { trailPieceLevel } from '../src/game/trailPiece';
 import { wayWindows } from '../src/game/wayBot';
 import { beachStretches } from '../src/levels/beachStretches';
+import { NO_INPUT } from '../src/game/types';
 import { TUNING as T } from '../src/tuning';
 
 interface Played {
@@ -13,17 +14,21 @@ interface Played {
   seconds: number;
 }
 
-/** Plays the fight with its bot, from the start or from a phase already won, and keeps what happened. */
-function play(checkpoint = -1, limit = 400): Played {
+/**
+ * Plays the fight with its bot, from the start or from a phase already won, and keeps what
+ * happened. While `idle` says so the bot's hands are off: he just runs on.
+ */
+function play(checkpoint = -1, limit = 400, idle?: (fight: DiggerFight, events: BossEvent[]) => boolean): Played {
   const fight = new DiggerFight(checkpoint >= 0 ? { checkpoint } : {});
   const bot = new DiggerBot(fight);
   const log: string[] = [];
   const events: BossEvent[] = [];
   let time = 0;
   for (; time < limit && (fight.sim.status === 'running' || fight.sim.status === 'falling'); time += T.step) {
-    for (const e of fight.step(bot.decide(fight.sim, T.step), T.step)) {
+    const input = bot.decide(fight.sim, T.step);
+    for (const e of fight.step(idle?.(fight, events) ? NO_INPUT : input, T.step)) {
       events.push(e);
-      if (['bossPattern', 'bossHit', 'bossMiss', 'bossChange', 'hit', 'fall', 'bossStretch', 'bossDig', 'checkpoint'].includes(e.type)) {
+      if (['bossPattern', 'bossHit', 'bossMiss', 'bossChange', 'bossBack', 'hit', 'fall', 'bossStretch', 'bossDig', 'checkpoint'].includes(e.type)) {
         const what = e.type === 'bossPattern' ? `${e.pattern.kind} ${e.pattern.form}` : e.type === 'bossHit' ? `hp ${e.hp}` : e.type === 'bossStretch' ? e.laid.name : '';
         log.push(`${time.toFixed(2)} ${e.type} ${what} (round ${fight.round}, he is at ${fight.sim.player.x.toFixed(0)})`);
       }
@@ -92,6 +97,52 @@ describe('the final boss (4-3)', () => {
     expect(fight.sim.status).toBe('clear');
     expect(events.filter((e) => e.type === 'hit' || e.type === 'fall')).toEqual([]);
     expect(events.filter((e) => e.type === 'bossHit').length).toBe(3);
+  });
+});
+
+describe('a mistake in the final fight', () => {
+  const has = (events: BossEvent[], type: BossEvent['type']): boolean => events.some((e) => e.type === type);
+  const patterns = (events: BossEvent[]): string[] => events.flatMap((e) => (e.type === 'bossPattern' ? [`${e.pattern.kind} ${e.pattern.form}`] : []));
+
+  it('is to run into the bucket stuck in the sand: it hurts, and the round is played again from its attack', { timeout: 30_000 }, () => {
+    const { fight, events } = play(-1, 500, (f, seen) => f.stage === 'stuck' && !has(seen, 'bossMiss'));
+    const hurt = events.findIndex((e) => e.type === 'hit');
+    const miss = events.findIndex((e) => e.type === 'bossMiss');
+    expect(hurt).toBeGreaterThan(events.findIndex((e) => e.type === 'bossStuck'));
+    expect(miss).toBeGreaterThanOrEqual(hurt);
+    // Not the opening again by itself: the bucket digs first.
+    expect(patterns(events).slice(0, 4)).toEqual(['attack 0', 'opening 0', 'attack 0', 'opening 0']);
+    expect(events.filter((e) => e.type === 'hit').length).toBe(1);
+    expect(events.filter((e) => e.type === 'bossHit').length).toBe(9);
+    expect(fight.sim.status).toBe('clear');
+    expect(fight.sim.lives).toBe(T.startLives - 1);
+  });
+
+  it('is to miss the opening after a stretch: another stretch has to be crossed', { timeout: 30_000 }, () => {
+    const { fight, events } = play(-1, 500, (f, seen) => f.round === 1 && f.stage === 'stuck' && !has(seen, 'bossMiss'));
+    expect(patterns(events).slice(2, 6)).toEqual(['stretch 0', 'opening 1', 'stretch 0', 'opening 1']);
+    const names = beachStretches().map((p) => p.name);
+    expect(events.flatMap((e) => (e.type === 'bossStretch' ? [e.laid.name] : []))).toEqual([names[0], names[0], names[1], names[2]]);
+    expect(fight.sim.status).toBe('clear');
+  });
+
+  it('is to fall: the fight goes back to its last checkpoint, and there are only two', { timeout: 60_000 }, () => {
+    // Two hits in, he falls into a hole the bucket dug: the first phase again, all of it.
+    const first = play(-1, 600, (f, seen) => f.round === 2 && f.stage === 'strike' && !has(seen, 'fall'));
+    const back = first.events.find((e) => e.type === 'bossBack');
+    expect(back).toEqual({ type: 'bossBack', hp: DIGGER.hp });
+    expect(first.events.filter((e) => e.type === 'bossHit').length).toBe(11);
+    expect(first.events.filter((e) => e.type === 'checkpoint').length).toBe(2);
+    expect(first.fight.sim.status).toBe('clear');
+    expect(first.fight.sim.lives).toBe(T.startLives - 1);
+    // Four hits in, he falls in the water of the second stretch: back to six lives, not to nine, and the phase's own attack first.
+    const second = play(-1, 600, (f, seen) => f.round === 4 && f.stage === 'away' && !has(seen, 'fall'));
+    expect(second.events.find((e) => e.type === 'bossBack')).toEqual({ type: 'bossBack', hp: 6 });
+    const fell = second.events.findIndex((e) => e.type === 'fall');
+    expect(patterns(second.events.slice(fell))[0]).toBe('attack 0');
+    expect(second.events.filter((e) => e.type === 'bossChange').length).toBe(2);
+    expect(second.events.filter((e) => e.type === 'bossHit').length).toBe(10);
+    expect(second.fight.sim.status).toBe('clear');
   });
 });
 

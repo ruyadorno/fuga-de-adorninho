@@ -485,7 +485,7 @@ export const DIGGER = {
   /** How far ahead of him the view ends, and how far ahead a stretch is laid. */
   viewAhead: 205,
   stretchLead: 250,
-  /** A fall in the water of a stretch puts him back this far before the bank; a fall in a hole, this far beyond it. */
+  /** A fall in the water of a stretch puts him back this far beyond the stretch; a fall in a hole, this far beyond the hole. */
   bankBack: 60,
   holeOn: 34,
   /** Seconds: the machine shakes its bucket free after a hit, waits before trying an opening again, and changes between phases. */
@@ -497,6 +497,11 @@ export const DIGGER = {
   scoreHit: 500,
   /** He has gone by the opening when he is this far beyond the hat. */
   past: 46,
+  /**
+   * The bucket stuck in the sand hurts whoever runs into it: all of it but `inset` pixels at
+   * each side and the top `below` pixels, so that his feet on its back are clear of it.
+   */
+  bucket: { inset: 2, below: 5 },
   /**
    * The opening of each phase. The bucket is shown for `tell` seconds (and `feint` more, when
    * it stops halfway to fool him) and comes down `ahead` of where he will be by then. It stays

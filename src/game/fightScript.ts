@@ -56,12 +56,12 @@ export class FightScript {
     return this.pattern;
   }
 
-  /** The opening was missed: the opening again, not what came before it. */
+  /** The opening was missed: the opening again, not what came before it. (The final fight plays the round again instead: `fall`.) */
   miss(): Pattern {
     return this.pattern;
   }
 
-  /** A fall: the round again from its first pattern. */
+  /** A fall: the round again from its first pattern. The final fight sets `round` back to its phase's first before it. */
   fall(): Pattern {
     if (!this.over) this.step = 0;
     return this.pattern;

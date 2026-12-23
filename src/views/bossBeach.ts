@@ -36,6 +36,7 @@ export class DiggerView {
   private ui: Layer;
   private flash = 0;
   private missed = 0;
+  private refilled = 0;
 
   constructor(
     private scene: Phaser.Scene,
@@ -68,6 +69,11 @@ export class DiggerView {
     this.missed = 1.6;
   }
 
+  /** Call when a fall has put the fight back to its last checkpoint: the lives the boss has again blink. */
+  back(): void {
+    this.refilled = 1.6;
+  }
+
   /** Call when the bucket has bitten a hole out of the lane. */
   dug(x0: number, x1: number): void {
     this.beach.dig(x0, x1);
@@ -78,6 +84,7 @@ export class DiggerView {
     const t = this.scene.time.now / 1000;
     this.flash = Math.max(0, this.flash - dt);
     this.missed = Math.max(0, this.missed - dt);
+    this.refilled = Math.max(0, this.refilled - dt);
     const blink = this.flash > 0 && Math.floor(t * 16) % 2 === 0 ? 0.55 : 1;
     const place = (img: Phaser.GameObjects.Image, frame: string, x: number, face: number): void => {
       const info = INFO[frame]!;
@@ -159,7 +166,8 @@ export class DiggerView {
     this.hintBand.setVisible(hint !== '');
     this.hintBand.height = hint.includes('\n') ? 28 : 17;
 
-    this.pips.forEach((pip, i) => pip.setFillStyle(i < f.hp ? RED : PIP_OFF));
+    const again = this.refilled > 0 && Math.floor(t * 8) % 2 === 0;
+    this.pips.forEach((pip, i) => pip.setFillStyle(i >= f.hp ? PIP_OFF : again && i >= f.hp - 3 ? 0xffffff : RED));
     this.ui.follow(camX);
   }
 }

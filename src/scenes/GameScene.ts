@@ -349,6 +349,10 @@ export class GameScene extends Phaser.Scene {
       case 'bossDig':
         this.diggerView?.dug(e.x0, e.x1);
         break;
+      case 'bossBack':
+        this.diggerView?.back();
+        this.pushHud();
+        break;
       case 'bossMiss':
         this.diggerView?.miss();
         this.heli?.miss();

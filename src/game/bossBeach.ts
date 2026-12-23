@@ -29,11 +29,15 @@ import { WayBot } from './wayBot';
  * Every round ends with the opening, the only time the boss can be hit. In the first two
  * phases the bucket comes down and sticks in the sand: its back is a step, and from it a
  * jump and a dive land on the boss's hard hat. The small machine stalls instead, and its
- * hat is low enough for a jump and a dive from the sand. The middle round of each phase is
- * a stretch of beach to cross first, with nothing of the boss in it.
+ * hat is low enough for a jump and a dive from the sand. The bucket in the sand is steel:
+ * whoever runs into it instead of jumping on to its back is hurt. The middle round of each
+ * phase is a stretch of beach to cross first, with nothing of the boss in it.
  *
- * A fall (into a hole the bucket dug, or the water of a stretch) starts the round again. A
- * game continued after a game over starts at the phase that was reached.
+ * A missed opening does not come again by itself: the round is played again from its attack
+ * or its stretch. The fight has two checkpoints and no more, one after each three hits. A
+ * fall (into a hole the bucket dug, or the water of a stretch) puts the fight back to the
+ * last of them: the phase from its first round, with the boss's three lives of it back. A
+ * game continued after a game over starts there too.
  */
 export { DIGGER };
 
@@ -221,18 +225,23 @@ export class DiggerFight {
     const lives = sim.lives;
     const events: BossEvent[] = sim.step(input, dt);
     if (events.some((e) => e.type === 'fall')) {
-      // The round again. A stretch is still where it was laid; an attack starts over.
+      // Back to the last checkpoint: the phase from its first round, and what the boss lost in it given back.
+      const won = Math.min(2, Math.floor((D.hp - this.hp) / 3));
+      this.hp = D.hp - won * 3;
+      this.script.round = won * 3;
       this.script.fall();
-      this.redo = this.script.pattern.kind !== 'stretch';
+      this.redo = true;
       this.quiet();
+      events.push({ type: 'bossBack', hp: this.hp });
     }
     if (sim.status !== 'running') {
       this.place();
       return events;
     }
     if (this.redo) {
+      // (A fall after the third hit of a phase has not lost the phase: it changes first.)
       this.redo = false;
-      this.begin(this.script.pattern, events);
+      this.turn(events);
     }
     this.timer -= dt;
     this.clock += dt;
@@ -270,8 +279,9 @@ export class DiggerFight {
     } else if (this.stage === 'stuck') {
       if (this.stomped(before)) this.hit(events);
       else if (sim.lives < lives || this.timer <= 0 || p.x > this.x + D.past) {
-        // The bucket pulls free, or he has gone by: the opening again, and only the opening.
-        this.script.miss();
+        // The bucket pulls free, it has hurt him, or he has gone by. The opening does not come
+        // again by itself: the round is played again from its attack or its stretch.
+        this.script.fall();
         events.push({ type: 'bossMiss' });
         this.free();
         this.stage = 'again';
@@ -511,7 +521,8 @@ export class DiggerFight {
         lane.w = first[0] - lane.x;
         laid.solids.push({ name: 'floor', x: last[1], y: GROUND_Y, w: end - last[1], h: 100 });
       }
-      this.respawnAt(first[0] - D.bankBack);
+      // A fall in its water is a fall back to the phase's start, so he comes back beyond it.
+      this.respawnAt(Math.round(laid.end) + D.bankBack);
     }
     for (const s of laid.solids) {
       sim.addSolid(s);
@@ -586,7 +597,15 @@ export class DiggerFight {
     const d = this.box.data;
     this.box.spent = false;
     if (this.stage === 'strike') return;
-    if (pass && pass.phase === 'run') {
+    if (this.stage === 'stuck' && this.bucket) {
+      // The bucket in the sand, below its back: running into it hurts, standing on it does not.
+      const b = this.bucket;
+      d.live = 1;
+      d.bx = b.x + D.bucket.inset;
+      d.bw = b.w - D.bucket.inset * 2;
+      d.bh = GROUND_Y - b.y - D.bucket.below;
+      d.by = GROUND_Y - d.bh;
+    } else if (pass && pass.phase === 'run') {
       const size = D.pass[pass.what][pass.low ? 'low' : 'high'];
       d.live = 1;
       d.bx = pass.x;
@@ -605,6 +624,7 @@ export class DiggerFight {
 export class DiggerBot {
   private hold = 0;
   private way = new WayBot();
+  private lastX = 0;
 
   constructor(private fight: DiggerFight) {}
 
@@ -615,6 +635,9 @@ export class DiggerBot {
     this.hold = Math.max(0, this.hold - dt);
     const out = { ...NO_INPUT, jumpHeld: this.hold > 0 };
     if (f.sim.status !== 'running') return out;
+    // A fall has put him somewhere else: the written way of a stretch he never crossed is left behind.
+    if (Math.abs(p.x - this.lastX) > 40) this.way.pickUp(sim.level.way ?? [], p.x);
+    this.lastX = p.x;
     if (f.stage === 'away') return this.way.decide(sim, dt);
     const up = GROUND_Y - p.y;
 

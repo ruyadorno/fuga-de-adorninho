@@ -121,7 +121,9 @@ export type BossEvent =
   /** The excavator's bucket has bitten a hole out of the lane. */
   | { type: 'bossDig'; x0: number; x1: number }
   /** The final boss goes into its next phase: 1 the machine gone wrong, 2 the small one. */
-  | { type: 'bossChange'; phase: number };
+  | { type: 'bossChange'; phase: number }
+  /** A fall in the final fight: back to its last checkpoint, and the boss has the lives of that phase again. */
+  | { type: 'bossBack'; hp: number };
 
 type Stage = 'intro' | 'pass' | 'stretch' | 'throwing' | 'claw' | 'reel' | 'down';
 

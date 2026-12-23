@@ -59,7 +59,7 @@ export class WayBot {
     const way = sim.level.way ?? [];
     const p = sim.player;
     if (sim.status !== 'running') return NO_INPUT;
-    if (p.x < this.lastX - 40) this.backTo(way, p.x);
+    if (p.x < this.lastX - 40) this.pickUp(way, p.x);
     this.lastX = p.x;
     let jumpPressed = false;
     let duckPressed = false;
@@ -97,7 +97,7 @@ export class WayBot {
   }
 
   /** After a fall: pick the way up again from where he stands. */
-  private backTo(way: readonly WayStep[], x: number): void {
+  pickUp(way: readonly WayStep[], x: number): void {
     this.next = way.findIndex((s) => s.x !== undefined && s.x > x);
     if (this.next < 0) this.next = way.length;
     this.hold = 0;
