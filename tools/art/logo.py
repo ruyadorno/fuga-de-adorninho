@@ -14,7 +14,8 @@ lines are finer than a pixel of the original, so nothing is cut there: the origi
 pixels are kept, sharpened. The black edge and the pale line round everything are laid again
 at the widths the original has. The one place with nothing to read is the corner of the flower
 that the "m" covered: there the lower petal is carried on to the middle of the flower
-(`PATCH`), and the last "o" sits in the gap between two petals, where the "m" sat.
+(`PATCH`), and the gap that leaves beside the last "o" is filled with the flower's yellow
+(`NOTCH`), so the "o" lies on the flower with its black edge round it, as the "m" did.
 Needs numpy and Pillow.
 """
 import os
@@ -43,6 +44,8 @@ FLOWER_AT = 0.5      # the outer edge of the flower at half yellow
 INSIDE = 1.2         # how far in from that edge the original's own pixels take over
 GAMES = (200, 44)    # "GAMES" lies left of this column and below this row
 # The top edge of the lower left petal, which the "m" hid, from the flower's middle outwards.
+# The gap between that petal and the one above it, where the "o" now lies: filled with yellow.
+NOTCH = [(205.25, 33.1), (195.25, 31.1), (185.25, 30.1), (179.25, 28.1), (181.5, 40.6), (188.25, 49.6), (195.25, 45.6), (205.25, 40.6)]
 PATCH = [(205.2, 37.6), (200.5, 39.6), (195.5, 43.2), (191.2, 47.0), (188.2, 50.2), (190, 52.5), (206.5, 52.5), (206.5, 38.5)]
 
 
@@ -100,6 +103,9 @@ def logo():
     petals = enlarge(yellowness / np.percentile(yellowness[yellowness > 60], 70))
     patch = Image.new('L', petals.size, 0)
     ImageDraw.Draw(patch).polygon([(x * u, y * u) for x, y in PATCH], fill=255)
+    notch = Image.new('L', petals.size, 0)
+    ImageDraw.Draw(notch).polygon([(x * u, y * u) for x, y in NOTCH], fill=255)
+    patch = ImageChops.lighter(patch, notch)
     petals = ImageChops.lighter(petals, patch.filter(ImageFilter.GaussianBlur(u * 0.45)))
     outline = firm(petals, FLOWER_AT)
     # The flower's whole shape, with the dark lines inside it: what the black edge goes round.
@@ -108,7 +114,7 @@ def logo():
     # Inside the flower the lines are finer than a cut can keep, so there the original's own
     # pixels are kept, only sharpened: all but those that had something lying over them.
     inside = ImageChops.invert(grow(ImageChops.invert(shape), u * INSIDE))
-    inside = ImageChops.subtract(inside, grow(over, u * (BLACK_EDGE + 1))).filter(ImageFilter.GaussianBlur(u * 0.4))
+    inside = ImageChops.subtract(inside, ImageChops.lighter(grow(over, u * (BLACK_EDGE + 1)), grow(notch, u))).filter(ImageFilter.GaussianBlur(u * 0.4))
     own = src[..., :3] * alpha[..., None]
     own = Image.fromarray(own.clip(0, 255).astype(np.uint8), 'RGB').resize(petals.size, Image.BICUBIC)
     own = own.filter(ImageFilter.UnsharpMask(radius=u * 0.9, percent=160, threshold=0)).convert('RGBA')
@@ -129,7 +135,8 @@ def logo():
     img.alpha_composite(tint(black, BLACK))
     img.alpha_composite(tint(petals, yellow))
     img.alpha_composite(own)
-    img.alpha_composite(tint(ImageChops.multiply(grow(word, BLACK_EDGE * u * 0.85), shape), BLACK))
+    # The letters keep their black edge where they lie on the flower.
+    img.alpha_composite(tint(grow(word, BLACK_EDGE * u * 0.9), BLACK))
     img.alpha_composite(tint(word, red))
     img = img.crop(img.getbbox())
     return img.resize((img.width // SS, img.height // SS), Image.LANCZOS)
