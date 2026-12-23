@@ -804,7 +804,7 @@ def sheet_scenery():
     """The two phases end to end: six views along each, with how far in they are."""
     marks = (0.03, 0.2, 0.4, 0.6, 0.8, 0.97)
     rows = []
-    for ph, title in (('3-1', 'PHASE 3-1, MORNING: FROM THE ROADSIDE INTO THE FOREST'), ('3-2', 'PHASE 3-2: FROM THE DEEPEST SHADE OUT TO THE SEA. THE BOSS FIGHT KEEPS THE LAST LIGHT')):
+    for ph, title in (('3-1', 'PHASE 3-1, MORNING: FROM THE ROADSIDE INTO THE FOREST'), ('3-2', 'PHASE 3-2: THE DEEPEST SHADE, THINNING UNTIL THE SEA SHOWS. THE BOSS FIGHT KEEPS THE LAST LIGHT')):
         pan = jungle.panorama(forest(ph), marks)
         strip = Image.new('RGBA', (pan.width, pan.height + 26), (10, 10, 14, 255))
         text(strip, 4, 4, title, (255, 226, 122, 255))

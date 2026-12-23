@@ -25,7 +25,7 @@ describe('the order of the phases', () => {
     expect(nextPhase('3-2')).toBe(JUNGLE_BOSS_PHASE);
   });
 
-  it('goes from the jaguar on to the beach', () => {
+  it('goes on to the beach after the jaguar', () => {
     expect(nextPhase(JUNGLE_BOSS_PHASE)).toBe('4-1');
     expect(nextPhase('4-1')).toBe('4-2');
     expect(nextPhase('4-2')).toBe(BEACH_BOSS_PHASE);

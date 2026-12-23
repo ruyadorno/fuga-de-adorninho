@@ -1,7 +1,7 @@
 {
   "name": "Adorninho's Escape",
   "short_name": "Adorninho",
-  "description": "Run from the office all the way to the beach. A free three-button runner.",
+  "description": "Adorninho quits the office and runs all the way to the beach. A free three-button runner.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
