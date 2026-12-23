@@ -3,7 +3,7 @@ import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { THEME } from '../audio/songs';
 import { GAME_URL, HOME_URL, VIEW } from '../config';
-import { fill, gameText } from '../game/share';
+import { fill, gameText, points } from '../game/share';
 import { STICKERS, countStickers } from '../game/stickers';
 import { intents } from '../input/intents';
 import { storage } from '../storage';
@@ -58,7 +58,7 @@ export class TitleScene extends Phaser.Scene {
     this.cursor = this.ui.text(64, TOP, '>', INK.yellow, 'arcade', 0);
     // A friend's dare, when a shared link brought one, stands where the address otherwise does.
     const dare = storage.dare();
-    if (dare) this.ui.text(VIEW / 2, 176, fill(STR.dare.open, { name: dare.name, score: String(dare.score).padStart(6, '0') }), INK.pink, 'tiny');
+    if (dare) this.ui.text(VIEW / 2, 176, fill(STR.dare.open, { name: dare.name, score: points(dare.score) }), INK.pink, 'tiny');
     else this.ui.text(VIEW / 2, 176, HOME_URL.replace('https://', ''), INK.dim, 'tiny');
     this.ui.legend([
       { intents: ['duck', 'jump'], text: STR.title.choose },

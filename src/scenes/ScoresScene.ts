@@ -4,7 +4,7 @@ import { sfx } from '../audio/sfx';
 import { THEME } from '../audio/songs';
 import { GAME_URL, VIEW } from '../config';
 import { BOARD_SHOWN, type ScoreEntry, shortDate } from '../game/leaderboard';
-import { type Dare, type RunEnd, fill, phasesCleared, placeOf, runText } from '../game/share';
+import { type Dare, type RunEnd, fill, phasesCleared, placeOf, points, runText } from '../game/share';
 import { intents } from '../input/intents';
 import { flowersFound } from '../levels/phases';
 import { storage } from '../storage';
@@ -54,7 +54,7 @@ export class ScoresScene extends Phaser.Scene {
     this.beaten = dare && this.run && this.run.score > dare.score ? dare : undefined;
     if (this.beaten) storage.saveDare(undefined);
     if (dare) {
-      const line = this.beaten ? fill(STR.dare.beaten, { name: dare.name }) : fill(STR.dare.open, { name: dare.name, score: String(dare.score).padStart(6, '0') });
+      const line = this.beaten ? fill(STR.dare.beaten, { name: dare.name }) : fill(STR.dare.open, { name: dare.name, score: points(dare.score) });
       ui.text(VIEW / 2, 25, line, this.beaten ? INK.yellow : INK.pink, 'tiny');
     }
 
