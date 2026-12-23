@@ -43,12 +43,14 @@ const THEME_C = `
   G5 - - Bb5     - - D6 -       C6 - - -       . . . .        |
 `;
 
-const LEAD = THEME_A + THEME_B + THEME_A + THEME_C;
+/** The tune and its chords, for the ending to play in its own way. */
+export const MARCHINHA_LEAD = THEME_A + THEME_B + THEME_A + THEME_C;
 
 const CHART_A = 'F F | D7 D7 | Gm Gm | C7 C7 | F F | F7 F7 | Bb Bbm | F/C+C7 F';
 const CHART_B = 'Dm Dm | Dm Dm | A7 A7 | A7 A7 | Dm Dm | G7 G7 | C7 C7 | C7 C7';
 const CHART_C = 'Bb Bb | Bb Bb | F7 F7 | F7 F7 | Bb Bb | Bdim Bdim | F/C D7 | Gm C7';
-const CHART = chart([CHART_A, CHART_B, CHART_A, CHART_C].join(' | '));
+export const MARCHINHA_CHART = [CHART_A, CHART_B, CHART_A, CHART_C].join(' | ');
+const CHART = chart(MARCHINHA_CHART);
 
 /** The two notes of the tuba, and three for the banjo. The second voice of the trio runs up and down the same three an octave higher. */
 const CHORDS: Readonly<Record<string, { root: string; fifth: string; strum: [string, string, string] }>> = {
@@ -99,7 +101,7 @@ const KIT: Readonly<Record<string, Hit | readonly Hit[]>> = {
 
 export function buildMarchinha(): Song {
   const bars = CHART.length / 2;
-  const events: NoteEvent[] = line(LEAD, bars);
+  const events: NoteEvent[] = line(MARCHINHA_LEAD, bars);
   for (const [bar, lick] of Object.entries(ANSWERS)) events.push(...part(lick, 'chord', Number(bar) * BAR, 1.7));
   chart(SECOND_A).forEach((notes, i) => {
     const len = HALF / notes.length;

@@ -72,7 +72,7 @@ The office flies three flags, drawn in `tools/art/flags.py`: Brazil, the state o
 
 Things in the street lane are drawn with a dark outline all round (`bold` in `tools/art/objects.py`) and the shop fronts are pushed back with a little haze (`recede` in `tools/art/paint.py`), so an obstacle never melts into the background.
 
-Add `?debug` to the address for numbers and hit boxes, `?debug&x=3000` to start further along a level, `?track` for the grey-box test track, `?controls` for the controls test, `?level=1-2` to start at another phase (`?level=2-1` is the road) and `?boss` to go straight to the helicopter. `?debug&bot` lets the test bot play, which is handy for watching a phase. `?music=choro` and `?music=marchinha` play a tune that is being tried out for the office in place of the running theme (`TAKES` in `src/audio/songs/index.ts`).
+Add `?debug` to the address for numbers and hit boxes, `?debug&x=3000` to start further along a level, `?track` for the grey-box test track, `?controls` for the controls test, `?level=1-2` to start at another phase (`?level=2-1` is the road) and `?boss` to go straight to the helicopter. `?debug&bot` lets the test bot play, which is handy for watching a phase.
 
 The road (Scenario 2) has no ground: every roof is a vehicle that moves, and the road is a script of traffic that depends only on the phase clock.
 
@@ -153,7 +153,7 @@ The helicopter boss: its rules are in `src/game/boss.ts`, its numbers in the `BO
 | `src/scenes/` | Phaser scenes |
 | `src/views/` | What draws the game: Adorninho, obstacles, pickups and the scrolling backgrounds |
 | `src/ui/` | The HTML frame: HUD displays and buttons |
-| `src/audio/` | Sound effects and music, synthesized in the browser. A song is a list of notes in `src/audio/songs/`, played by the instruments of `voices.ts`, and `songFor` there says which phase plays which. Each scenario has a theme and two variations of it: the running theme in the office, a samba of it in the street and a darker one under the helicopter; the road theme by night, a baião of it at dawn and a heavier one for the lorry; the forest theme on the trail, darker where the trees close in and faster for the jaguar; the beach theme at midday (`beach.ts`), an ijexá of it with the tide in, a maracatu of it for the final fight, and a slow one by the fire for the ending |
+| `src/audio/` | Sound effects and music, synthesized in the browser by the instruments of `voices.ts`. The songs are in `src/audio/songs/`, and `songFor` there says which phase plays which. Each place has the rhythm of a part of Brazil: a choro in the office and a samba in the streets; a baião on the road by night and a forró at dawn; a carimbó on the trail and a toada in the deep forest; an axé on the beach at midday and an ijexá with the tide in. The boss has one tune, a maracatu, a half step higher and a little faster at each of his four fights. The title, the opening story and the scores play the tune of the game, a carnival marchinha, and the ending plays it again slowly as a bossa nova. A song is thirty-two bars, about a minute. Most are a lead sheet for the band of `band.ts`: the melody written out, a chord for each half bar, and a groove for the bass, the strum and the drums |
 | `src/storage.ts` | What is kept between visits: the board, the last initials, sound settings |
 | `public/assets/` | Sprites, backgrounds, levels and audio |
 | `tools/` | Scripts that generate art and levels |

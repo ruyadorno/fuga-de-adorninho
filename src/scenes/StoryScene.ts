@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { audio } from '../audio/engine';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
-import { LUAU, SURF } from '../audio/songs';
+import { LUAU, THEME } from '../audio/songs';
 import { VIEW } from '../config';
 import { intents } from '../input/intents';
 import { storage } from '../storage';
@@ -92,7 +92,7 @@ export class StoryScene extends Phaser.Scene {
   }
 
   override update(_time: number, deltaMs: number): void {
-    music.play(this.tale === 'ending' || this.tale === 'endingAll' ? LUAU : SURF);
+    music.play(this.tale === 'ending' || this.tale === 'endingAll' ? LUAU : THEME);
     const dt = deltaMs / 1000;
     this.fade = Math.max(0, this.fade - dt * 3.5);
     this.shade.setAlpha(this.fade);

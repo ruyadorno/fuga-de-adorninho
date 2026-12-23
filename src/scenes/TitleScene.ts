@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
-import { SURF } from '../audio/songs';
+import { THEME } from '../audio/songs';
 import { HOME_URL, VIEW } from '../config';
 import { intents } from '../input/intents';
 import { storage } from '../storage';
@@ -59,7 +59,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   override update(time: number, deltaMs: number): void {
-    music.play(SURF);
+    music.play(THEME);
     this.camX += (deltaMs / 1000) * 34;
     this.view.lookAt(this.camX, 0);
     this.backdrop.update(this.camX);
