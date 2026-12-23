@@ -1,19 +1,23 @@
 """The Adorninho logo of the frame, made from the original one.
 
-    python3 tools/art/logo.py [preview.png]
+    python3 tools/art/logo.py                      the frame's logo, public/assets/frame/logo.png
+    python3 tools/art/logo.py <version> out.png    one of the versions below, written to out.png
 
 tools/art/originals/adorninho-logo.png is the logo as the old game "Adorninho contra o Tsunami"
 stored it: 235 by 77 pixels, reading "Adorninho.com GAMES", with the hibiscus behind the "m".
-This script keeps the word "Adorninho" and the flower and nothing else, and writes
-public/assets/frame/logo.png four times that size.
+This script writes it four times that size, in one of three versions:
+
+    com      "Adorninho.com" and the flower, as they stand in the original: the frame's logo
+    games    the whole original, "Adorninho.com GAMES"
+    word     the word "Adorninho" and the flower, which is moved left to sit behind the "ho"
 
 Nothing is drawn afresh. The red of the letters and the yellow of the flower are read from the
 original as two maps, enlarged smoothly, cut to a clean edge and laid down again in one flat
 red and one flat yellow, as the original was before it was compressed. Inside the flower the
 lines are finer than a pixel of the original, so nothing is cut there: the original's own
 pixels are kept, sharpened. The black edge and the pale line round everything are laid again
-at the widths the original has. The one place with nothing to read is the corner of the flower
-that the "m" covered: there the lower petal is carried on to the middle of the flower
+at the widths the original has. In `word`, the one place with nothing to read is the corner of
+the flower that the "m" covered: there the lower petal is carried on to the middle of the flower
 (`PATCH`) and the gap beside it is filled with the flower's yellow (`NOTCH`). The flower is
 moved left until the last "o" ends where the "m" ended, so the letters, with their black edge
 round them, lie over nearly all of that corner as the "m" did.
@@ -44,6 +48,10 @@ WORD_AT = 0.6        # the letters are cut a little inside half red, so the gaps
 FLOWER_AT = 0.5      # the outer edge of the flower at half yellow
 INSIDE = 1.2         # how far in from that edge the original's own pixels take over
 GAMES = (200, 44)    # "GAMES" lies left of this column and below this row
+GAMES_BOX = (105, 50, 186, 71)   # and its white letters, clear of the pale line, inside this box
+WHITE = (255, 255, 255)
+VERSIONS = ('com', 'games', 'word')
+FRAME = 'com'        # the version the frame shows
 # The top edge of the lower left petal, which the "m" hid, from the flower's middle outwards.
 # The gap between that petal and the one above it, where the "o" now lies: filled with yellow.
 NOTCH = [(205.25, 33.1), (195.25, 31.1), (185.25, 30.1), (179.25, 28.1), (181.5, 40.6), (188.25, 49.6), (195.25, 45.6), (205.25, 40.6)]
@@ -82,32 +90,41 @@ def tint(mask, colour):
     return layer
 
 
-def logo():
+def logo(version=FRAME):
     src = np.asarray(Image.open(SOURCE).convert('RGBA')).astype(np.float32)
     r, g, b, alpha = src[..., 0], src[..., 1], src[..., 2], src[..., 3] / 255
     redness = np.clip(r - np.maximum(g, b) - np.maximum(g - b, 0), 0, None) * alpha
     yellowness = np.clip(np.minimum(r, g) - b, 0, None) * alpha
+    whiteness = np.clip(src[..., :3].min(axis=2) - 150, 0, None) * alpha
     red = tuple(int(v) for v in np.median(src[redness > 170][:, :3], axis=0))
     yellow = tuple(int(v) for v in np.median(src[yellowness > 170][:, :3], axis=0))
-    # What lay over the flower in the original: the ".com" and the corner of "GAMES".
-    over = redness.copy()
-    over[:, :WORD_END] = 0
-    white = np.clip(src[..., :3].min(axis=2) - 150, 0, None) * alpha
-    white[:, GAMES[0]:] = 0
-    white[:GAMES[1], :] = 0
-    over = enlarge(np.maximum(over, white) / 60)
-    redness[:, WORD_END:] = 0
     yellowness[:, :FLOWER_START] = 0
+    x0, y0, x1, y1 = GAMES_BOX
+    letters = np.zeros_like(whiteness)
+    letters[y0:y1, x0:x1] = whiteness[y0:y1, x0:x1]
+    # What lay over the flower in the original and is left out of this version.
+    over = np.zeros_like(redness)
+    if version == 'word':
+        over[:, WORD_END:] = redness[:, WORD_END:]
+        redness[:, WORD_END:] = 0
+    if version != 'games':
+        white = whiteness.copy()
+        white[:, GAMES[0]:] = 0
+        white[:GAMES[1], :] = 0
+        over = np.maximum(over, white)
+    over = enlarge(over / 60)
 
     u = K * SS
     word = firm(enlarge(redness / np.percentile(redness[redness > 60], 70)), WORD_AT)
+    games = firm(enlarge(letters / 105), WORD_AT)
     petals = enlarge(yellowness / np.percentile(yellowness[yellowness > 60], 70))
-    patch = Image.new('L', petals.size, 0)
-    ImageDraw.Draw(patch).polygon([(x * u, y * u) for x, y in PATCH], fill=255)
     notch = Image.new('L', petals.size, 0)
-    ImageDraw.Draw(notch).polygon([(x * u, y * u) for x, y in NOTCH], fill=255)
-    patch = ImageChops.lighter(patch, notch)
-    petals = ImageChops.lighter(petals, patch.filter(ImageFilter.GaussianBlur(u * 0.45)))
+    if version == 'word':
+        patch = Image.new('L', petals.size, 0)
+        ImageDraw.Draw(patch).polygon([(x * u, y * u) for x, y in PATCH], fill=255)
+        ImageDraw.Draw(notch).polygon([(x * u, y * u) for x, y in NOTCH], fill=255)
+        patch = ImageChops.lighter(patch, notch)
+        petals = ImageChops.lighter(petals, patch.filter(ImageFilter.GaussianBlur(u * 0.45)))
     outline = firm(petals, FLOWER_AT)
     # The flower's whole shape, with the dark lines inside it: what the black edge goes round.
     shape = filled(grow(outline, u * 0.9))
@@ -123,11 +140,14 @@ def logo():
     petals = outline
 
     w, h = word.size
-    move = SHIFT * u
-    petals = ImageChops.offset(petals, -move, 0)
-    shape = ImageChops.offset(shape, -move, 0)
-    own = ImageChops.offset(own, -move, 0)
+    if version == 'word':
+        move = SHIFT * u
+        petals = ImageChops.offset(petals, -move, 0)
+        shape = ImageChops.offset(shape, -move, 0)
+        own = ImageChops.offset(own, -move, 0)
     both = ImageChops.lighter(word, shape)
+    if version == 'games':
+        both = ImageChops.lighter(both, games)
     img = Image.new('RGBA', (w, h), (0, 0, 0, 0))
     black = grow(both, BLACK_EDGE * u)
     # Close the pinholes the black leaves between two petals or two letters, so no pale shows there.
@@ -139,15 +159,17 @@ def logo():
     # The letters keep their black edge where they lie on the flower.
     img.alpha_composite(tint(grow(word, BLACK_EDGE * u * 0.9), BLACK))
     img.alpha_composite(tint(word, red))
+    if version == 'games':
+        img.alpha_composite(tint(grow(games, BLACK_EDGE * u * 0.9), BLACK))
+        img.alpha_composite(tint(games, WHITE))
     img = img.crop(img.getbbox())
     return img.resize((img.width // SS, img.height // SS), Image.LANCZOS)
 
 
 if __name__ == '__main__':
-    lg = logo()
-    lg.save(OUT)
-    print('logo', lg.size)
-    if len(sys.argv) > 1:
-        bg = Image.new('RGBA', (lg.width + 80, lg.height + 80), (28, 28, 30, 255))
-        bg.alpha_composite(lg, (40, 40))
-        bg.save(sys.argv[1])
+    version, out = (sys.argv[1], sys.argv[2]) if len(sys.argv) > 2 else (FRAME, OUT)
+    if version not in VERSIONS:
+        sys.exit('version is one of: ' + ', '.join(VERSIONS))
+    lg = logo(version)
+    lg.save(out)
+    print(version, lg.size, out)
