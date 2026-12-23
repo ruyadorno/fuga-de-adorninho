@@ -43,7 +43,7 @@ export function isBeach(id: string): boolean {
  * and 4-9 at sunset with the tide in). The beach's own phases wait here too until the act is
  * whole. Cleared, they start again.
  */
-export const SIDE_MAPS: readonly string[] = ['2-0', '3-0', '4-0', '4-9', '4-1'];
+export const SIDE_MAPS: readonly string[] = ['2-0', '3-0', '4-0', '4-9', '4-1', '4-2'];
 
 /** The test beach is two maps, one for each hour: clearing one starts the other. */
 const SIDE_AFTER: Readonly<Record<string, string>> = { '4-0': '4-9', '4-9': '4-0' };
