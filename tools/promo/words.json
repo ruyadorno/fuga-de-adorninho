@@ -372,6 +372,71 @@
           "top": 170
         }
       ]
+    },
+    "brazil-fr": {
+      "file": "adorninhos-escape-reel-brazil-fr",
+      "pill": "GRATUIT, DANS TON NAVIGATEUR",
+      "line": "Trois boutons et un cœur brésilien.",
+      "captions": {
+        "brazil": "Le Brésil dans chaque pixel",
+        "pao": "Il carbure au pão de queijo",
+        "streets": "Depuis les rues de la grande ville",
+        "road": "Les routes du Sud-Est brésilien",
+        "forest": "À travers la Mata Atlântica",
+        "beach": "Jusqu'à la plage",
+        "boss": "Et le boss à dos de jaguar"
+      },
+      "cut": [
+        {
+          "shot": "city",
+          "caption": "brazil",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "pao",
+          "caption": "pao",
+          "bars": 2,
+          "ground": "sun"
+        },
+        {
+          "shot": "caramelo",
+          "caption": "streets",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "road",
+          "caption": "road",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "forest",
+          "caption": "forest",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "beach",
+          "caption": "beach",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "onca",
+          "caption": "boss",
+          "bars": 2,
+          "ground": "dusk"
+        },
+        {
+          "shot": "sunset",
+          "end": true,
+          "bars": 3,
+          "skip": 0,
+          "top": 170
+        }
+      ]
     }
   }
 }
