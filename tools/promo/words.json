@@ -48,17 +48,6 @@
     "secret": "A secret sticker. Can you find it?",
     "cta": "Can you get it too? Play free at"
   },
-  "reel": {
-    "office": "Today he quits the office",
-    "city": "Run through the city",
-    "road": "Jump the traffic",
-    "forest": "Swing across the forest",
-    "beach": "All the way to the beach",
-    "boss": "The boss wants him back"
-  },
-  "end": {
-    "line": "Three buttons. No download. No account."
-  },
   "stills": {
     "cover": [
       "beach",
@@ -101,67 +90,288 @@
       24
     ]
   },
-  "cut": [
-    {
-      "shot": "office",
-      "caption": "office",
-      "bars": 2,
-      "ground": "sky"
+  "reels": {
+    "main": {
+      "file": "adorninhos-escape-reel",
+      "pill": "PLAY FREE IN YOUR BROWSER",
+      "line": "Three buttons. No download. No account.",
+      "captions": {
+        "office": "Today he quits the office",
+        "city": "Run through the city",
+        "road": "Jump the traffic",
+        "forest": "Swing across the forest",
+        "beach": "All the way to the beach",
+        "boss": "The boss wants him back"
+      },
+      "cut": [
+        {
+          "shot": "office",
+          "caption": "office",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "city",
+          "caption": "city",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "road",
+          "caption": "road",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "forest",
+          "caption": "forest",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "beach",
+          "caption": "beach",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "heli",
+          "caption": "boss",
+          "bars": 1,
+          "ground": "dusk"
+        },
+        {
+          "shot": "lorry",
+          "caption": "boss",
+          "bars": 1,
+          "ground": "dusk"
+        },
+        {
+          "shot": "jaguar",
+          "caption": "boss",
+          "bars": 1,
+          "ground": "dusk"
+        },
+        {
+          "shot": "digger",
+          "caption": "boss",
+          "bars": 1,
+          "ground": "dusk"
+        },
+        {
+          "shot": "sunset",
+          "end": true,
+          "bars": 3,
+          "skip": 0,
+          "top": 170
+        }
+      ]
     },
-    {
-      "shot": "city",
-      "caption": "city",
-      "bars": 2,
-      "ground": "sky"
+    "brazil": {
+      "file": "adorninhos-escape-reel-brazil",
+      "pill": "PLAY FREE IN YOUR BROWSER",
+      "line": "Three buttons and a Brazilian heart.",
+      "captions": {
+        "brazil": "Brazil in every pixel",
+        "pao": "Powered by pão de queijo",
+        "streets": "The streets of São Paulo",
+        "road": "The roads of southeast Brazil",
+        "forest": "Across the Mata Atlântica",
+        "beach": "All the way to the praia",
+        "boss": "And the boss rides an onça"
+      },
+      "cut": [
+        {
+          "shot": "city",
+          "caption": "brazil",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "pao",
+          "caption": "pao",
+          "bars": 2,
+          "ground": "sun"
+        },
+        {
+          "shot": "caramelo",
+          "caption": "streets",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "road",
+          "caption": "road",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "forest",
+          "caption": "forest",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "beach",
+          "caption": "beach",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "onca",
+          "caption": "boss",
+          "bars": 2,
+          "ground": "dusk"
+        },
+        {
+          "shot": "sunset",
+          "end": true,
+          "bars": 3,
+          "skip": 0,
+          "top": 170
+        }
+      ]
     },
-    {
-      "shot": "road",
-      "caption": "road",
-      "bars": 2,
-      "ground": "sky"
+    "pt": {
+      "file": "adorninhos-escape-reel-pt-br",
+      "pill": "JOGUE GRÁTIS NO NAVEGADOR",
+      "line": "Três botões. Sem baixar nada. Sem cadastro.",
+      "captions": {
+        "office": "Hoje ele larga o escritório",
+        "city": "Corre pela cidade",
+        "road": "Pula por cima do trânsito",
+        "forest": "Cruza a mata no cipó",
+        "beach": "Até chegar na praia",
+        "boss": "E o chefe quer ele de volta"
+      },
+      "cut": [
+        {
+          "shot": "office",
+          "caption": "office",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "city",
+          "caption": "city",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "road",
+          "caption": "road",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "forest",
+          "caption": "forest",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "beach",
+          "caption": "beach",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "heli",
+          "caption": "boss",
+          "bars": 1,
+          "ground": "dusk"
+        },
+        {
+          "shot": "lorry",
+          "caption": "boss",
+          "bars": 1,
+          "ground": "dusk"
+        },
+        {
+          "shot": "jaguar",
+          "caption": "boss",
+          "bars": 1,
+          "ground": "dusk"
+        },
+        {
+          "shot": "digger",
+          "caption": "boss",
+          "bars": 1,
+          "ground": "dusk"
+        },
+        {
+          "shot": "sunset",
+          "end": true,
+          "bars": 3,
+          "skip": 0,
+          "top": 170
+        }
+      ]
     },
-    {
-      "shot": "forest",
-      "caption": "forest",
-      "bars": 2,
-      "ground": "sky"
-    },
-    {
-      "shot": "beach",
-      "caption": "beach",
-      "bars": 2,
-      "ground": "sky"
-    },
-    {
-      "shot": "heli",
-      "caption": "boss",
-      "bars": 1,
-      "ground": "dusk"
-    },
-    {
-      "shot": "lorry",
-      "caption": "boss",
-      "bars": 1,
-      "ground": "dusk"
-    },
-    {
-      "shot": "jaguar",
-      "caption": "boss",
-      "bars": 1,
-      "ground": "dusk"
-    },
-    {
-      "shot": "digger",
-      "caption": "boss",
-      "bars": 1,
-      "ground": "dusk"
-    },
-    {
-      "shot": "sunset",
-      "end": true,
-      "bars": 3,
-      "skip": 0,
-      "top": 170
+    "brazil-pt": {
+      "file": "adorninhos-escape-reel-brazil-pt-br",
+      "pill": "JOGUE GRÁTIS NO NAVEGADOR",
+      "line": "Três botões e muita alma brasileira.",
+      "captions": {
+        "brazil": "O Brasil em cada pixel",
+        "pao": "Movido a pão de queijo",
+        "streets": "Pelas ruas de São Paulo",
+        "road": "Pelas estradas do Sudeste",
+        "forest": "Cruzando a Mata Atlântica",
+        "beach": "Até chegar na praia",
+        "boss": "E o chefe vem de onça"
+      },
+      "cut": [
+        {
+          "shot": "city",
+          "caption": "brazil",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "pao",
+          "caption": "pao",
+          "bars": 2,
+          "ground": "sun"
+        },
+        {
+          "shot": "caramelo",
+          "caption": "streets",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "road",
+          "caption": "road",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "forest",
+          "caption": "forest",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "beach",
+          "caption": "beach",
+          "bars": 2,
+          "ground": "sky"
+        },
+        {
+          "shot": "onca",
+          "caption": "boss",
+          "bars": 2,
+          "ground": "dusk"
+        },
+        {
+          "shot": "sunset",
+          "end": true,
+          "bars": 3,
+          "skip": 0,
+          "top": 170
+        }
+      ]
     }
-  ]
+  }
 }

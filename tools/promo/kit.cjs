@@ -261,8 +261,7 @@ function reelCaption(words) {
   const [, , w, h] = REEL.caption;
   return `<div style="width:${w}px;height:${h}px;display:grid;place-items:center"><h1 class="h" style="font-size:88px;max-width:900px;transform:rotate(-2deg)">${words}</h1></div>`;
 }
-function reelEnd() {
-  const words = STR.end;
+function reelEnd(words) {
   const [x, y, w, h] = REEL.end.view;
   return page(1080, 1920, 'sky', `
     <div style="height:${REEL.end.top}px;flex:none"></div>
@@ -289,11 +288,13 @@ for (const [name, size] of [['feed', FEED], ['story', STORY]]) {
 }
 add('game/feed-4-three-buttons.png', buttons(FEED), FEED);
 
-add('reel/ground-sky.png', reelGround('sky'), STORY);
-add('reel/ground-dusk.png', reelGround('dusk'), STORY);
-add('reel/end.png', reelEnd(), STORY);
-add('reel/pill.png', `<div style="padding:0 0 14px">${pill(STR.cover.cta, 48)}</div>`, null, true);
-for (const [key, words] of Object.entries(STR.reel)) add(`reel/caption-${key}.png`, reelCaption(words), [REEL.caption[2], REEL.caption[3]], true);
+// The video's layers: the grounds and the buttons are every version's, the words are each one's own.
+for (const g of new Set(Object.values(STR.reels).flatMap((r) => r.cut.map((c) => c.ground).filter(Boolean)))) add(`reel/ground-${g}.png`, reelGround(g), STORY);
+for (const [name, reel] of Object.entries(STR.reels)) {
+  add(`reel/${name}/end.png`, reelEnd(reel), STORY);
+  add(`reel/${name}/pill.png`, `<div style="padding:0 0 14px">${pill(reel.pill, 48)}</div>`, null, true);
+  for (const [key, words] of Object.entries(reel.captions)) add(`reel/${name}/caption-${key}.png`, reelCaption(words), [REEL.caption[2], REEL.caption[3]], true);
+}
 for (const k of ['duck', 'sprint', 'jump']) {
   for (const down of [false, true]) add(`reel/button-${k}-${down ? 'down' : 'up'}.png`, `<div style="padding:0 0 14px">${button(k, REEL.buttons.w, REEL.buttons.h, down)}</div>`, null, true);
 }
@@ -315,7 +316,7 @@ for (const k of ['duck', 'sprint', 'jump']) {
     made++;
   }
   fs.mkdirSync(path.join(OUT, 'reel'), { recursive: true });
-  fs.writeFileSync(path.join(OUT, 'reel', 'layout.json'), JSON.stringify({ ...REEL, shots: SHOTS, cut: STR.cut }, null, 2));
+  fs.writeFileSync(path.join(OUT, 'reel', 'layout.json'), JSON.stringify({ ...REEL, shots: SHOTS, reels: Object.fromEntries(Object.entries(STR.reels).map(([name, r]) => [name, { file: r.file, cut: r.cut }])) }, null, 2));
   await browser.close();
   console.log(`${made} pictures in ${OUT}`);
 })();

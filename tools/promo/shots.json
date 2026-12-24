@@ -8,5 +8,8 @@
   { "name": "lorry", "level": "2-3", "from": 43.5, "to": 45.4 },
   { "name": "jaguar", "level": "3-3", "from": 35.2, "to": 37.1 },
   { "name": "digger", "level": "4-3", "from": 53.2, "to": 55.1 },
-  { "name": "sunset", "level": "4-2", "from": 19.6, "to": 24.8 }
+  { "name": "sunset", "level": "4-2", "from": 19.6, "to": 24.8 },
+  { "name": "pao", "level": "1-1", "from": 37.6, "to": 41.3 },
+  { "name": "caramelo", "level": "1-2", "from": 5.7, "to": 9.4 },
+  { "name": "onca", "level": "3-3", "from": 33.9, "to": 37.6 }
 ]

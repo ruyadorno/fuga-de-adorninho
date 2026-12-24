@@ -31,7 +31,8 @@ Everything here works without a server and without anybody else's script: the ga
   npm run dev                                  # in another terminal
   node tools/promo/film.cjs                    # films the shots of shots.json as the test bot plays them (about three minutes)
   node tools/promo/kit.cjs <out dir>           # the pictures: game/, stickers/feed/, stickers/story/, and the video's layers in reel/
-  python3 tools/promo/reel.py <out dir> <music file>   # the video, cut to the bars of the title tune (needs ffmpeg)
+  python3 tools/promo/reel.py <out dir> <music file>   # the videos, cut to the bars of the title tune (needs ffmpeg);
+                                                       # one for each entry of `reels` in words.json, or only those named after
   ```
 
   What is filmed is `shots.json` (a phase and the seconds of the bot's game). Every word, which frame each picture shows and the video's cut are in `words.json`; the stickers' names and rules are read from the game. The address the pictures show is `ADDRESS` in `kit.cjs`. The music file is a render of the title tune, which the game only plays in the browser.

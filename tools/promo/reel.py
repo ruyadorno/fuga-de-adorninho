@@ -2,10 +2,11 @@
 
     node tools/promo/film.cjs                                   # the game, filmed (needs `npm run dev`)
     node tools/promo/kit.cjs <out dir>                          # the still layers, in <out dir>/reel
-    python3 tools/promo/reel.py <out dir> <music file> [name]   # writes <out dir>/<name>.mp4
+    python3 tools/promo/reel.py <out dir> <music file> [version ...]   # writes the .mp4 files in <out dir>
 
-The cut is the list `cut` in words.json: a shot of shots.json, the caption over it and how many
-bars of the tune it lasts. Under the play view stand the game's three buttons, and each one goes
+A version is an entry of `reels` in words.json (all of them when none is named): the file it
+makes, its words, and its cut, which is a list of shots of shots.json, each with the caption
+over it and how many bars of the tune it lasts. Under the play view stand the game's three buttons, and each one goes
 down while the test bot holds it, so the film shows what is pressed. The last entry is the
 closing card. The music is a render of the title tune ("Hoje Não, Chefe", 144 beats a minute,
 so a bar is one and two thirds of a second and fifty frames).
@@ -65,12 +66,11 @@ def centred(canvas, layer, box):
     canvas.paste(layer, (x + (w - layer.width) // 2, y + (h - layer.height) // 2), layer)
 
 
-def main():
-    out = os.path.abspath(sys.argv[1])
-    music = sys.argv[2]
-    name = sys.argv[3] if len(sys.argv) > 3 else 'adorninhos-escape-reel'
+def make(out, music, lay, version):
     reel = os.path.join(out, 'reel')
-    lay = json.load(open(os.path.join(reel, 'layout.json')))
+    cuts = lay['reels'][version]['cut']
+    name = lay['reels'][version]['file']
+    own = lambda f: Image.open(os.path.join(reel, version, f)).convert('RGBA')  # noqa: E731
     W, H = lay['size']
     vx, vy, vw, vh = lay['view']
     ex, ey, ew, eh = lay['end']['view']
@@ -80,9 +80,9 @@ def main():
     buttons = {k: {d: layer(f'button-{k}-{d}.png') for d in ('up', 'down')} for k in ('duck', 'sprint', 'jump')}
     mask = rounded(vw, vh, 22)
     end_mask = rounded(ew, eh, 22)
-    pill = layer('pill.png')
+    pill = own('pill.png')
 
-    total = round(sum(c['bars'] for c in lay['cut']) * BAR)
+    total = round(sum(c['bars'] for c in cuts) * BAR)
     video = os.path.join(out, f'{name}.mp4')
     fade = 0.8
     ff = subprocess.Popen(
@@ -95,7 +95,7 @@ def main():
         stdin=subprocess.PIPE)
 
     said = None
-    for cut in lay['cut']:
+    for cut in cuts:
         shot = cut['shot']
         frames = sorted(f for f in os.listdir(os.path.join(FILM, shot)) if f.startswith('frame-'))
         presses = shown(json.load(open(os.path.join(FILM, shot, 'presses.json'))))
@@ -104,7 +104,7 @@ def main():
         if skip + count > len(frames):
             sys.exit(f'{shot}: {len(frames)} frames filmed, the cut wants {skip + count}')
         if cut.get('end'):
-            plate = layer('end.png').convert('RGB')
+            plate = own('end.png').convert('RGB')
         else:
             g = cut['ground']
             if g not in grounds:
@@ -112,7 +112,7 @@ def main():
             plate = grounds[g]
             key = cut['caption']
             if key not in captions:
-                captions[key] = layer(f'caption-{key}.png')
+                captions[key] = own(f'caption-{key}.png')
             fresh = key != said
             said = key
             if not fresh:
@@ -141,6 +141,15 @@ def main():
     if ff.wait() != 0:
         sys.exit('ffmpeg failed')
     print(f'{video}: {total} frames, {total / FPS:.1f} s')
+
+
+def main():
+    out = os.path.abspath(sys.argv[1])
+    lay = json.load(open(os.path.join(out, 'reel', 'layout.json')))
+    for version in sys.argv[3:] or lay['reels']:
+        if version not in lay['reels']:
+            sys.exit(f'No version called {version} in words.json')
+        make(out, sys.argv[2], lay, version)
 
 
 main()
