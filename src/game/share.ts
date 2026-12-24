@@ -2,8 +2,8 @@ import { PHASES } from '../levels/phases';
 import { STR } from '../strings';
 
 /**
- * What a run turns into when it is shared: a line of squares, a sentence, and a link that
- * dares whoever opens it. Pure text in, pure text out; the picture is painted elsewhere.
+ * What a run turns into when it is shared: a heading, a row of marks for each scenario, a
+ * sentence, and a link that dares whoever opens it. Pure text in, pure text out; the picture is painted elsewhere.
  */
 
 /**
@@ -54,10 +54,17 @@ export function placeOf(run: Pick<RunEnd, 'phase' | 'finished' | 'going'>): Plac
   return PLACES[scenario]!;
 }
 
-/** The twelve phases as squares, a scenario at a time: how far the run went, and nothing else about it. */
-export function progressRow(run: Pick<RunEnd, 'phase' | 'finished'>): string {
+/** A phase cleared, and the number of one that is still to clear. */
+const CLEARED = '✅';
+const keycap = (n: number): string => `${n}\uFE0F\u20E3`;
+
+/**
+ * The twelve phases, a scenario to a row: its mark, then a tick for each phase cleared and its
+ * number for each one that is not. How far the run went, and nothing else about it.
+ */
+export function progressRows(run: Pick<RunEnd, 'phase' | 'finished'>): string[] {
   const cleared = phasesCleared(run);
-  return MARKS.map((mark, s) => mark + Array.from({ length: PER_SCENARIO }, (_, i) => (s * PER_SCENARIO + i < cleared ? '🟩' : '⬛')).join('')).join(' ');
+  return MARKS.map((mark, s) => mark + Array.from({ length: PER_SCENARIO }, (_, i) => (s * PER_SCENARIO + i < cleared ? CLEARED : keycap(i + 1))).join(''));
 }
 
 /** 48200 as "48,200", or "48.200" where the language writes it so: the same on every device. */
@@ -91,7 +98,7 @@ function fill(template: string, values: Record<string, string | number>): string
 export function runText(run: RunEnd, flowers: { found: number; total: number }, base: string, beaten?: Dare): string {
   const line = fill(run.top ? STR.share.runTop : STR.share.run, { reached: STR.share.reached[placeOf(run)], score: points(run.score), found: flowers.found, total: flowers.total });
   const call = beaten ? fill(STR.share.beatYou, { name: beaten.name }) : STR.share.beat;
-  return [STR.name, progressRow(run), line, `${call} ${dareUrl(base, run)}`].join('\n');
+  return [STR.share.heading, ...progressRows(run), '', line, `${call} ${dareUrl(base, run)}`].join('\n');
 }
 
 /** The text that shares the game itself, with no run. */
