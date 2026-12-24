@@ -731,6 +731,19 @@ export const STICKER = {
   toast: 2.6,
 } as const;
 
+/** The title's TIPS, where Adorninho shows each move by himself (src/scenes/TipsScene.ts). Seconds, and game pixels. */
+export const TIP = {
+  /** A small button stays lit this long after its press is over: a tap lasts one step of the rules. */
+  glow: 0.16,
+  /** A tip comes out of the dark in this long, and goes back into it over this much ground before its end. */
+  fadeIn: 0.25,
+  fadeOut: 30,
+  /** EXTRA LIFE! stays up this long. */
+  toast: 1.2,
+  /** A tip that has not reached its end by now is started again. */
+  longest: 20,
+} as const;
+
 /** Values worked out from the ones above. */
 export function derived(t: Tuning = TUNING): { gravity: number; jumpSpeed: number; jumpCutSpeed: number } {
   const gravity = (2 * t.jumpHeight) / (t.jumpRiseTime * t.jumpRiseTime);

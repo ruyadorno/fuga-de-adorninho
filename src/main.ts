@@ -13,6 +13,7 @@ import { GameScene } from './scenes/GameScene';
 import { InitialsScene } from './scenes/InitialsScene';
 import { ScoresScene } from './scenes/ScoresScene';
 import { StoryScene } from './scenes/StoryScene';
+import { TipsScene } from './scenes/TipsScene';
 import { TitleScene } from './scenes/TitleScene';
 import { DEBUG, app } from './app';
 import { storage } from './storage';
@@ -50,7 +51,7 @@ const game = new Phaser.Game({
     height: size,
     zoom: 1 / (window.devicePixelRatio || 1),
   },
-  scene: [BootScene, TitleScene, StoryScene, GameScene, InitialsScene, ScoresScene, AlbumScene, ControlsTestScene],
+  scene: [BootScene, TitleScene, StoryScene, GameScene, InitialsScene, ScoresScene, AlbumScene, TipsScene, ControlsTestScene],
 });
 
 watchViewSize(game, frame.view);

@@ -18,7 +18,23 @@ export const FR: Words = {
   buttons: { duck: 'Se baisser', sprint: 'Sprinter', jump: 'Sauter', sound: 'Son', pause: 'Pause', options: 'Options' },
   rotate: 'Tourne ton téléphone à la verticale pour jouer',
   controlsTest: { title: 'TEST DES COMMANDES', duck: 'SE BAISSER', sprint: 'SPRINTER', jump: 'SAUTER', hint: 'A  S  D' },
-  title: { play: 'JOUER', resume: 'REPRENDRE', newGame: 'NOUVEAU JEU', story: 'HISTOIRE', scores: 'RECORDS', album: 'ALBUM', share: 'PARTAGER', choose: 'CHOISIR', ok: 'OK' },
+  title: { play: 'JOUER', resume: 'REPRENDRE', newGame: 'NOUVEAU JEU', story: 'HISTOIRE', tips: 'ASTUCES', scores: 'RECORDS', album: 'ALBUM', share: 'PARTAGER', choose: 'CHOISIR', ok: 'OK' },
+  tips: {
+    next: 'SUIVANT',
+    prev: 'PRÉCÉDENT',
+    back: 'RETOUR',
+    pages: {
+      run: { name: 'COURIR', how: 'ADORNINHO COURT TOUT SEUL.\nMAINTIENS SPRINTER POUR\nALLER PLUS VITE.' },
+      jump: { name: 'SAUTER', how: 'TOUCHE SAUTER : PETIT SAUT.\nMAINTIENS POUR SAUTER\nPLUS HAUT.' },
+      slide: { name: 'GLISSER', how: 'TOUCHE SE BAISSER POUR\nGLISSER DESSOUS. MAINTIENS\nPOUR RESTER EN BAS.' },
+      long: { name: 'SAUT EN LONGUEUR', how: 'SPRINTE, PUIS SAUTE :\nTU VAS BEAUCOUP PLUS LOIN.' },
+      fast: { name: 'GLISSADE RAPIDE', how: 'SPRINTE, PUIS BAISSE-TOI :\nUNE LONGUE GLISSADE\nÀ TOUTE VITESSE.' },
+      dive: { name: 'PLONGEON', how: "BAISSE-TOI EN L'AIR POUR\nPLONGER : TU DESCENDS\nTOUT DE SUITE." },
+      bounce: { name: 'REBOND', how: "PLONGE SUR UN HAMAC OU UN\nPARASOL : IL TE LANCE BIEN\nPLUS HAUT QU'UN SAUT." },
+      vine: { name: 'LIANES', how: 'SAUTE VERS UNE LIANE POUR\nLA SAISIR. SAUTE ENCORE\nPOUR LÂCHER.' },
+      collect: { name: 'À RAMASSER', how: 'PÃO DE QUEIJO : DES POINTS.\nUN CŒUR, OU LES 3 HIBISCUS\nDU NIVEAU : UNE VIE EN PLUS.' },
+    },
+  },
   story: {
     captions: [
       'Chaque matin,\nla même ville.',

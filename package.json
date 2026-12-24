@@ -5,6 +5,8 @@
   "description": "Adorninho's Escape: a mobile browser runner where Adorninho leaves the office for the beach.",
   "type": "module",
   "homepage": "https://ruyadorno.com",
+  "author": "Ruy Adorno (https://ruyadorno.com)",
+  "license": "SEE LICENSE IN LICENSE.md",
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
