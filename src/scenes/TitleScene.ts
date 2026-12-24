@@ -20,12 +20,16 @@ import { Backdrop } from '../views/backdrop';
 import { createAdorninhoAnims } from '../views/player';
 import { INK, Layer } from '../views/ui';
 
-const ITEMS = ['play', 'story', 'scores', 'album', 'share'] as const;
+const ITEMS = ['play', 'story', 'tips', 'scores', 'album', 'share'] as const;
 type Item = (typeof ITEMS)[number] | 'resume';
-/** Where the menu's first line is, and its panel: one line higher when there is a game to go on with. */
-const TOP = 105;
+/**
+ * Where the menu's first line is, and its panel. With a game to go on with there is one line more
+ * in the same room: the lines then stand a little closer (`CLOSE`).
+ */
+const TOP = 92;
 const LINE = 13;
-const PANEL = { x: 54, y: 97, w: 132, h: 92 };
+const CLOSE = 11;
+const PANEL = { x: 54, y: 84, w: 132, h: 105 };
 
 /** The title: the logo over the street, Adorninho already running, and the menu. */
 export class TitleScene extends Phaser.Scene {
@@ -40,6 +44,8 @@ export class TitleScene extends Phaser.Scene {
   private cursor!: Phaser.GameObjects.BitmapText;
   private selected = 0;
   private items: readonly Item[] = ITEMS;
+  /** From one line of the menu to the next. */
+  private line = LINE;
   /** The game kept from before, if there is one: RESUME goes on with it (src/game/saved.ts). */
   private run?: SavedRun;
 
@@ -55,7 +61,7 @@ export class TitleScene extends Phaser.Scene {
     // A game that is not over comes first, and is what a press chooses: beginning another takes a move down.
     this.run = storage.run();
     this.items = this.run ? ['resume', ...ITEMS] : ITEMS;
-    const top = this.top;
+    this.line = this.run ? CLOSE : LINE;
 
     createAdorninhoAnims(this);
     this.shadow = this.add.ellipse(0, 205, 26, 6, 0x000000, 0.28).setDepth(9);
@@ -64,11 +70,11 @@ export class TitleScene extends Phaser.Scene {
     this.ui = new Layer(this);
     this.ui.shade(0.42);
     this.logo = this.ui.add(this.add.image(VIEW / 2, 50, 'title-logo'));
-    this.ui.panel(PANEL.x, top - (TOP - PANEL.y), PANEL.w, PANEL.h + (TOP - top));
+    this.ui.panel(PANEL.x, PANEL.y, PANEL.w, PANEL.h);
     const album = `${STR.title.album} ${countStickers(storage.album())}/${STICKERS.length}`;
     const word = (key: Item): string => (key === 'album' ? album : key === 'play' && this.run ? STR.title.newGame : STR.title[key]);
-    this.labels = this.items.map((key, i) => this.ui.text(76, top + i * LINE, word(key), INK.white, 'arcade', 0));
-    this.cursor = this.ui.text(64, top, '>', INK.yellow, 'arcade', 0);
+    this.labels = this.items.map((key, i) => this.ui.text(76, TOP + i * this.line, word(key), INK.white, 'arcade', 0));
+    this.cursor = this.ui.text(64, TOP, '>', INK.yellow, 'arcade', 0);
     // A friend's dare, when a shared link brought one, stands where the address otherwise does.
     const dare = storage.dare();
     if (dare) this.ui.text(VIEW / 2, 176, fill(STR.dare.open, { name: dare.name, score: points(dare.score) }), INK.pink, 'tiny');
@@ -105,14 +111,9 @@ export class TitleScene extends Phaser.Scene {
     if (intents.takePress('sprint') || tapped) this.choose();
   }
 
-  /** The first line of the menu. */
-  private get top(): number {
-    return TOP - (this.items.length - ITEMS.length) * LINE;
-  }
-
   private paint(): void {
     this.labels.forEach((l, i) => l.setTint(i === this.selected ? INK.yellow : INK.white));
-    this.cursor.y = this.top + this.selected * LINE;
+    this.cursor.y = TOP + this.selected * this.line;
     // The frame shows what RESUME would go on with: where he is, and what he has.
     const run = this.items[this.selected] === 'resume' ? this.run : undefined;
     hud.set(run ? { score: run.score, lives: run.lives, stage: run.levelId, coins: run.coins } : { score: 0, lives: TUNING.startLives, stage: '1-1', coins: 0 });
@@ -128,6 +129,7 @@ export class TitleScene extends Phaser.Scene {
       else this.scene.start('Game', startOf(run));
     } else if (item === 'share') shareSheet.open({ what: 'game', picture: paintKeyArt, text: gameText(GAME_URL), fileName: 'adorninhos-escape' });
     else if (item === 'album') this.scene.start('Album');
+    else if (item === 'tips') this.scene.start('Tips', {});
     else if (item === 'scores') this.scene.start('Scores', {});
     else if (item === 'story') this.scene.start('Story', { next: 'Title' });
     else if (!storage.seenStory()) this.scene.start('Story', { next: 'Game' });

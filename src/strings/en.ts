@@ -14,7 +14,27 @@ export const EN = {
   buttons: { duck: 'Duck', sprint: 'Sprint', jump: 'Jump', sound: 'Sound', pause: 'Pause', options: 'Options' },
   rotate: 'Turn your phone upright to play',
   controlsTest: { title: 'CONTROLS TEST', duck: 'DUCK', sprint: 'SPRINT', jump: 'JUMP', hint: 'A  S  D' },
-  title: { play: 'PLAY', /** With a game kept from before: go on with it, or begin another. */ resume: 'RESUME', newGame: 'NEW GAME', story: 'STORY', scores: 'BEST RUNS', album: 'ALBUM', share: 'SHARE', choose: 'CHOOSE', ok: 'OK' },
+  title: { play: 'PLAY', /** With a game kept from before: go on with it, or begin another. */ resume: 'RESUME', newGame: 'NEW GAME', story: 'STORY', tips: 'TIPS', scores: 'BEST RUNS', album: 'ALBUM', share: 'SHARE', choose: 'CHOOSE', ok: 'OK' },
+  /**
+   * The title's TIPS: a move to a page, with its name and a line or two on how it is done, while
+   * Adorninho does it under them (src/game/tips.ts). Three lines of 28 letters at most.
+   */
+  tips: {
+    next: 'NEXT',
+    prev: 'PREVIOUS',
+    back: 'BACK',
+    pages: {
+      run: { name: 'RUN', how: 'ADORNINHO RUNS BY HIMSELF.\nHOLD SPRINT TO GO FASTER.' },
+      jump: { name: 'JUMP', how: 'TAP JUMP FOR A SHORT HOP.\nHOLD IT TO JUMP HIGHER.' },
+      slide: { name: 'SLIDE', how: 'TAP DUCK TO SLIDE UNDER.\nHOLD IT TO STAY DOWN.' },
+      long: { name: 'LONG JUMP', how: 'SPRINT, THEN JUMP:\nIT TAKES YOU MUCH FURTHER.' },
+      fast: { name: 'FAST SLIDE', how: 'SPRINT, THEN DUCK:\nA LONG SLIDE AT FULL SPEED.' },
+      dive: { name: 'DIVE', how: 'DUCK IN THE AIR TO DIVE:\nYOU COME STRAIGHT DOWN.' },
+      bounce: { name: 'HIGH BOUNCE', how: 'DIVE ON TO A HAMMOCK OR A\nPARASOL: UP YOU GO, HIGHER\nTHAN ANY JUMP.' },
+      vine: { name: 'VINES', how: 'JUMP AT A VINE TO GRAB IT.\nJUMP AGAIN TO LET GO.' },
+      collect: { name: 'COLLECT', how: 'PÃO DE QUEIJO GIVES POINTS.\nA HEART, OR THE 3 HIBISCUS\nOF A PHASE: AN EXTRA LIFE.' },
+    },
+  },
   story: {
     captions: [
       'Every morning,\nthe same city.',

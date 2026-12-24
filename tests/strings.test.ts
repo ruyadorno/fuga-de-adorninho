@@ -35,13 +35,20 @@ function fits(w: Words): Array<[what: string, text: string, font: Font, room: nu
   const legend = (...parts: string[]): string => parts.join('');
   return [
     // The title's menu is a panel 132 wide with the words 22 in from its edge.
-    ...[w.title.play, w.title.resume, w.title.newGame, w.title.story, w.title.scores, album, w.title.share].map((t): [string, string, Font, number] => ['title menu', t, 'arcade', 106]),
+    ...[w.title.play, w.title.resume, w.title.newGame, w.title.story, w.title.tips, w.title.scores, album, w.title.share].map((t): [string, string, Font, number] => ['title menu', t, 'arcade', 106]),
     // A row of hints along the bottom: the chips and gaps take about 60 of the 240.
     ['legend', legend(w.title.choose, w.title.ok), 'tiny', 180],
     ['legend', legend(w.story.skip, w.story.next), 'tiny', 180],
     ['legend', legend(w.scores.share, w.scores.back), 'tiny', 180],
     ['legend', legend(w.album.choose, w.album.ok), 'tiny', 180],
     ['legend', legend(w.initials.letter, w.initials.ok), 'tiny', 180],
+    // The tips have three hints in their row: the chips and gaps take about 55 of the 240.
+    ['legend', legend(w.tips.next, w.tips.prev, w.tips.back), 'tiny', 175],
+    // A tip's name stands in the middle of its panel, clear of the page number at the right of it.
+    ...Object.values(w.tips.pages).map((t): [string, string, Font, number] => ['tip name', t.name, 'arcade', 176]),
+    ...Object.values(w.tips.pages).map((t): [string, string, Font, number] => ['tip', t.how, 'arcade', 226]),
+    // What a prize is worth is said right of him, about x 164: it has 76 pixels to each side of that.
+    ['tip toast', w.game.extraLife, 'arcade', 152],
     ...[...w.story.captions, ...w.ending.captions, w.ending.flowers, ...w.over.captions].map((t): [string, string, Font, number] => ['caption', t, 'arcade', centred]),
     // A hint with a picture beside it has that much less room.
     ['hint', w.game.pao, 'arcade', 208],
@@ -102,6 +109,10 @@ describe('the words of the game', () => {
 
   it.each(LANGS)('%s fits where it is written', (lang) => {
     for (const [what, text, font, room] of fits(WORDS[lang])) expect(width(text, font), `${what}: "${text}"`).toBeLessThanOrEqual(room);
+  });
+
+  it.each(LANGS)('%s says a tip in three lines at most', (lang) => {
+    for (const [id, tip] of Object.entries(WORDS[lang].tips.pages)) expect(tip.how.split('\n').length, id).toBeLessThanOrEqual(3);
   });
 
   it('keeps the print of the game\'s world in Portuguese, whatever the language', () => {
