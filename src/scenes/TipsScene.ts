@@ -151,7 +151,7 @@ export class TipsScene extends Phaser.Scene {
     this.ui.text(VIEW - P.side - 6, RAISE + P.name + 1, `${this.page + 1}/${TIPS.length}`, INK.dim, 'tiny', 1);
     this.ui.text(VIEW / 2, RAISE + P.text, words.how, INK.white).setCenterAlign().setLineSpacing(P.line - 8);
     // He is always in the left of the view: what is said of a prize goes right of him.
-    this.toast = this.ui.text(TOAST_X, RAISE + bottom + 8, STR.game.extraLife, INK.pink).setVisible(false);
+    this.toast = this.ui.text(TOAST_X, RAISE + bottom + 4, STR.game.extraLife, INK.pink).setVisible(false);
     this.ui.add(this.add.rectangle(0, RAISE + BAND, VIEW, VIEW - BAND, INK.dark).setOrigin(0, 0), 49.6);
     this.ui.add(this.add.rectangle(0, RAISE + BAND, VIEW, 1, 0x8a7ad8).setOrigin(0, 0), 49.7);
     this.buttons();
