@@ -7,6 +7,7 @@ import type { Laid } from '../game/stretch';
 import type { Solid } from '../game/types';
 import { vineAngle } from '../game/vine';
 import { isForest } from '../levels/phases';
+import { STR } from '../strings';
 import { JUNGLE } from '../tuning';
 import type { View } from './greybox';
 import ART from './jungle.json';
@@ -64,6 +65,9 @@ const BACK_TOP = 5;
 const FRONT = DEPTH.front + 2;
 /** How far from a river the ground is drawn again in front of him: further than he can drift while he falls. */
 const BANK_COVER = 96;
+
+/** Where the word goes on the board of the jaguar's chase (`board` in tools/art/jungle_things.py): how far down, and its ink. */
+const BOARD = { top: 3, ink: 0x1c1010 } as const;
 
 function picture(scene: Phaser.Scene, name: string, ax: number, ay: number, depth: number): Phaser.GameObjects.Image {
   const [dx, dy] = PICTURES[name]!;
@@ -178,7 +182,12 @@ export class JungleView {
       const img = this.scene.add.image(s.x, s.y, ATLAS, 'morpho-0').setDepth(DEPTH.pickup);
       this.flutter.push({ img, x: s.x, y: s.y, phase: s.x * 0.21 });
     } else if (s.name in PICTURES) {
-      picture(this.scene, s.name, s.x, s.y, s.name.startsWith('tronco') ? DEPTH.back : DEPTH.behind + 0.2);
+      const img = picture(this.scene, s.name, s.x, s.y, s.name.startsWith('tronco') ? DEPTH.back : DEPTH.behind + 0.2);
+      if (s.name === 'placa-corra') {
+        // The board is painted empty: what it tells him to do is written in his language, in the middle of it.
+        const word = this.scene.add.bitmapText(0, img.y + BOARD.top, 'tiny', STR.game.sprint).setTint(BOARD.ink).setDepth(DEPTH.behind + 0.25);
+        word.x = img.x + Math.round((img.width - word.width) / 2);
+      }
     }
   }
 

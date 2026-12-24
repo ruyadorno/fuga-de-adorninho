@@ -26,7 +26,7 @@ export const EN = {
     next: 'NEXT',
     skip: 'SKIP',
   },
-  game: { checkpoint: 'CHECKPOINT', extraLife: 'EXTRA LIFE!', gameOver: 'GAME OVER', pao: 'COLLECT THE PÃO DE QUEIJO\nTO SCORE EXTRA POINTS!' },
+  game: { checkpoint: 'CHECKPOINT', extraLife: 'EXTRA LIFE!', gameOver: 'GAME OVER', /** On the small sign that blinks before a sprint and on the board of the jaguar's chase: the one print of the game's world that speaks the player's language, because it tells him what to do. */ sprint: 'RUN!', pao: 'COLLECT THE PÃO DE QUEIJO\nTO SCORE EXTRA POINTS!' },
   ending: {
     captions: [
       'The tide came in\nfor the machines too.',

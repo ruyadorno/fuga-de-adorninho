@@ -30,7 +30,7 @@ export const FR: Words = {
     next: 'SUIVANT',
     skip: 'PASSER',
   },
-  game: { checkpoint: 'CHECKPOINT', extraLife: 'VIE EN PLUS !', gameOver: 'GAME OVER', pao: 'ATTRAPE LES PÃO DE QUEIJO\nET MARQUE PLUS DE POINTS !' },
+  game: { checkpoint: 'CHECKPOINT', extraLife: 'VIE EN PLUS !', gameOver: 'GAME OVER', sprint: 'COURS !', pao: 'ATTRAPE LES PÃO DE QUEIJO\nET MARQUE PLUS DE POINTS !' },
   ending: {
     captions: [
       'La marée est montée\npour les machines aussi.',

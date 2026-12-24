@@ -45,6 +45,8 @@ function fits(w: Words): Array<[what: string, text: string, font: Font, room: nu
     ...[...w.story.captions, ...w.ending.captions, w.ending.flowers, ...w.over.captions].map((t): [string, string, Font, number] => ['caption', t, 'arcade', centred]),
     // A hint with a picture beside it has that much less room.
     ['hint', w.game.pao, 'arcade', 208],
+    // The sprint sign: the room left of its arrows (SPRINT_SIGN in src/views/objects.ts). The jaguar's board is as wide.
+    ['sign', w.game.sprint, 'tiny', 29],
     ...[w.game.checkpoint, w.game.extraLife, w.game.gameOver].map((t): [string, string, Font, number] => ['toast', t, 'arcade', centred]),
     ...[w.boss.dodge, w.boss.stomp, w.boss.again, w.truck.dodge, w.truck.stomp, w.digger.step, w.jaguar.watch, w.jaguar.stomp, ...Object.values(w.jungle)].map((t): [string, string, Font, number] => ['advice', t, 'arcade', centred]),
     // The boss's name stands left of his lives: three boxes for most, nine for the last.
