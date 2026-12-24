@@ -15,7 +15,23 @@ export const PT: Words = {
   buttons: { duck: 'Abaixar', sprint: 'Correr', jump: 'Pular', sound: 'Som', pause: 'Pausa', options: 'Opções' },
   rotate: 'Vire o celular em pé para jogar',
   controlsTest: { title: 'TESTE DE CONTROLES', duck: 'ABAIXAR', sprint: 'CORRER', jump: 'PULAR', hint: 'A  S  D' },
-  title: { play: 'JOGAR', resume: 'CONTINUAR', newGame: 'NOVO JOGO', story: 'HISTÓRIA', scores: 'RECORDES', album: 'ÁLBUM', share: 'COMPARTILHAR', choose: 'ESCOLHER', ok: 'OK' },
+  title: { play: 'JOGAR', resume: 'CONTINUAR', newGame: 'NOVO JOGO', story: 'HISTÓRIA', tips: 'DICAS', scores: 'RECORDES', album: 'ÁLBUM', share: 'COMPARTILHAR', choose: 'ESCOLHER', ok: 'OK' },
+  tips: {
+    next: 'PRÓXIMA',
+    prev: 'ANTERIOR',
+    back: 'VOLTAR',
+    pages: {
+      run: { name: 'CORRER', how: 'ADORNINHO CORRE SOZINHO.\nSEGURE CORRER PRA ACELERAR.' },
+      jump: { name: 'PULAR', how: 'TOQUE EM PULAR: PULINHO.\nSEGURE PRA PULAR MAIS ALTO.' },
+      slide: { name: 'DESLIZAR', how: 'TOQUE EM ABAIXAR E DESLIZE\nPOR BAIXO. SEGURE PRA\nCONTINUAR ABAIXADO.' },
+      long: { name: 'PULO LONGO', how: 'CORRA E DEPOIS PULE:\nO PULO VAI MUITO MAIS LONGE.' },
+      fast: { name: 'DESLIZE RÁPIDO', how: 'CORRA E DEPOIS ABAIXE:\nUM DESLIZE LONGO E VELOZ.' },
+      dive: { name: 'MERGULHO', how: 'ABAIXE NO AR PRA MERGULHAR:\nVOCÊ DESCE NA HORA.' },
+      bounce: { name: 'IMPULSO', how: 'MERGULHE NUMA REDE OU NUM\nGUARDA-SOL: ELES TE JOGAM\nMAIS ALTO QUE QUALQUER PULO.' },
+      vine: { name: 'CIPÓS', how: 'PULE NUM CIPÓ PRA AGARRAR.\nPULE DE NOVO PRA SOLTAR.' },
+      collect: { name: 'PEGUE TUDO', how: 'PÃO DE QUEIJO DÁ PONTOS.\nUM CORAÇÃO, OU OS 3 HIBISCOS\nDA FASE, DÁ UMA VIDA EXTRA.' },
+    },
+  },
   story: {
     captions: [
       'Toda manhã,\na mesma cidade.',
