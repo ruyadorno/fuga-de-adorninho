@@ -149,6 +149,7 @@ describe('the page of a sticker', () => {
     const counted = stickerPageHtml('claw', 'https://example.goatcounter.com/count');
     expect(counted).toContain('"https://example.goatcounter.com/count"');
     expect(counted).toContain('"ruyadorno.com"');
+    expect(counted).toContain('encodeURIComponent(location.host + location.pathname)');
   });
 
   it('escapes what it writes into the page', () => {

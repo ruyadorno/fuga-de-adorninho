@@ -52,7 +52,7 @@ export function stickerPageHtml(id: StickerId, counter: string | undefined = cou
   const count = counter
     ? `
     <script>
-      if (!navigator.webdriver && location.hostname === ${JSON.stringify(new URL(GAME_URL).hostname)}) new Image().src = ${JSON.stringify(counter)} + '?p=' + encodeURIComponent(location.pathname) + '&t=' + encodeURIComponent(document.title) + '&r=' + encodeURIComponent(document.referrer) + '&rnd=' + Math.random().toString(36).slice(2, 8);
+      if (!navigator.webdriver && location.hostname === ${JSON.stringify(new URL(GAME_URL).hostname)}) new Image().src = ${JSON.stringify(counter)} + '?p=' + encodeURIComponent(location.host + location.pathname) + '&t=' + encodeURIComponent(document.title) + '&r=' + encodeURIComponent(document.referrer) + '&rnd=' + Math.random().toString(36).slice(2, 8);
     </script>`
     : '';
   return `<!doctype html>
