@@ -228,14 +228,44 @@ def bouquet(f):
     put(f, flower, 7, -1)
 
 
+def small_hibiscus(n):
+    """The hibiscus at n pixels across: shrunk, put back into its own colours, with its dark outline."""
+    src = single('hibiscus')
+    colours = sorted((c for _, c in src.getcolors() if c[3] == 255), key=lambda c: sum(c[:3]))
+    soft = src.resize((src.width * 4, src.height * 4), Image.NEAREST).resize((n, n), Image.LANCZOS)
+    out = Image.new('RGBA', (n + 2, n + 2), (0, 0, 0, 0))
+    px = out.load()
+    for y in range(n):
+        for x in range(n):
+            r, g, b, a = soft.getpixel((x, y))
+            if a >= 140:
+                px[x + 1, y + 1] = min(colours[1:], key=lambda c: (c[0] - r) ** 2 + (c[1] - g) ** 2 + (c[2] - b) ** 2)
+    petals = [(x, y) for y in range(n + 2) for x in range(n + 2) if px[x, y][3]]
+    for x, y in petals:
+        for xx, yy in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= xx < n + 2 and 0 <= yy < n + 2 and px[xx, yy][3] == 0:
+                px[xx, yy] = colours[0]
+    return out
+
+
 def garden(f):
     d = ImageDraw.Draw(f)
-    band(d, 0, 31, (70, 170, 90, 255))
-    for x, y in ((3, 4), (12, 9), (24, 3), (28, 14), (5, 17), (17, 22), (27, 27), (9, 28)):
-        d.line((x, y, x + 2, y - 2), fill=(40, 130, 70, 255))
-    flower = single('hibiscus')
-    for x, y in ((-3, -4), (15, -5), (6, 7), (-5, 17), (16, 16)):
+    # A hedge full of flowers behind a white fence. The bouquet has three flowers at their own
+    # size: a garden has many more of them, so they are smaller here, and none is cut by the edge.
+    dark, green = (30, 110, 70, 255), (44, 150, 84, 255)
+    for box in ((-5, 3, 11, 19), (6, -2, 25, 18), (20, 3, 36, 19)):
+        d.ellipse(box, fill=green, outline=INK)
+    d.rectangle((0, 11, 31, 31), fill=green)
+    flower = small_hibiscus(9)
+    for x, y in ((5, 0), (16, 0), (0, 6), (11, 7), (21, 6), (5, 13), (16, 13), (0, 18), (11, 19), (21, 18)):
         put(f, flower, x, y)
+    white, shade = (255, 255, 255, 255), (214, 222, 238, 255)
+    d.rectangle((0, 27, 31, 28), fill=shade)             # the rail behind the pickets
+    for x in range(0, 32, 5):
+        d.rectangle((x, 24, x + 2, 29), fill=white)
+        d.point((x + 1, 23), fill=white)
+        d.line((x + 3, 25, x + 3, 29), fill=dark)        # the shade each one throws on the hedge
+    band(d, 30, 31, dark)                                # the grass it stands in, so it ends before the sticker's border
 
 
 def rotten(f):
