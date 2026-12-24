@@ -250,24 +250,21 @@ def small_hibiscus(n):
 
 def garden(f):
     d = ImageDraw.Draw(f)
-    # A hedge in flower behind a white fence. The bouquet has three flowers at their own size:
-    # a garden has more of them, so they are smaller here.
-    dark, green, light = (30, 110, 70, 255), (44, 150, 84, 255), (110, 204, 116, 255)
-    for box in ((-4, 7, 12, 22), (7, 3, 24, 22), (19, 7, 35, 22)):
+    # A hedge full of flowers behind a white fence. The bouquet has three flowers at their own
+    # size: a garden has many more of them, so they are smaller here, and none is cut by the edge.
+    dark, green = (30, 110, 70, 255), (44, 150, 84, 255)
+    for box in ((-5, 3, 11, 19), (6, -2, 25, 18), (20, 3, 36, 19)):
         d.ellipse(box, fill=green, outline=INK)
-    d.rectangle((0, 15, 31, 31), fill=green)
-    for x, y in ((3, 13), (13, 8), (24, 12), (14, 16), (28, 19), (2, 20)):
-        d.line((x, y, x + 2, y - 1), fill=light)
-        d.point((x + 1, y + 1), fill=dark)
+    d.rectangle((0, 11, 31, 31), fill=green)
     flower = small_hibiscus(9)
-    for x, y in ((11, 1), (1, 7), (21, 7), (6, 13), (16, 13)):
+    for x, y in ((5, 0), (16, 0), (0, 6), (11, 7), (21, 6), (5, 13), (16, 13), (0, 18), (11, 19), (21, 18)):
         put(f, flower, x, y)
     white, shade = (255, 255, 255, 255), (214, 222, 238, 255)
-    d.rectangle((0, 25, 31, 26), fill=shade)             # the rail behind the pickets
+    d.rectangle((0, 27, 31, 28), fill=shade)             # the rail behind the pickets
     for x in range(0, 32, 5):
-        d.rectangle((x, 22, x + 2, 29), fill=white)
-        d.point((x + 1, 21), fill=white)
-        d.line((x + 3, 23, x + 3, 29), fill=dark)        # the shade each one throws on the hedge
+        d.rectangle((x, 24, x + 2, 29), fill=white)
+        d.point((x + 1, 23), fill=white)
+        d.line((x + 3, 25, x + 3, 29), fill=dark)        # the shade each one throws on the hedge
     band(d, 30, 31, dark)                                # the grass it stands in, so it ends before the sticker's border
 
 
