@@ -701,9 +701,11 @@ export const TOUCH = { reach: { up: 20, side: 60, down: 60 } } as const;
  * The browser lets the sound start only once the first press is over, so the sound of that press
  * is kept and played when it does. `keep` is how old it may be by then, in milliseconds: longer
  * than a tap and the moment a phone takes to start its sound, and short enough to still belong
- * to the press.
+ * to the press. `patience` is how long after a press asked for it the sound may still be starting:
+ * past that it is stuck, as an iPhone back from another app can leave it, and the next press makes
+ * it anew.
  */
-export const SOUND = { keep: 500 } as const;
+export const SOUND = { keep: 500, patience: 1500 } as const;
 
 /** The splash he makes when he falls into water: how long it lasts, in seconds. */
 export const SPLASH = { seconds: 0.56 };
