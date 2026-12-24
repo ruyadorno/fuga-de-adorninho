@@ -115,6 +115,10 @@ describe('the words of the game', () => {
     for (const lang of LANGS) for (const [path, text] of leaves(WORDS[lang])) for (const shape of shapes) expect(text.replace(/\n/g, ' '), path).not.toMatch(shape);
   });
 
+  it('calls the third act the jungle in English, never the forest', () => {
+    for (const [path, text] of leaves(WORDS.en)) expect(text, path).not.toMatch(/\bforests?\b/i);
+  });
+
   it('calls each language by its own name, and tells a page which one it is', () => {
     expect(LANGS.map((l) => WORDS[l].language)).toEqual(['ENGLISH', 'PORTUGUÊS', 'FRANÇAIS']);
     expect(LANGS.map((l) => WORDS[l].html)).toEqual(['en', 'pt-BR', 'fr']);
