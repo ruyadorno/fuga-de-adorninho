@@ -24,6 +24,8 @@ export interface RunEnd {
   finished: boolean;
   /** True when the score was kept and shared at a game over, and the game went on from there. */
   going?: boolean;
+  /** True when the score is the best of several the playthrough made (src/game/playthrough.ts): a game won that was continued on the way. */
+  top?: boolean;
 }
 
 /** A friend's score, carried by the link they shared. */
@@ -87,7 +89,7 @@ function fill(template: string, values: Record<string, string | number>): string
  * answered, when it did.
  */
 export function runText(run: RunEnd, flowers: { found: number; total: number }, base: string, beaten?: Dare): string {
-  const line = fill(STR.share.run, { reached: STR.share.reached[placeOf(run)], score: points(run.score), found: flowers.found, total: flowers.total });
+  const line = fill(run.top ? STR.share.runTop : STR.share.run, { reached: STR.share.reached[placeOf(run)], score: points(run.score), found: flowers.found, total: flowers.total });
   const call = beaten ? fill(STR.share.beatYou, { name: beaten.name }) : STR.share.beat;
   return [STR.name, progressRow(run), line, `${call} ${dareUrl(base, run)}`].join('\n');
 }

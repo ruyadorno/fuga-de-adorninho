@@ -125,12 +125,15 @@ window.addEventListener('blur', lookAway);
 
 // The pause menu can restart the phase or go back to the title, whatever scene is up.
 app.onCommand((c) => {
-  const phase = upNow<GameScene>('Game')?.now;
+  const playing = upNow<GameScene>('Game');
+  const phase = playing?.now;
+  // The score a restart loses is still one the playthrough made.
+  const lost = playing?.atStake ?? 0;
   // Stopped through the manager, at once: a scene's own `stop` waits for the next frame, and would
   // stop the phase that RESTART has only just started.
   for (const s of game.scene.getScenes(true)) game.scene.stop(s.scene.key);
   intents.flush();
-  if (c === 'restart' && phase) game.scene.start('Game', afterRestart(phase));
+  if (c === 'restart' && phase) game.scene.start('Game', afterRestart(phase, lost));
   else game.scene.start('Title');
 });
 window.addEventListener('keydown', (e) => {

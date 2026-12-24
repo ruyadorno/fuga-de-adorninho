@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { initialsText, startInitials, stepInitials } from '../src/game/initials';
-import { BOARD_KEPT, addScore, cleanBoard, isoDay, shortDate } from '../src/game/leaderboard';
+import { BOARD_KEPT, addScore, cleanBoard, isoDay, rankOf, shortDate } from '../src/game/leaderboard';
 import { WORDS } from '../src/strings';
 
 const e = (name: string, score: number) => ({ name, score, date: '2026-12-20' });
@@ -14,6 +14,12 @@ describe('leaderboard', () => {
     expect(mid.rank).toBe(3);
     expect(mid.board.map((r) => r.name)).toEqual(['AAA', 'BBB', 'NEW', 'CCC']);
     expect(addScore(board, e('NEW', 50)).rank).toBe(4);
+  });
+
+  it('finds the row a score has already, or says there is none', () => {
+    const board = [e('AAA', 900), e('BBB', 500), e('CCC', 500)];
+    expect(rankOf(board, 500)).toBe(2);
+    expect(rankOf(board, 700)).toBe(0);
   });
 
   it('puts a tie below the older score', () => {

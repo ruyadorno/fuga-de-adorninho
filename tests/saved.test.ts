@@ -33,7 +33,7 @@ const level: Level = {
   scenery: [],
 };
 
-const game: GameNow = { levelId: '2-1', counts: true, oneGo: true, found: 4 };
+const game: GameNow = { levelId: '2-1', counts: true, oneGo: true, found: 4, past: [] };
 const cost = { whole: true, lost: 0, falls: 0 };
 
 /** Plays with no button pressed until something of that kind happens, and returns it with the rest of its step. */
@@ -124,11 +124,29 @@ describe('a game kept for later', () => {
     expect(runFrom({ levelId: '2-0', counts: true }, T.startLives)).toBeUndefined();
   });
 
+  it('keeps the scores the game made before, through a game over, the phases after it and the game won', () => {
+    const past = [{ score: 52000, signed: false }, { score: 9000, signed: true }];
+    const sim = new Sim(level, { lives: 1, score: 1200 });
+    until(sim, 'over');
+    // The game over itself is kept with the scores before it: the one in hand is not yet one of them.
+    const over = stored(runAt({ ...game, past }, sim, cost))!;
+    expect(over.past).toEqual(past);
+    expect(startOf(over).past).toEqual(past);
+    // Going on adds it, and what is kept from then on has all three, whatever phase comes next.
+    const again = afterGameOver({ ...game, past: over.past }, sim);
+    expect(again.past).toEqual([...past, { score: Math.floor(sim.score), signed: false }]);
+    expect(stored(runFrom(again, T.startLives)!)!.past).toEqual(again.past);
+    expect(stored(runWon({ ...game, levelId: '4-3', past: again.past! }, 640000, 24))!.past).toEqual(again.past);
+    // A game kept before the scores were has none, and is still a game.
+    const { past: _, ...old } = over;
+    expect(cleanRun(JSON.parse(JSON.stringify(old)))).toEqual({ ...over, past: [] });
+  });
+
   it('takes nothing from storage that is not a game', () => {
     const good = runAt(game, new Sim(level), cost);
     expect(stored(good)).toEqual(good);
     expect(stored(runWon({ ...game, levelId: '4-3' }, 640000, 24))).toMatchObject({ won: true, score: 640000, found: 24 });
-    for (const bad of [null, 'x', [], {}, { ...good, v: 2 }, { ...good, levelId: '9-9' }, { ...good, levelId: '2-0' }, { ...good, lives: -1 }, { ...good, lives: 1000 }, { ...good, score: 1.5 }, { ...good, checkpoint: -2 }, { ...good, flowers: 'all' }, { ...good, flowers: [-1] }, { ...good, time: -3 }, { ...good, found: 99 }, { ...good, oneGo: 'yes' }, { ...good, won: true }]) {
+    for (const bad of [null, 'x', [], {}, { ...good, v: 2 }, { ...good, levelId: '9-9' }, { ...good, levelId: '2-0' }, { ...good, lives: -1 }, { ...good, lives: 1000 }, { ...good, score: 1.5 }, { ...good, checkpoint: -2 }, { ...good, flowers: 'all' }, { ...good, flowers: [-1] }, { ...good, time: -3 }, { ...good, found: 99 }, { ...good, oneGo: 'yes' }, { ...good, won: true }, { ...good, past: 'all' }, { ...good, past: [5000] }, { ...good, past: [{ score: -1, signed: false }] }, { ...good, past: [{ score: 5000 }] }]) {
       expect(cleanRun(bad)).toBeUndefined();
     }
   });

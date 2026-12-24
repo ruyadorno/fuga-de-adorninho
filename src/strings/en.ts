@@ -64,7 +64,7 @@ export const EN = {
   jaguar: { watch: 'SHE GOES WHERE\nTHE STEAK GOES', stomp: 'GET OVER HER AND DIVE\nON THE HELMET!' },
   jungle: { dive: 'DUCK IN THE AIR: DIVE!', hammock: 'JUMP, THEN DUCK TO DIVE:\nHAMMOCKS THROW YOU HIGHER', vine: 'JUMP: LET GO', rotten: 'A DIVE BREAKS\nA ROTTEN BOUGH' },
   tally: { title: 'PHASE CLEAR!', bossTitle: 'BOSS DOWN!', time: 'TIME', timeBonus: 'TIME BONUS', lifeBonus: 'LIVES', lifeReward: 'EXTRA LIFE', flowers: 'HIBISCUS', total: 'TOTAL', next: 'NEXT' },
-  initials: { title: 'ENTER YOUR NAME', score: 'SCORE', letter: 'LETTER', ok: 'OK' },
+  initials: { title: 'ENTER YOUR NAME', score: 'SCORE', /** For a game won whose best score is not the only one it made. */ top: 'TOP SCORE', letter: 'LETTER', ok: 'OK' },
   scores: { title: 'BEST RUNS', empty: 'NO RUNS YET', back: 'OK', share: 'SHARE' },
   /** A friend's score that came with a shared link. `{name}` and `{score}` are filled in. */
   dare: { open: '{name} MADE {score}. BEAT IT!', beaten: 'YOU BEAT {name}!' },
@@ -84,12 +84,16 @@ export const EN = {
     game: 'Adorninho quits the office and runs all the way to the beach. Play free in your browser:',
     reached: { street: 'Still on the run in the city', city: 'Got sent back to my desk', road: 'Made it to the road', forest: 'Made it to the forest', beach: 'Made it to the beach', ending: 'Escaped to the beach!' },
     run: '{reached}: {score} points, {found} of {total} hibiscus',
+    /** The same for a game won that made several scores on the way: this is the best of them. */
+    runTop: '{reached}: top score {score} points, {found} of {total} hibiscus',
     beat: 'Beat me:',
     beatYou: 'I beat {name}! Your turn:',
     sticker: 'I got the "{name}" sticker in Adorninho\'s Escape ({count} of {total}).',
     album: 'My sticker album in Adorninho\'s Escape: {count} of {total}.',
     play: 'Play free:',
     /** On the postcard, under the picture. */
+    /** Beside the score on the card of such a game: two lines, as tall together as the score. */
+    cardTop: 'TOP\nSCORE',
     cardReached: { street: 'ON THE RUN IN THE CITY', city: 'BACK AT THE DESK', road: 'MADE IT TO THE ROAD', forest: 'MADE IT TO THE FOREST', beach: 'MADE IT TO THE BEACH', ending: 'ESCAPED TO THE BEACH!' },
   },
   /** Print on the postcards. A postcard is a thing of the game's world, so it stays in Portuguese. */

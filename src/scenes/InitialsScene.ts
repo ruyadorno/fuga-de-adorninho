@@ -4,7 +4,8 @@ import { sfx } from '../audio/sfx';
 import { THEME } from '../audio/songs';
 import { GAME_URL, VIEW } from '../config';
 import { type Initials, LETTERS, initialsText, startInitials, stepInitials } from '../game/initials';
-import { addScore, isoDay } from '../game/leaderboard';
+import { addScore, isoDay, rankOf } from '../game/leaderboard';
+import { type Made, type Top, topOf } from '../game/playthrough';
 import { runFrom } from '../game/saved';
 import { type RunEnd, phasesCleared, placeOf, runText } from '../game/share';
 import { intents } from '../input/intents';
@@ -33,15 +34,20 @@ export interface InitialsSceneData {
    * game over. The postcard is shared from here, and then the game starts again as this says.
    */
   resume?: GameSceneData;
+  /** The scores a game won made before its last (src/game/playthrough.ts). */
+  past?: readonly Made[];
 }
 
 /**
  * After every game: three initials for the board. Duck and Jump change the letter, Sprint
- * confirms. Then the score goes out as a postcard, and behind the share sheet is the board, or
+ * confirms. A game won signs the best score its playthrough made, which a game over on the way
+ * may have put back to zero; any other signs the score it has. Then the score goes out as a postcard, and behind the share sheet is the board, or
  * the game again for whoever chose to go on.
  */
 export class InitialsScene extends Phaser.Scene {
   private score = 0;
+  /** What is known of that score among the others of its playthrough. */
+  private top: Top = { score: 0, several: false, signed: false };
   private phase = '';
   private finished = false;
   private flowers = 0;
@@ -60,9 +66,10 @@ export class InitialsScene extends Phaser.Scene {
   }
 
   create(data: InitialsSceneData): void {
-    this.score = Math.max(0, Math.floor(data.score ?? 0));
     this.phase = data.phase ?? '';
     this.finished = data.finished === true;
+    this.top = topOf(this.finished ? (data.past ?? []) : [], data.score ?? 0);
+    this.score = this.top.score;
     this.flowers = data.flowers ?? 0;
     this.resume = data.resume;
     this.card = undefined;
@@ -74,7 +81,7 @@ export class InitialsScene extends Phaser.Scene {
     const ui = new Layer(this);
     ui.shade(0.72);
     ui.text(VIEW / 2, 36, STR.initials.title, INK.yellow);
-    ui.text(VIEW / 2, 60, `${STR.initials.score} ${String(this.score).padStart(6, '0')}`);
+    ui.text(VIEW / 2, 60, `${this.top.several ? STR.initials.top : STR.initials.score} ${String(this.score).padStart(6, '0')}`);
     this.letters = [0, 1, 2].map((i) => ui.text(VIEW / 2 + (i - 1) * 40, 104, 'A').setScale(3));
     this.arrows = [ui.text(0, 90, '^', INK.yellow), ui.text(0, 136, 'v', INK.yellow)];
     ui.legend([
@@ -112,23 +119,25 @@ export class InitialsScene extends Phaser.Scene {
     this.paint();
     if (!this.state.done) return;
     const entry = { name: initialsText(this.state), score: this.score, date: isoDay() };
-    const { board, rank } = addScore(storage.board(), entry);
+    // A best score that SHARE SCORE signed on the way has its row already: that row is this game's.
+    const held = this.top.signed ? rankOf(storage.board(), this.score) : 0;
+    const { board, rank } = held > 0 ? { board: storage.board(), rank: held } : addScore(storage.board(), entry);
     storage.saveBoard(board);
     storage.saveLastName(entry.name);
     const resume = this.resume;
     // The score is on the board, so the game kept for later is no longer the one that made it:
     // it is the one that goes on from here with no score, or none at all.
     storage.saveRun(resume ? runFrom(resume, TUNING.startLives) : undefined);
-    this.share(entry.name, resume ? () => this.scene.start('Game', resume) : () => this.scene.start('Scores', { rank, entry, phase: this.phase, finished: this.finished, flowers: this.flowers }));
+    this.share(entry.name, resume ? () => this.scene.start('Game', resume) : () => this.scene.start('Scores', { rank, entry, phase: this.phase, finished: this.finished, flowers: this.flowers, top: this.top.several }));
   }
 
   private run(name: string): RunEnd {
-    return { name, score: this.score, phase: this.phase, finished: this.finished, going: this.resume !== undefined };
+    return { name, score: this.score, phase: this.phase, finished: this.finished, going: this.resume !== undefined, top: this.top.several };
   }
 
   private postcard(name: string): Promise<HTMLCanvasElement> {
     const run = this.run(name);
-    return paintPostcard({ place: placeOf(run), name, score: run.score, cleared: phasesCleared(run), flowers: flowersOfGame(this.flowers) });
+    return paintPostcard({ place: placeOf(run), name, score: run.score, cleared: phasesCleared(run), flowers: flowersOfGame(this.flowers), top: run.top });
   }
 
   private fileName(name: string): string {

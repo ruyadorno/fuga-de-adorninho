@@ -121,6 +121,8 @@ export interface PostcardRun {
   /** Phases cleared, of twelve. */
   cleared: number;
   flowers: { found: number; total: number };
+  /** True when the score is the best of several the playthrough made: the card says so beside it. */
+  top?: boolean;
 }
 
 /** The postcard of a run: where he got to, who played, the score, and how far of the way it was. */
@@ -142,7 +144,16 @@ export async function paintPostcard(run: PostcardRun): Promise<HTMLCanvasElement
   ctx.fillStyle = INK;
   ctx.fillText(STR.share.cardReached[run.place], left, 912);
   pixel(ctx, 44);
-  ctx.fillText(`${run.name} ${points(run.score)}`, left, 972);
+  const score = `${run.name} ${points(run.score)}`;
+  ctx.fillText(score, left, 972);
+  if (run.top) {
+    // Two small lines as tall as the score, so that nobody takes it for the last one he made.
+    const x = left + ctx.measureText(score).width + 20;
+    pixel(ctx, 20);
+    ctx.fillStyle = RED;
+    STR.share.cardTop.split('\n').forEach((line, i) => ctx.fillText(line, x, 948 + i * 24));
+    ctx.fillStyle = INK;
+  }
 
   // The twelve phases, a scenario at a time.
   const square = 26;

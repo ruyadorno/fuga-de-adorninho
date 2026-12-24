@@ -23,6 +23,8 @@ export interface ScoresSceneData {
   finished?: boolean;
   /** The hibiscus that game found. */
   flowers?: number;
+  /** True when its score is the best of several its playthrough made. */
+  top?: boolean;
 }
 
 /**
@@ -51,7 +53,7 @@ export class ScoresScene extends Phaser.Scene {
     this.mine = [];
     this.age = 0;
     this.flowers = data.flowers ?? 0;
-    this.run = data.entry && data.phase ? { name: data.entry.name, score: data.entry.score, phase: data.phase, finished: data.finished === true } : undefined;
+    this.run = data.entry && data.phase ? { name: data.entry.name, score: data.entry.score, phase: data.phase, finished: data.finished === true, top: data.top === true } : undefined;
 
     // A friend's dare stands over the board until a game beats it.
     const dare = storage.dare();
@@ -115,7 +117,7 @@ export class ScoresScene extends Phaser.Scene {
     const flowers = flowersOfGame(this.flowers);
     shareSheet.open({
       what: 'run',
-      picture: () => paintPostcard({ place: placeOf(run), name: run.name, score: run.score, cleared: phasesCleared(run), flowers }),
+      picture: () => paintPostcard({ place: placeOf(run), name: run.name, score: run.score, cleared: phasesCleared(run), flowers, top: run.top }),
       text: runText(run, flowers, GAME_URL, this.beaten),
       fileName: `adorninho-${run.name.toLowerCase()}-${run.score}`,
     });

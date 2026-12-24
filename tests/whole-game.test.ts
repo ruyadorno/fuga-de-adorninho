@@ -56,7 +56,7 @@ function playGame(): Played[] {
     for (let time = 0; time < 300 && (sim.status === 'running' || sim.status === 'falling'); time += T.step) step(bot.decide(sim, T.step));
     played.push({ id: start.levelId!, sim, total: sim.result().total });
     if (sim.status !== 'clear') break;
-    start = afterClear({ levelId: start.levelId!, counts: start.counts === true, oneGo: true, found: start.found ?? 0 }, sim);
+    start = afterClear({ levelId: start.levelId!, counts: start.counts === true, oneGo: true, found: start.found ?? 0, past: [] }, sim);
   }
   return played;
 }
@@ -82,7 +82,7 @@ describe('a whole game, played by the bots', () => {
 });
 
 describe('what is handed on', () => {
-  const now: GameNow = { levelId: '2-1', counts: true, oneGo: true, found: 4 };
+  const now: GameNow = { levelId: '2-1', counts: true, oneGo: true, found: 4, past: [] };
 
   it('counts only for a game begun from the title, and for what goes on from one', () => {
     expect(newGame()).toEqual({ levelId: '1-1', counts: true });
@@ -97,16 +97,17 @@ describe('what is handed on', () => {
   it('is everything after a phase cleared: score, coins, one life more, the hibiscus found', () => {
     const { sim } = setUp({ levelId: '1-1', score: 1000, coins: 7, lives: 3 });
     sim.hibiscus = 2;
-    expect(afterClear(now, sim)).toEqual({ levelId: '2-2', lives: 3 + T.clearLives, score: sim.result().total, coins: 7, oneGo: true, found: 6, counts: true });
+    expect(afterClear(now, sim)).toEqual({ levelId: '2-2', lives: 3 + T.clearLives, score: sim.result().total, coins: 7, oneGo: true, found: 6, counts: true, past: [] });
     expect(afterClear({ ...now, levelId: '4-3' }, sim)).toBeUndefined();
   });
 
   it('is neither score nor lives after a game over or a restart, and the game is no longer in one go', () => {
     const { sim } = setUp({ levelId: '1-1', score: 1000, lives: 1 });
     const again = afterGameOver(now, sim);
-    expect(again).toEqual({ levelId: '2-1', checkpoint: -1, flowers: [], oneGo: false, found: 4, counts: true });
-    const restart = afterRestart(now);
-    expect(restart).toEqual({ levelId: '2-1', found: 4, counts: true });
+    // The score he had is not carried on, but the game remembers having made it (tests/playthrough.test.ts).
+    expect(again).toEqual({ levelId: '2-1', checkpoint: -1, flowers: [], oneGo: false, found: 4, counts: true, past: [{ score: 1000, signed: false }] });
+    const restart = afterRestart(now, 700);
+    expect(restart).toEqual({ levelId: '2-1', found: 4, counts: true, past: [{ score: 700, signed: false }] });
     expect(new Sim(loadLevel('1-1'), restart).lives).toBe(T.startLives);
   });
 });

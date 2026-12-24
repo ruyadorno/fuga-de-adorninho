@@ -63,7 +63,7 @@ export const PT: Words = {
   jaguar: { watch: 'ELA VAI AONDE\nO BIFE FOR', stomp: 'PASSE POR CIMA DELA E\nMERGULHE NO CAPACETE!' },
   jungle: { dive: 'ABAIXE NO AR: MERGULHO!', hammock: 'PULE E ABAIXE: MERGULHO!\nA REDE TE JOGA MAIS ALTO', vine: 'PULE PRA SOLTAR', rotten: 'UM MERGULHO QUEBRA\nGALHO PODRE' },
   tally: { title: 'FASE CONCLUÍDA!', bossTitle: 'CHEFE DERROTADO!', time: 'TEMPO', timeBonus: 'BÔNUS DE TEMPO', lifeBonus: 'VIDAS', lifeReward: 'VIDA EXTRA', flowers: 'HIBISCOS', total: 'TOTAL', next: 'AVANÇAR' },
-  initials: { title: 'DIGITE SEU NOME', score: 'PONTOS', letter: 'LETRA', ok: 'OK' },
+  initials: { title: 'DIGITE SEU NOME', score: 'PONTOS', top: 'MELHOR PONTUAÇÃO', letter: 'LETRA', ok: 'OK' },
   scores: { title: 'RECORDES', empty: 'NENHUM RECORDE AINDA', back: 'OK', share: 'COMPARTILHAR' },
   dare: { open: '{name} FEZ {score}. SUPERA ESSA!', beaten: 'VOCÊ SUPEROU {name}!' },
   share: {
@@ -80,11 +80,13 @@ export const PT: Words = {
     game: 'Adorninho larga o escritório e corre até a praia. Jogue grátis no navegador:',
     reached: { street: 'Ainda em fuga pela cidade', city: 'Me mandaram de volta pra mesa', road: 'Cheguei na estrada', forest: 'Cheguei na mata', beach: 'Cheguei na praia', ending: 'Fugi pra praia!' },
     run: '{reached}: {score} pontos, {found} de {total} hibiscos',
+    runTop: '{reached}: melhor pontuação de {score} pontos, {found} de {total} hibiscos',
     beat: 'Tenta me superar:',
     beatYou: 'Superei {name}! Sua vez:',
     sticker: 'Ganhei a figurinha "{name}" em A Fuga de Adorninho ({count} de {total}).',
     album: 'Meu álbum de figurinhas em A Fuga de Adorninho: {count} de {total}.',
     play: 'Jogue grátis:',
+    cardTop: 'MELHOR\nPONTUAÇÃO',
     cardReached: { street: 'EM FUGA PELA CIDADE', city: 'DE VOLTA À MESA', road: 'CHEGUEI NA ESTRADA', forest: 'CHEGUEI NA MATA', beach: 'CHEGUEI NA PRAIA', ending: 'FUGI PRA PRAIA!' },
   },
   /** Print from the game's world: the same in every language. */

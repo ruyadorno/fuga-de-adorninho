@@ -56,7 +56,7 @@ function fits(w: Words): Array<[what: string, text: string, font: Font, room: nu
     // The tally: a name on the left and up to six digits on the right of 172 pixels.
     ...[w.tally.time, w.tally.timeBonus, `${w.tally.lifeBonus} x10`, w.tally.total, w.tally.lifeReward].map((t): [string, string, Font, number] => ['tally', t, 'arcade', 116]),
     ['tally', w.tally.flowers, 'arcade', 100],
-    ...[w.tally.title, w.tally.bossTitle, w.initials.title, `${w.initials.score} 000000`, w.scores.title, w.scores.empty].map((t): [string, string, Font, number] => ['heading', t, 'arcade', centred]),
+    ...[w.tally.title, w.tally.bossTitle, w.initials.title, `${w.initials.score} 000000`, `${w.initials.top} 000000`, w.scores.title, w.scores.empty].map((t): [string, string, Font, number] => ['heading', t, 'arcade', centred]),
     ['album', `${w.album.title} ${STICKERS.length}/${STICKERS.length}`, 'arcade', centred],
     // Under the album: SHARE on the left and BACK on the right of 216 pixels.
     ['album', w.title.share + w.album.back, 'arcade', 200],

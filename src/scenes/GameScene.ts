@@ -12,6 +12,7 @@ import { Bot } from '../game/bot';
 import { WayBot } from '../game/wayBot';
 import { runSteps } from '../game/frameLoop';
 import { type GameNow, type PhaseStart, afterClear, afterGameOver } from '../game/handover';
+import type { Made } from '../game/playthrough';
 import { type SavedRun, runAfterLoss, runAt, runFrom, runWon } from '../game/saved';
 import type { Hazard } from '../game/hazards';
 import { isoDay } from '../game/leaderboard';
@@ -115,6 +116,8 @@ export class GameScene extends Phaser.Scene {
   private oneGo = false;
   /** The hibiscus of the phases this game cleared before this one. */
   private found = 0;
+  /** The scores this game made before the one it has now (src/game/playthrough.ts). */
+  private past: readonly Made[] = [];
   private lost = 0;
   private falls = 0;
   /** The game as the browser keeps it, to go on with after the page is opened again (src/game/saved.ts). */
@@ -247,6 +250,7 @@ export class GameScene extends Phaser.Scene {
     this.whole = data.sofar?.whole ?? (!continued && startX <= 0);
     this.oneGo = data.oneGo ?? (this.levelId === PHASES[0] && this.whole);
     this.found = data.found ?? 0;
+    this.past = data.past ?? [];
     this.lost = data.sofar?.lost ?? 0;
     this.falls = data.sofar?.falls ?? 0;
     this.overAgain = this.sim.lives <= 0;
@@ -663,7 +667,7 @@ export class GameScene extends Phaser.Scene {
         if (SIDE_MAPS.includes(this.levelId)) this.scene.start('Game', { levelId: sideMapAfter(this.levelId) });
         else if (next) this.scene.start('Game', next);
         // The game is won: what happened next, with one picture more for whoever found every hibiscus.
-        else this.scene.start('Story', { tale: foundEveryFlower(storage.flowers) ? 'endingAll' : 'ending', score: result.total, phase: this.levelId, flowers: this.found + result.hibiscus, counts: this.counts });
+        else this.scene.start('Story', { tale: foundEveryFlower(storage.flowers) ? 'endingAll' : 'ending', score: result.total, phase: this.levelId, flowers: this.found + result.hibiscus, counts: this.counts, past: this.past });
       }
     }
   }
@@ -678,7 +682,8 @@ export class GameScene extends Phaser.Scene {
     const tapped = intents.takeTap();
     if (!intents.takePress('sprint') && !tapped) return;
     sfx('confirm');
-    const again = afterGameOver(this.now, this.sim);
+    // Either way the score he had is one this game made; SHARE SCORE puts it on the board as well.
+    const again = afterGameOver(this.now, this.sim, menu.choice === 'share');
     // What the game has found counts on its postcard, the flowers of this phase too.
     const flowers = this.found + this.sim.hibiscus;
     if (menu.choice === 'continue') {
@@ -693,7 +698,7 @@ export class GameScene extends Phaser.Scene {
 
   /** The game being played, for handing it on to what comes next. */
   get now(): GameNow {
-    return { levelId: this.levelId, counts: this.counts, oneGo: this.oneGo, found: this.found };
+    return { levelId: this.levelId, counts: this.counts, oneGo: this.oneGo, found: this.found, past: this.past };
   }
 
   /** The points that leaving now would lose. A game that does not count has none to lose. */

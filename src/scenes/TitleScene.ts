@@ -124,7 +124,7 @@ export class TitleScene extends Phaser.Scene {
     const run = this.run;
     if (item === 'resume' && run) {
       // A game won has only its ending left, and its score to sign. Any other goes on where it was.
-      if (run.won) this.scene.start('Story', { tale: foundEveryFlower(storage.flowers) ? 'endingAll' : 'ending', score: run.score, phase: run.levelId, flowers: run.found, counts: true });
+      if (run.won) this.scene.start('Story', { tale: foundEveryFlower(storage.flowers) ? 'endingAll' : 'ending', score: run.score, phase: run.levelId, flowers: run.found, counts: true, past: run.past });
       else this.scene.start('Game', startOf(run));
     } else if (item === 'share') shareSheet.open({ what: 'game', picture: paintKeyArt, text: gameText(GAME_URL), fileName: 'adorninhos-escape' });
     else if (item === 'album') this.scene.start('Album');

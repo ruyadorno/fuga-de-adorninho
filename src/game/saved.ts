@@ -1,5 +1,6 @@
 import { FLOWERS_IN_GAME, PHASES, type PhaseId } from '../levels/phases';
 import type { Cost, GameNow, PhaseStart } from './handover';
+import { type Made, cleanPast } from './playthrough';
 import type { Sim } from './sim';
 
 /**
@@ -40,6 +41,8 @@ export interface SavedRun {
   whole: boolean;
   lost: number;
   falls: number;
+  /** The scores the game made before going back to zero (src/game/playthrough.ts). A record from before they were kept has none. */
+  past: Made[];
 }
 
 const VERSION = 1;
@@ -66,6 +69,7 @@ export function runAt(game: GameNow, sim: Sim, cost: Cost): SavedRun {
     whole: cost.whole,
     lost: cost.lost,
     falls: cost.falls,
+    past: [...game.past],
   };
 }
 
@@ -91,12 +95,13 @@ export function runFrom(start: PhaseStart, fresh: number): SavedRun | undefined 
     whole: start.sofar?.whole ?? checkpoint < 0,
     lost: start.sofar?.lost ?? 0,
     falls: start.sofar?.falls ?? 0,
+    past: [...(start.past ?? [])],
   };
 }
 
-/** The game won, with its last score and every hibiscus it found. */
+/** The game won, with its last score, the ones before it and every hibiscus it found. */
 export function runWon(game: GameNow, total: number, found: number): SavedRun {
-  return { v: VERSION, levelId: game.levelId as PhaseId, won: true, checkpoint: -1, flowers: [], lives: 1, score: Math.floor(total), coins: 0, oneGo: game.oneGo, found, whole: false, lost: 0, falls: 0 };
+  return { v: VERSION, levelId: game.levelId as PhaseId, won: true, checkpoint: -1, flowers: [], lives: 1, score: Math.floor(total), coins: 0, oneGo: game.oneGo, found, whole: false, lost: 0, falls: 0, past: [...game.past] };
 }
 
 /**
@@ -122,6 +127,7 @@ export function startOf(run: SavedRun): PhaseStart {
     oneGo: run.oneGo,
     found: run.found,
     sofar: { whole: run.whole, lost: run.lost, falls: run.falls },
+    past: run.past,
   };
 }
 
@@ -143,6 +149,8 @@ export function cleanRun(raw: unknown): SavedRun | undefined {
   if (!Array.isArray(r.flowers) || r.flowers.length > 99 || !r.flowers.every((i) => whole(i, 0, 9_999))) return undefined;
   // Only the last phase can be won.
   if (r.won && r.levelId !== PHASES[PHASES.length - 1]) return undefined;
+  const past = r.past === undefined ? [] : cleanPast(r.past);
+  if (!past) return undefined;
   return {
     v: VERSION,
     levelId: r.levelId,
@@ -158,5 +166,6 @@ export function cleanRun(raw: unknown): SavedRun | undefined {
     whole: r.whole,
     lost: r.lost,
     falls: r.falls,
+    past,
   };
 }

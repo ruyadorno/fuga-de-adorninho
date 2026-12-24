@@ -26,6 +26,14 @@ describe('a shared run', () => {
     expect(runText({ ...run('1-2'), going: true }, { found: 1, total: 24 }, GAME_URL)).not.toContain('desk');
   });
 
+  it('says of a game won that was continued on the way that its score is the top one', () => {
+    const won = run('4-3', true);
+    expect(runText(won, { found: 20, total: 24 }, GAME_URL)).not.toMatch(/top score/i);
+    const text = runText({ ...won, top: true }, { found: 20, total: 24 }, GAME_URL);
+    expect(text).toContain('Escaped to the beach!: top score 48,200 points, 20 of 24 hibiscus');
+    expect(text).toContain(`${GAME_URL}?beat=48200&by=RUY`);
+  });
+
   it('draws twelve squares, green for each phase cleared', () => {
     const row = progressRow(run('2-2'));
     expect(row).toBe('🏢🟩🟩🟩 🛣️🟩⬛⬛ 🌴⬛⬛⬛ 🏖️⬛⬛⬛');
