@@ -9,7 +9,7 @@
     "names": [
       "1. The city",
       "2. The road",
-      "3. The forest",
+      "3. The jungle",
       "4. The beach"
     ]
   },
@@ -99,7 +99,7 @@
         "office": "Today he quits the office",
         "city": "Run through the city",
         "road": "Jump the traffic",
-        "forest": "Swing across the forest",
+        "forest": "Swing across the jungle",
         "beach": "All the way to the beach",
         "boss": "The boss wants him back"
       },
