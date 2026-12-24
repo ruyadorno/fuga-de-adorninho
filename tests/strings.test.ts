@@ -111,12 +111,12 @@ describe('the words of the game', () => {
   });
 
   it('never says where he goes as "from the ... to the sea", in any language', () => {
-    const shapes = [/\bfrom the\b.*\bto the sea\b/i, /\bd[oa]s?\b.*\b(ao|até o|pro|para o) mar\b/i];
+    const shapes = [/\bfrom the\b.*\bto the sea\b/i, /\bd[oa]s?\b.*\b(ao|até o|pro|para o) mar\b/i, /(\bdu|\bde la|\bde l'|\bdes)\b.*\b(à|jusqu'à) la mer\b/i];
     for (const lang of LANGS) for (const [path, text] of leaves(WORDS[lang])) for (const shape of shapes) expect(text.replace(/\n/g, ' '), path).not.toMatch(shape);
   });
 
   it('calls each language by its own name, and tells a page which one it is', () => {
-    expect(LANGS.map((l) => WORDS[l].language)).toEqual(['ENGLISH', 'PORTUGUÊS']);
-    expect(LANGS.map((l) => WORDS[l].html)).toEqual(['en', 'pt-BR']);
+    expect(LANGS.map((l) => WORDS[l].language)).toEqual(['ENGLISH', 'PORTUGUÊS', 'FRANÇAIS']);
+    expect(LANGS.map((l) => WORDS[l].html)).toEqual(['en', 'pt-BR', 'fr']);
   });
 });

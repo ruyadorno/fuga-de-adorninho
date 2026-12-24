@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { COUNTER, GAME_URL } from '../src/config';
+import { LANGS } from '../src/game/lang';
 import { stickerPageHtml, stickerPageUrl, stickerPages } from '../src/game/stickerPage';
 import { type PhaseEnd, STICKERS, cleanAlbum, countStickers, forFlower, forGameOver, forHit, forPhaseClear, forRunStart, paste } from '../src/game/stickers';
 import { STR, WORDS } from '../src/strings';
@@ -154,8 +155,19 @@ describe('the page of a sticker', () => {
     // Each page names the other, for whoever reads the other language.
     expect(stickerPageHtml('scratch', '')).toContain(`hreflang="pt-BR" href="${GAME_URL}s/scratch/pt/"`);
     const files = stickerPages().map((p) => p.file);
-    expect(files).toHaveLength(STICKERS.length * 2);
+    expect(files).toHaveLength(STICKERS.length * LANGS.length);
     expect(files).toContain('s/scratch/index.html');
     expect(files).toContain('s/scratch/pt/index.html');
+  });
+
+  it('has a page in French the same way', () => {
+    const html = stickerPageHtml('scratch', '', 'fr');
+    expect(stickerPageUrl('scratch', 'fr')).toBe(`${GAME_URL}s/scratch/fr/`);
+    expect(html).toContain('<html lang="fr">');
+    expect(html).toContain(`<meta property="og:image" content="${GAME_URL}assets/share/sticker-scratch-fr.png" />`);
+    expect(html).toContain(WORDS.fr.stickers.scratch.how);
+    expect(stickerPageHtml('sextou', '', 'fr')).not.toContain(WORDS.fr.stickers.sextou.how);
+    expect(stickerPageHtml('scratch', '', 'pt')).toContain(`hreflang="fr" href="${GAME_URL}s/scratch/fr/"`);
+    expect(stickerPages().map((p) => p.file)).toContain('s/scratch/fr/index.html');
   });
 });

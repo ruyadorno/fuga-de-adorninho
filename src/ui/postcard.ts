@@ -1,4 +1,5 @@
 import { SHOWN_ADDRESS } from '../config';
+import { THIN_SPACE, splitAccents } from '../game/accents';
 import { type Place, points } from '../game/share';
 import { STICKER_COLUMNS, STICKER_SIDE } from '../game/stickers';
 import { PHASES } from '../levels/phases';
@@ -76,12 +77,48 @@ function pixel(ctx: CanvasRenderingContext2D, size: number): void {
   ctx.font = `${size}px "Press Start 2P", monospace`;
 }
 
+/** How wide `letters` writes a text in the pixel font: a narrow space is half a letter. */
+function lettersWidth(ctx: CanvasRenderingContext2D, text: string): number {
+  const parts = splitAccents(text).plain.split(THIN_SPACE);
+  return parts.reduce((sum, part) => sum + ctx.measureText(part).width, 0) + ((parts.length - 1) * parseFloat(ctx.font)) / 2;
+}
+
+/**
+ * Writes in the pixel font where `fillText` would, for words that may have an accented capital
+ * or a narrow space, neither of which the font draws well (src/game/accents.ts): the capital is
+ * written plain and its accent painted above it, in squares the size of the font's own pixels.
+ */
+function letters(ctx: CanvasRenderingContext2D, text: string, x: number, y: number): void {
+  const align = ctx.textAlign;
+  const unit = parseFloat(ctx.font) / 8;
+  const { plain, accents } = splitAccents(text);
+  let at = align === 'center' ? x - lettersWidth(ctx, text) / 2 : align === 'right' ? x - lettersWidth(ctx, text) : x;
+  ctx.textAlign = 'left';
+  let done = 0;
+  for (const part of plain.split(THIN_SPACE)) {
+    ctx.fillText(part, at, y);
+    for (const accent of accents) {
+      if (accent.at < done || accent.at >= done + part.length) continue;
+      const ink = ctx.measureText(accent.capital);
+      const from = Math.round(-ink.actualBoundingBoxLeft / unit);
+      const to = Math.round(ink.actualBoundingBoxRight / unit);
+      const left = at + ctx.measureText(part.slice(0, accent.at - done)).width + (from + Math.floor((to - from - accent.rows[0]!.length + 1) / 2)) * unit;
+      // A capital is seven of the font's pixels tall, and the accent leaves one of them clear above it.
+      const top = y - (8 + accent.rows.length) * unit;
+      accent.rows.forEach((row, r) => [...row].forEach((c, i) => c === '#' && ctx.fillRect(Math.round(left + i * unit), Math.round(top + r * unit), Math.ceil(unit), Math.ceil(unit))));
+    }
+    at += ctx.measureText(part).width + 4 * unit;
+    done += part.length + 1;
+  }
+  ctx.textAlign = align;
+}
+
 /** The game's name and its address along the bottom edge of every card. */
 function footer(ctx: CanvasRenderingContext2D): void {
   pixel(ctx, 18);
   ctx.textAlign = 'left';
   ctx.fillStyle = INK;
-  ctx.fillText(STR.name.toUpperCase(), 60, 1040);
+  letters(ctx, STR.name.toUpperCase(), 60, 1040);
   ctx.textAlign = 'right';
   ctx.fillStyle = FADED;
   ctx.fillText(SHOWN_ADDRESS, SIDE - 60, 1040);
@@ -142,16 +179,16 @@ export async function paintPostcard(run: PostcardRun): Promise<HTMLCanvasElement
 
   pixel(ctx, 22);
   ctx.fillStyle = INK;
-  ctx.fillText(STR.share.cardReached[run.place], left, 912);
+  letters(ctx, STR.share.cardReached[run.place], left, 912);
   pixel(ctx, 44);
   const score = `${run.name} ${points(run.score)}`;
-  ctx.fillText(score, left, 972);
+  letters(ctx, score, left, 972);
   if (run.top) {
     // Two small lines as tall as the score, so that nobody takes it for the last one he made.
-    const x = left + ctx.measureText(score).width + 20;
+    const x = left + lettersWidth(ctx, score) + 20;
     pixel(ctx, 20);
     ctx.fillStyle = RED;
-    STR.share.cardTop.split('\n').forEach((line, i) => ctx.fillText(line, x, 948 + i * 24));
+    STR.share.cardTop.split('\n').forEach((line, i) => letters(ctx, line, x, 948 + i * 24));
     ctx.fillStyle = INK;
   }
 
@@ -192,7 +229,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): strin
   let line = '';
   for (const word of text.split(' ')) {
     const longer = line ? `${line} ${word}` : word;
-    if (line && ctx.measureText(longer).width > width) {
+    if (line && lettersWidth(ctx, longer) > width) {
       lines.push(line);
       line = word;
     } else {
@@ -243,7 +280,7 @@ export async function paintStickerCard(card: StickerCard): Promise<HTMLCanvasEle
   ctx.fillText(card.name, SIDE / 2, 872);
   pixel(ctx, 20);
   ctx.fillStyle = FADED;
-  wrap(ctx, card.how.toUpperCase(), SIDE - 160).forEach((line, i) => ctx.fillText(line, SIDE / 2, 920 + i * 32));
+  wrap(ctx, card.how.toUpperCase(), SIDE - 160).forEach((line, i) => letters(ctx, line, SIDE / 2, 920 + i * 32));
   pixel(ctx, 20);
   ctx.fillStyle = RED;
   ctx.fillText(`${card.count}/${card.total}`, SIDE / 2, 996);

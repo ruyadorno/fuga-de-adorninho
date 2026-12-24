@@ -324,6 +324,7 @@ def sheet():
 PAGE_WORDS = {
     'en': ('PLAY FREE IN YOUR BROWSER', 'STICKER ALBUM'),
     'pt': ('JOGUE GRÁTIS NO NAVEGADOR', 'ÁLBUM DE FIGURINHAS'),
+    'fr': ('JOUE GRATUITEMENT DANS TON NAVIGATEUR', 'ALBUM DE VIGNETTES'),
 }
 
 
@@ -338,7 +339,7 @@ def page(name, lang='en'):
         for x in range(10, w, 12):
             d.point((x, y), fill=(58, 46, 112, 255))
     d.rectangle((0, h - 20, w, h), fill=(20, 12, 44, 255))
-    text(paper, w // 2, h - 14, play, (255, 210, 58, 255), 'arcade', center=True)
+    text(paper, w // 2, h - 14, play, (255, 210, 58, 255), 'arcade', center=True, tall=True)
     big = sticker(name).resize((SIDE * 4, SIDE * 4), Image.NEAREST).rotate(4, Image.NEAREST, expand=True)
     shadow = Image.new('RGBA', big.size, (10, 6, 24, 120))
     paper.paste(shadow, (22, 22), big)
@@ -347,7 +348,7 @@ def page(name, lang='en'):
     # Every title is as tall as the English one and stands on the same middle line.
     middle = 188 + 203 // 2
     paper.alpha_composite(logo, (middle - logo.width // 2, 40))
-    text(paper, middle, 134, album, (255, 122, 176, 255), 'arcade', center=True)
+    text(paper, middle, 134, album, (255, 122, 176, 255), 'arcade', center=True, tall=True)
     paper.resize((w * scale, h * scale), Image.NEAREST).convert('RGB').save(os.path.join(ASSETS, 'share', f'sticker-{name}{tail}.png'))
 
 

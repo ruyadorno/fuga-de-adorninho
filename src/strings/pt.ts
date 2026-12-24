@@ -123,5 +123,5 @@ export const PT: Words = {
     segunda: { name: 'Segunda-feira', how: 'Comece uma partida numa segunda-feira' },
     sextou: { name: 'Sextou!', how: 'Zere o jogo numa sexta-feira' },
   },
-  pause: { title: 'PAUSA', resume: 'CONTINUAR', sound: 'SOM', music: 'MÚSICA', on: 'SIM', off: 'NÃO', restart: 'REINICIAR A FASE', quit: 'SAIR PARA O INÍCIO', language: 'IDIOMA', back: 'VOLTAR', lose: 'SEUS {score} PONTOS SERÃO PERDIDOS', keep: 'CONTINUAR JOGANDO' },
+  pause: { title: 'PAUSA', resume: 'CONTINUAR', sound: 'SOM', music: 'MÚSICA', on: 'SIM', off: 'NÃO', setting: '{name}: {value}', restart: 'REINICIAR A FASE', quit: 'SAIR PARA O INÍCIO', language: 'IDIOMA', back: 'VOLTAR', lose: 'SEUS {score} PONTOS SERÃO PERDIDOS', keep: 'CONTINUAR JOGANDO' },
 };

@@ -46,6 +46,7 @@ describe('leaderboard', () => {
     expect(shortDate('2026-12-20')).toBe('20 DEC');
     expect(shortDate('garbage')).toBe('');
     expect(shortDate('2026-12-20', WORDS.pt.months)).toBe('20 DEZ');
+    expect(shortDate('2026-08-03', WORDS.fr.months)).toBe('03 AOÛ');
     expect(isoDay(new Date(2026, 0, 5))).toBe('2026-01-05');
   });
 });

@@ -59,7 +59,7 @@ export function setupOverlay(view: HTMLElement): void {
   const tunes = button(menu, '', () => app.setMusic(!app.musicOn));
   const restart = button(menu, STR.pause.restart, () => ask('restart'));
   button(menu, STR.pause.quit, () => ask('quit'));
-  button(menu, `${STR.pause.language}: ${STR.language}`, () => show('language'));
+  button(menu, fill(STR.pause.setting, { name: STR.pause.language, value: STR.language }), () => show('language'));
 
   const question = page(STR.pause.title);
   const warning = document.createElement('p');
@@ -86,8 +86,8 @@ export function setupOverlay(view: HTMLElement): void {
     question.hidden = asking === undefined || asking === 'language';
     languages.hidden = asking !== 'language';
     restart.hidden = !app.inPhase();
-    sound.textContent = `${STR.pause.sound}: ${app.soundOn ? STR.pause.on : STR.pause.off}`;
-    tunes.textContent = `${STR.pause.music}: ${app.musicOn ? STR.pause.on : STR.pause.off}`;
+    sound.textContent = fill(STR.pause.setting, { name: STR.pause.sound, value: app.soundOn ? STR.pause.on : STR.pause.off });
+    tunes.textContent = fill(STR.pause.setting, { name: STR.pause.music, value: app.musicOn ? STR.pause.on : STR.pause.off });
     const lost = fill(STR.pause.lose, { score: points(app.atStake()) });
     if (asking === 'language') {
       loss.textContent = lost;

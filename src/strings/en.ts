@@ -1,6 +1,6 @@
 /**
  * Every piece of interface text, in English. Each other language is a second copy of this object
- * with the same keys (src/strings/pt.ts), and src/strings.ts picks the one the browser asks for.
+ * with the same keys (src/strings/pt.ts, src/strings/fr.ts), and src/strings.ts picks the one the browser asks for.
  */
 export const EN = {
   /** The game's name, the language as a page declares it, and how numbers and dates are written. */
@@ -133,7 +133,7 @@ export const EN = {
     segunda: { name: 'Segunda-feira', how: 'Start a run on a Monday' },
     sextou: { name: 'Sextou!', how: 'Finish the game on a Friday' },
   },
-  pause: { title: 'PAUSED', resume: 'RESUME', sound: 'SOUND', music: 'MUSIC', on: 'ON', off: 'OFF', restart: 'RESTART PHASE', quit: 'QUIT TO TITLE', language: 'LANGUAGE', back: 'BACK', lose: 'YOUR SCORE OF {score} WILL BE LOST', keep: 'KEEP PLAYING' },
+  pause: { title: 'PAUSED', resume: 'RESUME', sound: 'SOUND', music: 'MUSIC', on: 'ON', off: 'OFF', /** A setting and what it is set to, on one button. */ setting: '{name}: {value}', restart: 'RESTART PHASE', quit: 'QUIT TO TITLE', language: 'LANGUAGE', back: 'BACK', lose: 'YOUR SCORE OF {score} WILL BE LOST', keep: 'KEEP PLAYING' },
 } as const;
 
 /** The same shape with any words in it: what every other language has to fill in, key for key and line for line. */

@@ -49,7 +49,7 @@ def postcards():
 
 
 # The line under the key art, in each language the game speaks (src/strings/).
-KEY_WORDS = {'en': 'PLAY FREE IN YOUR BROWSER', 'pt': 'JOGUE GRÁTIS NO NAVEGADOR'}
+KEY_WORDS = {'en': 'PLAY FREE IN YOUR BROWSER', 'pt': 'JOGUE GRÁTIS NO NAVEGADOR', 'fr': 'JOUE GRATUITEMENT DANS TON NAVIGATEUR'}
 
 
 def key_art(lang='en'):
@@ -71,7 +71,7 @@ def key_art(lang='en'):
             out[x, y] = im.getpixel((min(239, max(0, int(x - k * SLICE + x0 - (SLANT / 2 if k else 0)))), y + y0))
     logo = Image.open(os.path.join(ASSETS, 'scenery', f'title-logo{tail}.png')).convert('RGBA')
     art.alpha_composite(logo, ((KEY_W - logo.width) // 2, 4))
-    text(art, KEY_W // 2, KEY_H - BAND + 6, KEY_WORDS[lang], (255, 210, 58, 255), 'arcade', center=True)
+    text(art, KEY_W // 2, KEY_H - BAND + 6, KEY_WORDS[lang], (255, 210, 58, 255), 'arcade', center=True, tall=True)
     art.resize((KEY_W * KEY_SCALE, KEY_H * KEY_SCALE), Image.NEAREST).convert('RGB').save(os.path.join(OUT, f'key-art{tail}.png'))
 
 

@@ -1,8 +1,9 @@
 /**
  * Which language the game speaks. A language is its first subtag, so every Portuguese a browser
- * can ask for (pt, pt-BR, pt-PT, pt-AO) gets the one Portuguese the game has, which is Brazil's.
+ * can ask for (pt, pt-BR, pt-PT, pt-AO) gets the one Portuguese the game has, which is Brazil's,
+ * and every French (fr, fr-FR, fr-CA, fr-BE, fr-CH) the one French.
  */
-export const LANGS = ['en', 'pt'] as const;
+export const LANGS = ['en', 'pt', 'fr'] as const;
 export type Lang = (typeof LANGS)[number];
 
 /** What is spoken when nothing the browser asks for is on the list. */

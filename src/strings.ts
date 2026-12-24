@@ -1,12 +1,13 @@
 import { type Lang, pickLang } from './game/lang';
 import { storage } from './storage';
 import { EN, type Words } from './strings/en';
+import { FR } from './strings/fr';
 import { PT } from './strings/pt';
 
 export type { Words };
 
 /** Every language the game speaks. A new one is a file beside these, a line here and one in `LANGS`. */
-export const WORDS: Readonly<Record<Lang, Words>> = { en: EN, pt: PT };
+export const WORDS: Readonly<Record<Lang, Words>> = { en: EN, pt: PT, fr: FR };
 
 /**
  * The language of this visit: the one `?lang=` in the address names, or the one chosen in the

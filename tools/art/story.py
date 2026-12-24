@@ -2,7 +2,7 @@
 
     python3 tools/art/story.py
 
-Writes public/assets/scenery/title-logo.png (and title-logo-pt.png, the title in Portuguese), story-1.png to story-5.png, and story-over.png
+Writes public/assets/scenery/title-logo.png (and title-logo-pt.png and title-logo-fr.png, the title in Portuguese and in French), story-1.png to story-5.png, and story-over.png
 for the end of a game given up in the city.
 The pictures are put together from the same layers and sprites as the game.
 """
@@ -222,6 +222,7 @@ def shot_over():
 TITLES = {
     'en': ("Adorninho's", 'ESCAPE', 'under'),
     'pt': ('Adorninho', 'A FUGA DE', 'over'),
+    'fr': ('Adorninho', "L'ÉVASION D'", 'over'),
 }
 
 
@@ -251,12 +252,14 @@ def logo(lang='en'):
     sh.paste((30, 8, 40, 150), (0, 0), fat.getchannel('A'))
     out.alpha_composite(sh, (2, 3))
     out.alpha_composite(fat)
-    x = w // 2 - (len(word) * 14) // 2 + 3
+    # The small word is spaced out, less so when it is a long one: it and its two dashes fit over the name.
+    step = min(14, (w - 40) // len(word))
+    x = w // 2 - (len(word) * step) // 2 + (step - 8) // 2
     top = 8 if where == 'over' else 54
     for i, ch in enumerate(word):
-        text(out, x + i * 14, top, ch, (255, 255, 255, 255), 'arcade', shadow=(58, 16, 56, 255), scale=1)
+        text(out, x + i * step, top, ch, (255, 255, 255, 255), 'arcade', shadow=(58, 16, 56, 255), scale=1, tall=True)
     d = ImageDraw.Draw(out)
-    for sx in (x - 14, x + len(word) * 14 + 4):
+    for sx in (x - 14, x + len(word) * step - (step - 8) + 10):
         d.rectangle([sx - (10 if sx < x else 0), top + 3, sx + (0 if sx < x else 10), top + 4], fill=(255, 210, 58, 255))
     return out
 
