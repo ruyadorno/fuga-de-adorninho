@@ -26,7 +26,7 @@ export const EN = {
     next: 'NEXT',
     skip: 'SKIP',
   },
-  game: { checkpoint: 'CHECKPOINT', extraLife: 'EXTRA LIFE!', gameOver: 'GAME OVER', pao: 'COLLECT THE PÃO DE QUEIJO\nTO SCORE EXTRA POINTS!' },
+  game: { checkpoint: 'CHECKPOINT', extraLife: 'EXTRA LIFE!', gameOver: 'GAME OVER', /** On the small sign that blinks before a sprint and on the board of the jaguar's chase: the one print of the game's world that speaks the player's language, because it tells him what to do. */ sprint: 'RUN!', pao: 'COLLECT THE PÃO DE QUEIJO\nTO SCORE EXTRA POINTS!' },
   ending: {
     captions: [
       'The tide came in\nfor the machines too.',
@@ -84,7 +84,7 @@ export const EN = {
     game: 'Adorninho quits the office and runs all the way to the beach. Play free in your browser:',
     /** Above the rows of a shared run. */
     heading: "My Adorninho's Escape run:",
-    reached: { street: 'Still on the run in the city', city: 'Got sent back to my desk', road: 'Made it to the road', forest: 'Made it to the forest', beach: 'Made it to the beach', ending: 'Escaped to the beach!' },
+    reached: { street: 'Still on the run in the city', city: 'Got sent back to my desk', road: 'Made it to the road', forest: 'Made it to the jungle', beach: 'Made it to the beach', ending: 'Escaped to the beach!' },
     run: '{reached}: {score} points, {found} of {total} hibiscus',
     /** The same for a game won that made several scores on the way: this is the best of them. */
     runTop: '{reached}: top score {score} points, {found} of {total} hibiscus',
@@ -96,7 +96,7 @@ export const EN = {
     /** On the postcard, under the picture. */
     /** Beside the score on the card of such a game: two lines, as tall together as the score. */
     cardTop: 'TOP\nSCORE',
-    cardReached: { street: 'ON THE RUN IN THE CITY', city: 'BACK AT THE DESK', road: 'MADE IT TO THE ROAD', forest: 'MADE IT TO THE FOREST', beach: 'MADE IT TO THE BEACH', ending: 'ESCAPED TO THE BEACH!' },
+    cardReached: { street: 'ON THE RUN IN THE CITY', city: 'BACK AT THE DESK', road: 'MADE IT TO THE ROAD', forest: 'MADE IT TO THE JUNGLE', beach: 'MADE IT TO THE BEACH', ending: 'ESCAPED TO THE BEACH!' },
   },
   /** Print on the postcards. A postcard is a thing of the game's world, so it stays in Portuguese. */
   postcard: { street: 'Lembrança da cidade', city: 'Saudades da praia', road: 'Lembrança da estrada', forest: 'Lembrança da mata', beach: 'Lembrança da praia', ending: 'Enfim, praia!' },

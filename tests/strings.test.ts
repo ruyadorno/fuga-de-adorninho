@@ -45,6 +45,8 @@ function fits(w: Words): Array<[what: string, text: string, font: Font, room: nu
     ...[...w.story.captions, ...w.ending.captions, w.ending.flowers, ...w.over.captions].map((t): [string, string, Font, number] => ['caption', t, 'arcade', centred]),
     // A hint with a picture beside it has that much less room.
     ['hint', w.game.pao, 'arcade', 208],
+    // The sprint sign: the room left of its arrows (SPRINT_SIGN in src/views/objects.ts). The jaguar's board is as wide.
+    ['sign', w.game.sprint, 'tiny', 29],
     ...[w.game.checkpoint, w.game.extraLife, w.game.gameOver].map((t): [string, string, Font, number] => ['toast', t, 'arcade', centred]),
     ...[w.boss.dodge, w.boss.stomp, w.boss.again, w.truck.dodge, w.truck.stomp, w.digger.step, w.jaguar.watch, w.jaguar.stomp, ...Object.values(w.jungle)].map((t): [string, string, Font, number] => ['advice', t, 'arcade', centred]),
     // The boss's name stands left of his lives: three boxes for most, nine for the last.
@@ -113,6 +115,10 @@ describe('the words of the game', () => {
   it('never says where he goes as "from the ... to the sea", in any language', () => {
     const shapes = [/\bfrom the\b.*\bto the sea\b/i, /\bd[oa]s?\b.*\b(ao|até o|pro|para o) mar\b/i, /(\bdu|\bde la|\bde l'|\bdes)\b.*\b(à|jusqu'à) la mer\b/i];
     for (const lang of LANGS) for (const [path, text] of leaves(WORDS[lang])) for (const shape of shapes) expect(text.replace(/\n/g, ' '), path).not.toMatch(shape);
+  });
+
+  it('calls the third act the jungle in English, never the forest', () => {
+    for (const [path, text] of leaves(WORDS.en)) expect(text, path).not.toMatch(/\bforests?\b/i);
   });
 
   it('calls each language by its own name, and tells a page which one it is', () => {

@@ -234,11 +234,11 @@ def own_desk():
 
 
 def sprint_sign():
+    """The sign that blinks before a sprint. Its word is written by the game, in the player's language (STR.game.sprint)."""
     P = Painter(48, 15)
     P.grr((1, 1, 47, 14), 2, [(0, C('#2a2430')), (1, C('#120e16'))])
     P.rr((2, 2, 46, 13), 1.5, C('#3a2a10'))
     im = done(P, 8)
-    text(im, 5, 4, 'CORRA!', (255, 190, 60, 255), 'tiny')
     d = ImageDraw.Draw(im)
     for k in range(2):
         x = 35 + k * 5

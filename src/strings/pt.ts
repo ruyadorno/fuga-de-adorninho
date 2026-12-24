@@ -27,7 +27,7 @@ export const PT: Words = {
     next: 'AVANÇAR',
     skip: 'PULAR',
   },
-  game: { checkpoint: 'CHECKPOINT', extraLife: 'VIDA EXTRA!', gameOver: 'GAME OVER', pao: 'PEGUE OS PÃES DE QUEIJO\nE GANHE MAIS PONTOS!' },
+  game: { checkpoint: 'CHECKPOINT', extraLife: 'VIDA EXTRA!', gameOver: 'GAME OVER', sprint: 'CORRA!', pao: 'PEGUE OS PÃES DE QUEIJO\nE GANHE MAIS PONTOS!' },
   ending: {
     captions: [
       'A maré também subiu\npara as máquinas.',

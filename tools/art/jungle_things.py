@@ -352,10 +352,14 @@ def morpho(k=0):
     return pixels(P, colors=6)
 
 
-def board(lines, kind='wood'):
-    """Signs along the trail. They stay in Portuguese: they belong to the place."""
-    w = max(text_width(s) for s in lines) + 10
-    h = 9 * len(lines) + 5
+def board(lines, kind='wood', room=None):
+    """
+    Signs along the trail. They stay in Portuguese: they belong to the place. The one that tells
+    the player what to do is painted with `room` for a line and no words, and the game writes on
+    it in the player's language (STR.game.sprint, `BOARD` in src/views/jungle.ts).
+    """
+    w = (max(text_width(s) for s in lines) if room is None else room) + 10
+    h = 9 * max(1, len(lines)) + 5
     P = Painter(w + 2, h + 20)
     P.grad(w / 2 - 1, h, w / 2 + 2, h + 20, [(0, C('#a8744c')), (1, C('#4a2c20'))], horizontal=True)
     if kind == 'warn':
