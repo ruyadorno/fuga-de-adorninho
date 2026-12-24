@@ -142,6 +142,18 @@ describe('a game kept for later', () => {
     expect(cleanRun(JSON.parse(JSON.stringify(old)))).toEqual({ ...over, past: [] });
   });
 
+  it('keeps what the game has dived on to, for the album', () => {
+    const dived: GameNow = { ...game, sprung: ['mattress', 'hammock'] };
+    const run = stored(runAt(dived, new Sim(level), cost))!;
+    expect(run.sprung).toEqual(['mattress', 'hammock']);
+    expect(startOf(run).sprung).toEqual(['mattress', 'hammock']);
+    expect(stored(runFrom({ ...afterGameOver(dived, new Sim(level)), levelId: '2-1' }, T.startLives)!)!.sprung).toEqual(['mattress', 'hammock']);
+    // A game that has dived on to nothing says nothing of it, and neither does what is not one of the three.
+    expect(runAt(game, new Sim(level), cost)).not.toHaveProperty('sprung');
+    expect(cleanRun({ ...run, sprung: ['trampoline', 'parasol'] })!.sprung).toEqual(['parasol']);
+    expect(cleanRun({ ...run, sprung: 'all' })).not.toHaveProperty('sprung');
+  });
+
   it('takes nothing from storage that is not a game', () => {
     const good = runAt(game, new Sim(level), cost);
     expect(stored(good)).toEqual(good);

@@ -8,6 +8,10 @@
 // The street has three floors. Awnings, the newsstand and the bus shelter are the middle
 // one; balconies and the builders' planks are the top one. The upper routes cross the
 // trenches without a sprint and hold the hibiscus and the extra life.
+//
+// Where the street forks, the pão de queijo are on the upper route only, so that one run can
+// take every one of them (the sticker "Café da manhã"). `node tools/levels/every-pao.mjs 1-2`
+// finds that run and writes it down for tests/every-pao.test.ts.
 import { LevelBuilder } from './tiled.mjs';
 
 const MID = 44;
@@ -55,7 +59,7 @@ crumbs(1152, 6, 50);
 crumbs(1312, 6, 50);
 L.hibiscus(1272, 112); // the first hibiscus: a jump from one awning to the next
 L.hazard('cone', 1200);
-L.hazard('shirt-line', 1330).paoRow(1334, 4, 8);
+L.hazard('shirt-line', 1330);
 
 L.scenery('manhole', 1572);
 L.paoArc(1544, 56, 30, 4);
@@ -74,8 +78,8 @@ crumbs(2308, 4, MID);
 crumbs(2392, 6, TOP);
 L.paoArc(2484, 36, 14, 3, TOP + 24);
 crumbs(2532, 3, TOP);
-L.hazard('hydrant', 2330).paoArc(2314, 44, 34, 4);
-L.hazard('sign-board', 2440).paoRow(2426, 4, 8);
+L.hazard('hydrant', 2330);
+L.hazard('sign-board', 2440);
 L.hazard('barrier', 2720).paoArc(2700, 68, 38, 5);
 L.hazard('caramelo', 2980).paoArc(2850, 50, 34, 4);
 
@@ -83,7 +87,6 @@ L.hazard('caramelo', 2980).paoArc(2850, 50, 34, 4);
 //     High road: scaffold, the builders' planks across, and a taller scaffold beyond.
 L.scenery('sprint-sign', 3040, 44);
 L.scenery('obras-sign', 3066);
-L.paoArc(3146, 108, 46, 7);
 L.perch('scaffold', 3086);
 L.perch('plank', 3150, MID).perch('plank', 3198, MID);
 L.perch('scaffold-tall', 3270);
@@ -95,7 +98,8 @@ L.paoArc(3438, 36, 14, 3, TOP + 24);
 crumbs(3488, 3, TOP);
 L.hibiscus(3570, TOP + 58); // the second hibiscus: a full jump off the very end of the top plank
 L.hazard('barrier', 3350);
-L.hazard('cone', 3614);
+// Well past the planks: a full jump off the end of the top one, for the hibiscus, comes down before it.
+L.hazard('cone', 3740);
 
 // --- the market stretch
 L.paoRow(3660, 5);
@@ -106,7 +110,7 @@ L.hazard('vendor-table', 4160).paoArc(4136, 112, 44, 7);
 L.hazard('caramelo', 4480).paoArc(4350, 50, 34, 4);
 L.perch('bus-stop', 4540);
 crumbs(4550, 5, MID);
-L.hazard('shirt-line', 4556).paoRow(4560, 4, 8);
+L.hazard('shirt-line', 4556);
 L.scenery('manhole', 4772);
 L.paoArc(4744, 56, 30, 4);
 L.hazard('cone', 4880).paoArc(4864, 40, 28, 4);
@@ -130,9 +134,7 @@ crumbs(5528, 6, TOP);
 L.paoArc(5638, 36, 14, 3, TOP + 24);
 crumbs(5688, 6, TOP);
 L.life(5814, TOP + 58); // the extra life: a full jump off the very end of the last plank
-L.paoArc(5416, 108, 46, 7);
 L.scenery('sprint-sign', 5620, 44);
-L.paoArc(5696, 108, 46, 7);
 
 // --- the run to the corner
 L.paoRow(5920, 4);
@@ -143,7 +145,7 @@ L.hazard('sign-board', 6420).paoRow(6406, 4, 8);
 L.block(6510, 24, 22, 'crate');
 L.perch('awning', 6560);
 crumbs(6572, 6, 50);
-L.hazard('shirt-line', 6590).paoRow(6594, 4, 8);
+L.hazard('shirt-line', 6590);
 L.paoArc(6680, 90, 24, 4, 96);
 L.hibiscus(6760, 112); // the third hibiscus: a sprint jump off the far end of the awning
 L.hazard('bola', 7060).paoArc(6920, 50, 34, 4);

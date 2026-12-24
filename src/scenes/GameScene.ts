@@ -17,14 +17,14 @@ import { type SavedRun, runAfterLoss, runAt, runFrom, runWon } from '../game/sav
 import type { Hazard } from '../game/hazards';
 import { isoDay } from '../game/leaderboard';
 import { counter } from '../counter';
-import { type StickerId, forFlower, forGameOver, forHit, forPhaseClear, forRunStart } from '../game/stickers';
+import { type Spring, type StickerId, forFlower, forGameOver, forHit, forHeart, forPhaseClear, forSpring, springOf, withSpring } from '../game/stickers';
 import '../game/hazards-phase1';
 import type { Level } from '../game/level';
 import { type TiledMap, parseTiledLevel } from '../game/tiled';
 import { bodyRect, isSprinting, poseOf } from '../game/player';
 import { type Pickup, Sim } from '../game/sim';
 import { intents } from '../input/intents';
-import { BEACH_BOSS_PHASE, BOSS_PHASE, JUNGLE_BOSS_PHASE, PHASES, ROAD_BOSS_PHASE, SIDE_MAPS, foundEveryFlower, isBeach, outfitFor, sideMapAfter } from '../levels/phases';
+import { BEACH_BOSS_PHASE, BOSS_PHASE, JUNGLE_BOSS_PHASE, PHASES, ROAD_BOSS_PHASE, SIDE_MAPS, foundEveryFlower, foundEveryHeart, isBeach, outfitFor, sideMapAfter } from '../levels/phases';
 import { buildTestTrack } from '../levels/testTrack';
 import { storage } from '../storage';
 import { STR } from '../strings';
@@ -116,6 +116,8 @@ export class GameScene extends Phaser.Scene {
   private oneGo = false;
   /** The hibiscus of the phases this game cleared before this one. */
   private found = 0;
+  /** What this game has dived on to and been thrown off so far, for the album. */
+  private sprung: readonly Spring[] = [];
   /** The scores this game made before the one it has now (src/game/playthrough.ts). */
   private past: readonly Made[] = [];
   private lost = 0;
@@ -251,6 +253,7 @@ export class GameScene extends Phaser.Scene {
     this.oneGo = data.oneGo ?? (this.levelId === PHASES[0] && this.whole);
     this.found = data.found ?? 0;
     this.past = data.past ?? [];
+    this.sprung = data.sprung ?? [];
     this.lost = data.sofar?.lost ?? 0;
     this.falls = data.sofar?.falls ?? 0;
     this.overAgain = this.sim.lives <= 0;
@@ -259,10 +262,7 @@ export class GameScene extends Phaser.Scene {
     if (this.counts) this.keep(runAt(this.now, this.sim, this.cost));
     this.played = 0;
     this.brokeAt = undefined;
-    if (this.oneGo && data.oneGo === undefined) {
-      this.earn(forRunStart(new Date().getDay()));
-      this.count('play');
-    }
+    if (this.oneGo && data.oneGo === undefined) this.count('play');
     // The very first thing a new game says: what the golden things are.
     const fresh = this.levelId === PHASES[0] && !continued && startX <= 0;
     this.hint = fresh ? new Hint(this, STR.game.pao, 'pao', TUNING.paoHint) : undefined;
@@ -331,6 +331,13 @@ export class GameScene extends Phaser.Scene {
         this.jungle?.thrown();
         this.beach?.thrown();
         break;
+      case 'spring': {
+        // A dive that threw him higher: a mattress on the road, a hammock in the forest, a parasol on the beach.
+        const on = springOf(this.levelId);
+        if (on) this.sprung = withSpring(this.sprung, on);
+        this.earn(forSpring(this.sprung));
+        break;
+      }
       case 'hit':
         this.cameras.main.shake(120, 0.004);
         this.pushHud();
@@ -357,6 +364,11 @@ export class GameScene extends Phaser.Scene {
         if (e.kind === 'hibiscus') {
           this.flowers.show(e.found);
           this.earn(forFlower(this.brokeAt === undefined ? undefined : this.played - this.brokeAt));
+        }
+        if (e.kind === 'life' && this.counts) {
+          // The heart of a phase stays found, like its hibiscus, whatever becomes of this game.
+          storage.saveHeart(this.levelId);
+          this.earn(forHeart(foundEveryHeart(storage.heart)));
         }
         break;
       case 'extraLife':
@@ -642,7 +654,6 @@ export class GameScene extends Phaser.Scene {
           total: result.total,
           oneGo: this.oneGo,
           everyFlower: foundEveryFlower(storage.flowers),
-          weekday: new Date().getDay(),
         }),
       );
       // A phase cleared is worth a life for the next one. It shows on the frame as its line appears.
@@ -698,7 +709,7 @@ export class GameScene extends Phaser.Scene {
 
   /** The game being played, for handing it on to what comes next. */
   get now(): GameNow {
-    return { levelId: this.levelId, counts: this.counts, oneGo: this.oneGo, found: this.found, past: this.past };
+    return { levelId: this.levelId, counts: this.counts, oneGo: this.oneGo, found: this.found, past: this.past, sprung: this.sprung };
   }
 
   /** The points that leaving now would lose. A game that does not count has none to lose. */

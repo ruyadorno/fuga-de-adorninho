@@ -77,6 +77,14 @@ export function foundEveryFlower(found: (phase: string) => number): boolean {
   return MAP_PHASES.every((id) => found(id) >= FLOWERS_PER_PHASE);
 }
 
+/**
+ * Every phase with a map has one heart, an extra life. True when the heart of every one of them
+ * has been found: `found` says whether a phase's has, in any game played on the device.
+ */
+export function foundEveryHeart(found: (phase: string) => boolean): boolean {
+  return MAP_PHASES.every((id) => found(id));
+}
+
 /** Every hibiscus there is in the game. */
 export const FLOWERS_IN_GAME = MAP_PHASES.length * FLOWERS_PER_PHASE;
 

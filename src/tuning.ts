@@ -717,10 +717,14 @@ export const SPLASH = { seconds: 0.56 };
 
 /** What the stickers of the album ask for, where it is a number. */
 export const STICKER = {
-  /** "Early for once": seconds under the phase's par time. */
-  early: 5,
-  /** "Six figures": points in one run. */
-  figures: 100000,
+  /**
+   * "Early for once": seconds under the par time of a phase that is not a fight. More than the
+   * written way of any phase leaves (4-1 has the most, 18.6), so it takes a sprint through the
+   * office or the city, where a run of nothing but sprints leaves about 28 and 32.
+   */
+  early: 20,
+  /** "Half a million": points in one run. A game with no life lost passes it at the end of the forest's second phase. */
+  figures: 500000,
   /** "Rotten luck": the most seconds between breaking the bough and taking the flower under it. */
   rottenWindow: 2.5,
   /** Seconds a new sticker stays in the corner of the view. */
