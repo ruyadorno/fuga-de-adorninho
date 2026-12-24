@@ -1,4 +1,3 @@
-import { GAME_TITLE } from '../config';
 import { PHASES } from '../levels/phases';
 import { STR } from '../strings';
 
@@ -59,9 +58,9 @@ export function progressRow(run: Pick<RunEnd, 'phase' | 'finished'>): string {
   return MARKS.map((mark, s) => mark + Array.from({ length: PER_SCENARIO }, (_, i) => (s * PER_SCENARIO + i < cleared ? '🟩' : '⬛')).join('')).join(' ');
 }
 
-/** 48200 as "48,200", the same on every device. */
-export function points(score: number): string {
-  return String(Math.max(0, Math.floor(score))).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+/** 48200 as "48,200", or "48.200" where the language writes it so: the same on every device. */
+export function points(score: number, thousands: string = STR.thousands): string {
+  return String(Math.max(0, Math.floor(score))).replace(/\B(?=(\d{3})+(?!\d))/g, thousands);
 }
 
 /** The game's address with a dare in it. */
@@ -90,7 +89,7 @@ function fill(template: string, values: Record<string, string | number>): string
 export function runText(run: RunEnd, flowers: { found: number; total: number }, base: string, beaten?: Dare): string {
   const line = fill(STR.share.run, { reached: STR.share.reached[placeOf(run)], score: points(run.score), found: flowers.found, total: flowers.total });
   const call = beaten ? fill(STR.share.beatYou, { name: beaten.name }) : STR.share.beat;
-  return [GAME_TITLE, progressRow(run), line, `${call} ${dareUrl(base, run)}`].join('\n');
+  return [STR.name, progressRow(run), line, `${call} ${dareUrl(base, run)}`].join('\n');
 }
 
 /** The text that shares the game itself, with no run. */

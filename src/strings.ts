@@ -1,121 +1,40 @@
-/** Every piece of interface text. A Portuguese version would be a second copy of this object. */
-export const STR = {
-  hud: { score: 'SCORE', lives: 'LIVES', stage: 'STAGE', coins: 'COINS' },
-  buttons: { duck: 'Duck', sprint: 'Sprint', jump: 'Jump', sound: 'Sound', pause: 'Pause', options: 'Options' },
-  rotate: 'Turn your phone upright to play',
-  controlsTest: { title: 'CONTROLS TEST', duck: 'DUCK', sprint: 'SPRINT', jump: 'JUMP', hint: 'A  S  D' },
-  title: { play: 'PLAY', story: 'STORY', scores: 'BEST RUNS', album: 'ALBUM', share: 'SHARE', choose: 'CHOOSE', ok: 'OK' },
-  story: {
-    captions: [
-      'Every morning,\nthe same city.',
-      'Every day,\nthe same desk.',
-      'And every day,\nthe same daydream.',
-      'But today\nis the day.',
-      'Next stop:\nthe beach.',
-    ],
-    next: 'NEXT',
-    skip: 'SKIP',
-  },
-  game: { checkpoint: 'CHECKPOINT', extraLife: 'EXTRA LIFE!', gameOver: 'GAME OVER', pao: 'COLLECT THE PÃO DE QUEIJO\nTO SCORE EXTRA POINTS!' },
-  ending: {
-    captions: [
-      'The tide came in\nfor the machines too.',
-      'Nobody had ever\nbrought him a coconut.',
-      'That night the whole\nbeach threw a luau.',
-      'And in the morning,\nat last, the waves.',
-      'Welcome to the beach,\nAdorninho.',
-    ],
-    /** One more, for whoever found every hibiscus in the game. */
-    flowers: 'And a hibiscus for every\nday off still to come.',
-    next: 'NEXT',
-  },
-  over: {
-    title: 'GAME OVER',
-    continue: 'CONTINUE',
-    share: 'SHARE SCORE',
-    end: 'END GAME',
-    fromCheckpoint: 'FROM THE LAST CHECKPOINT',
-    fromStart: 'FROM THE START OF THE PHASE',
-    scoreReset: 'SCORE GOES BACK TO 0',
-    shareScore: 'SAVE & SHARE YOUR CURRENT SCORE',
-    shareGoOn: 'AND CONTINUE THE GAME',
-    shareEnd: 'AND END THE GAME',
-    /** For a game begun by a shortcut in the address, which has no score to keep. */
-    notFromTitle: 'THIS GAME DID NOT START ON THE TITLE',
-    notKept: 'ITS SCORE IS NOT KEPT',
-    choose: 'CHOOSE',
-    ok: 'OK',
-    captions: ['"BACK TO YOUR DESK,\nADORNINHO!"', 'The beach will have\nto wait. For now.'],
-    next: 'NEXT',
-  },
-  boss: { name: 'BOSS', dodge: 'DODGE WHAT HE THROWS', stomp: 'JUMP ON THE CLAW!', again: 'AGAIN!' },
-  truck: { dodge: 'DODGE WHAT HE THROWS', stomp: 'JUMP ON THE EXHAUST CAP!' },
-  digger: { name: 'FINAL BOSS', step: 'ON TO THE BUCKET, JUMP,\nAND DIVE ON HIS HARD HAT!' },
-  jaguar: { watch: 'SHE GOES WHERE\nTHE STEAK GOES', stomp: 'GET OVER HER AND DIVE\nON THE HELMET!' },
-  jungle: { dive: 'DUCK IN THE AIR: DIVE!', hammock: 'JUMP, THEN DUCK TO DIVE:\nHAMMOCKS THROW YOU HIGHER', vine: 'JUMP: LET GO', rotten: 'A DIVE BREAKS\nA ROTTEN BOUGH' },
-  tally: { title: 'PHASE CLEAR!', bossTitle: 'BOSS DOWN!', time: 'TIME', timeBonus: 'TIME BONUS', lifeBonus: 'LIVES', lifeReward: 'EXTRA LIFE', flowers: 'HIBISCUS', total: 'TOTAL', next: 'NEXT' },
-  initials: { title: 'ENTER YOUR NAME', score: 'SCORE', letter: 'LETTER', ok: 'OK' },
-  scores: { title: 'BEST RUNS', empty: 'NO RUNS YET', back: 'OK', share: 'SHARE' },
-  /** A friend's score that came with a shared link. `{name}` and `{score}` are filled in. */
-  dare: { open: '{name} MADE {score}. BEAT IT!', beaten: 'YOU BEAT {name}!' },
-  share: {
-    title: 'SHARE',
-    send: 'SHARE',
-    copy: 'COPY TEXT',
-    copied: 'COPIED!',
-    save: 'SAVE PICTURE',
-    saved: 'SAVED!',
-    close: 'CLOSE',
-    /** In place of CLOSE when the game goes on behind the sheet. */
-    goOn: 'CONTINUE',
-    sent: 'SHARED!',
-    again: 'TAP SHARE ONCE MORE',
-    /** The text that goes out with a picture. It has to make sense with no picture too. */
-    game: 'Adorninho quits the office and runs all the way to the beach. Play free in your browser:',
-    reached: { street: 'Still on the run in the city', city: 'Got sent back to my desk', road: 'Made it to the road', forest: 'Made it to the forest', beach: 'Made it to the beach', ending: 'Escaped to the beach!' },
-    run: '{reached}: {score} points, {found} of {total} hibiscus',
-    beat: 'Beat me:',
-    beatYou: 'I beat {name}! Your turn:',
-    sticker: 'I got the "{name}" sticker in Adorninho\'s Escape ({count} of {total}).',
-    album: 'My sticker album in Adorninho\'s Escape: {count} of {total}.',
-    play: 'Play free:',
-    /** On the postcard, under the picture. */
-    cardReached: { street: 'ON THE RUN IN THE CITY', city: 'BACK AT THE DESK', road: 'MADE IT TO THE ROAD', forest: 'MADE IT TO THE FOREST', beach: 'MADE IT TO THE BEACH', ending: 'ESCAPED TO THE BEACH!' },
-  },
-  /** Print on the postcards. A postcard is a thing of the game's world, so it stays in Portuguese. */
-  postcard: { street: 'Lembrança da cidade', city: 'Saudades da praia', road: 'Lembrança da estrada', forest: 'Lembrança da mata', beach: 'Lembrança da praia', ending: 'Enfim, praia!' },
-  /** The page a sticker has on the site, which is what a shared link to it opens. `{name}` is the sticker's. */
-  stickerPage: {
-    title: "{name}: a sticker from Adorninho's Escape",
-    about: "Adorninho quits the office and runs all the way to the beach. Every sticker in his album is something done on the way.",
-    dare: 'Can you get it too?',
-    secret: 'A secret sticker. Can you find it?',
-    free: 'Play free in your browser.',
-    play: 'PLAY FREE',
-  },
-  album: { title: 'STICKER ALBUM', back: 'BACK', choose: 'CHOOSE', show: 'SHOW', ok: 'OK', secret: '???', secretHow: 'A SECRET STICKER', got: 'NEW STICKER!', cover: 'Álbum de figurinhas' },
-  /** The stickers: a name, and how each is earned. A few names are Portuguese on purpose, as print from the game's world. */
-  stickers: {
-    today: { name: 'Today is the day', how: 'Clear the office and tear off the tie' },
-    rotor: { name: 'Rotor trouble', how: 'Bring down the helicopter' },
-    road: { name: 'End of the road', how: 'Beat the company lorry' },
-    kitty: { name: 'Good kitty', how: 'Beat the boss on his jaguar' },
-    beach: { name: 'Welcome to the beach', how: 'Finish the game' },
-    scratch: { name: 'Not a scratch', how: 'Clear a phase without losing a life' },
-    claw: { name: 'Never laid a claw on me', how: 'Win a boss fight without losing a life' },
-    early: { name: 'Early for once', how: 'Clear a phase well under its par time' },
-    dry: { name: 'Dry feet', how: 'Cross the high tide of 4-2 without a fall' },
-    ticket: { name: 'One-way ticket', how: 'Finish the game without a continue' },
-    figures: { name: 'Six figures', how: 'Score 100,000 points in one run' },
-    first: { name: 'First hibiscus', how: 'Find a hibiscus' },
-    bouquet: { name: 'Bouquet', how: 'Find all three hibiscus of a phase' },
-    garden: { name: 'Whole garden', how: 'Find every hibiscus in the game' },
-    cafe: { name: 'Café da manhã', how: 'Collect every pão de queijo of a phase' },
-    rotten: { name: 'Rotten luck', how: 'Dive through a rotten bough to the flower under it' },
-    desk: { name: 'Back to your desk', how: 'Game over in the office' },
-    caramelo: { name: 'Caramelo', how: 'Get tripped by the caramelo dog' },
-    segunda: { name: 'Segunda-feira', how: 'Start a run on a Monday' },
-    sextou: { name: 'Sextou!', how: 'Finish the game on a Friday' },
-  },
-  pause: { title: 'PAUSED', resume: 'RESUME', sound: 'SOUND', music: 'MUSIC', on: 'ON', off: 'OFF', restart: 'RESTART PHASE', quit: 'QUIT TO TITLE', lose: 'YOUR SCORE OF {score} WILL BE LOST', keep: 'KEEP PLAYING' },
-} as const;
+import { type Lang, pickLang } from './game/lang';
+import { storage } from './storage';
+import { EN, type Words } from './strings/en';
+import { PT } from './strings/pt';
+
+export type { Words };
+
+/** Every language the game speaks. A new one is a file beside these, a line here and one in `LANGS`. */
+export const WORDS: Readonly<Record<Lang, Words>> = { en: EN, pt: PT };
+
+/**
+ * The language of this visit: the one `?lang=` in the address names, or the one chosen in the
+ * menu on an earlier visit, or the first one the browser prefers that the game has. Away from a
+ * browser (tests, the build) it is English.
+ */
+function current(): Lang {
+  if (typeof document === 'undefined' || typeof navigator === 'undefined') return 'en';
+  const preferred = navigator.languages?.length ? navigator.languages : [navigator.language ?? ''];
+  return pickLang(preferred, new URLSearchParams(location.search).get('lang'), storage.lang());
+}
+
+export const LANG: Lang = current();
+
+/** Every piece of interface text, in the language of this visit. */
+export const STR: Words = WORDS[LANG];
+
+/**
+ * Changes the language from the menu. Every scene and the frame wrote their words when they were
+ * made, so the page is opened again in the new language, which starts the game from the title.
+ * The choice is kept for the next visits; where the browser will not keep it, it rides in the address.
+ */
+export function switchLang(lang: Lang): void {
+  const kept = storage.saveLang(lang);
+  const url = new URL(location.href);
+  // The address is left as it is unless it has to change: one that asks for a language would win over the choice.
+  if (kept && !url.searchParams.has('lang')) return location.reload();
+  if (kept) url.searchParams.delete('lang');
+  else url.searchParams.set('lang', lang);
+  location.replace(url);
+}

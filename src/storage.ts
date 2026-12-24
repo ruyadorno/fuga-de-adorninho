@@ -38,6 +38,17 @@ export const storage = {
   seenStory: (): boolean => read('story') === true,
   saveSeenStory: (): void => write('story', true),
 
+  /** The language chosen in the menu, if one was: until then the browser's own decides (src/strings.ts). */
+  lang: (): string | undefined => {
+    const v = read('lang');
+    return typeof v === 'string' ? v : undefined;
+  },
+  /** True when the choice was kept, which private browsing may refuse. */
+  saveLang: (lang: string): boolean => {
+    write('lang', lang);
+    return read('lang') === lang;
+  },
+
   sound: (): boolean => read('sound') !== false,
   saveSound: (on: boolean): void => write('sound', on),
   music: (): boolean => read('music') !== false,

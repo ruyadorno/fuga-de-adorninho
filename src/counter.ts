@@ -1,5 +1,5 @@
 import { DEBUG } from './app';
-import { COUNTER } from './config';
+import { COUNTER, GAME_TITLE } from './config';
 import { campaignOf, counterEndpoint, countUrl, countsHere, eventPath, type Hit } from './game/counter';
 
 /**
@@ -22,9 +22,9 @@ function send(hit: Hit): void {
 }
 
 export const counter = {
-  /** The page opened. */
+  /** The page opened. It is counted under one name, whatever language the tab's title is in. */
   visit(): void {
-    send({ path: location.pathname, title: document.title, referrer: document.referrer, screen: [screen.width, screen.height, window.devicePixelRatio || 1], query: campaignOf(location.search) });
+    send({ path: location.pathname, title: GAME_TITLE, referrer: document.referrer, screen: [screen.width, screen.height, window.devicePixelRatio || 1], query: campaignOf(location.search) });
   },
   /** Something done in the game, by name: `play`, `clear-2-1`, `share-run-copy`. It is counted as `game-<name>`. */
   event(name: string): void {

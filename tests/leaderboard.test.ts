@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { initialsText, startInitials, stepInitials } from '../src/game/initials';
 import { BOARD_KEPT, addScore, cleanBoard, isoDay, shortDate } from '../src/game/leaderboard';
+import { WORDS } from '../src/strings';
 
 const e = (name: string, score: number) => ({ name, score, date: '2026-12-20' });
 
@@ -38,6 +39,7 @@ describe('leaderboard', () => {
   it('formats dates for a board row', () => {
     expect(shortDate('2026-12-20')).toBe('20 DEC');
     expect(shortDate('garbage')).toBe('');
+    expect(shortDate('2026-12-20', WORDS.pt.months)).toBe('20 DEZ');
     expect(isoDay(new Date(2026, 0, 5))).toBe('2026-01-05');
   });
 });

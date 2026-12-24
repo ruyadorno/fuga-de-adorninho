@@ -206,12 +206,14 @@ def text(im, x, y, s, col, name='tiny', shadow=None, center=False, scale=1):
     w = text_width(s, name)
     if center:
         x = int(round(x - w * scale / 2))
-    m = Image.new('L', (w + 2, 12), 0)
+    # Room above the capitals, for the accents Portuguese puts on them.
+    head = 4
+    m = Image.new('L', (w + 2, 12 + head), 0)
     d = ImageDraw.Draw(m)
     d.fontmode = '1'
-    d.text((0, 0), s, font=f, fill=255)
+    d.text((0, head), s, font=f, fill=255)
     m = m.point(lambda v: 255 if v >= 128 else 0)
-    top = f.getbbox('A')[1] * scale
+    top = (f.getbbox('A')[1] + head) * scale
     if scale != 1:
         m = m.resize((m.width * scale, m.height * scale), Image.NEAREST)
     for c, off in ((shadow, 1), (col, 0)):

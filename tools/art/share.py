@@ -48,8 +48,13 @@ def postcards():
         photo(name).crop((0, top, CARD_W, top + CARD_H)).save(os.path.join(OUT, f'photo-{name}.png'))
 
 
-def key_art():
+# The line under the key art, in each language the game speaks (src/strings/).
+KEY_WORDS = {'en': 'PLAY FREE IN YOUR BROWSER', 'pt': 'JOGUE GRÁTIS NO NAVEGADOR'}
+
+
+def key_art(lang='en'):
     """Four slices of the way, the city on the left and the beach on the right, under the title."""
+    tail = '' if lang == 'en' else '-' + lang
     art = Image.new('RGBA', (KEY_W, KEY_H), INK)
     shots = [(photo(name), x0, y0) for name, x0, y0 in JOURNEY]
     out = art.load()
@@ -64,10 +69,10 @@ def key_art():
                 continue
             im, x0, y0 = shots[k]
             out[x, y] = im.getpixel((min(239, max(0, int(x - k * SLICE + x0 - (SLANT / 2 if k else 0)))), y + y0))
-    logo = Image.open(os.path.join(ASSETS, 'scenery', 'title-logo.png')).convert('RGBA')
+    logo = Image.open(os.path.join(ASSETS, 'scenery', f'title-logo{tail}.png')).convert('RGBA')
     art.alpha_composite(logo, ((KEY_W - logo.width) // 2, 4))
-    text(art, KEY_W // 2, KEY_H - BAND + 6, 'PLAY FREE IN YOUR BROWSER', (255, 210, 58, 255), 'arcade', center=True)
-    art.resize((KEY_W * KEY_SCALE, KEY_H * KEY_SCALE), Image.NEAREST).convert('RGB').save(os.path.join(OUT, 'key-art.png'))
+    text(art, KEY_W // 2, KEY_H - BAND + 6, KEY_WORDS[lang], (255, 210, 58, 255), 'arcade', center=True)
+    art.resize((KEY_W * KEY_SCALE, KEY_H * KEY_SCALE), Image.NEAREST).convert('RGB').save(os.path.join(OUT, f'key-art{tail}.png'))
 
 
 def face():
@@ -160,6 +165,7 @@ def icons():
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     postcards()
-    key_art()
+    for lang in KEY_WORDS:
+        key_art(lang)
     icons()
     print('share: postcards', ', '.join(CARD_TOP), '| key art', f'{KEY_W * KEY_SCALE}x{KEY_H * KEY_SCALE}', '| icons')

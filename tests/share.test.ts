@@ -36,6 +36,8 @@ describe('a shared run', () => {
     expect(points(999)).toBe('999');
     expect(points(48200)).toBe('48,200');
     expect(points(1234567)).toBe('1,234,567');
+    // Portuguese writes its thousands with a point.
+    expect(points(48200, '.')).toBe('48.200');
   });
 
   it('ends with a dare that leads back to the game', () => {

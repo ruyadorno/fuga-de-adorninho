@@ -320,24 +320,35 @@ def sheet():
     return out
 
 
-def page(name):
+# The words on a sticker's page, in each language the game speaks (src/strings/).
+PAGE_WORDS = {
+    'en': ('PLAY FREE IN YOUR BROWSER', 'STICKER ALBUM'),
+    'pt': ('JOGUE GRÁTIS NO NAVEGADOR', 'ÁLBUM DE FIGURINHAS'),
+}
+
+
+def page(name, lang='en'):
     """What a shared sticker shows in a chat: the sticker on a page of the album, beside the title."""
     w, h, scale = 400, 210, 3
+    play, album = PAGE_WORDS[lang]
+    tail = '' if lang == 'en' else '-' + lang
     paper = Image.new('RGBA', (w, h), (36, 26, 80, 255))          # the cover of the album
     d = ImageDraw.Draw(paper)
     for y in range(10, h, 12):
         for x in range(10, w, 12):
             d.point((x, y), fill=(58, 46, 112, 255))
     d.rectangle((0, h - 20, w, h), fill=(20, 12, 44, 255))
-    text(paper, w // 2, h - 14, 'PLAY FREE IN YOUR BROWSER', (255, 210, 58, 255), 'arcade', center=True)
+    text(paper, w // 2, h - 14, play, (255, 210, 58, 255), 'arcade', center=True)
     big = sticker(name).resize((SIDE * 4, SIDE * 4), Image.NEAREST).rotate(4, Image.NEAREST, expand=True)
     shadow = Image.new('RGBA', big.size, (10, 6, 24, 120))
     paper.paste(shadow, (22, 22), big)
     paper.alpha_composite(big, (18, 16))
-    logo = Image.open(os.path.join(ASSETS, 'scenery', 'title-logo.png')).convert('RGBA')
-    paper.alpha_composite(logo, (188, 40))
-    text(paper, 188 + logo.width // 2, 134, 'STICKER ALBUM', (255, 122, 176, 255), 'arcade', center=True)
-    paper.resize((w * scale, h * scale), Image.NEAREST).convert('RGB').save(os.path.join(ASSETS, 'share', f'sticker-{name}.png'))
+    logo = Image.open(os.path.join(ASSETS, 'scenery', f'title-logo{tail}.png')).convert('RGBA')
+    # Every title is as tall as the English one and stands on the same middle line.
+    middle = 188 + 203 // 2
+    paper.alpha_composite(logo, (middle - logo.width // 2, 40))
+    text(paper, middle, 134, album, (255, 122, 176, 255), 'arcade', center=True)
+    paper.resize((w * scale, h * scale), Image.NEAREST).convert('RGB').save(os.path.join(ASSETS, 'share', f'sticker-{name}{tail}.png'))
 
 
 if __name__ == '__main__':
@@ -345,5 +356,6 @@ if __name__ == '__main__':
     os.makedirs(os.path.join(ASSETS, 'share'), exist_ok=True)
     made = sheet()
     for name in ORDER:
-        page(name)
-    print(f'stickers: {len(ORDER)} on a sheet of {made.width}x{made.height}, and a page each')
+        for lang in PAGE_WORDS:
+            page(name, lang)
+    print(f'stickers: {len(ORDER)} on a sheet of {made.width}x{made.height}, and a page each in {len(PAGE_WORDS)} languages')

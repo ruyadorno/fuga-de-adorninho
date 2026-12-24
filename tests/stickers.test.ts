@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { COUNTER, GAME_URL } from '../src/config';
-import { stickerPageHtml, stickerPageUrl } from '../src/game/stickerPage';
+import { stickerPageHtml, stickerPageUrl, stickerPages } from '../src/game/stickerPage';
 import { type PhaseEnd, STICKERS, cleanAlbum, countStickers, forFlower, forGameOver, forHit, forPhaseClear, forRunStart, paste } from '../src/game/stickers';
-import { STR } from '../src/strings';
+import { STR, WORDS } from '../src/strings';
 import { STICKER } from '../src/tuning';
 
 /** A phase scraped through: nothing about it earns a sticker. */
@@ -138,5 +138,24 @@ describe('the page of a sticker', () => {
 
   it('escapes what it writes into the page', () => {
     for (const s of STICKERS) expect(stickerPageHtml(s.id)).not.toMatch(/content="[^"]*<[^"]*"/);
+  });
+
+  it('has a page in Portuguese a folder further down, with its own picture', () => {
+    const html = stickerPageHtml('scratch', '', 'pt');
+    expect(stickerPageUrl('scratch', 'pt')).toBe(`${GAME_URL}s/scratch/pt/`);
+    expect(html).toContain('<html lang="pt-BR">');
+    expect(html).toContain(`<meta property="og:image" content="${GAME_URL}assets/share/sticker-scratch-pt.png" />`);
+    expect(html).toContain(`<meta property="og:url" content="${GAME_URL}s/scratch/pt/" />`);
+    expect(html).toContain('href="../../../"');
+    expect(html).toContain(WORDS.pt.stickers.scratch.how);
+    expect(html).not.toContain(WORDS.en.stickers.scratch.how);
+    // A secret stays one in every language.
+    expect(stickerPageHtml('sextou', '', 'pt')).not.toContain(WORDS.pt.stickers.sextou.how);
+    // Each page names the other, for whoever reads the other language.
+    expect(stickerPageHtml('scratch', '')).toContain(`hreflang="pt-BR" href="${GAME_URL}s/scratch/pt/"`);
+    const files = stickerPages().map((p) => p.file);
+    expect(files).toHaveLength(STICKERS.length * 2);
+    expect(files).toContain('s/scratch/index.html');
+    expect(files).toContain('s/scratch/pt/index.html');
   });
 });

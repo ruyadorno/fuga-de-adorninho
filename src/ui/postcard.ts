@@ -1,8 +1,8 @@
-import { GAME_TITLE, GAME_URL } from '../config';
+import { GAME_URL } from '../config';
 import { type Place, points } from '../game/share';
 import { STICKER_COLUMNS, STICKER_SIDE } from '../game/stickers';
 import { PHASES } from '../levels/phases';
-import { STR } from '../strings';
+import { LANG, STR } from '../strings';
 
 /**
  * The pictures that get shared, painted on a plain canvas so that they can leave the page as a
@@ -81,7 +81,7 @@ function footer(ctx: CanvasRenderingContext2D): void {
   pixel(ctx, 18);
   ctx.textAlign = 'left';
   ctx.fillStyle = INK;
-  ctx.fillText(GAME_TITLE.toUpperCase(), 60, 1040);
+  ctx.fillText(STR.name.toUpperCase(), 60, 1040);
   ctx.textAlign = 'right';
   ctx.fillStyle = FADED;
   ctx.fillText(GAME_URL.replace('https://', '').replace(/\/$/, ''), SIDE - 60, 1040);
@@ -282,7 +282,7 @@ export async function paintAlbumCard(earned: readonly boolean[]): Promise<HTMLCa
 
 /** The key art, for sharing the game itself. */
 export async function paintKeyArt(): Promise<HTMLCanvasElement> {
-  const art = await load('assets/share/key-art.png');
+  const art = await load(LANG === 'en' ? 'assets/share/key-art.png' : `assets/share/key-art-${LANG}.png`);
   const canvas = document.createElement('canvas');
   canvas.width = art.width;
   canvas.height = art.height;

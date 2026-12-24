@@ -68,7 +68,7 @@ export class ScoresScene extends Phaser.Scene {
         ui.text(42, y, String(rank), tint, 'arcade', 1),
         ui.text(52, y, e.name, tint, 'arcade', 0),
         ui.text(88, y, String(e.score).padStart(6, '0'), tint, 'arcade', 0),
-        ui.text(150, y, shortDate(e.date), tint, 'arcade', 0),
+        ui.text(150, y, shortDate(e.date, STR.months), tint, 'arcade', 0),
       ];
       if (highlight) this.mine.push(...cells);
     };

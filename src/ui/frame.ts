@@ -40,6 +40,10 @@ export function setupFrame(): Frame {
   const $ = <T extends Element>(sel: string): T => document.querySelector(sel) as T;
   const frame = $<HTMLElement>('#frame');
 
+  // index.html is written in English: the page says which language it turned out to speak.
+  document.documentElement.lang = STR.html;
+  document.title = STR.name;
+
   $<HTMLImageElement>('#logo').src = logoUrl;
   for (const key of ['score', 'lives', 'stage', 'coins'] as const) {
     $<HTMLElement>(`#d-${key} .legend`).textContent = STR.hud[key];

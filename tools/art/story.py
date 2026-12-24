@@ -2,7 +2,7 @@
 
     python3 tools/art/story.py
 
-Writes public/assets/scenery/title-logo.png, story-1.png to story-5.png, and story-over.png
+Writes public/assets/scenery/title-logo.png (and title-logo-pt.png, the title in Portuguese), story-1.png to story-5.png, and story-over.png
 for the end of a game given up in the city.
 The pictures are put together from the same layers and sprites as the game.
 """
@@ -217,18 +217,28 @@ def shot_over():
     return full.crop((0, 40, W, 40 + H))
 
 
-def logo():
-    """Adorninho's Escape, in fat script letters with a sunrise in them."""
+# The title in each language the game speaks: the name in script, and the rest of it in small
+# capitals under the name or over it, wherever that language says it.
+TITLES = {
+    'en': ("Adorninho's", 'ESCAPE', 'under'),
+    'pt': ('Adorninho', 'A FUGA DE', 'over'),
+}
+
+
+def logo(lang='en'):
+    """The game's title, in fat script letters with a sunrise in them."""
+    txt, word, where = TITLES[lang]
     S = 4
     size = 40
     f = ImageFont.truetype(LOB, size * S)
-    txt = "Adorninho's"
     box = f.getbbox(txt)
     w, h = (box[2] - box[0]) // S + 12, 76
+    # With the small word on top the name moves down to make room for it.
+    drop = 22 if where == 'over' else 0
     mask = Image.new('L', (w * S, h * S), 0)
-    ImageDraw.Draw(mask).text((6 * S - box[0], 4 * S - box[1]), txt, font=f, fill=255)
+    ImageDraw.Draw(mask).text((6 * S - box[0], (4 + drop) * S - box[1]), txt, font=f, fill=255)
     P = Painter(w, h)
-    P.grad(0, 2, w, 46, [(0, C('#fffbd0')), (0.45, C('#ffd23a')), (0.8, C('#ff7a2a')), (1, C('#e2386a'))], mask=mask)
+    P.grad(0, 2 + drop, w, 46 + drop, [(0, C('#fffbd0')), (0.45, C('#ffd23a')), (0.8, C('#ff7a2a')), (1, C('#e2386a'))], mask=mask)
     letters = pixels(P, colors=16)
     fat = outline(outline(letters, 0.0), 0.0).copy()             # two pixels of dark edge
     a = fat.load()
@@ -241,13 +251,13 @@ def logo():
     sh.paste((30, 8, 40, 150), (0, 0), fat.getchannel('A'))
     out.alpha_composite(sh, (2, 3))
     out.alpha_composite(fat)
-    word = 'ESCAPE'
     x = w // 2 - (len(word) * 14) // 2 + 3
+    top = 8 if where == 'over' else 54
     for i, ch in enumerate(word):
-        text(out, x + i * 14, 54, ch, (255, 255, 255, 255), 'arcade', shadow=(58, 16, 56, 255), scale=1)
+        text(out, x + i * 14, top, ch, (255, 255, 255, 255), 'arcade', shadow=(58, 16, 56, 255), scale=1)
     d = ImageDraw.Draw(out)
     for sx in (x - 14, x + len(word) * 14 + 4):
-        d.rectangle([sx - (10 if sx < x else 0), 57, sx + (0 if sx < x else 10), 58], fill=(255, 210, 58, 255))
+        d.rectangle([sx - (10 if sx < x else 0), top + 3, sx + (0 if sx < x else 10), top + 4], fill=(255, 210, 58, 255))
     return out
 
 
@@ -261,6 +271,9 @@ if __name__ == '__main__':
     shots.append(over)
     lg = logo()
     lg.save(os.path.join(OUT, 'title-logo.png'), optimize=True)
+    for lang in TITLES:
+        if lang != 'en':
+            logo(lang).save(os.path.join(OUT, 'title-logo-%s.png' % lang), optimize=True)
     if len(sys.argv) > 1:
         sheet = Image.new('RGBA', (W * 3 + 8, H * 2 + 4), (20, 20, 20, 255))
         for i, im in enumerate(shots):
