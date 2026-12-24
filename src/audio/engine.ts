@@ -1,6 +1,12 @@
 /**
  * The one AudioContext. Browsers only let sound start from a tap or a key press,
  * so nothing here makes a context until unlock() is called from one.
+ *
+ * With a finger, the press itself does not count: the browser lets sound start when the finger
+ * lifts (`touchend`, `pointerup`, `click`) and not when it lands, on an iPhone and on Android
+ * alike. So unlock() is called from both ends of a press (`src/main.ts`), and it asks again every
+ * time for as long as the sound is not running: a phone call or a visit to another app can stop
+ * it too, and the next touch brings it back.
  */
 class AudioEngine {
   ctx?: AudioContext;
@@ -13,6 +19,7 @@ class AudioEngine {
   private soundOn = true;
   private musicOn = true;
   private ducked = false;
+  private readonly started: Array<() => void> = [];
 
   unlock(): void {
     if (!this.ctx) {
@@ -28,8 +35,26 @@ class AudioEngine {
       this.musicBus = ctx.createGain();
       this.musicBus.connect(this.master);
       this.apply();
+      ctx.addEventListener('statechange', () => {
+        if (ctx.state === 'running') for (const tell of this.started) tell();
+      });
     }
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    const ctx = this.ctx;
+    // Not only 'suspended': an iPhone that took a call leaves it 'interrupted'.
+    if (ctx.state === 'running' || ctx.state === 'closed') return;
+    // A refusal is the browser saying that this was not the moment. The next one will be.
+    ctx.resume().catch(() => undefined);
+    // Older iPhones want to be handed a sound within the touch as well, so here is one sample of
+    // silence.
+    const hush = ctx.createBufferSource();
+    hush.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+    hush.connect(ctx.destination);
+    hush.start();
+  }
+
+  /** Calls back every time the sound comes on: after the first touch, and after an interruption. */
+  onStart(tell: () => void): void {
+    this.started.push(tell);
   }
 
   get ready(): boolean {

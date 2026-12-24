@@ -1,3 +1,5 @@
+import { Kept } from '../game/kept';
+import { SOUND } from '../tuning';
 import { audio } from './engine';
 import { noteToFreq } from './notes';
 
@@ -152,8 +154,19 @@ const EFFECTS = {
 
 export type SfxName = keyof typeof EFFECTS;
 
-/** Plays an effect. Silent until the first tap has unlocked audio. */
+// The sound of the very first press is asked for before the browser has let the sound start, so
+// it waits a moment for it.
+const waiting = new Kept<SfxName>(SOUND.keep);
+audio.onStart(() => {
+  const name = waiting.take(performance.now());
+  if (name) EFFECTS[name]();
+});
+
+/** Plays an effect. Silent until the first tap has unlocked audio, but for the tap's own. */
 export function sfx(name: SfxName): void {
-  if (!audio.ready) return;
+  if (!audio.ready) {
+    waiting.keep(name, performance.now());
+    return;
+  }
   EFFECTS[name]();
 }
