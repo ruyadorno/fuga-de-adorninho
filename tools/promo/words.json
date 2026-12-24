@@ -234,6 +234,7 @@
     },
     "pt": {
       "file": "adorninhos-escape-reel-pt-br",
+      "title": "pt",
       "pill": "JOGUE GRÁTIS NO NAVEGADOR",
       "line": "Três botões. Sem baixar nada. Sem cadastro.",
       "captions": {
@@ -310,6 +311,7 @@
     },
     "brazil-pt": {
       "file": "adorninhos-escape-reel-brazil-pt-br",
+      "title": "pt",
       "pill": "JOGUE GRÁTIS NO NAVEGADOR",
       "line": "Três botões e muita alma brasileira.",
       "captions": {
@@ -375,6 +377,7 @@
     },
     "brazil-fr": {
       "file": "adorninhos-escape-reel-brazil-fr",
+      "title": "fr",
       "pill": "GRATUIT, DANS TON NAVIGATEUR",
       "line": "Trois boutons et un cœur brésilien.",
       "captions": {

@@ -104,8 +104,11 @@ function button(kind, w, h, down = false) {
 }
 
 /** The game's title, its pixels `k` screen pixels each. */
-function wordmark(k) {
-  return `<img class="px" src="${url(path.join(ASSETS, 'scenery', 'title-logo.png'))}" width="${203 * k}" height="${76 * k}">`;
+/** The title as the game letters it, `k` times its size: the English one, or the one of `lang` (`pt`, `fr`). */
+function wordmark(k, lang) {
+  const file = path.join(ASSETS, 'scenery', lang ? `title-logo-${lang}.png` : 'title-logo.png');
+  const head = fs.readFileSync(file);
+  return `<img class="px" src="${url(file)}" width="${head.readUInt32BE(16) * k}" height="${head.readUInt32BE(20) * k}">`;
 }
 /** A photograph of the game in its frame: `w` by `h` on the page, cut from `top` of the film's frame, which is 960 square. */
 function shot(src, w, h = w, top = 0, zoom = 1) {
@@ -265,7 +268,7 @@ function reelEnd(words) {
   const [x, y, w, h] = REEL.end.view;
   return page(1080, 1920, 'sky', `
     <div style="height:${REEL.end.top}px;flex:none"></div>
-    ${wordmark(5)}
+    ${wordmark(5, words.title)}
     ${hole([x, y, w, h])}
     <div style="position:absolute;left:0;right:0;top:${y + h + 120}px;display:grid;justify-items:center;gap:26px">
       <p class="t" style="font-size:44px;color:${CREAM};text-shadow:0 3px 0 ${INK}">${words.line}</p>
