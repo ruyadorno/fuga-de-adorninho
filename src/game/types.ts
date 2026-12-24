@@ -16,7 +16,7 @@ export interface Solid extends Rect {
   vx?: number;
   /** Which lane of the road it is in: 0 is the near one, 1 the far one, drawn behind it. */
   lane?: number;
-  /** Landing on it throws him up again, higher than he can jump: the mattress on a Kombi. */
+  /** Landing on it throws him up again, higher than he can jump, and higher still when he dives into it: the mattress on a Kombi. */
   bounce?: boolean;
   /** A hammock: it throws him as high as a jump, and higher when he dives into it. */
   hammock?: boolean;

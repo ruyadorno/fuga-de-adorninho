@@ -229,8 +229,10 @@ export function stepPlayer(p: PlayerState, input: PlayerInput, dt: number, solid
   }
   if ((ground?.bounce || ground?.hammock) && !wasGrounded && p.vy >= 0) {
     // A mattress or a hammock: he does not land, he is thrown up again. A hammock throws
-    // him as high as a jump, and higher than he can jump when he dives into it.
-    const height = ground.hammock ? (p.fastFall ? JUNGLE.hammockDive : JUNGLE.hammockBounce) : ROAD.mattressBounce;
+    // him as high as a jump, and higher than he can jump when he dives into it. A mattress
+    // throws him that high as it is, and a dive into it higher still.
+    const [plain, dived] = ground.hammock ? [JUNGLE.hammockBounce, JUNGLE.hammockDive] : [ROAD.mattressBounce, ROAD.mattressDive];
+    const height = p.fastFall ? dived : plain;
     p.y = ground.y;
     p.vy = -d.jumpSpeed * Math.sqrt(height);
     p.carry = ground.vx ?? 0;
