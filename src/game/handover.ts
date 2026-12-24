@@ -1,6 +1,15 @@
 import { PHASES, livesAfter, nextPhase } from '../levels/phases';
 import type { Sim, SimStart } from './sim';
 
+/** What a phase has cost so far, for the album: only a phase picked up again from what the browser kept begins with any. */
+export interface Cost {
+  /** Played from its start, and not from a checkpoint after a game over. */
+  whole: boolean;
+  /** Lives lost in it, to a hit or to a fall. */
+  lost: number;
+  falls: number;
+}
+
 /** What a phase begins with: where it picks up from, and what is known of the game it belongs to. */
 export interface PhaseStart extends SimStart {
   /** A phase id such as "1-1" (see src/levels/phases.ts), or "track" for the grey-box test track. */
@@ -15,6 +24,8 @@ export interface PhaseStart extends SimStart {
    * One begun in the middle by a shortcut in the address (`?level=4-3`) is for having a look.
    */
   counts?: boolean;
+  /** What the phase has cost already, when it is one picked up again (src/game/saved.ts). Left out, nothing yet. */
+  sofar?: Cost;
 }
 
 /** What the scene knows of the game being played, for handing it on. */

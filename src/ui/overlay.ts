@@ -8,9 +8,11 @@ import { LANG, STR, WORDS, switchLang } from '../strings';
  * The pause menu, laid over the play view. The pause and options buttons on the
  * frame both open it; it is plain HTML so it works while the game itself is frozen.
  *
- * RESTART and QUIT lose the score of the game being played, so with points at stake they ask first.
+ * RESTART loses the score of the game being played, so with points at stake it asks first.
  * LANGUAGE opens the list of languages, each under its own name. Choosing another one opens the
- * page again in it (`switchLang`), which loses the game being played too, and the list says so.
+ * page again in it (`switchLang`). That and QUIT lead to the title, where RESUME goes on with the
+ * game the browser has kept (src/game/saved.ts): they ask, and the list warns, only when the
+ * browser would not keep one (private browsing), which is when the score would be lost.
  */
 export function setupOverlay(view: HTMLElement): void {
   const root = document.createElement('div');
@@ -42,7 +44,7 @@ export function setupOverlay(view: HTMLElement): void {
     app.command(c);
   };
   const ask = (c: Command): void => {
-    if (app.atStake() <= 0) return go(c);
+    if (app.atStake() <= 0 || (c === 'quit' && app.kept())) return go(c);
     asking = c;
     render();
   };
@@ -89,7 +91,7 @@ export function setupOverlay(view: HTMLElement): void {
     const lost = fill(STR.pause.lose, { score: points(app.atStake()) });
     if (asking === 'language') {
       loss.textContent = lost;
-      loss.hidden = app.atStake() <= 0;
+      loss.hidden = app.atStake() <= 0 || app.kept();
     } else if (asking) {
       warning.textContent = lost;
       leave.textContent = STR.pause[asking];

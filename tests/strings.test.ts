@@ -35,7 +35,7 @@ function fits(w: Words): Array<[what: string, text: string, font: Font, room: nu
   const legend = (...parts: string[]): string => parts.join('');
   return [
     // The title's menu is a panel 132 wide with the words 22 in from its edge.
-    ...[w.title.play, w.title.story, w.title.scores, album, w.title.share].map((t): [string, string, Font, number] => ['title menu', t, 'arcade', 106]),
+    ...[w.title.play, w.title.resume, w.title.newGame, w.title.story, w.title.scores, album, w.title.share].map((t): [string, string, Font, number] => ['title menu', t, 'arcade', 106]),
     // A row of hints along the bottom: the chips and gaps take about 60 of the 240.
     ['legend', legend(w.title.choose, w.title.ok), 'tiny', 180],
     ['legend', legend(w.story.skip, w.story.next), 'tiny', 180],

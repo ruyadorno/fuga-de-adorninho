@@ -15,7 +15,7 @@ export const PT: Words = {
   buttons: { duck: 'Abaixar', sprint: 'Correr', jump: 'Pular', sound: 'Som', pause: 'Pausa', options: 'Opções' },
   rotate: 'Vire o celular em pé para jogar',
   controlsTest: { title: 'TESTE DE CONTROLES', duck: 'ABAIXAR', sprint: 'CORRER', jump: 'PULAR', hint: 'A  S  D' },
-  title: { play: 'JOGAR', story: 'HISTÓRIA', scores: 'RECORDES', album: 'ÁLBUM', share: 'COMPARTILHAR', choose: 'ESCOLHER', ok: 'OK' },
+  title: { play: 'JOGAR', resume: 'CONTINUAR', newGame: 'NOVO JOGO', story: 'HISTÓRIA', scores: 'RECORDES', album: 'ÁLBUM', share: 'COMPARTILHAR', choose: 'ESCOLHER', ok: 'OK' },
   story: {
     captions: [
       'Toda manhã,\na mesma cidade.',

@@ -14,7 +14,7 @@ export const EN = {
   buttons: { duck: 'Duck', sprint: 'Sprint', jump: 'Jump', sound: 'Sound', pause: 'Pause', options: 'Options' },
   rotate: 'Turn your phone upright to play',
   controlsTest: { title: 'CONTROLS TEST', duck: 'DUCK', sprint: 'SPRINT', jump: 'JUMP', hint: 'A  S  D' },
-  title: { play: 'PLAY', story: 'STORY', scores: 'BEST RUNS', album: 'ALBUM', share: 'SHARE', choose: 'CHOOSE', ok: 'OK' },
+  title: { play: 'PLAY', /** With a game kept from before: go on with it, or begin another. */ resume: 'RESUME', newGame: 'NEW GAME', story: 'STORY', scores: 'BEST RUNS', album: 'ALBUM', share: 'SHARE', choose: 'CHOOSE', ok: 'OK' },
   story: {
     captions: [
       'Every morning,\nthe same city.',

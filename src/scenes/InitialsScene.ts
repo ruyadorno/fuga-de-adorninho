@@ -5,11 +5,13 @@ import { THEME } from '../audio/songs';
 import { GAME_URL, VIEW } from '../config';
 import { type Initials, LETTERS, initialsText, startInitials, stepInitials } from '../game/initials';
 import { addScore, isoDay } from '../game/leaderboard';
+import { runFrom } from '../game/saved';
 import { type RunEnd, phasesCleared, placeOf, runText } from '../game/share';
 import { intents } from '../input/intents';
 import { flowersOfGame } from '../levels/phases';
 import { storage } from '../storage';
 import { STR } from '../strings';
+import { TUNING } from '../tuning';
 import { paintPostcard } from '../ui/postcard';
 import { shareSheet, toFile } from '../ui/share';
 import { fitCamera } from '../view';
@@ -114,6 +116,9 @@ export class InitialsScene extends Phaser.Scene {
     storage.saveBoard(board);
     storage.saveLastName(entry.name);
     const resume = this.resume;
+    // The score is on the board, so the game kept for later is no longer the one that made it:
+    // it is the one that goes on from here with no score, or none at all.
+    storage.saveRun(resume ? runFrom(resume, TUNING.startLives) : undefined);
     this.share(entry.name, resume ? () => this.scene.start('Game', resume) : () => this.scene.start('Scores', { rank, entry, phase: this.phase, finished: this.finished, flowers: this.flowers }));
   }
 

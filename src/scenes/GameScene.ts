@@ -12,6 +12,7 @@ import { Bot } from '../game/bot';
 import { WayBot } from '../game/wayBot';
 import { runSteps } from '../game/frameLoop';
 import { type GameNow, type PhaseStart, afterClear, afterGameOver } from '../game/handover';
+import { type SavedRun, runAfterLoss, runAt, runFrom, runWon } from '../game/saved';
 import type { Hazard } from '../game/hazards';
 import { isoDay } from '../game/leaderboard';
 import { counter } from '../counter';
@@ -116,6 +117,10 @@ export class GameScene extends Phaser.Scene {
   private found = 0;
   private lost = 0;
   private falls = 0;
+  /** The game as the browser keeps it, to go on with after the page is opened again (src/game/saved.ts). */
+  private saved?: SavedRun;
+  /** True for a game over picked up again: it was told once already. */
+  private overAgain = false;
   /** Seconds of play in this phase, and when in them he last broke a rotten bough. */
   private played = 0;
   private brokeAt?: number;
@@ -239,11 +244,15 @@ export class GameScene extends Phaser.Scene {
     // What counts is a game played by a person from the title, and nothing begun by a shortcut.
     this.stickers = new StickerToast(this);
     this.counts = data.counts === true && !this.bot && !jumped && startX <= 0;
-    this.whole = !continued && startX <= 0;
+    this.whole = data.sofar?.whole ?? (!continued && startX <= 0);
     this.oneGo = data.oneGo ?? (this.levelId === PHASES[0] && this.whole);
     this.found = data.found ?? 0;
-    this.lost = 0;
-    this.falls = 0;
+    this.lost = data.sofar?.lost ?? 0;
+    this.falls = data.sofar?.falls ?? 0;
+    this.overAgain = this.sim.lives <= 0;
+    // From its first step a game that counts can be gone on with, whatever becomes of the page.
+    this.saved = undefined;
+    if (this.counts) this.keep(runAt(this.now, this.sim, this.cost));
     this.played = 0;
     this.brokeAt = undefined;
     if (this.oneGo && data.oneGo === undefined) {
@@ -291,6 +300,7 @@ export class GameScene extends Phaser.Scene {
       const stepInput = this.bot ? this.bot.decide(this.sim, TUNING.step) : input;
       const events: BossEvent[] = (this.fight ?? this.truck ?? this.jaguar ?? this.digger)?.step(stepInput, TUNING.step) ?? this.sim.step(stepInput, TUNING.step);
       for (const e of events) this.onEvent(e);
+      this.keepUp(events);
       if (!this.shouldBoardLift()) return true;
       this.ride = 0;
       return false;
@@ -403,7 +413,7 @@ export class GameScene extends Phaser.Scene {
         this.ending = 0;
         this.pushHud();
         this.earn(forGameOver(this.levelId, this.sim.score));
-        this.count(`over-${this.levelId}`);
+        if (!this.overAgain) this.count(`over-${this.levelId}`);
         break;
       default:
         break;
@@ -517,6 +527,39 @@ export class GameScene extends Phaser.Scene {
     for (const id of fresh) counter.event(`sticker-${id}`);
   }
 
+  /** What this phase has cost so far. */
+  private get cost(): { whole: boolean; lost: number; falls: number } {
+    return { whole: this.whole, lost: this.lost, falls: this.falls };
+  }
+
+  /** Hands the browser the game to go on with. Only a game that counts is ever kept. */
+  private keep(run: SavedRun | undefined): void {
+    if (!this.counts) return;
+    this.saved = run;
+    storage.saveRun(run);
+  }
+
+  /**
+   * Brings what is kept up to date with a step of the game. A checkpoint passed is a new place to
+   * go on from, with everything as it is now. A game over is kept as one, with no lives and the
+   * score as it ended: picked up again, it is the same choice again. Anything else is the place
+   * kept before, less the lives lost since: opening the page again does not give a life back.
+   */
+  private keepUp(events: readonly BossEvent[]): void {
+    if (!this.saved || events.length === 0) return;
+    if (events.some((e) => e.type === 'checkpoint' || e.type === 'over')) {
+      this.keep(runAt(this.now, this.sim, this.cost));
+      return;
+    }
+    let run = this.saved;
+    for (const e of events) {
+      if (e.type === 'hit' || e.type === 'fall') run = runAfterLoss(run, this.sim.lives, e.type === 'fall');
+      // A fall in the final fight puts him back at the phase's start with his lives made up, and that is a place to go on from.
+      else if (e.type === 'bossBack') run = { ...run, lives: this.sim.lives };
+    }
+    if (run !== this.saved) this.keep(run);
+  }
+
   /** Tells the visit counter of something a person did in a phase of the game. */
   private count(name: string): void {
     if (this.counts) counter.event(name);
@@ -599,7 +642,10 @@ export class GameScene extends Phaser.Scene {
         }),
       );
       // A phase cleared is worth a life for the next one. It shows on the frame as its line appears.
-      const lives = afterClear(this.now, this.sim)?.lives ?? this.sim.lives;
+      const next = afterClear(this.now, this.sim);
+      const lives = next?.lives ?? this.sim.lives;
+      // The phase is done with: what is kept from here on is the next one, or the game won.
+      this.keep(next ? runFrom(next, lives) : runWon(this.now, result.total, this.found + result.hibiscus));
       this.tally = new Tally(this, result, this.fight || this.truck || this.jaguar || this.digger ? STR.tally.bossTitle : STR.tally.title, lives - this.sim.lives);
       this.tally.onReward = () => hud.set({ lives });
       this.tally.ui.follow(this.camX);

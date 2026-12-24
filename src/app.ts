@@ -9,6 +9,8 @@ class AppState {
   musicOn = true;
   /** The points that RESTART and QUIT would lose right now. Set where the scenes are known (src/main.ts). */
   atStake: () => number = () => 0;
+  /** True when the browser holds a game to go on with: QUIT and a change of language then lose a stretch at most, and do not ask. */
+  kept: () => boolean = () => false;
   /** True while a phase is up, and so can be restarted. */
   inPhase: () => boolean = () => false;
   private readonly listeners = new Set<Listener>();

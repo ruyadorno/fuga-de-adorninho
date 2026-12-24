@@ -65,6 +65,7 @@ frame.sound.addEventListener('click', () => app.setSound(!app.soundOn));
 const upNow = <T extends Phaser.Scene>(key: string): T | undefined => (game.scene.isActive(key) ? (game.scene.getScene(key) as T) : undefined);
 app.atStake = () => (upNow<GameScene>('Game') ?? upNow<StoryScene>('Story') ?? upNow<InitialsScene>('Initials'))?.atStake ?? 0;
 app.inPhase = () => upNow('Game') !== undefined;
+app.kept = () => storage.run() !== undefined;
 
 let wasPaused = false;
 const sync = (): void => {

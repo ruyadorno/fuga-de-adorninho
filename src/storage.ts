@@ -1,4 +1,5 @@
 import { type ScoreEntry, cleanBoard } from './game/leaderboard';
+import { type SavedRun, cleanRun } from './game/saved';
 import type { Dare } from './game/share';
 import { type Album, type StickerId, cleanAlbum, paste } from './game/stickers';
 
@@ -62,6 +63,11 @@ export const storage = {
     return typeof d.name === 'string' && /^[A-Z]{3}$/.test(d.name) && typeof d.score === 'number' && d.score > 0 ? { name: d.name, score: d.score } : undefined;
   },
   saveDare: (dare: Dare | undefined): void => write('dare', dare ?? null),
+
+  /** The game that is not over yet, if there is one, for the title to offer (src/game/saved.ts). */
+  run: (): SavedRun | undefined => cleanRun(read('run')),
+  /** Keeps a game to go on with, or forgets the one kept. */
+  saveRun: (run: SavedRun | undefined): void => write('run', run ?? null),
 
   album: (): Album => cleanAlbum(read('album')),
   /** Pastes stickers into the album. Returns the ones that are new, which is what there is to celebrate. */

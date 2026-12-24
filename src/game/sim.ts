@@ -56,6 +56,8 @@ export interface SimStart {
   checkpoint?: number;
   /** Which pickups (by their place in the level's list) were hibiscus already found before that checkpoint. */
   flowers?: readonly number[];
+  /** The seconds of the phase already played, when it is picked up again where the browser kept it. Left out, the checkpoint decides. */
+  time?: number;
 }
 
 /**
@@ -132,6 +134,7 @@ export class Sim {
       this.farthest = this.player.x;
     }
     if (start.checkpoint !== undefined && start.checkpoint >= 0) this.startAt(start.checkpoint, start.flowers ?? []);
+    if (start.time !== undefined) this.time = start.time;
   }
 
   /** Picks the phase up at a checkpoint: the road behind it is done with, the road ahead is untouched. */
