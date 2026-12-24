@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://ruyadorno.com/fuga-de-adorninho/"><img src="public/assets/share/key-art.png" alt="Adorninho's Escape: play free in your browser" width="100%"></a>
+</p>
+
 # Adorninho's Escape
 
 A mobile browser runner. Adorninho quits his office job in a big Brazilian city and runs all the way to the beach.
@@ -7,6 +11,10 @@ The game is four scenarios of three phases. Scenario 1 is the city: the office (
 More at [ruyadorno.com](https://ruyadorno.com).
 
 ## Play
+
+<p align="center">
+  <img src="docs/readme/road.gif" alt="Adorninho running across the roofs of the traffic on the road" width="480">
+</p>
 
 The three buttons under the play view are Duck, Sprint and Jump. On a keyboard they are **A**, **S** and **D**. A button hears a thumb a little past its edges (`TOUCH.reach` in `src/tuning.ts`): the gaps in the row, the leather beside it and a strip under it press the nearest button.
 
@@ -212,5 +220,6 @@ The helicopter boss: its rules are in `src/game/boss.ts`, its numbers in the `BO
 | `src/audio/` | Sound effects and music, synthesized in the browser by the instruments of `voices.ts`. The songs are in `src/audio/songs/`, and `songFor` there says which phase plays which. Each place has the rhythm of a part of Brazil: a choro in the office and a samba in the streets; a baião on the road by night and a forró at dawn; a carimbó on the trail and a toada in the deep jungle; an axé on the beach at midday and an ijexá with the tide in. The boss has one tune, a maracatu, a half step higher and a little faster at each of his four fights. The title, the opening story and the scores play the tune of the game, a carnival marchinha, and the ending plays it again slowly as a bossa nova. A song is thirty-two bars, about a minute. Most are a lead sheet for the band of `band.ts`: the melody written out, a chord for each half bar, and a groove for the bass, the strum and the drums. A browser lets sound start only from a press, and with a finger only as the finger lifts, so the game asks at both ends of every press until the sound is running (`unlock` in `engine.ts`, called from `src/main.ts`) and plays the first press's own sound when it comes on (`src/game/kept.ts`). A phone stops the sound when the player goes to another app, and an iPhone does not always start it again, so the sound is stopped when the page goes out of sight and started when it is back, the first press after that stops and starts it once more, and a sound that still will not run a while after a press asked for it is made anew (`src/game/soundCare.ts`) |
 | `src/storage.ts` | What is kept between visits: the board, the last initials, sound settings, the language chosen in the menu, the sticker album, a friend's dare, and the game that is not over yet (`src/game/saved.ts`) |
 | `public/assets/` | Sprites, backgrounds, levels and audio |
+| `docs/readme/` | The clip this page shows, a copy of one from the press kit of adorninho.com. The banner at the top is the key art of a link preview (`public/assets/share/key-art.png`) |
 | `tools/` | Scripts that generate art and levels |
 | `.claude/skills/` | The Phaser 4 agent guides that ship in the `phaser` npm package |
