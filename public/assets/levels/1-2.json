@@ -604,7 +604,7 @@
      "type": "",
      "width": 56,
      "height": 44,
-     "name": "boom",
+     "name": "shirt-line",
      "x": 1330,
      "y": 160
     },
@@ -747,7 +747,7 @@
      "type": "",
      "width": 56,
      "height": 44,
-     "name": "boom",
+     "name": "shirt-line",
      "x": 4556,
      "y": 160
     },
@@ -824,7 +824,7 @@
      "type": "",
      "width": 56,
      "height": 44,
-     "name": "boom",
+     "name": "shirt-line",
      "x": 6590,
      "y": 160
     },

@@ -216,8 +216,9 @@ export function hazardView(scene: Phaser.Scene, h: Hazard): View {
       return walker(scene, h, 'caramelo', 9, DEPTH.thing, false);
     case 'bola':
       return roller(scene, h);
-    case 'boom':
-      return fixed(scene, h, 'boom', DEPTH.behind);
+    case 'shirt-line':
+      // Just in front of the stall or the shelter it is strung under.
+      return fixed(scene, h, 'shirt-line', DEPTH.behind + 0.1);
     case 'elevator':
       return new LiftView(scene, h);
     case 'turnstile':

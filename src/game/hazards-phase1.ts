@@ -97,7 +97,7 @@ add({ name: 'sign-board', answer: 'duck', hurt: (h) => overhead(h, 2, 30) });
 add({ name: 'caramelo', answer: 'jump', ...comesCloser(CITY.dogSpeed), hurt: (h) => groundBox(h, 3) });
 add({ name: 'hydrant', answer: 'jump', hurt: (h) => groundBox(h) });
 add({ name: 'barrier', answer: 'jump', hurt: (h) => groundBox(h) });
-/** A barrier arm at head height, long enough that a tap on Duck is not enough: hold it. */
-add({ name: 'boom', answer: 'duck', hurt: (h) => overhead(h, 2, 14) });
+/** A vendor's line of football shirts at head height, long enough that a tap on Duck is not enough: hold it. */
+add({ name: 'shirt-line', answer: 'duck', hurt: (h) => overhead(h, 2, 14) });
 /** A football rolling down the pavement, faster than the dog. */
 add({ name: 'bola', answer: 'jump', ...comesCloser(CITY.ballSpeed), hurt: (h) => groundBox(h, 1) });

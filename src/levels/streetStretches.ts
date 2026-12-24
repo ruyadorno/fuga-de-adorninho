@@ -14,7 +14,7 @@ const OBRAS: Piece = {
   hazards: [
     ['cone', 70],
     ['barrier', 170],
-    ['boom', 290],
+    ['shirt-line', 290],
     ['vendor-table', 480],
     ['sign-board', 610],
     ['caramelo', 800],

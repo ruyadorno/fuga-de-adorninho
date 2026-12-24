@@ -428,18 +428,34 @@ def barrier():
     return bold(P, 12), -2, -25
 
 
-def boom():
-    """A barrier arm across the pavement at head height. Its post stands at the far end."""
+def shirt_line():
+    """A street vendor's line of football shirts between two poles, hung at head height. Standing
+    does not fit under the hems: a slide does. Cloth on a line is the same thing to slide under
+    on the beach. Nothing of it is flat on top, so nothing of it looks like somewhere to stand."""
     P = Painter(60, 48)
-    P.grr((49, 14, 57, 47), 1.5, [(0, C('#6a7488')), (1, C('#1e2434'))], horizontal=True)       # the post
-    P.grr((47, 44, 59, 47.4), 1, [(0, C('#6a7488')), (1, C('#1e2434'))])
-    P.gell((49.4, 8.4, 56.6, 15.6), [(0, C('#fff6a0')), (1, C('#ff9a1a'))])                     # lamp
-    P.grr((2, 8, 54, 18), 2, [(0, C('#ffffff')), (1, C('#d8dce8'))])                            # the arm
-    for k in range(6):
-        P.poly([(4 + k * 9, 18), (8.5 + k * 9, 18), (12.5 + k * 9, 8), (8 + k * 9, 8)], C('#e8332c'))
-    P.erase(P.pmask(pts=[(54, 6), (60, 6), (60, 20), (54, 20)]))
-    P.grr((49, 14, 57, 20), 1, [(0, C('#6a7488')), (1, C('#3a4458'))], horizontal=True)
-    return bold(P, 12), -2, -47
+    for x in (2.4, 55.4):                                                                       # the poles
+        P.grad(x, 2, x + 2.2, 47, [(0, C('#8a94a8')), (1, C('#2a3040'))], horizontal=True)
+        P.grr((x - 1.4, 45, x + 3.6, 47.4), 1, [(0, C('#6a7488')), (1, C('#1e2434'))])
+    sag = lambda x: 3.6 + 2.2 * math.sin((x - 3.5) / 53 * math.pi)
+    P.line([(3.5 + 53 * i / 16, sag(3.5 + 53 * i / 16)) for i in range(17)], C('#e8e0c8'), 0.9)  # the cord
+    hem = 20.6                                                                                  # 26 px over the pavement
+    looks = (('#ffe24a', '#f0b414', '#1c9a48'), ('#4a8cf4', '#2456c8', '#ffffff'), ('#3cc068', '#168a44', '#ffd92e'))
+    for k, (lit, dark, trim) in enumerate(looks):
+        cx = 13.5 + k * 16.5
+        y0 = sag(cx) + 0.8
+        body = [(cx - 4.6, y0), (cx - 7.6, y0 + 3.2), (cx - 6.2, y0 + 6.4), (cx - 4, y0 + 5), (cx - 4, hem),
+                (cx + 4, hem), (cx + 4, y0 + 5), (cx + 6.2, y0 + 6.4), (cx + 7.6, y0 + 3.2), (cx + 4.6, y0)]
+        P.gpoly(body, [(0, C(lit)), (1, C(dark))])
+        for sx in (-1, 1):                                                                      # cuffs
+            P.poly([(cx + sx * 7.6, y0 + 3.2), (cx + sx * 6.2, y0 + 6.4), (cx + sx * 5.2, y0 + 5.8), (cx + sx * 6.6, y0 + 2.6)], C(trim))
+        P.ell((cx - 2.2, y0 - 1.6, cx + 2.2, y0 + 2), C(trim))                                  # the collar
+        P.ell((cx - 1.2, y0 - 1.8, cx + 1.2, y0 + 1), C('#2a1a30'))
+        P.rect(cx - 4, hem - 1.4, cx + 4, hem - 0.6, C(trim))                                   # a band at the hem
+        P.rect(cx - 1.6, y0 + 6, cx + 1.6, y0 + 9.6, C(trim))                                   # the number
+        P.rect(cx + 2.6, y0 + 5, cx + 4, hem, C('#000000', 40))
+        for px in (cx - 3.6, cx + 2.8):                                                         # pegs
+            P.rect(px, y0 - 1.8, px + 0.9, y0 + 1, C('#f0d488'))
+    return bold(P, 24), -2, -47
 
 
 def bola(k):
@@ -629,7 +645,7 @@ def coworker(i):
 OBSTACLES = {
     'file-box': file_box, 'plant': plant, 'desk': desk, 'lamp': lamp, 'cabinet': cabinet, 'rolling-chair': rolling_chair,
     'printer': printer, 'coworker': trolley, 'wet-sign': wet_sign, 'sofa': sofa, 'cone': cone, 'vendor-table': vendor_table,
-    'sign-board': sign_board, 'hydrant': hydrant, 'barrier': barrier, 'boom': boom,
+    'sign-board': sign_board, 'hydrant': hydrant, 'barrier': barrier, 'shirt-line': shirt_line,
 }
 PARTS = {
     'lamp-glow': lamp_glow, 'paper-0': lambda: paper(0), 'paper-1': lambda: paper(1),

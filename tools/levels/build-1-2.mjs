@@ -55,7 +55,7 @@ crumbs(1152, 6, 50);
 crumbs(1312, 6, 50);
 L.hibiscus(1272, 112); // the first hibiscus: a jump from one awning to the next
 L.hazard('cone', 1200);
-L.hazard('boom', 1330).paoRow(1334, 4, 8);
+L.hazard('shirt-line', 1330).paoRow(1334, 4, 8);
 
 L.scenery('manhole', 1572);
 L.paoArc(1544, 56, 30, 4);
@@ -106,7 +106,7 @@ L.hazard('vendor-table', 4160).paoArc(4136, 112, 44, 7);
 L.hazard('caramelo', 4480).paoArc(4350, 50, 34, 4);
 L.perch('bus-stop', 4540);
 crumbs(4550, 5, MID);
-L.hazard('boom', 4556).paoRow(4560, 4, 8);
+L.hazard('shirt-line', 4556).paoRow(4560, 4, 8);
 L.scenery('manhole', 4772);
 L.paoArc(4744, 56, 30, 4);
 L.hazard('cone', 4880).paoArc(4864, 40, 28, 4);
@@ -143,7 +143,7 @@ L.hazard('sign-board', 6420).paoRow(6406, 4, 8);
 L.block(6510, 24, 22, 'crate');
 L.perch('awning', 6560);
 crumbs(6572, 6, 50);
-L.hazard('boom', 6590).paoRow(6594, 4, 8);
+L.hazard('shirt-line', 6590).paoRow(6594, 4, 8);
 L.paoArc(6680, 90, 24, 4, 96);
 L.hibiscus(6760, 112); // the third hibiscus: a sprint jump off the far end of the awning
 L.hazard('bola', 7060).paoArc(6920, 50, 34, 4);
