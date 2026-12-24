@@ -82,6 +82,8 @@ export const EN = {
     again: 'TAP SHARE ONCE MORE',
     /** The text that goes out with a picture. It has to make sense with no picture too. */
     game: 'Adorninho quits the office and runs all the way to the beach. Play free in your browser:',
+    /** Above the rows of a shared run. */
+    heading: "My Adorninho's Escape run:",
     reached: { street: 'Still on the run in the city', city: 'Got sent back to my desk', road: 'Made it to the road', forest: 'Made it to the forest', beach: 'Made it to the beach', ending: 'Escaped to the beach!' },
     run: '{reached}: {score} points, {found} of {total} hibiscus',
     beat: 'Beat me:',

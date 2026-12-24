@@ -78,6 +78,7 @@ export const PT: Words = {
     sent: 'COMPARTILHADO!',
     again: 'COMPARTILHAR: TOQUE DE NOVO',
     game: 'Adorninho larga o escritório e corre até a praia. Jogue grátis no navegador:',
+    heading: 'Minha partida em A Fuga de Adorninho:',
     reached: { street: 'Ainda em fuga pela cidade', city: 'Me mandaram de volta pra mesa', road: 'Cheguei na estrada', forest: 'Cheguei na mata', beach: 'Cheguei na praia', ending: 'Fugi pra praia!' },
     run: '{reached}: {score} pontos, {found} de {total} hibiscos',
     beat: 'Tenta me superar:',
