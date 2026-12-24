@@ -18,6 +18,7 @@ export const SHOWN_ADDRESS = 'adorninho.com';
  * chosen when the GoatCounter account was opened. Empty counts nothing and asks nothing of
  * anybody. It is the one address in the project that is not on ruyadorno.com (src/counter.ts).
  * The account also counts the landing page of adorninho.com: the game is told apart there by
- * its path, and its events by their name (`eventPath` in src/game/counter.ts).
+ * the domain in front of its pages' names (`visitPath` in src/game/counter.ts), and its events
+ * by their name (`eventPath`).
  */
 export const COUNTER: string = 'https://adorninho.goatcounter.com/count';
