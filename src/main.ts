@@ -88,14 +88,29 @@ const sync = (): void => {
 app.onChange(sync);
 frame.setSoundIcon(app.soundOn);
 
-// Browsers only allow sound after a tap or a key press, so the first one switches it on.
-const unlock = (): void => {
-  audio.unlock();
-  audio.setSound(app.soundOn);
-  audio.setMusic(app.musicOn);
+// Browsers only allow sound after a tap or a key press, so the first one switches it on. A finger
+// landing is not yet a tap to them, only a finger lifting is, so both ends of a press ask: on a
+// phone the sound comes on as the first press ends, and with a mouse or a key as it begins. Every
+// press asks, because a phone can take the sound away again (`src/audio/engine.ts`).
+const unlock = (e: Event): void => {
+  const landing = e.type === 'pointerdown' && (e as PointerEvent).pointerType !== 'mouse';
+  const made = audio.ctx;
+  audio.unlock(!landing);
+  if (audio.ctx !== made) {
+    audio.setSound(app.soundOn);
+    audio.setMusic(app.musicOn);
+  }
 };
-window.addEventListener('pointerdown', unlock);
-window.addEventListener('keydown', unlock);
+for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const) {
+  window.addEventListener(type, unlock, { capture: true, passive: true });
+}
+// Out of sight, the sound stops; back in sight, it starts again, or at the next press.
+const seen = (): void => {
+  if (document.hidden) audio.away();
+  else audio.returned();
+};
+document.addEventListener('visibilitychange', seen);
+window.addEventListener('pageshow', seen);
 
 // Nobody plays a game they cannot see: a hidden page or another window pauses a phase, and the
 // menu is there when the player comes back.

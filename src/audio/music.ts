@@ -16,6 +16,7 @@ class MusicPlayer {
   private nextTime = 0;
   private timer?: number;
   private voices?: Voices;
+  private voicesOf?: AudioContext;
 
   get playing(): string | undefined {
     return this.timer === undefined ? undefined : this.song?.name;
@@ -29,7 +30,7 @@ class MusicPlayer {
     this.byStep = Array.from({ length: song.steps }, () => []);
     for (const e of song.events) this.byStep[e.step % song.steps]!.push(e);
     this.step = 0;
-    this.voices ??= new Voices(audio.ctx!, audio.musicBus!, audio.noiseBuffer());
+    this.tune(audio.ctx!);
     this.nextTime = audio.ctx!.currentTime + 0.08;
     this.timer = window.setInterval(() => this.schedule(), TICK);
   }
@@ -39,10 +40,19 @@ class MusicPlayer {
     this.timer = undefined;
   }
 
+  /** The instruments belong to a context, and the engine can replace a context that got stuck. True when they are new. */
+  private tune(ctx: AudioContext): boolean {
+    if (this.voices && this.voicesOf === ctx) return false;
+    this.voices = new Voices(ctx, audio.musicBus!, audio.noiseBuffer());
+    this.voicesOf = ctx;
+    return true;
+  }
+
   private schedule(): void {
     const ctx = audio.ctx;
     const song = this.song;
     if (!ctx || !song || ctx.state !== 'running') return;
+    if (this.tune(ctx)) this.nextTime = ctx.currentTime + 0.05;
     const stepDur = 60 / song.bpm / 4;
     // After a long stall (a hidden tab), pick the beat up from now instead of catching up.
     if (this.nextTime < ctx.currentTime - 0.3) this.nextTime = ctx.currentTime + 0.05;
