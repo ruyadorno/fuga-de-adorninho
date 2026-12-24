@@ -212,8 +212,13 @@ export const ROAD = {
   sweptBack: 260,
   /** A fast vehicle coming up from behind flashes its lights at the left edge from this far out of the view. */
   overtakeCue: 170,
-  /** A mattress throws him this many times as high as a full jump. */
+  /**
+   * A mattress throws him this many times as high as a full jump: on a plain landing, and
+   * after a dive, as a hammock does. From the Kombi in the far lane the dive takes his head
+   * to 6 pixels under the top of the view: any more and he leaves it.
+   */
   mattressBounce: 1.5,
+  mattressDive: 2,
   /** A vehicle about to leave the road blinks its indicator this long before it goes. */
   exitWarning: 2.6,
   /** Leaving takes this long: it slides off toward the verge, this many pixels down the view, and drops behind. */
