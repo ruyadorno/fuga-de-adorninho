@@ -1,4 +1,4 @@
-import { GAME_URL } from '../config';
+import { SHOWN_ADDRESS } from '../config';
 import { type Place, points } from '../game/share';
 import { STICKER_COLUMNS, STICKER_SIDE } from '../game/stickers';
 import { PHASES } from '../levels/phases';
@@ -84,7 +84,7 @@ function footer(ctx: CanvasRenderingContext2D): void {
   ctx.fillText(STR.name.toUpperCase(), 60, 1040);
   ctx.textAlign = 'right';
   ctx.fillStyle = FADED;
-  ctx.fillText(GAME_URL.replace('https://', '').replace(/\/$/, ''), SIDE - 60, 1040);
+  ctx.fillText(SHOWN_ADDRESS, SIDE - 60, 1040);
   ctx.textAlign = 'left';
 }
 

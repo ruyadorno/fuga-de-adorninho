@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { THEME } from '../audio/songs';
-import { GAME_URL, HOME_URL, VIEW } from '../config';
+import { GAME_URL, SHOWN_ADDRESS, VIEW } from '../config';
 import { newGame } from '../game/handover';
 import { fill, gameText, points } from '../game/share';
 import { STICKERS, countStickers } from '../game/stickers';
@@ -60,7 +60,7 @@ export class TitleScene extends Phaser.Scene {
     // A friend's dare, when a shared link brought one, stands where the address otherwise does.
     const dare = storage.dare();
     if (dare) this.ui.text(VIEW / 2, 176, fill(STR.dare.open, { name: dare.name, score: points(dare.score) }), INK.pink, 'tiny');
-    else this.ui.text(VIEW / 2, 176, HOME_URL.replace('https://', ''), INK.dim, 'tiny');
+    else this.ui.text(VIEW / 2, 176, SHOWN_ADDRESS, INK.dim, 'tiny');
     this.ui.legend([
       { intents: ['duck', 'jump'], text: STR.title.choose },
       { intents: ['sprint'], text: STR.title.ok },
