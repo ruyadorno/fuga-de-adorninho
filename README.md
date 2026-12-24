@@ -8,7 +8,7 @@ More at [ruyadorno.com](https://ruyadorno.com).
 
 ## Play
 
-The three buttons under the play view are Duck, Sprint and Jump. On a keyboard they are **A**, **S** and **D**.
+The three buttons under the play view are Duck, Sprint and Jump. On a keyboard they are **A**, **S** and **D**. A button hears a thumb a little past its edges (`TOUCH.reach` in `src/tuning.ts`): the gaps in the row, the leather beside it and a strip under it press the nearest button.
 
 A game starts with five lives, and every phase cleared gives one more. Lives left at the end of a phase pay a bonus that grows with each one (1, 3, 6, 10, 15 thousand for one to five), so a clean phase is worth far more than a scraped one. It stops growing at ten lives, which pay 55 thousand: they pile up from phase to phase, and would drown every other score. A boss fight pays for its hits and its bonuses, never for the ground run in it, and nothing pays its points twice: not a hibiscus given back by a fall, nor a life of the final boss taken again. After a game over the game can be continued from the last checkpoint of the same phase, with fresh lives and the score back at zero: anyone can see the story through, and a place on the board has to be earned in one go. Ending the game instead keeps the score for the board and shares it. A third choice, SHARE SCORE, does both: the score goes on the board and out as a postcard, and then the game goes on from that checkpoint with the score at zero.
 

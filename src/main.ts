@@ -22,7 +22,7 @@ import { setupShareSheet } from './ui/share';
 import { viewSizeInDevicePixels, watchViewSize } from './view';
 
 const frame = setupFrame();
-bindInputs(intents, frame.actions, frame.view);
+bindInputs(intents, frame);
 setupOverlay(frame.view);
 setupShareSheet(frame.view, intents);
 // A link a friend shared carries their score: it waits on the title and on the board until it is beaten.

@@ -688,6 +688,15 @@ export const DIGGER = {
   stretchWindow: [130, 130, 120, 130, 130, 130],
 } as const;
 
+/**
+ * How far past its edge an action button still hears a finger, so that a thumb landing a little
+ * off still presses. In the frame's design pixels (1080 across an upright phone, so 60 is about
+ * 4 mm there, and the leather beside the row): `src/styles/frame.css` has the buttons themselves.
+ * The gap between two buttons is 36, so it is shared between them. Up is short, because the
+ * sound, pause and options buttons sit 42 above the row.
+ */
+export const TOUCH = { reach: { up: 20, side: 60, down: 60 } } as const;
+
 /** The splash he makes when he falls into water: how long it lasts, in seconds. */
 export const SPLASH = { seconds: 0.56 };
 
