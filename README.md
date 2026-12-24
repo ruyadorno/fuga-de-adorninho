@@ -214,3 +214,25 @@ The helicopter boss: its rules are in `src/game/boss.ts`, its numbers in the `BO
 | `public/assets/` | Sprites, backgrounds, levels and audio |
 | `tools/` | Scripts that generate art and levels |
 | `.claude/skills/` | The Phaser 4 agent guides that ship in the `phaser` npm package |
+| `LICENSE.md`, `LICENSES/`, `REUSE.toml` | Which terms cover which path (see License below) |
+| `tools/licenses/` | Writes `public/THIRD-PARTY-NOTICES.txt`, the notices of what a build carries from others |
+
+## License
+
+Copyright © 2026 Ruy Adorno. The game is source-available, not open source, and its parts come under different terms:
+
+| What | Terms |
+| --- | --- |
+| The code | [PolyForm Noncommercial License 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.txt): free to read, change and share for anything that is not commercial |
+| The art, the music, the levels, the texts, and Adorninho himself (the character, his name and his logos) | [All rights reserved](LICENSES/LicenseRef-Adorninho-Content.txt): not to be republished, reused or sold |
+| Phaser's agent guides and the two bitmap fonts | MIT and the SIL Open Font License 1.1, as their authors gave them |
+
+[LICENSE.md](LICENSE.md) says which path is which and what each of them allows, and [REUSE.toml](REUSE.toml) says it again for tools, in the format of the [REUSE specification](https://reuse.software): `reuse lint` passes when every file has its terms.
+
+A build also carries Phaser, EventEmitter3 and three fonts from npm. Their licenses ask for a notice with every copy, so `public/THIRD-PARTY-NOTICES.txt` goes out with the game. After a change to what ships, write it again:
+
+```sh
+node tools/licenses/notices.mjs
+```
+
+`tests/licenses.test.ts` fails while that file is behind the packages installed.
