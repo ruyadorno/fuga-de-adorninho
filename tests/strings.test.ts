@@ -106,7 +106,7 @@ describe('the words of the game', () => {
     for (const lang of LANGS) {
       expect(WORDS[lang].postcard).toEqual(WORDS.en.postcard);
       expect(WORDS[lang].album.cover).toBe(WORDS.en.album.cover);
-      for (const id of ['cafe', 'caramelo', 'segunda', 'sextou'] as const) expect(WORDS[lang].stickers[id].name).toBe(WORDS.en.stickers[id].name);
+      for (const id of ['cafe', 'caramelo', 'hearts', 'pula'] as const) expect(WORDS[lang].stickers[id].name).toBe(WORDS.en.stickers[id].name);
     }
   });
 

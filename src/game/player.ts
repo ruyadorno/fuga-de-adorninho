@@ -2,7 +2,8 @@ import { JUNGLE, ROAD, TUNING, type Tuning, derived } from '../tuning';
 import type { PlayerInput, Rect, Solid } from './types';
 
 export type Pose = 'run' | 'sprint' | 'jump' | 'fall' | 'dive' | 'swing' | 'slide' | 'low' | 'hit';
-export type PlayerEvent = 'jump' | 'land' | 'slide' | 'drop' | 'bump' | 'bounce' | 'break' | 'grab' | 'release';
+/** `spring` comes with a `bounce` that he dived into, the one that throws him higher. */
+export type PlayerEvent = 'jump' | 'land' | 'slide' | 'drop' | 'bump' | 'bounce' | 'spring' | 'break' | 'grab' | 'release';
 
 /** Adorninho's body. x is the centre of his feet, y is the ground under them. */
 export interface PlayerState {
@@ -238,8 +239,9 @@ export function stepPlayer(p: PlayerState, input: PlayerInput, dt: number, solid
     p.carry = ground.vx ?? 0;
     p.lane = ground.lane ?? 0;
     p.jumping = false;
-    p.fastFall = false;
     events.push('bounce');
+    if (p.fastFall) events.push('spring');
+    p.fastFall = false;
   } else if (ground !== undefined && p.vy >= 0) {
     p.y = ground.y;
     p.vy = 0;

@@ -33,6 +33,12 @@ Everything here works without a server and without anybody else's script: the ga
 
 The order of `STICKERS` is the order of the pictures on the sheet (`ORDER` in `tools/art/stickers.py`), and a test holds the two together. The numbers a sticker asks for are `STICKER` in `src/tuning.ts`.
 
+Three stickers lean on how the phases are built:
+
+- **Café da manhã** asks for every pão de queijo of a phase, so every phase must have one run that takes them all. On the road, in the forest and on the beach the pão lie on the written way, and the phase's own bot takes them. The office and the city have floors and forks: there pão go on one branch of a fork only, the upper one, where the hearts and the hibiscus are, and never where the phase is over before he reaches them (the roof of the road's last coach). `node tools/levels/every-pao.mjs 1-1` looks for the run that takes everything without losing a life, sprinting only where a sprint sign asks for it (about ten minutes), prints its shortest presses and keeps it in `tools/levels/pao-ways.json`; `tests/every-pao.test.ts` plays the kept runs and the bots. Run it again after changing the office or the city.
+- **Coração valente** asks for the heart of every phase, the one extra life each phase with a map has (`tests/every-pao.test.ts` counts them). A heart found stays found, in the browser, like the best of a phase's hibiscus (`storage.heart`), so they need not all come from one game. On the road, in the forest and on the beach the heart lies on the written way; in the office and the city it is up on the top floor.
+- **Pula-pula** asks for a dive that bounces (the `spring` the player's step reports) off a mattress, a hammock and a parasol in one game: `sprung` in what a phase hands on (`src/game/handover.ts`) and in the game the browser keeps. The forest and the beach cannot be crossed without such a dive; the find is the road's one mattress, on a kombi in 2-2.
+
 ## Languages
 
 The game speaks English, Portuguese (the Portuguese of Brazil) and French.
@@ -76,6 +82,7 @@ python3 tools/art/bitmap_font.py     # the pixel fonts, with accented capitals a
 node tools/levels/build-1-1.mjs      # Scenario 1, Phase 1 (the office) as a Tiled map
 python3 tools/art/build_road.py      # Scenario 2: the road's layers, night and dawn, and every vehicle (a few seconds)
 node tools/levels/build-1-2.mjs      # Scenario 1, Phase 2 (the city)
+node tools/levels/every-pao.mjs 1-1   # the run that takes every pão de queijo of the office (or 1-2, the city): run after changing either
 node tools/levels/build-2-0.mjs      # Scenario 2, the test road
 node tools/levels/build-2-1.mjs      # Scenario 2, Phase 1 (the road at night)
 node tools/levels/build-2-2.mjs      # Scenario 2, Phase 2 (the road at dawn)
