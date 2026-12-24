@@ -82,7 +82,7 @@ const plan = {
     { name: 'lorry:pe-na-estrada', lane: FAR, tag: 'long-a', run: 0.25, arc: 3, row: 3 },
     // --- the motoboy: a box to step on, between two long roofs
     { name: 'motoboy:red', lane: CORRIDOR, tag: 'motoboy', speed: 46, run: 0.8 },
-    { name: 'coach:serra-mar', lane: NEAR, tag: 'long-b', run: 0.05, arc: 3, row: 4, checkpoint: true, things: [{ kind: 'tyre', after: -0.7, dx: 140 }] },
+    { name: 'coach:serra-mar', lane: NEAR, tag: 'long-b', run: 0.05, arc: 3, checkpoint: true, things: [{ kind: 'tyre', after: -0.7, dx: 140 }] },
     // --- and an owl on the next one
     { name: 'coach:expresso', lane: NEAR, tag: 'owl-coach', run: 1.35, arc: 3, things: [{ kind: 'owl', after: -0.94, dx: 222 }] },
     // --- the fast finish: the lanes swap speeds
@@ -96,7 +96,8 @@ const plan = {
     { name: 'pickup:silver', lane: NEAR, tag: 'swap-pickup', deck: 1, run: 0.2, arc: 3 },
     { name: 'coach:serra-mar', lane: NEAR, tag: 'last-tyre', run: 0.16, arc: 3, things: [{ kind: 'tyre', after: -1.1, dx: 150 }] },
     { name: 'suv:navy', lane: FAR, tag: 'last-suv', run: 1.4, arc: 3 },
-    { name: 'coach:litoral', lane: NEAR, tag: 'last-coach', run: 0.15, arc: 3, row: 5 },
+    // No pão on the last roof: the phase is over the moment he lands on it.
+    { name: 'coach:litoral', lane: NEAR, tag: 'last-coach', run: 0.15, arc: 3 },
   ],
   fillers: [],
   fill: {

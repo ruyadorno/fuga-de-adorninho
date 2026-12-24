@@ -9,6 +9,10 @@
 // The phase teaches one move at a time: jumps only, then ducks only, then both mixed.
 // The corridor adds floors: furniture with a pale top can be climbed, and the best
 // things (the second hibiscus, the extra life) are up there.
+//
+// Where the way forks, the pão de queijo are on the upper branch only, so that one run can
+// take every one of them (the sticker "Café da manhã"). `node tools/levels/every-pao.mjs 1-1`
+// finds that run and writes it down for tests/every-pao.test.ts.
 import { LevelBuilder } from './tiled.mjs';
 
 const MID = 44; // the middle floor: bookcase tops and low shelves
@@ -35,7 +39,7 @@ L.paoRow(140, 6);
 L.hazard('file-box', 300).paoArc(286, 44, 30, 4);
 L.hazard('plant', 450).paoArc(432, 52, 42, 5);
 L.hazard('desk', 600).paoRow(608, 3, 24 + 12);
-L.pao(636, 204 - (204 - 70)); // a hint above the desk...
+L.pao(636, 204 - 74); // a hint above the desk, within a jump from its top...
 L.hibiscus(636, 112); // ...and the first hibiscus: a full jump from the desk top
 L.hazard('file-box', 770).hazard('file-box', 787).paoArc(756, 62, 46, 5);
 
@@ -53,9 +57,8 @@ L.perch('shelf', 1570, MID).perch('shelf', 1618, MID);
 L.paoRow(1482, 2, 24 + 14);
 crumbs(1530, 9, MID);
 
-// --- both mixed
-L.paoRow(1500, 4);
-L.hazard('rolling-chair', 1700).paoArc(1610, 50, 34, 4);
+// --- both mixed. The low road under the shelf has the rolling chair and no pão.
+L.hazard('rolling-chair', 1700);
 L.hazard('lamp', 1800).paoRow(1784, 4, 8);
 L.hazard('desk', 1920).paoRow(1928, 3, 24 + 12);
 L.hazard('coworker', 2140).paoArc(2060, 56, 46, 5);
@@ -89,16 +92,15 @@ crumbs(3658, 9, MID);
 crumbs(3828, 12, TOP);
 L.paoArc(4016, 32, 14, 3, TOP + 24);
 crumbs(4060, 6, TOP);
-crumbs(3908, 6, MID);
 L.life(4190, TOP + 58); // the extra life: a full jump off the very end of the top shelf
 // one more shelf further on, and the second hibiscus a full jump above it
 L.perch('shelf', 4216, MID);
 crumbs(4224, 3, MID);
 L.hibiscus(4240, MID + 70);
-// the low road under it all. Nothing stands where a drop from a shelf lands.
-L.hazard('file-box', 3690).paoRow(3716, 3);
+// the low road under it all, with no pão. Nothing stands where a drop from a shelf lands.
+L.hazard('file-box', 3690);
 L.hazard('plant', 3770);
-L.hazard('coworker', 3990).paoArc(3906, 56, 46, 5);
+L.hazard('coworker', 3990);
 L.hazard('file-box', 4336).hazard('file-box', 4353).paoArc(4322, 62, 46, 5);
 
 // --- desk hopping, then the mixed run to the lift

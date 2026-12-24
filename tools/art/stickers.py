@@ -33,7 +33,7 @@ WHITE = (255, 255, 255, 255)
 
 # The album's order. Keep it the same as STICKERS in src/game/stickers.ts.
 ORDER = ['today', 'rotor', 'road', 'kitty', 'beach', 'scratch', 'claw', 'early', 'dry', 'ticket', 'figures', 'cafe',
-         'first', 'bouquet', 'garden', 'rotten', 'desk', 'caramelo', 'segunda', 'sextou']
+         'first', 'bouquet', 'garden', 'rotten', 'desk', 'caramelo', 'hearts', 'pula']
 
 # The field of each kind, top colour and bottom colour.
 KIND = {
@@ -45,7 +45,7 @@ KIND = {
 KINDS = {'today': 'journey', 'rotor': 'journey', 'road': 'journey', 'kitty': 'journey', 'beach': 'journey',
          'scratch': 'skill', 'claw': 'skill', 'early': 'skill', 'dry': 'skill', 'ticket': 'skill', 'figures': 'skill', 'cafe': 'skill',
          'first': 'collection', 'bouquet': 'collection', 'garden': 'collection', 'rotten': 'collection',
-         'desk': 'secret', 'caramelo': 'secret', 'segunda': 'secret', 'sextou': 'secret'}
+         'desk': 'secret', 'caramelo': 'secret', 'hearts': 'secret', 'pula': 'secret'}
 
 _SHEETS = {}
 
@@ -188,7 +188,7 @@ def figures(f):
     d = ImageDraw.Draw(f)
     d.rectangle((1, 5, 30, 26), fill=(24, 18, 14, 255), outline=INK)
     amber = (255, 176, 40, 255)
-    text(f, 16, 8, '100', amber, 'arcade', center=True)
+    text(f, 16, 8, '500', amber, 'arcade', center=True)
     text(f, 16, 17, '000', amber, 'arcade', center=True)
 
 
@@ -263,41 +263,34 @@ def caramelo(f):
     put(f, heart, 20, 2)
 
 
-def segunda(f):
+def hearts(f):
     d = ImageDraw.Draw(f)
-    # A Monday: a cloud over the whole of it, rain, and one bolt of lightning.
-    band(d, 0, 31, (112, 124, 150, 255))
-    grey, shade = (232, 236, 244, 255), (176, 184, 204, 255)
-    d.ellipse((3, 8, 16, 19), fill=grey, outline=INK)
-    d.ellipse((11, 3, 27, 19), fill=grey, outline=INK)
-    d.rectangle((5, 13, 27, 19), fill=grey)
-    d.line((4, 19, 27, 19), fill=INK)
-    d.line((6, 17, 25, 17), fill=shade)
-    for x, y in ((7, 22), (12, 24), (24, 22), (27, 25), (9, 27)):
-        d.line((x, y, x - 1, y + 2), fill=(160, 214, 250, 255))
-    d.polygon(((18, 20), (14, 26), (17, 26), (15, 31), (21, 24), (18, 24), (20, 20)), fill=(255, 220, 70, 255), outline=INK)
+    # A brave heart: the extra life, with a crown on it.
+    band(d, 0, 31, (90, 70, 150, 255))
+    for x, y in ((4, 6), (27, 10), (4, 25), (27, 27)):
+        sparkle(d, x, y, (255, 226, 130, 255))
+    heart = single('life')
+    put(f, heart, 16 - heart.width // 2, 30 - heart.height)
+    top = 30 - heart.height
+    gold, deep = (255, 210, 58, 255), (196, 130, 30, 255)
+    d.polygon(((10, top + 1), (10, top - 6), (13, top - 3), (16, top - 8), (19, top - 3), (22, top - 6), (22, top + 1)), fill=gold, outline=INK)
+    d.line((11, top, 21, top), fill=deep)
+    d.point([(16, top - 5), (12, top - 3), (20, top - 3)], fill=(226, 56, 80, 255))
 
 
-def sextou(f):
+def pula(f):
     d = ImageDraw.Draw(f)
-    band(d, 0, 31, (255, 196, 70, 255))
-    for k in range(12):                                # the sun's rays, to every corner
-        a = k * math.pi / 6
-        d.line((16, 12, 16 + 30 * math.cos(a), 12 + 30 * math.sin(a)), fill=(255, 226, 130, 255), width=2)
-    # A Friday: the sun in dark glasses, and a coconut with a straw in it.
-    d.ellipse((5, 3, 22, 20), fill=(255, 248, 200, 255), outline=(240, 140, 40, 255))
-    d.rectangle((7, 9, 12, 12), fill=INK)
-    d.rectangle((15, 9, 20, 12), fill=INK)
-    d.line((7, 9, 20, 9), fill=INK)
-    d.arc((10, 11, 17, 17), 20, 160, fill=(200, 90, 40, 255))
-    coco = frame('beach-noon', 'coco')
-    put(f, coco, 20, 20)
-    d.line((26, 20, 29, 14), fill=(226, 56, 80, 255))
+    # Thrown so high off a parasol that only his legs are still in the picture.
+    band(d, 0, 31, (104, 196, 236, 255))
+    for x, y0, y1 in ((3, 8, 19), (8, 14, 22), (24, 13, 22), (29, 6, 18)):
+        d.line((x, y0, x, y1), fill=(196, 234, 250, 255))
+    put(f, hero('aloha-jump', 0), -18, -42)
+    put(f, frame('beach-noon', 'parasol-red'), -9, 22)
 
 
 PICTURES = {'today': today, 'rotor': rotor, 'road': road, 'kitty': kitty, 'beach': beach, 'scratch': scratch, 'claw': claw,
             'early': early, 'dry': dry, 'ticket': ticket, 'figures': figures, 'cafe': cafe, 'first': first, 'bouquet': bouquet,
-            'garden': garden, 'rotten': rotten, 'desk': desk, 'caramelo': caramelo, 'segunda': segunda, 'sextou': sextou}
+            'garden': garden, 'rotten': rotten, 'desk': desk, 'caramelo': caramelo, 'hearts': hearts, 'pula': pula}
 
 
 def sticker(name):

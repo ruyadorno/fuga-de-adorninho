@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COUNTER } from '../src/config';
-import { campaignOf, counterEndpoint, countUrl, countsHere, eventPath } from '../src/game/counter';
+import { campaignOf, counterEndpoint, countUrl, countsHere, eventPath, visitPath } from '../src/game/counter';
 
 const HERE = 'https://example.goatcounter.com/count';
 
@@ -24,6 +24,8 @@ describe('the visit counter', () => {
   });
 
   it('names what is done in the game apart from the other pages the account counts', () => {
+    expect(visitPath('ruyadorno.com', '/fuga-de-adorninho/')).toBe('ruyadorno.com/fuga-de-adorninho/');
+    expect(visitPath('ruyadorno.com', '/fuga-de-adorninho/s/claw/')).toBe('ruyadorno.com/fuga-de-adorninho/s/claw/');
     expect(eventPath('play')).toBe('game-play');
     expect(eventPath('clear-2-1')).toBe('game-clear-2-1');
   });

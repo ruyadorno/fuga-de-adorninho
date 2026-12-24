@@ -2,6 +2,7 @@ import { FLOWERS_IN_GAME, PHASES, type PhaseId } from '../levels/phases';
 import type { Cost, GameNow, PhaseStart } from './handover';
 import { type Made, cleanPast } from './playthrough';
 import type { Sim } from './sim';
+import { type Spring, cleanSprung } from './stickers';
 
 /**
  * A game that is not over yet, as the browser keeps it between visits (`storage.run`): the phase
@@ -43,6 +44,8 @@ export interface SavedRun {
   falls: number;
   /** The scores the game made before going back to zero (src/game/playthrough.ts). A record from before they were kept has none. */
   past: Made[];
+  /** What the game had dived on to and been thrown off by then, for the album. A record from before it was kept has none. */
+  sprung?: Spring[];
 }
 
 const VERSION = 1;
@@ -70,6 +73,7 @@ export function runAt(game: GameNow, sim: Sim, cost: Cost): SavedRun {
     lost: cost.lost,
     falls: cost.falls,
     past: [...game.past],
+    ...dived(game.sprung),
   };
 }
 
@@ -96,12 +100,13 @@ export function runFrom(start: PhaseStart, fresh: number): SavedRun | undefined 
     lost: start.sofar?.lost ?? 0,
     falls: start.sofar?.falls ?? 0,
     past: [...(start.past ?? [])],
+    ...dived(start.sprung),
   };
 }
 
 /** The game won, with its last score, the ones before it and every hibiscus it found. */
 export function runWon(game: GameNow, total: number, found: number): SavedRun {
-  return { v: VERSION, levelId: game.levelId as PhaseId, won: true, checkpoint: -1, flowers: [], lives: 1, score: Math.floor(total), coins: 0, oneGo: game.oneGo, found, whole: false, lost: 0, falls: 0, past: [...game.past] };
+  return { v: VERSION, levelId: game.levelId as PhaseId, won: true, checkpoint: -1, flowers: [], lives: 1, score: Math.floor(total), coins: 0, oneGo: game.oneGo, found, whole: false, lost: 0, falls: 0, past: [...game.past], ...dived(game.sprung) };
 }
 
 /**
@@ -128,7 +133,13 @@ export function startOf(run: SavedRun): PhaseStart {
     found: run.found,
     sofar: { whole: run.whole, lost: run.lost, falls: run.falls },
     past: run.past,
+    ...dived(run.sprung),
   };
+}
+
+/** What a game has dived on to, as a record keeps it: left out while there is nothing. */
+function dived(sprung: readonly Spring[] | undefined): { sprung?: Spring[] } {
+  return sprung?.length ? { sprung: [...sprung] } : {};
 }
 
 function isPhase(id: unknown): id is PhaseId {
@@ -167,5 +178,6 @@ export function cleanRun(raw: unknown): SavedRun | undefined {
     lost: r.lost,
     falls: r.falls,
     past,
+    ...dived(cleanSprung(r.sprung)),
   };
 }

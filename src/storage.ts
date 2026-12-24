@@ -89,4 +89,15 @@ export const storage = {
     const all = typeof v === 'object' && v !== null ? (v as Record<string, number>) : {};
     if (found > (all[phase] ?? 0)) write('flowers', { ...all, [phase]: found });
   },
+
+  /** Whether the heart of a phase, its extra life, has ever been found, by phase id. */
+  heart: (phase: string): boolean => {
+    const v = read('hearts');
+    return Array.isArray(v) && v.includes(phase);
+  },
+  saveHeart: (phase: string): void => {
+    const v = read('hearts');
+    const all = Array.isArray(v) ? v.filter((p): p is string => typeof p === 'string') : [];
+    if (!all.includes(phase)) write('hearts', [...all, phase]);
+  },
 };

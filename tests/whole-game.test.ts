@@ -110,4 +110,13 @@ describe('what is handed on', () => {
     expect(restart).toEqual({ levelId: '2-1', found: 4, counts: true, past: [{ score: 700, signed: false }] });
     expect(new Sim(loadLevel('1-1'), restart).lives).toBe(T.startLives);
   });
+
+  it('is what the game has dived on to, wherever it goes next', () => {
+    const { sim } = setUp({ levelId: '1-1' });
+    const dived: GameNow = { ...now, sprung: ['mattress'] };
+    expect(afterClear(dived, sim)?.sprung).toEqual(['mattress']);
+    expect(afterGameOver(dived, sim).sprung).toEqual(['mattress']);
+    expect(afterRestart(dived).sprung).toEqual(['mattress']);
+    expect(afterClear({ ...now, sprung: [] }, sim)).not.toHaveProperty('sprung');
+  });
 });

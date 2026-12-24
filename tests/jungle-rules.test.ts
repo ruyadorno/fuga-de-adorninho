@@ -48,8 +48,8 @@ describe('the dive', () => {
 describe('a hammock', () => {
   const hammock: Solid = { x: 60, y: 188, w: 42, h: 12, oneWay: true, hammock: true };
 
-  /** How high above the hammock it throws him when he falls on it from a jump. */
-  function thrown(dive: boolean): number {
+  /** How high above the hammock it throws him when he falls on it from a jump. `said` gets what the fall said. */
+  function thrown(dive: boolean, said: string[] = []): number {
     const p = createPlayer(30, 200);
     let after = Infinity;
     let top = Infinity;
@@ -57,6 +57,7 @@ describe('a hammock', () => {
       const diving = dive && time >= 0.3 && after === Infinity;
       const events = stepPlayer(p, { ...NO_INPUT, jumpPressed: time === 0, jumpHeld: time < 0.3, duckPressed: dive && Math.abs(time - 0.3) < DT / 2, duckHeld: diving }, DT, [GROUND, hammock]);
       if (events.includes('bounce')) after = time;
+      said.push(...events);
       if (time > after) top = Math.min(top, p.y);
     }
     return hammock.y - top;
@@ -69,6 +70,16 @@ describe('a hammock', () => {
   it('throws him half as high again when he dives into it', () => {
     expect(thrown(true)).toBeCloseTo(T.jumpHeight * JUNGLE.hammockDive, -1);
     expect(thrown(true)).toBeGreaterThan(thrown(false) + 20);
+  });
+
+  it('says so, for the album, only when he dived into it', () => {
+    const plain: string[] = [];
+    const dived: string[] = [];
+    thrown(false, plain);
+    thrown(true, dived);
+    expect(plain).toContain('bounce');
+    expect(plain).not.toContain('spring');
+    expect(dived.filter((e) => e === 'spring')).toHaveLength(1);
   });
 });
 
