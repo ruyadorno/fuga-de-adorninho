@@ -245,6 +245,7 @@ function stickerCard(id, [w, h]) {
 const REEL = {
   size: STORY,
   view: [60, 470, 960, 960],
+  radius: 22,
   caption: [0, 196, 1080, 260],
   buttons: { y: 1476, w: 296, h: 124, gap: 36 },
   end: { view: [60, 680, 960, 640], top: 250, pill: [0, 1280, 1080] },
@@ -252,21 +253,19 @@ const REEL = {
 REEL.buttons.x = ['duck', 'sprint', 'jump'].map((_, i) => (1080 - 3 * REEL.buttons.w - 2 * REEL.buttons.gap) / 2 + i * (REEL.buttons.w + REEL.buttons.gap));
 
 /**
- * The same video on a wide screen, 1920 by 1080, for YouTube: the play view on the right at the size it is filmed, and
- * on the left, in a column, the game's title, the words and the three buttons. A version is made wide when it names
- * the file (`wide` in words.json).
+ * The same video on a wide screen, 1920 by 1080, for YouTube: the play view in the middle, as tall as the screen
+ * (four and a half screen pixels to each of the game's), the words in the bar on its left and the title and the
+ * address in the bar on its right. No buttons here. The closing card has a smaller view, beside the title and where
+ * to play. A version is made wide when it names the file (`wide` in words.json).
  */
 const WIDE = {
   size: [1920, 1080],
-  column: [60, 780],
-  view: [900, 60, 960, 960],
-  title: 84,
-  caption: [30, 262, 840, 480],
-  buttons: { y: 836, w: 232, h: 112, gap: 28 },
-  // The closing card's view is narrower, the middle of the film, so that the title has room at its full size.
-  end: { column: [60, 900], view: [1020, 220, 840, 640], top: 172, pill: [60, 536, 900] },
+  view: [420, 0, 1080, 1080],
+  radius: 0,
+  bars: [[0, 412], [1508, 412]],
+  caption: [0, 190, 412, 700],
+  end: { column: [60, 900], view: [1020, 220, 840, 640], radius: 22, top: 172, pill: [60, 536, 900] },
 };
-WIDE.buttons.x = ['duck', 'sprint', 'jump'].map((_, i) => WIDE.column[0] + (WIDE.column[1] - 3 * WIDE.buttons.w - 2 * WIDE.buttons.gap) / 2 + i * (WIDE.buttons.w + WIDE.buttons.gap));
 
 function hole([x, y, w, h]) {
   return `<div class="shot" style="position:absolute;left:${x - 8}px;top:${y - 8}px;width:${w + 16}px;height:${h + 16}px;background:#000"></div>`;
@@ -293,28 +292,28 @@ function reelEnd(words) {
   `, `--sun:${((y + h / 2) / 1920) * 100}%`);
 }
 
-function wideSun([x, y, w, h]) {
-  return `--sunx:${((x + w / 2) / 1920) * 100}%;--sun:${((y + h / 2) / 1080) * 100}%`;
-}
-function wideColumn(top, body, gap = 0, [left, width] = WIDE.column) {
+function wideColumn([left, width], top, body, gap = 0) {
   return `<div style="position:absolute;left:${left}px;width:${width}px;top:${top}px;display:grid;justify-items:center;gap:${gap}px">${body}</div>`;
 }
+/** The ground of a scene: the place of the play view, edge to edge between two lines of ink, and the title beside it. */
 function wideGround(ground, reel) {
+  const [x, y, w, h] = WIDE.view;
   return page(1920, 1080, ground, `
-    ${wideColumn(WIDE.title, wordmark(2, reel.title))}
-    ${hole(WIDE.view)}
-  `, wideSun(WIDE.view));
+    <div style="position:absolute;left:${x - 8}px;top:${y}px;width:${w + 16}px;height:${h}px;background:#000;border:solid ${INK};border-width:0 8px"></div>
+    <div style="position:absolute;left:${WIDE.bars[1][0]}px;width:${WIDE.bars[1][1]}px;top:0;height:1080px;display:grid;place-content:center;justify-items:center;gap:34px"><img src="${url(path.join(ASSETS, 'frame', 'logo.png'))}" width="364" height="98">${address(36)}</div>
+  `, '--sun:50%');
 }
 function wideCaption(words) {
   const [, , w, h] = WIDE.caption;
-  return `<div style="width:${w}px;height:${h}px;display:grid;place-items:center"><h1 class="h" style="font-size:92px;max-width:${WIDE.column[1]}px;transform:rotate(-2deg)">${words}</h1></div>`;
+  return `<div style="width:${w}px;height:${h}px;display:grid;place-items:center"><h1 class="h" style="font-size:62px;max-width:${w - 76}px;-webkit-text-stroke-width:12px;text-shadow:0 7px 0 ${INK};transform:rotate(-2deg)">${words}</h1></div>`;
 }
 function wideEnd(reel) {
+  const [x, y, w, h] = WIDE.end.view;
   return page(1920, 1080, 'sky', `
-    ${wideColumn(WIDE.end.top, wordmark(4, reel.title), 0, WIDE.end.column)}
+    ${wideColumn(WIDE.end.column, WIDE.end.top, wordmark(4, reel.title))}
     ${hole(WIDE.end.view)}
-    ${wideColumn(WIDE.end.pill[1] + 170, `<p class="t" style="font-size:40px;color:${CREAM};text-shadow:0 3px 0 ${INK}">${reel.line}</p>${address(54)}`, 26, WIDE.end.column)}
-  `, wideSun(WIDE.end.view));
+    ${wideColumn(WIDE.end.column, WIDE.end.pill[1] + 170, `<p class="t" style="font-size:40px;color:${CREAM};text-shadow:0 3px 0 ${INK}">${reel.line}</p>${address(54)}`, 26)}
+  `, `--sunx:${((x + w / 2) / 1920) * 100}%;--sun:${((y + h / 2) / 1080) * 100}%`);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -350,10 +349,6 @@ for (const [name, reel] of Object.entries(STR.reels)) {
   add(`reel/wide/${name}/pill.png`, `<div style="padding:0 0 14px">${pill(reel.pill, 42)}</div>`, null, true);
   for (const [key, words] of Object.entries(reel.captions)) add(`reel/wide/${name}/caption-${key}.png`, wideCaption(words), [WIDE.caption[2], WIDE.caption[3]], true);
 }
-for (const k of ['duck', 'sprint', 'jump']) {
-  for (const down of [false, true]) add(`reel/wide/button-${k}-${down ? 'down' : 'up'}.png`, `<div style="padding:0 0 14px">${button(k, WIDE.buttons.w, WIDE.buttons.h, down)}</div>`, null, true);
-}
-
 (async () => {
   const browser = await chromium.launch();
   const tab = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
