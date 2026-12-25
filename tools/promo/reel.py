@@ -127,7 +127,7 @@ def make(out, music, lay, version, wide=False):
         else:
             g = cut['ground']
             if g not in grounds:
-                grounds[g] = (own if wide else layer)(f'ground-{g}.png').convert('RGB')
+                grounds[g] = layer(f'ground-{g}.png').convert('RGB')
             plate = grounds[g]
             key = cut['caption']
             if key not in captions:

@@ -254,7 +254,7 @@ REEL.buttons.x = ['duck', 'sprint', 'jump'].map((_, i) => (1080 - 3 * REEL.butto
 
 /**
  * The same video on a wide screen, 1920 by 1080, for YouTube: the play view in the middle, as tall as the screen
- * (four and a half screen pixels to each of the game's), the words in the bar on its left and the title and the
+ * (four and a half screen pixels to each of the game's), the words in the bar on its left and the logo and the
  * address in the bar on its right. No buttons here. The closing card has a smaller view, beside the title and where
  * to play. A version is made wide when it names the file (`wide` in words.json).
  */
@@ -295,8 +295,8 @@ function reelEnd(words) {
 function wideColumn([left, width], top, body, gap = 0) {
   return `<div style="position:absolute;left:${left}px;width:${width}px;top:${top}px;display:grid;justify-items:center;gap:${gap}px">${body}</div>`;
 }
-/** The ground of a scene: the place of the play view, edge to edge between two lines of ink, and the title beside it. */
-function wideGround(ground, reel) {
+/** The ground of a scene: the place of the play view, edge to edge between two lines of ink, and the logo and the address beside it. */
+function wideGround(ground) {
   const [x, y, w, h] = WIDE.view;
   return page(1920, 1080, ground, `
     <div style="position:absolute;left:${x - 8}px;top:${y}px;width:${w + 16}px;height:${h}px;background:#000;border:solid ${INK};border-width:0 8px"></div>
@@ -341,10 +341,10 @@ for (const k of ['duck', 'sprint', 'jump']) {
   for (const down of [false, true]) add(`reel/button-${k}-${down ? 'down' : 'up'}.png`, `<div style="padding:0 0 14px">${button(k, REEL.buttons.w, REEL.buttons.h, down)}</div>`, null, true);
 }
 
-// The wide video's layers: the title stands on the ground all through it, so each version has grounds of its own.
+// The wide video's layers, laid out as the tall one's are, in a folder of their own.
+for (const g of new Set(Object.values(STR.reels).filter((r) => r.wide).flatMap((r) => r.cut.map((c) => c.ground).filter(Boolean)))) add(`reel/wide/ground-${g}.png`, wideGround(g), WIDE.size);
 for (const [name, reel] of Object.entries(STR.reels)) {
   if (!reel.wide) continue;
-  for (const g of new Set(reel.cut.map((c) => c.ground).filter(Boolean))) add(`reel/wide/${name}/ground-${g}.png`, wideGround(g, reel), WIDE.size);
   add(`reel/wide/${name}/end.png`, wideEnd(reel), WIDE.size);
   add(`reel/wide/${name}/pill.png`, `<div style="padding:0 0 14px">${pill(reel.pill, 42)}</div>`, null, true);
   for (const [key, words] of Object.entries(reel.captions)) add(`reel/wide/${name}/caption-${key}.png`, wideCaption(words), [WIDE.caption[2], WIDE.caption[3]], true);
