@@ -74,7 +74,7 @@ ${FONTS}
 html,body{margin:0;background:transparent}
 body{font-family:Fredoka,sans-serif;color:${INK};-webkit-font-smoothing:antialiased}
 .page{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center}
-${Object.entries(GROUNDS).map(([k, [a, b, c]]) => `.g-${k}{background:radial-gradient(circle at 50% var(--sun,38%),${c}cc 0,${c}00 46%),repeating-conic-gradient(from 0deg at 50% var(--sun,38%),${a} 0 7.5deg,${b} 7.5deg 15deg)}`).join('\n')}
+${Object.entries(GROUNDS).map(([k, [a, b, c]]) => `.g-${k}{background:radial-gradient(circle at var(--sunx,50%) var(--sun,38%),${c}cc 0,${c}00 46%),repeating-conic-gradient(from 0deg at var(--sunx,50%) var(--sun,38%),${a} 0 7.5deg,${b} 7.5deg 15deg)}`).join('\n')}
 .px{image-rendering:pixelated;display:block}
 .shot{border:8px solid ${INK};border-radius:30px;box-shadow:0 12px 0 ${INK};overflow:hidden;background:${INK};flex:none}
 .shot img{display:block;image-rendering:pixelated}
@@ -103,7 +103,6 @@ function button(kind, w, h, down = false) {
   return `<div class="btn ${kind}${down ? ' down' : ''}" style="width:${w}px;height:${h}px"><svg width="${s}" height="${s}" viewBox="0 0 80 80" fill="none" stroke="${stroke}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">${ARROWS[kind]}</svg></div>`;
 }
 
-/** The game's title, its pixels `k` screen pixels each. */
 /** The title as the game letters it, `k` times its size: the English one, or the one of `lang` (`pt`, `fr`). */
 function wordmark(k, lang) {
   const file = path.join(ASSETS, 'scenery', lang ? `title-logo-${lang}.png` : 'title-logo.png');
@@ -248,9 +247,26 @@ const REEL = {
   view: [60, 470, 960, 960],
   caption: [0, 196, 1080, 260],
   buttons: { y: 1476, w: 296, h: 124, gap: 36 },
-  end: { view: [60, 680, 960, 640], top: 250 },
+  end: { view: [60, 680, 960, 640], top: 250, pill: [0, 1280, 1080] },
 };
 REEL.buttons.x = ['duck', 'sprint', 'jump'].map((_, i) => (1080 - 3 * REEL.buttons.w - 2 * REEL.buttons.gap) / 2 + i * (REEL.buttons.w + REEL.buttons.gap));
+
+/**
+ * The same video on a wide screen, 1920 by 1080, for YouTube: the play view on the right at the size it is filmed, and
+ * on the left, in a column, the game's title, the words and the three buttons. A version is made wide when it names
+ * the file (`wide` in words.json).
+ */
+const WIDE = {
+  size: [1920, 1080],
+  column: [60, 780],
+  view: [900, 60, 960, 960],
+  title: 84,
+  caption: [30, 262, 840, 480],
+  buttons: { y: 836, w: 232, h: 112, gap: 28 },
+  // The closing card's view is narrower, the middle of the film, so that the title has room at its full size.
+  end: { column: [60, 900], view: [1020, 220, 840, 640], top: 172, pill: [60, 536, 900] },
+};
+WIDE.buttons.x = ['duck', 'sprint', 'jump'].map((_, i) => WIDE.column[0] + (WIDE.column[1] - 3 * WIDE.buttons.w - 2 * WIDE.buttons.gap) / 2 + i * (WIDE.buttons.w + WIDE.buttons.gap));
 
 function hole([x, y, w, h]) {
   return `<div class="shot" style="position:absolute;left:${x - 8}px;top:${y - 8}px;width:${w + 16}px;height:${h + 16}px;background:#000"></div>`;
@@ -275,6 +291,30 @@ function reelEnd(words) {
       ${address(58)}
     </div>
   `, `--sun:${((y + h / 2) / 1920) * 100}%`);
+}
+
+function wideSun([x, y, w, h]) {
+  return `--sunx:${((x + w / 2) / 1920) * 100}%;--sun:${((y + h / 2) / 1080) * 100}%`;
+}
+function wideColumn(top, body, gap = 0, [left, width] = WIDE.column) {
+  return `<div style="position:absolute;left:${left}px;width:${width}px;top:${top}px;display:grid;justify-items:center;gap:${gap}px">${body}</div>`;
+}
+function wideGround(ground, reel) {
+  return page(1920, 1080, ground, `
+    ${wideColumn(WIDE.title, wordmark(2, reel.title))}
+    ${hole(WIDE.view)}
+  `, wideSun(WIDE.view));
+}
+function wideCaption(words) {
+  const [, , w, h] = WIDE.caption;
+  return `<div style="width:${w}px;height:${h}px;display:grid;place-items:center"><h1 class="h" style="font-size:92px;max-width:${WIDE.column[1]}px;transform:rotate(-2deg)">${words}</h1></div>`;
+}
+function wideEnd(reel) {
+  return page(1920, 1080, 'sky', `
+    ${wideColumn(WIDE.end.top, wordmark(4, reel.title), 0, WIDE.end.column)}
+    ${hole(WIDE.end.view)}
+    ${wideColumn(WIDE.end.pill[1] + 170, `<p class="t" style="font-size:40px;color:${CREAM};text-shadow:0 3px 0 ${INK}">${reel.line}</p>${address(54)}`, 26, WIDE.end.column)}
+  `, wideSun(WIDE.end.view));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -302,6 +342,18 @@ for (const k of ['duck', 'sprint', 'jump']) {
   for (const down of [false, true]) add(`reel/button-${k}-${down ? 'down' : 'up'}.png`, `<div style="padding:0 0 14px">${button(k, REEL.buttons.w, REEL.buttons.h, down)}</div>`, null, true);
 }
 
+// The wide video's layers: the title stands on the ground all through it, so each version has grounds of its own.
+for (const [name, reel] of Object.entries(STR.reels)) {
+  if (!reel.wide) continue;
+  for (const g of new Set(reel.cut.map((c) => c.ground).filter(Boolean))) add(`reel/wide/${name}/ground-${g}.png`, wideGround(g, reel), WIDE.size);
+  add(`reel/wide/${name}/end.png`, wideEnd(reel), WIDE.size);
+  add(`reel/wide/${name}/pill.png`, `<div style="padding:0 0 14px">${pill(reel.pill, 42)}</div>`, null, true);
+  for (const [key, words] of Object.entries(reel.captions)) add(`reel/wide/${name}/caption-${key}.png`, wideCaption(words), [WIDE.caption[2], WIDE.caption[3]], true);
+}
+for (const k of ['duck', 'sprint', 'jump']) {
+  for (const down of [false, true]) add(`reel/wide/button-${k}-${down ? 'down' : 'up'}.png`, `<div style="padding:0 0 14px">${button(k, WIDE.buttons.w, WIDE.buttons.h, down)}</div>`, null, true);
+}
+
 (async () => {
   const browser = await chromium.launch();
   const tab = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
@@ -313,13 +365,14 @@ for (const k of ['duck', 'sprint', 'jump']) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     // A page from a file, and not set from here, so that it may read the pictures and fonts on the disk.
     fs.writeFileSync(sheet, `<!doctype html><meta charset="utf-8"><style>${CSS}</style><body><div id="it" style="display:inline-block;vertical-align:top">${job.html}</div></body>`);
+    await tab.setViewportSize({ width: Math.max(1080, job.size ? job.size[0] : 0), height: 1920 });
     await tab.goto(url(sheet), { waitUntil: 'load' });
     await tab.evaluate(() => document.fonts.ready);
     await tab.locator('#it').screenshot({ path: file, omitBackground: job.clear });
     made++;
   }
   fs.mkdirSync(path.join(OUT, 'reel'), { recursive: true });
-  fs.writeFileSync(path.join(OUT, 'reel', 'layout.json'), JSON.stringify({ ...REEL, shots: SHOTS, reels: Object.fromEntries(Object.entries(STR.reels).map(([name, r]) => [name, { file: r.file, cut: r.cut }])) }, null, 2));
+  fs.writeFileSync(path.join(OUT, 'reel', 'layout.json'), JSON.stringify({ ...REEL, wide: WIDE, shots: SHOTS, reels: Object.fromEntries(Object.entries(STR.reels).map(([name, r]) => [name, { file: r.file, wide: r.wide, cut: r.cut }])) }, null, 2));
   await browser.close();
   console.log(`${made} pictures in ${OUT}`);
 })();

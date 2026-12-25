@@ -169,6 +169,7 @@
     },
     "brazil": {
       "file": "adorninhos-escape-reel-brazil",
+      "wide": "adorninhos-escape-youtube-brazil",
       "pill": "PLAY FREE IN YOUR BROWSER",
       "line": "Three buttons and a Brazilian heart.",
       "captions": {
@@ -311,6 +312,7 @@
     },
     "brazil-pt": {
       "file": "adorninhos-escape-reel-brazil-pt-br",
+      "wide": "adorninhos-escape-youtube-brazil-pt-br",
       "title": "pt",
       "pill": "JOGUE GRÁTIS NO NAVEGADOR",
       "line": "Três botões e muita alma brasileira.",
@@ -377,6 +379,7 @@
     },
     "brazil-fr": {
       "file": "adorninhos-escape-reel-brazil-fr",
+      "wide": "adorninhos-escape-youtube-brazil-fr",
       "title": "fr",
       "pill": "GRATUIT, DANS TON NAVIGATEUR",
       "line": "Trois boutons et un cœur brésilien.",

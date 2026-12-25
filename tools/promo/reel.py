@@ -1,4 +1,4 @@
-"""The promo video: 1080 by 1920 for Reels and Stories, cut to the bars of the title tune.
+"""The promo video: 1080 by 1920 for Reels and Stories, and 1920 by 1080 for YouTube, cut to the bars of the title tune.
 
     node tools/promo/film.cjs                                   # the game, filmed (needs `npm run dev`)
     node tools/promo/kit.cjs <out dir>                          # the still layers, in <out dir>/reel
@@ -6,7 +6,9 @@
 
 A version is an entry of `reels` in words.json (all of them when none is named): the file it
 makes, its words, and its cut, which is a list of shots of shots.json, each with the caption
-over it and how many bars of the tune it lasts. Under the play view stand the game's three buttons, and each one goes
+over it and how many bars of the tune it lasts. A version that names a `wide` file is made for
+a wide screen as well, the play view on the right and the words on the left: name it
+`<version>:wide` to make only that one. Under the play view stand the game's three buttons, and each one goes
 down while the test bot holds it, so the film shows what is pressed. The last entry is the
 closing card. The music is a render of the title tune ("Hoje Não, Chefe", 144 beats a minute,
 so a bar is one and two thirds of a second and fifty frames).
@@ -26,7 +28,7 @@ FPS = 30
 BAR = 50          # frames in a bar of the tune
 POP = 9           # frames a caption takes to arrive
 TAP = 5           # frames a button stays down for the shortest press, so that a tap is seen
-LOUD = -14        # LUFS, what Instagram plays at
+LOUD = -14        # LUFS, what Instagram and YouTube play at
 
 
 def rounded(w, h, r):
@@ -66,10 +68,13 @@ def centred(canvas, layer, box):
     canvas.paste(layer, (x + (w - layer.width) // 2, y + (h - layer.height) // 2), layer)
 
 
-def make(out, music, lay, version):
+def make(out, music, lay, version, wide=False):
     reel = os.path.join(out, 'reel')
     cuts = lay['reels'][version]['cut']
-    name = lay['reels'][version]['file']
+    name = lay['reels'][version]['wide' if wide else 'file']
+    if wide:
+        lay = lay['wide']
+        reel = os.path.join(reel, 'wide')
     own = lambda f: Image.open(os.path.join(reel, version, f)).convert('RGBA')  # noqa: E731
     W, H = lay['size']
     vx, vy, vw, vh = lay['view']
@@ -108,7 +113,7 @@ def make(out, music, lay, version):
         else:
             g = cut['ground']
             if g not in grounds:
-                grounds[g] = layer(f'ground-{g}.png').convert('RGB')
+                grounds[g] = (own if wide else layer)(f'ground-{g}.png').convert('RGB')
             plate = grounds[g]
             key = cut['caption']
             if key not in captions:
@@ -123,10 +128,12 @@ def make(out, music, lay, version):
             film = Image.open(os.path.join(FILM, shot, frames[skip + i])).convert('RGB')
             if cut.get('end'):
                 top = cut.get('top', 330)
-                im.paste(film.crop((0, top, ew, top + eh)), (ex, ey), end_mask)
+                left = (film.width - ew) // 2
+                im.paste(film.crop((left, top, left + ew, top + eh)), (ex, ey), end_mask)
                 at = i - 12
                 if at >= 0:
-                    centred(im, scaled(pill, pop(at / POP)), (0, ey + eh - 40, W, pill.height))
+                    px, py, pw = lay['end']['pill']
+                    centred(im, scaled(pill, pop(at / POP)), (px, py, pw, pill.height))
             else:
                 im.paste(film, (vx, vy), mask)
                 held = presses[skip + i]
@@ -146,10 +153,12 @@ def make(out, music, lay, version):
 def main():
     out = os.path.abspath(sys.argv[1])
     lay = json.load(open(os.path.join(out, 'reel', 'layout.json')))
-    for version in sys.argv[3:] or lay['reels']:
-        if version not in lay['reels']:
-            sys.exit(f'No version called {version} in words.json')
-        make(out, sys.argv[2], lay, version)
+    every = list(lay['reels']) + [f'{v}:wide' for v in lay['reels'] if lay['reels'][v].get('wide')]
+    for asked in sys.argv[3:] or every:
+        version, _, shape = asked.partition(':')
+        if version not in lay['reels'] or shape not in ('', 'wide') or (shape and not lay['reels'][version].get('wide')):
+            sys.exit(f'No version called {asked} in words.json')
+        make(out, sys.argv[2], lay, version, shape == 'wide')
 
 
 main()
