@@ -27,8 +27,8 @@ export const STICKERS = [
   { id: 'rotten', kind: 'collection' },
   { id: 'desk', kind: 'secret' },
   { id: 'caramelo', kind: 'secret' },
-  { id: 'segunda', kind: 'secret' },
-  { id: 'sextou', kind: 'secret' },
+  { id: 'hearts', kind: 'secret' },
+  { id: 'pula', kind: 'secret' },
 ] as const satisfies ReadonlyArray<{ id: string; kind: StickerKind }>;
 
 export type StickerId = (typeof STICKERS)[number]['id'];
@@ -61,8 +61,6 @@ const JOURNEY: Readonly<Record<string, StickerId>> = {
 };
 
 const HIGH_TIDE = '4-2';
-const MONDAY = 1;
-const FRIDAY = 5;
 
 /** A phase cleared, as the album needs to hear it. */
 export interface PhaseEnd {
@@ -73,8 +71,8 @@ export interface PhaseEnd {
   /** Lives lost in it, to a hit or to a fall. */
   livesLost: number;
   falls: number;
-  /** Seconds left of its par time. */
-  secondsUnderPar: number;
+  /** Seconds it took beyond the phase's fast time (`Level.fastTime`). Infinity for a phase that has none. */
+  secondsOverFast: number;
   flowers: number;
   flowersTotal: number;
   pao: number;
@@ -85,8 +83,6 @@ export interface PhaseEnd {
   oneGo: boolean;
   /** Every hibiscus of the game has been found, this phase's counted. */
   everyFlower: boolean;
-  /** The day of the week, 0 for Sunday. */
-  weekday: number;
 }
 
 export function forPhaseClear(e: PhaseEnd): StickerId[] {
@@ -95,16 +91,13 @@ export function forPhaseClear(e: PhaseEnd): StickerId[] {
   if (journey) got.push(journey);
   const clean = e.whole && e.livesLost === 0;
   if (clean) got.push(e.boss ? 'claw' : 'scratch');
-  if (e.secondsUnderPar >= STICKER.early) got.push('early');
+  if (!e.boss && e.whole && e.secondsOverFast <= STICKER.early) got.push('early');
   if (e.phase === HIGH_TIDE && e.whole && e.falls === 0) got.push('dry');
   if (e.total >= STICKER.figures) got.push('figures');
   if (e.paoTotal > 0 && e.pao >= e.paoTotal) got.push('cafe');
   if (e.flowersTotal > 0 && e.flowers >= e.flowersTotal) got.push('bouquet');
   if (e.everyFlower) got.push('garden');
-  if (e.phase === BEACH_BOSS_PHASE) {
-    if (e.oneGo) got.push('ticket');
-    if (e.weekday === FRIDAY) got.push('sextou');
-  }
+  if (e.phase === BEACH_BOSS_PHASE && e.oneGo) got.push('ticket');
   return got;
 }
 
@@ -125,9 +118,38 @@ export function forFlower(sinceBreak?: number): StickerId[] {
   return sinceBreak !== undefined && sinceBreak <= STICKER.rottenWindow ? ['first', 'rotten'] : ['first'];
 }
 
-/** A game begun from the title. */
-export function forRunStart(weekday: number): StickerId[] {
-  return weekday === MONDAY ? ['segunda'] : [];
+/**
+ * What throws him higher when he dives on to it: there is one kind on the road, one in the forest
+ * and one on the beach. The office and the city have nothing of the kind.
+ */
+export const SPRINGS = ['mattress', 'hammock', 'parasol'] as const;
+export type Spring = (typeof SPRINGS)[number];
+
+const SPRING_OF: Readonly<Record<string, Spring>> = { 2: 'mattress', 3: 'hammock', 4: 'parasol' };
+
+/** What a dive bounced him off in a phase, by the scenario the phase is in. */
+export function springOf(phase: string): Spring | undefined {
+  return SPRING_OF[phase.charAt(0)];
+}
+
+/** `sprung` with one more in it. The same list when it was there already. */
+export function withSpring(sprung: readonly Spring[], on: Spring): readonly Spring[] {
+  return sprung.includes(on) ? sprung : SPRINGS.filter((s) => s === on || sprung.includes(s));
+}
+
+/** A dive that bounced. `sprung` is everything this game has dived on to, the last one counted. */
+export function forSpring(sprung: readonly Spring[]): StickerId[] {
+  return SPRINGS.every((s) => sprung.includes(s)) ? ['pula'] : [];
+}
+
+/** Whatever came out of storage, as a list of what a game dived on to. */
+export function cleanSprung(raw: unknown): Spring[] {
+  return Array.isArray(raw) ? SPRINGS.filter((s) => raw.includes(s)) : [];
+}
+
+/** A heart taken. `every` says whether the heart of every phase has now been found, in this game or in one before it. */
+export function forHeart(every: boolean): StickerId[] {
+  return every ? ['hearts'] : [];
 }
 
 /** The stickers earned so far, each with the day it was earned (YYYY-MM-DD). */

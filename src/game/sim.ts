@@ -30,6 +30,8 @@ export interface Pickup {
   taken: boolean;
   /** The checkpoint that was current when it was taken, to give hibiscus back after a fall. */
   takenAt: number;
+  /** True once it has paid its points: a hibiscus given back by a fall is worth finding again, and pays once. */
+  paid?: boolean;
 }
 
 export interface PhaseResult {
@@ -54,20 +56,19 @@ export interface SimStart {
   checkpoint?: number;
   /** Which pickups (by their place in the level's list) were hibiscus already found before that checkpoint. */
   flowers?: readonly number[];
+  /** The seconds of the phase already played, when it is picked up again where the browser kept it. Left out, the checkpoint decides. */
+  time?: number;
 }
 
 /**
  * The bonus for lives left at the end of a phase. Each life is worth more than the one
- * before it: five lives pay fifteen times what one does.
+ * before it: five lives pay fifteen times what one does. The ones beyond `lifeBonusMost` pay
+ * nothing more, so that lives piling up from phase to phase do not drown every other score.
  */
 export function lifeBonus(lives: number, t: Tuning = TUNING): number {
-  const n = Math.max(0, lives);
+  const n = Math.max(0, Math.min(lives, t.lifeBonusMost));
   return (t.scoreLifeBonus * n * (n + 1)) / 2;
 }
-
-const WAKE_DISTANCE = 15 * TILE; // obstacles start moving one view width ahead
-const PICKUP_RADIUS = 9;
-const FALL_DELAY = 0.9; // seconds between falling out of the world and standing at the checkpoint
 
 /**
  * One phase being played: Adorninho, the obstacles, the pickups, lives and score.
@@ -133,6 +134,7 @@ export class Sim {
       this.farthest = this.player.x;
     }
     if (start.checkpoint !== undefined && start.checkpoint >= 0) this.startAt(start.checkpoint, start.flowers ?? []);
+    if (start.time !== undefined) this.time = start.time;
   }
 
   /** Picks the phase up at a checkpoint: the road behind it is done with, the road ahead is untouched. */
@@ -296,8 +298,12 @@ export class Sim {
    */
   fallSpares = false;
 
-  addHazard(def: HazardDef): void {
-    this.hazards.push(createHazard(def));
+  /** Puts one more obstacle in the phase. `onFall` is for the ones a fight handles by itself (see `Hazard`). */
+  addHazard(def: HazardDef, onFall?: Hazard['onFall']): Hazard {
+    const h = createHazard(def);
+    h.onFall = onFall;
+    this.hazards.push(h);
+    return h;
   }
 
   /** Advances the phase by dt seconds. */
@@ -340,9 +346,10 @@ export class Sim {
 
     // distance score
     if (p.x > this.farthest) {
+      // A fight has no end to run to, so its ground pays nothing: it would pay more the longer it lasts.
       const before = Math.floor(this.farthest / TILE);
       const after = Math.floor(p.x / TILE);
-      this.score += (after - before) * this.t.scorePerTile;
+      if (!this.level.fight) this.score += (after - before) * this.t.scorePerTile;
       this.farthest = p.x;
     }
 
@@ -359,7 +366,7 @@ export class Sim {
     for (const h of this.hazards) {
       if (!h.awake) {
         // On the road everything is awake: where a thing is depends on the clock alone.
-        if (!this.traffic && h.x - p.x > WAKE_DISTANCE) continue;
+        if (!this.traffic && h.x - p.x > this.t.wakeDistance) continue;
         h.awake = true;
       }
       h.age += dt;
@@ -377,11 +384,12 @@ export class Sim {
     }
 
     // pickups
+    const r = this.t.pickupRadius;
     for (const pk of this.pickups) {
       if (pk.taken) continue;
       const d = pk.def;
-      if (pk.x + PICKUP_RADIUS < body.x || pk.x - PICKUP_RADIUS > body.x + body.w) continue;
-      if (pk.y + PICKUP_RADIUS < body.y || pk.y - PICKUP_RADIUS > body.y + body.h) continue;
+      if (pk.x + r < body.x || pk.x - r > body.x + body.w) continue;
+      if (pk.y + r < body.y || pk.y - r > body.y + body.h) continue;
       pk.taken = true;
       pk.takenAt = this.checkpoint;
       if (d.kind === 'pao') {
@@ -395,7 +403,8 @@ export class Sim {
         events.push({ type: 'extraLife', lives: this.lives });
       } else {
         this.hibiscus++;
-        this.score += this.t.scoreHibiscus;
+        if (!pk.paid) this.score += this.t.scoreHibiscus;
+        pk.paid = true;
         events.push({ type: 'pickup', kind: 'hibiscus', x: pk.x, y: pk.y, found: this.hibiscus, total: this.hibiscusTotal });
         if (this.hibiscus === this.hibiscusTotal && !this.extraLifeGiven) {
           this.extraLifeGiven = true;
@@ -417,7 +426,7 @@ export class Sim {
         events.push({ type: 'over' });
       } else {
         this.status = 'falling';
-        this.fallTimer = FALL_DELAY;
+        this.fallTimer = this.t.fallDelay;
       }
     } else if (this.traffic ? this.standingOn()?.index === this.traffic.def.finish : p.x >= this.level.finishX && p.grounded) {
       this.status = 'clear';
@@ -452,7 +461,7 @@ export class Sim {
     if (p.y >= laneRoad(def.road, p.lane) - 0.5) {
       p.y = laneRoad(def.road, p.lane);
       p.vy = 0;
-      p.stun = FALL_DELAY;
+      p.stun = this.t.fallDelay;
       return true;
     }
     return p.x + this.t.bodyHalfWidth < this.viewX;
@@ -544,7 +553,8 @@ export class Sim {
       }
     }
     // Obstacles ahead of the checkpoint start over, and so do the boughs, the caimans and the vines.
-    this.hazards = this.hazards.map((h) => (h.def.x + h.kind.w >= at.x ? createHazard(h.def) : h));
+    // What a fight moves by hand stays the same object, and what it has thrown is gone.
+    this.hazards = this.hazards.filter((h) => h.onFall !== 'drop').map((h) => (h.onFall !== 'keep' && h.def.x + h.kind.w >= at.x ? createHazard(h.def) : h));
     for (const s of this.solids) {
       if ((s.rotten || s.sinks) && s.x + s.w >= at.x) {
         s.gone = false;

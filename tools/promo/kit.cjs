@@ -48,7 +48,7 @@ for (const [, id, kind] of read('game/stickers.ts').matchAll(/\{ id: '(\w+)', ki
   STR.kinds[id] = kind;
 }
 STR.stickers = {};
-for (const [, id, name, how] of read('strings.ts').matchAll(/^\s+(\w+): \{ name: '([^']+)', how: '([^']+)' \},$/gm)) STR.stickers[id] = { name, how };
+for (const [, id, name, how] of read('strings/en.ts').matchAll(/^\s+(\w+): \{ name: '([^']+)', how: '([^']+)' \},$/gm)) STR.stickers[id] = { name, how };
 
 const url = (file) => 'file://' + file;
 const frame = (clip, n) => url(path.join(FILM, clip, `frame-${String(n).padStart(5, '0')}.jpg`));

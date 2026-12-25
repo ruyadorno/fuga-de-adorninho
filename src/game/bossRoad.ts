@@ -115,13 +115,10 @@ export function buildTruckLevel(): Level {
     route: [],
     lead: TRUCK.cameraLead,
   };
-  return { ...roadLevel('2-3', traffic, [], 110), light: 'dawn' };
+  return { ...roadLevel('2-3', traffic, [], 110), light: 'dawn', fight: true };
 }
 
 type Stage = 'intro' | 'shove' | 'stretch' | 'ahead' | 'near' | 'away' | 'reel' | 'down';
-
-/** How hard the lorry can change its speed, in pixels a second each second. */
-const PULL = 420;
 
 /** A hole the lorry opens in the line: the first coach after it, when it began to open, and when he was over it. */
 export interface Gap {
@@ -464,8 +461,8 @@ export class TruckFight {
     let want = this.v;
     if (this.stage === 'down') {
       // The engine is done: it loses speed, slides toward the verge and is left behind.
-      want = Math.max(TRUCK.laneSpeed - 220, this.v - TRUCK.stall * dt);
-      this.drop = Math.min(TRUCK.pullOver, this.drop + 16 * dt);
+      want = Math.max(TRUCK.laneSpeed - TRUCK.stallMost, this.v - TRUCK.stall * dt);
+      this.drop = Math.min(TRUCK.pullOver, this.drop + TRUCK.pullOverSpeed * dt);
       this.v = want;
     } else {
       // In a stretch it keeps out of sight ahead.
@@ -476,13 +473,13 @@ export class TruckFight {
       else if (held) {
         // No faster than it can still stop from, so that its nose never goes past the end of the roof.
         const off = held.x + S.pin - this.x;
-        want = held.v + Math.sign(off) * Math.min(Math.abs(off) * TRUCK.follow, 0.9 * Math.sqrt(2 * PULL * Math.abs(off)));
+        want = held.v + Math.sign(off) * Math.min(Math.abs(off) * TRUCK.follow, 0.9 * Math.sqrt(2 * TRUCK.pull * Math.abs(off)));
       }
       else if (aboard) want = this.v; // with him on its back it just drives
       else if (this.stage === 'away' || (this.stage === 'reel' && this.x < p.x + TRUCK.ahead)) want = this.cruise + TRUCK.recover;
       else want = this.cruise + (p.x + ahead - this.x) * TRUCK.follow;
-      want = Math.min(this.cruise + 180, Math.max(this.cruise - 160, want));
-      this.v += Math.min(PULL * dt, Math.max(-PULL * dt, want - this.v));
+      want = Math.min(this.cruise + TRUCK.faster, Math.max(this.cruise - TRUCK.slower, want));
+      this.v += Math.min(TRUCK.pull * dt, Math.max(-TRUCK.pull * dt, want - this.v));
       // Leaning on the coaches is toward the far lane, which is up the view.
       const lean = this.leaning ? -S.lean : 0;
       this.drop += Math.min(S.leanSpeed * dt, Math.max(-S.leanSpeed * dt, lean - this.drop));

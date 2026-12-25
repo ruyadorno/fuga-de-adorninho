@@ -3,7 +3,7 @@ import { GROUND_Y } from '../levels/testTrack';
 import { BOSS, FIGHT, TUNING, type Tuning, derived } from '../tuning';
 import { Bot, timeAbove } from './bot';
 import { FightScript, type Pattern } from './fightScript';
-import { type Hazard, type HazardKind, createHazard, groundBox, registerHazard } from './hazards';
+import { type Hazard, registerHazard } from './hazards';
 import type { Level } from './level';
 import { bodyRect } from './player';
 import { Sim, type SimEvent, type SimStart } from './sim';
@@ -13,10 +13,10 @@ import { WayBot } from './wayBot';
 
 /**
  * The helicopter boss of Scenario 1. Three rounds, and each ends with the opening: the boss
- * throws office supplies (staplers skid along the ground: jump; folders fly at head height:
- * duck), then the helicopter lowers a grabbing claw, which sticks in the ground for a
- * moment. Landing on the stuck claw's flat top is the only way to hurt it. Three of those
- * bring the helicopter down.
+ * drops what the other bosses throw (a tyre bounces along the street: jump; a spanner flies at
+ * head height: slide), then the helicopter lowers a grabbing claw, which sticks in the ground
+ * for a moment. Landing on the stuck claw's flat top is the only way to hurt it. Three of
+ * those bring the helicopter down.
  *
  * Before the opening a round has an attack, a stretch of street, or both (`FIGHT.rounds`).
  * The attack is the rasante: the helicopter itself sweeps the street, low with its skids at
@@ -25,14 +25,25 @@ import { WayBot } from './wayBot';
  */
 export { BOSS };
 
-const SIZE = { stapler: [14, 9], folder: [16, 46], claw: [32, 30] } as const;
+const SIZE = BOSS.size;
+const CLAW = BOSS.clawHurt;
 
-function thrown(name: 'stapler' | 'folder', hurt: HazardKind['hurt']): void {
+type Thrown = 'tyre' | 'spanner';
+/** What the helicopter drops has names of its own: the road has a tyre and a spanner too, with other rules. */
+const DROPPED = 'dropped-';
+
+/**
+ * Something dropped from the helicopter: it comes down to the street ahead and then comes at
+ * him along it. `up` is how far over the street its underside is, by the time since it landed.
+ */
+function thrown(name: Thrown, answer: 'jump' | 'duck', up: (landed: number) => number): void {
+  const [w, tall] = SIZE[name];
+  const inset = BOSS.inset[name];
   registerHazard({
-    name,
-    answer: name === 'stapler' ? 'jump' : 'duck',
-    w: SIZE[name][0],
-    h: SIZE[name][1],
+    name: DROPPED + name,
+    answer,
+    w,
+    h: tall,
     init: (h) => {
       h.data.speed = BOSS.throwSpeed;
       h.data.lift = 1; // 1 at the helicopter, 0 once it is down in its lane
@@ -40,12 +51,13 @@ function thrown(name: 'stapler' | 'folder', hurt: HazardKind['hurt']): void {
     update: (h, dt) => {
       h.x -= h.data.speed! * dt;
       h.data.lift = Math.max(0, h.data.lift! - dt / BOSS.throwDrop);
+      h.y = GROUND_Y - up(Math.max(0, h.age - BOSS.throwDrop));
     },
-    hurt: (h) => (h.data.lift! > 0.25 ? [] : hurt(h)),
+    hurt: (h) => (h.data.lift! > 0.25 ? [] : [{ x: h.x + inset, y: h.y - tall + inset, w: w - inset * 2, h: tall - inset * 2 }]),
   });
 }
-thrown('stapler', (h) => groundBox(h, 1));
-thrown('folder', (h) => [{ x: h.x + 1, y: h.y - 46, w: 14, h: 46 - BOSS.duckClearance }]);
+thrown('tyre', 'jump', (landed) => BOSS.tyreBounce * Math.abs(Math.sin(landed * 6)));
+thrown('spanner', 'duck', () => BOSS.spannerUp);
 
 /** The claw: comes down, sticks, and after a while pulls free. Its sides hurt; its top is the opening. */
 registerHazard({
@@ -74,7 +86,7 @@ registerHazard({
       h.spent = true; // nobody landed on it: it pulls free
     }
   },
-  hurt: (h) => (h.data.stuck ? [{ x: h.x + 6, y: h.y - h.kind.h + 14, w: h.kind.w - 12, h: h.kind.h - 14 }] : []),
+  hurt: (h) => (h.data.stuck ? [{ x: h.x + CLAW.inset, y: h.y - h.kind.h + CLAW.below, w: h.kind.w - CLAW.inset * 2, h: h.kind.h - CLAW.below }] : []),
 });
 
 /** What hurts of the helicopter on a rasante: its body on a low pass, the hook on a high one. The fight puts it in place. */
@@ -93,7 +105,7 @@ registerHazard({
 
 export type BossEvent =
   | SimEvent
-  | { type: 'bossThrow'; kind: 'stapler' | 'folder' | 'tyre' | 'spanner' }
+  | { type: 'bossThrow'; kind: 'tyre' | 'spanner' }
   | { type: 'bossClaw' }
   | { type: 'bossBrake' }
   | { type: 'bossCast'; floor: number }
@@ -161,6 +173,7 @@ export function buildBossLevel(): Level {
     marks: {},
     scenery: [],
     way: [],
+    fight: true,
   };
 }
 
@@ -194,9 +207,8 @@ export class BossFight {
   constructor(start: SimStart = {}, t: Tuning = TUNING) {
     this.t = t;
     this.sim = new Sim(buildBossLevel(), start, t);
-    this.swoop = createHazard({ kind: 'rasante', x: -1000, y: GROUND_Y });
+    this.swoop = this.sim.addHazard({ kind: 'rasante', x: -1000, y: GROUND_Y }, 'keep');
     this.swoop.awake = true;
-    this.sim.hazards.push(this.swoop);
   }
 
   /** The round being played: 0, 1 or 2. */
@@ -231,12 +243,11 @@ export class BossFight {
     } else if (this.stage === 'throwing' && this.timer <= 0) {
       if (this.thrownCount < round.throws.length) {
         const kind = round.throws[this.thrownCount++]!;
-        sim.hazards.push(createHazard({ kind, x: p.x + BOSS.ahead, y: GROUND_Y }));
+        sim.addHazard({ kind: DROPPED + kind, x: p.x + BOSS.ahead, y: GROUND_Y }, 'drop');
         events.push({ type: 'bossThrow', kind });
         this.timer = round.gap;
       } else {
-        this.claw = createHazard({ kind: 'claw', x: p.x + BOSS.ahead - 10, y: GROUND_Y });
-        sim.hazards.push(this.claw);
+        this.claw = sim.addHazard({ kind: 'claw', x: p.x + BOSS.ahead - 10, y: GROUND_Y }, 'keep');
         this.stage = 'claw';
         events.push({ type: 'bossClaw' });
       }
@@ -248,7 +259,7 @@ export class BossFight {
       }
       if (c.data.stuck && !c.spent && this.landedOn(c)) {
         c.spent = true;
-        p.vy = -derived(this.t).jumpSpeed * 0.8; // bounce off it
+        p.vy = -derived(this.t).jumpSpeed * BOSS.bounce; // bounce off it
         p.grounded = false;
         this.hp--;
         this.script.hit();
@@ -267,7 +278,7 @@ export class BossFight {
         this.script.miss();
         events.push({ type: 'bossMiss' });
         this.stage = 'reel';
-        this.timer = BOSS.reel * 0.6;
+        this.timer = BOSS.reelMiss;
       }
     } else if (this.stage === 'reel' && this.timer <= 0) {
       this.claw = undefined;
@@ -304,7 +315,7 @@ export class BossFight {
     } else {
       this.stage = 'throwing';
       this.thrownCount = 0;
-      this.timer = 0.5;
+      this.timer = BOSS.firstThrow;
     }
   }
 
@@ -406,7 +417,8 @@ export class BossFight {
     const top = c.y - c.kind.h;
     const feet = body.y + body.h;
     // Generous on purpose: this is the one moment of the fight that must never feel unfair.
-    return feet >= top - 3 && feet <= top + 13 && body.x + body.w > c.x - 4 && body.x < c.x + c.kind.w + 4;
+    const { above, below, side } = BOSS.clawLanding;
+    return feet >= top - above && feet <= top + below && body.x + body.w > c.x - side && body.x < c.x + c.kind.w + side;
   }
 }
 

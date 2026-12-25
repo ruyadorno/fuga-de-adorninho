@@ -29,6 +29,7 @@ export async function writeRoad(plan, light, url) {
   const { level, tags, landings } = laid;
   const traffic = level.traffic;
   const L = new LevelBuilder(plan.id, 0, level.parTime);
+  L.fastTime = laid.seconds;
   L.layers = { traffic: [], pickups: [], things: [] };
   traffic.vehicles.forEach((v, i) => {
     const kind = kinds[v.kind];

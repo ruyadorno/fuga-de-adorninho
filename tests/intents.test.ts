@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { Intents, intentForKey } from '../src/input/intents';
+import { INTENTS, Intents, intentForKey } from '../src/input/intents';
 
 describe('intents', () => {
   it('holds an intent while any source holds it', () => {
@@ -19,9 +20,9 @@ describe('intents', () => {
     expect(i.takePress('jump')).toBe(true);
     expect(i.takePress('jump')).toBe(false);
     i.release('jump', 'a');
-    expect(i.takeRelease('jump')).toBe(false);
+    expect(i.isDown('jump')).toBe(true);
     i.release('jump', 'b');
-    expect(i.takeRelease('jump')).toBe(true);
+    expect(i.isDown('jump')).toBe(false);
   });
 
   it('counts a second press from a source that never let go, like a key whose key-up was lost', () => {
@@ -55,14 +56,20 @@ describe('intents', () => {
 
   it('ignores a release from a source that never pressed', () => {
     const i = new Intents();
+    i.press('jump', 'thumb');
     i.release('jump', 'ghost');
-    expect(i.takeRelease('jump')).toBe(false);
+    expect(i.isDown('jump')).toBe(true);
   });
 
-  it('maps A, S and D to duck, sprint and jump', () => {
-    expect(intentForKey('KeyA')).toBe('duck');
-    expect(intentForKey('KeyS')).toBe('sprint');
-    expect(intentForKey('KeyD')).toBe('jump');
+  it('maps A, S and D to sprint, duck and jump, as the row has them', () => {
+    expect([intentForKey('KeyA'), intentForKey('KeyS'), intentForKey('KeyD')]).toEqual([...INTENTS]);
+    expect(INTENTS).toEqual(['sprint', 'duck', 'jump']);
     expect(intentForKey('KeyQ')).toBeUndefined();
+  });
+
+  it('has the buttons of the page in that order, in blue, yellow and green', () => {
+    const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    const row = [...page.matchAll(/class="act (\w+)" data-intent="(\w+)"/g)].map((m) => [m[1], m[2]]);
+    expect(row).toEqual([['blue', 'sprint'], ['yellow', 'duck'], ['green', 'jump']]);
   });
 });

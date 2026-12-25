@@ -10,22 +10,25 @@ import { JAGUAR, JaguarBot, JaguarFight } from '../game/bossJungle';
 import { TruckBot, TruckFight } from '../game/bossRoad';
 import { Bot } from '../game/bot';
 import { WayBot } from '../game/wayBot';
+import { runSteps } from '../game/frameLoop';
+import { type GameNow, type PhaseStart, afterClear, afterGameOver } from '../game/handover';
+import type { Made } from '../game/playthrough';
+import { type SavedRun, runAfterLoss, runAt, runFrom, runWon } from '../game/saved';
 import type { Hazard } from '../game/hazards';
 import { isoDay } from '../game/leaderboard';
 import { counter } from '../counter';
-import { type StickerId, forFlower, forGameOver, forHit, forPhaseClear, forRunStart } from '../game/stickers';
+import { type Spring, type StickerId, forFlower, forGameOver, forHit, forHeart, forPhaseClear, forSpring, springOf, withSpring } from '../game/stickers';
 import '../game/hazards-phase1';
 import type { Level } from '../game/level';
 import { type TiledMap, parseTiledLevel } from '../game/tiled';
 import { bodyRect, isSprinting, poseOf } from '../game/player';
-import { type Pickup, Sim, type SimStart } from '../game/sim';
-import type { PlayerInput } from '../game/types';
+import { type Pickup, Sim } from '../game/sim';
 import { intents } from '../input/intents';
-import { BEACH_BOSS_PHASE, BOSS_PHASE, JUNGLE_BOSS_PHASE, PHASES, ROAD_BOSS_PHASE, SIDE_MAPS, foundEveryFlower, isBeach, livesAfter, nextPhase, outfitFor, sideMapAfter } from '../levels/phases';
+import { BEACH_BOSS_PHASE, BOSS_PHASE, JUNGLE_BOSS_PHASE, PHASES, ROAD_BOSS_PHASE, SIDE_MAPS, foundEveryFlower, foundEveryHeart, isBeach, outfitFor, sideMapAfter } from '../levels/phases';
 import { buildTestTrack } from '../levels/testTrack';
 import { storage } from '../storage';
 import { STR } from '../strings';
-import { BOSS, JUNGLE, TUNING } from '../tuning';
+import { BOSS, JUNGLE, SCENE, TUNING } from '../tuning';
 import { hud } from '../ui/hud';
 import { type ViewCamera, fitCamera } from '../view';
 import { Backdrop, remixStretches } from '../views/backdrop';
@@ -46,12 +49,8 @@ import { StickerToast } from '../views/stickerToast';
 import { FlowerCounter, Tally } from '../views/tally';
 
 /** Where to start: which phase, and what is carried into it. A checkpoint means a game continued after a game over. */
-export interface GameSceneData extends SimStart {
-  /** A phase id such as "1-1" (see src/levels/phases.ts), or "track" for the grey-box test track. */
-  levelId?: string;
+export interface GameSceneData extends PhaseStart {
   outfit?: Outfit;
-  /** True while the game is the one begun at the first phase, never continued. Left out, the phase decides. */
-  oneGo?: boolean;
 }
 
 /**
@@ -111,11 +110,22 @@ export class GameScene extends Phaser.Scene {
   private wasSprinting = false;
   /** What the sticker album wants to know of this phase: how it began and what it cost. */
   private stickers!: StickerToast;
-  private album = false;
+  /** True for a game begun from the title: only that earns stickers and has a score to keep (src/game/handover.ts). */
+  private counts = false;
   private whole = true;
   private oneGo = false;
+  /** The hibiscus of the phases this game cleared before this one. */
+  private found = 0;
+  /** What this game has dived on to and been thrown off so far, for the album. */
+  private sprung: readonly Spring[] = [];
+  /** The scores this game made before the one it has now (src/game/playthrough.ts). */
+  private past: readonly Made[] = [];
   private lost = 0;
   private falls = 0;
+  /** The game as the browser keeps it, to go on with after the page is opened again (src/game/saved.ts). */
+  private saved?: SavedRun;
+  /** True for a game over picked up again: it was told once already. */
+  private overAgain = false;
   /** Seconds of play in this phase, and when in them he last broke a rotten bough. */
   private played = 0;
   private brokeAt?: number;
@@ -127,7 +137,8 @@ export class GameScene extends Phaser.Scene {
   create(data: GameSceneData): void {
     const params = new URLSearchParams(location.search);
     // `?debug&checkpoint=1` starts a phase as a game continued from that checkpoint would.
-    if (DEBUG && data.checkpoint === undefined && params.has('checkpoint')) data = { ...data, checkpoint: Number(params.get('checkpoint')) };
+    const jumped = DEBUG && data.checkpoint === undefined && params.has('checkpoint');
+    if (jumped) data = { ...data, checkpoint: Number(params.get('checkpoint')) };
     // `?boss` and `?level=1-2` start somewhere else than the first phase.
     const asked = params.get('level');
     const known = asked && ((PHASES as readonly string[]).includes(asked) || SIDE_MAPS.includes(asked));
@@ -235,19 +246,23 @@ export class GameScene extends Phaser.Scene {
     this.toast = this.add.bitmapText(0, 60, 'arcade', '').setOrigin(0.5).setDepth(50).setVisible(false);
     if (DEBUG_DRAW) this.debugText = this.add.bitmapText(0, 4, 'tiny', '').setDepth(60);
     this.flowers = new FlowerCounter(this, this.sim.hibiscusTotal);
-    // The album counts games played by a person in the phases of the game, and nothing else.
+    // What counts is a game played by a person from the title, and nothing begun by a shortcut.
     this.stickers = new StickerToast(this);
-    this.album = !this.bot && (PHASES as readonly string[]).includes(this.levelId);
-    this.whole = !continued && startX <= 0;
+    this.counts = data.counts === true && !this.bot && !jumped && startX <= 0;
+    this.whole = data.sofar?.whole ?? (!continued && startX <= 0);
     this.oneGo = data.oneGo ?? (this.levelId === PHASES[0] && this.whole);
-    this.lost = 0;
-    this.falls = 0;
+    this.found = data.found ?? 0;
+    this.past = data.past ?? [];
+    this.sprung = data.sprung ?? [];
+    this.lost = data.sofar?.lost ?? 0;
+    this.falls = data.sofar?.falls ?? 0;
+    this.overAgain = this.sim.lives <= 0;
+    // From its first step a game that counts can be gone on with, whatever becomes of the page.
+    this.saved = undefined;
+    if (this.counts) this.keep(runAt(this.now, this.sim, this.cost));
     this.played = 0;
     this.brokeAt = undefined;
-    if (this.oneGo && data.oneGo === undefined) {
-      this.earn(forRunStart(new Date().getDay()));
-      this.count('play');
-    }
+    if (this.oneGo && data.oneGo === undefined) this.count('play');
     // The very first thing a new game says: what the golden things are.
     const fresh = this.levelId === PHASES[0] && !continued && startX <= 0;
     this.hint = fresh ? new Hint(this, STR.game.pao, 'pao', TUNING.paoHint) : undefined;
@@ -281,33 +296,19 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
-    // One set of presses per frame, used by the first step only.
-    const input: PlayerInput = {
-      jumpPressed: intents.takePress('jump'),
-      jumpHeld: intents.isDown('jump'),
-      duckPressed: intents.takePress('duck'),
-      duckHeld: intents.isDown('duck'),
-      sprintPressed: intents.takePress('sprint'),
-      sprintHeld: intents.isDown('sprint'),
-    };
-    this.acc += dt;
     this.played += dt;
-    let first = true;
-    while (this.acc >= TUNING.step) {
-      this.acc -= TUNING.step;
+    this.acc = runSteps(this.acc + dt, TUNING.step, intents, (input) => {
       this.prevX = this.sim.player.x;
       this.prevY = this.sim.player.y;
       this.prevView = this.sim.viewX;
-      const stepInput = this.bot ? this.bot.decide(this.sim, TUNING.step) : first ? input : { ...input, jumpPressed: false, duckPressed: false, sprintPressed: false };
-      first = false;
+      const stepInput = this.bot ? this.bot.decide(this.sim, TUNING.step) : input;
       const events: BossEvent[] = (this.fight ?? this.truck ?? this.jaguar ?? this.digger)?.step(stepInput, TUNING.step) ?? this.sim.step(stepInput, TUNING.step);
       for (const e of events) this.onEvent(e);
-      if (this.shouldBoardLift()) {
-        this.ride = 0;
-        this.acc = 0;
-        break;
-      }
-    }
+      this.keepUp(events);
+      if (!this.shouldBoardLift()) return true;
+      this.ride = 0;
+      return false;
+    });
 
     this.draw(dt, this.acc / TUNING.step);
   }
@@ -330,6 +331,13 @@ export class GameScene extends Phaser.Scene {
         this.jungle?.thrown();
         this.beach?.thrown();
         break;
+      case 'spring': {
+        // A dive that threw him higher: a mattress on the road, a hammock in the forest, a parasol on the beach.
+        const on = springOf(this.levelId);
+        if (on) this.sprung = withSpring(this.sprung, on);
+        this.earn(forSpring(this.sprung));
+        break;
+      }
       case 'hit':
         this.cameras.main.shake(120, 0.004);
         this.pushHud();
@@ -356,6 +364,11 @@ export class GameScene extends Phaser.Scene {
         if (e.kind === 'hibiscus') {
           this.flowers.show(e.found);
           this.earn(forFlower(this.brokeAt === undefined ? undefined : this.played - this.brokeAt));
+        }
+        if (e.kind === 'life' && this.counts) {
+          // The heart of a phase stays found, like its hibiscus, whatever becomes of this game.
+          storage.saveHeart(this.levelId);
+          this.earn(forHeart(foundEveryHeart(storage.heart)));
         }
         break;
       case 'extraLife':
@@ -416,7 +429,7 @@ export class GameScene extends Phaser.Scene {
         this.ending = 0;
         this.pushHud();
         this.earn(forGameOver(this.levelId, this.sim.score));
-        this.count(`over-${this.levelId}`);
+        if (!this.overAgain) this.count(`over-${this.levelId}`);
         break;
       default:
         break;
@@ -524,15 +537,48 @@ export class GameScene extends Phaser.Scene {
 
   /** Pastes stickers into the album and announces the ones that are new. */
   private earn(ids: readonly StickerId[]): void {
-    if (!this.album || ids.length === 0) return;
+    if (!this.counts || ids.length === 0) return;
     const fresh = storage.pasteStickers(ids, isoDay());
     this.stickers.push(fresh);
     for (const id of fresh) counter.event(`sticker-${id}`);
   }
 
+  /** What this phase has cost so far. */
+  private get cost(): { whole: boolean; lost: number; falls: number } {
+    return { whole: this.whole, lost: this.lost, falls: this.falls };
+  }
+
+  /** Hands the browser the game to go on with. Only a game that counts is ever kept. */
+  private keep(run: SavedRun | undefined): void {
+    if (!this.counts) return;
+    this.saved = run;
+    storage.saveRun(run);
+  }
+
+  /**
+   * Brings what is kept up to date with a step of the game. A checkpoint passed is a new place to
+   * go on from, with everything as it is now. A game over is kept as one, with no lives and the
+   * score as it ended: picked up again, it is the same choice again. Anything else is the place
+   * kept before, less the lives lost since: opening the page again does not give a life back.
+   */
+  private keepUp(events: readonly BossEvent[]): void {
+    if (!this.saved || events.length === 0) return;
+    if (events.some((e) => e.type === 'checkpoint' || e.type === 'over')) {
+      this.keep(runAt(this.now, this.sim, this.cost));
+      return;
+    }
+    let run = this.saved;
+    for (const e of events) {
+      if (e.type === 'hit' || e.type === 'fall') run = runAfterLoss(run, this.sim.lives, e.type === 'fall');
+      // A fall in the final fight puts him back at the phase's start with his lives made up, and that is a place to go on from.
+      else if (e.type === 'bossBack') run = { ...run, lives: this.sim.lives };
+    }
+    if (run !== this.saved) this.keep(run);
+  }
+
   /** Tells the visit counter of something a person did in a phase of the game. */
   private count(name: string): void {
-    if (this.album) counter.event(name);
+    if (this.counts) counter.event(name);
   }
 
   private showToast(text: string, seconds = 1.2): void {
@@ -558,9 +604,9 @@ export class GameScene extends Phaser.Scene {
     this.jaguarView?.update(dt, this.camX);
     this.diggerView?.update(dt, this.camX);
     if (this.sim.status === 'over') {
-      if (at(1.6)) {
+      if (at(SCENE.end.menu)) {
         this.toast.setVisible(false);
-        this.over = new ContinueMenu(this, this.sim.checkpoint >= 0);
+        this.over = new ContinueMenu(this, this.sim.checkpoint >= 0, this.counts);
         this.over.ui.follow(this.camX);
         intents.flush();
       }
@@ -576,7 +622,7 @@ export class GameScene extends Phaser.Scene {
       this.toast.setVisible(false);
       sfx('clear');
     }
-    if (at(0.7)) {
+    if (at(SCENE.end.celebrate)) {
       if (this.hero.outfitName === 'office') {
         sfx('rip');
         this.hero.act('rip', () => {
@@ -587,9 +633,9 @@ export class GameScene extends Phaser.Scene {
         this.hero.act('celebrate');
       }
     }
-    if (at(2.2)) {
+    if (at(SCENE.end.tally)) {
       const result = this.sim.result();
-      storage.saveFlowers(this.level.id, result.hibiscus);
+      if (this.counts) storage.saveFlowers(this.level.id, result.hibiscus);
       hud.set({ score: result.total });
       const pao = this.sim.pickups.filter((k) => k.def.kind === 'pao');
       this.count(`clear-${this.levelId}`);
@@ -600,7 +646,7 @@ export class GameScene extends Phaser.Scene {
           whole: this.whole,
           livesLost: this.lost,
           falls: this.falls,
-          secondsUnderPar: this.level.parTime > 0 ? this.level.parTime - result.time : 0,
+          secondsOverFast: this.level.fastTime === undefined ? Infinity : result.time - this.level.fastTime,
           flowers: result.hibiscus,
           flowersTotal: result.hibiscusTotal,
           pao: pao.filter((k) => k.taken).length,
@@ -608,11 +654,13 @@ export class GameScene extends Phaser.Scene {
           total: result.total,
           oneGo: this.oneGo,
           everyFlower: foundEveryFlower(storage.flowers),
-          weekday: new Date().getDay(),
         }),
       );
       // A phase cleared is worth a life for the next one. It shows on the frame as its line appears.
-      const lives = livesAfter(this.levelId, this.sim.lives);
+      const next = afterClear(this.now, this.sim);
+      const lives = next?.lives ?? this.sim.lives;
+      // The phase is done with: what is kept from here on is the next one, or the game won.
+      this.keep(next ? runFrom(next, lives) : runWon(this.now, result.total, this.found + result.hibiscus));
       this.tally = new Tally(this, result, this.fight || this.truck || this.jaguar || this.digger ? STR.tally.bossTitle : STR.tally.title, lives - this.sim.lives);
       this.tally.onReward = () => hud.set({ lives });
       this.tally.ui.follow(this.camX);
@@ -622,37 +670,57 @@ export class GameScene extends Phaser.Scene {
     this.tally.update(dt);
     const tapped = intents.takeTap();
     if (intents.takePress('sprint') || tapped) {
-      const total = this.sim.result().total;
       if (!this.tally.complete) this.tally.finish();
       else {
-        const next = nextPhase(this.levelId);
+        const next = afterClear(this.now, this.sim);
+        const result = this.sim.result();
         // A map that is not part of the game has nothing after it: it starts again.
         if (SIDE_MAPS.includes(this.levelId)) this.scene.start('Game', { levelId: sideMapAfter(this.levelId) });
-        else if (next) this.scene.start('Game', { levelId: next, lives: livesAfter(this.levelId, this.sim.lives), score: total, coins: this.sim.coins, oneGo: this.oneGo });
+        else if (next) this.scene.start('Game', next);
         // The game is won: what happened next, with one picture more for whoever found every hibiscus.
-        else this.scene.start('Story', { tale: foundEveryFlower(storage.flowers) ? 'endingAll' : 'ending', score: total, phase: this.levelId });
+        else this.scene.start('Story', { tale: foundEveryFlower(storage.flowers) ? 'endingAll' : 'ending', score: result.total, phase: this.levelId, flowers: this.found + result.hibiscus, counts: this.counts, past: this.past });
       }
     }
   }
 
   private chooseAfterGameOver(menu: ContinueMenu): void {
     menu.update(this.time.now);
-    const duck = intents.takePress('duck');
-    const jump = intents.takePress('jump');
-    if (duck !== jump) {
-      menu.move();
+    const step = (intents.takePress('duck') ? 1 : 0) - (intents.takePress('jump') ? 1 : 0);
+    if (step !== 0) {
+      menu.move(step);
       sfx('blip');
     }
     const tapped = intents.takeTap();
     if (!intents.takePress('sprint') && !tapped) return;
     sfx('confirm');
+    // Either way the score he had is one this game made; SHARE SCORE puts it on the board as well.
+    const again = afterGameOver(this.now, this.sim, menu.choice === 'share');
+    // What the game has found counts on its postcard, the flowers of this phase too.
+    const flowers = this.found + this.sim.hibiscus;
     if (menu.choice === 'continue') {
-      // Fresh lives, the same phase from its last checkpoint, and the score starts over.
-      const again: GameSceneData = { levelId: this.levelId, checkpoint: this.sim.checkpoint, flowers: this.sim.flowersKept(), oneGo: false };
       this.scene.start('Game', again);
+    } else if (menu.choice === 'share') {
+      // The same, by way of the board: the score is kept there and shared before the game goes on.
+      this.scene.start('Initials', { score: this.sim.score, phase: this.levelId, flowers, resume: again });
     } else {
-      this.scene.start('Story', { tale: 'over', score: this.sim.score, phase: this.levelId });
+      this.scene.start('Story', { tale: 'over', score: this.sim.score, phase: this.levelId, flowers, counts: this.counts });
     }
+  }
+
+  /** The game being played, for handing it on to what comes next. */
+  get now(): GameNow {
+    return { levelId: this.levelId, counts: this.counts, oneGo: this.oneGo, found: this.found, past: this.past, sprung: this.sprung };
+  }
+
+  /** The points that leaving now would lose. A game that does not count has none to lose. */
+  get atStake(): number {
+    if (!this.counts) return 0;
+    return this.tally ? this.sim.result().total : this.sim.score;
+  }
+
+  /** True while there is something to miss: from the first step of the phase to its end, one way or the other. */
+  get playing(): boolean {
+    return this.ending === undefined;
   }
 
   private lift(): Hazard | undefined {
@@ -677,30 +745,31 @@ export class GameScene extends Phaser.Scene {
       this.ride = undefined;
       return;
     }
+    const L = SCENE.lift;
     const before = this.ride!;
     const t = before + dt;
     this.ride = t;
     intents.flush();
     if (before === 0) sfx('door');
-    if (before < 1.45 && t >= 1.45) sfx('ding');
-    const ramp = (from: number, to: number): number => Phaser.Math.Clamp((t - from) / (to - from), 0, 1);
+    if (before < L.arrive && t >= L.arrive) sfx('ding');
+    const ramp = ([from, to]: readonly [number, number]): number => Phaser.Math.Clamp((t - from) / (to - from), 0, 1);
 
     if (before === 0) {
       this.sim.openGate(lift);
       view.doors = lift.data.progress ?? 0;
     }
-    this.hero.setAlpha(1 - ramp(0, 0.2) + ramp(2.05, 2.25));
-    if (t < 0.45) view.doors = Math.max(view.doors ?? 0, ramp(0.1, 0.45));
+    this.hero.setAlpha(1 - ramp(L.out) + ramp(L.in));
+    if (t < L.shut[1]) view.doors = Math.max(view.doors ?? 0, ramp(L.shut));
     const floors = ['12', '9', '6', '3', 'T'];
-    view.setFloor(floors[Math.min(floors.length - 1, Math.floor(ramp(0.45, 1.35) * floors.length))]!);
-    this.shade.setAlpha(ramp(1.2, 1.4) - ramp(1.5, 1.7));
-    if (before < 1.45 && t >= 1.45) {
+    view.setFloor(floors[Math.min(floors.length - 1, Math.floor(ramp(L.floors) * floors.length))]!);
+    this.shade.setAlpha(ramp(L.dark) - ramp(L.light));
+    if (before < L.arrive && t >= L.arrive) {
       this.rodeLift = true;
       this.backdrop?.setStorey(1);
       this.backdrop?.update(this.camX);
     }
-    if (t >= 1.75) view.doors = 1 - ramp(1.75, 2.1);
-    if (t >= 2.3) {
+    if (t >= L.open[0]) view.doors = 1 - ramp(L.open);
+    if (t >= L.end) {
       view.doors = undefined;
       this.hero.setAlpha(1);
       this.shade.setAlpha(0);

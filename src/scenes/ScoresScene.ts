@@ -6,7 +6,7 @@ import { GAME_URL, VIEW } from '../config';
 import { BOARD_SHOWN, type ScoreEntry, shortDate } from '../game/leaderboard';
 import { type Dare, type RunEnd, fill, phasesCleared, placeOf, points, runText } from '../game/share';
 import { intents } from '../input/intents';
-import { flowersFound } from '../levels/phases';
+import { flowersOfGame } from '../levels/phases';
 import { storage } from '../storage';
 import { STR } from '../strings';
 import { paintPostcard } from '../ui/postcard';
@@ -21,6 +21,10 @@ export interface ScoresSceneData {
   /** Where the game that just ended got to, for its postcard. */
   phase?: string;
   finished?: boolean;
+  /** The hibiscus that game found. */
+  flowers?: number;
+  /** True when its score is the best of several its playthrough made. */
+  top?: boolean;
 }
 
 /**
@@ -34,6 +38,7 @@ export class ScoresScene extends Phaser.Scene {
   private run?: RunEnd;
   /** The friend's dare this run answered. */
   private beaten?: Dare;
+  private flowers = 0;
 
   constructor() {
     super('Scores');
@@ -47,7 +52,8 @@ export class ScoresScene extends Phaser.Scene {
     ui.text(VIEW / 2, 12, STR.scores.title, INK.yellow);
     this.mine = [];
     this.age = 0;
-    this.run = data.entry && data.phase ? { name: data.entry.name, score: data.entry.score, phase: data.phase, finished: data.finished === true } : undefined;
+    this.flowers = data.flowers ?? 0;
+    this.run = data.entry && data.phase ? { name: data.entry.name, score: data.entry.score, phase: data.phase, finished: data.finished === true, top: data.top === true } : undefined;
 
     // A friend's dare stands over the board until a game beats it.
     const dare = storage.dare();
@@ -64,7 +70,7 @@ export class ScoresScene extends Phaser.Scene {
         ui.text(42, y, String(rank), tint, 'arcade', 1),
         ui.text(52, y, e.name, tint, 'arcade', 0),
         ui.text(88, y, String(e.score).padStart(6, '0'), tint, 'arcade', 0),
-        ui.text(150, y, shortDate(e.date), tint, 'arcade', 0),
+        ui.text(150, y, shortDate(e.date, STR.months), tint, 'arcade', 0),
       ];
       if (highlight) this.mine.push(...cells);
     };
@@ -108,10 +114,10 @@ export class ScoresScene extends Phaser.Scene {
 
   /** The run as a postcard, with a line that dares whoever reads it. */
   private share(run: RunEnd): void {
-    const flowers = flowersFound(storage.flowers);
+    const flowers = flowersOfGame(this.flowers);
     shareSheet.open({
       what: 'run',
-      picture: () => paintPostcard({ place: placeOf(run), name: run.name, score: run.score, cleared: phasesCleared(run), flowers }),
+      picture: () => paintPostcard({ place: placeOf(run), name: run.name, score: run.score, cleared: phasesCleared(run), flowers, top: run.top }),
       text: runText(run, flowers, GAME_URL, this.beaten),
       fileName: `adorninho-${run.name.toLowerCase()}-${run.score}`,
     });

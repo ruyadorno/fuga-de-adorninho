@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 253,
+ "nextobjectid": 244,
  "tilesets": [],
  "properties": [
   {
@@ -22,6 +22,11 @@
    "name": "parTime",
    "type": "float",
    "value": 62
+  },
+  {
+   "name": "fastTime",
+   "type": "float",
+   "value": 57.7
   },
   {
    "name": "light",
@@ -4301,82 +4306,6 @@
      "width": 0,
      "height": 0,
      "name": "pao",
-     "x": 4447.945,
-     "y": 132,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "long-b"
-      }
-     ]
-    },
-    {
-     "id": 203,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "pao",
-     "x": 4461.945,
-     "y": 132,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "long-b"
-      }
-     ]
-    },
-    {
-     "id": 204,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "pao",
-     "x": 4475.945,
-     "y": 132,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "long-b"
-      }
-     ]
-    },
-    {
-     "id": 205,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "pao",
-     "x": 4489.945,
-     "y": 132,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "long-b"
-      }
-     ]
-    },
-    {
-     "id": 206,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "pao",
      "x": 4577.545,
      "y": 89.894,
      "point": true,
@@ -4389,7 +4318,7 @@
      ]
     },
     {
-     "id": 207,
+     "id": 203,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4408,7 +4337,7 @@
      ]
     },
     {
-     "id": 208,
+     "id": 204,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4427,7 +4356,7 @@
      ]
     },
     {
-     "id": 209,
+     "id": 205,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4446,7 +4375,7 @@
      ]
     },
     {
-     "id": 210,
+     "id": 206,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4465,7 +4394,7 @@
      ]
     },
     {
-     "id": 211,
+     "id": 207,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4484,7 +4413,7 @@
      ]
     },
     {
-     "id": 212,
+     "id": 208,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4503,7 +4432,7 @@
      ]
     },
     {
-     "id": 213,
+     "id": 209,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4522,7 +4451,7 @@
      ]
     },
     {
-     "id": 214,
+     "id": 210,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4541,7 +4470,7 @@
      ]
     },
     {
-     "id": 215,
+     "id": 211,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4560,7 +4489,7 @@
      ]
     },
     {
-     "id": 216,
+     "id": 212,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4579,7 +4508,7 @@
      ]
     },
     {
-     "id": 217,
+     "id": 213,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4598,7 +4527,7 @@
      ]
     },
     {
-     "id": 218,
+     "id": 214,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4617,7 +4546,7 @@
      ]
     },
     {
-     "id": 219,
+     "id": 215,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4636,7 +4565,7 @@
      ]
     },
     {
-     "id": 220,
+     "id": 216,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4655,7 +4584,7 @@
      ]
     },
     {
-     "id": 221,
+     "id": 217,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4674,7 +4603,7 @@
      ]
     },
     {
-     "id": 222,
+     "id": 218,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4693,7 +4622,7 @@
      ]
     },
     {
-     "id": 223,
+     "id": 219,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4712,7 +4641,7 @@
      ]
     },
     {
-     "id": 224,
+     "id": 220,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4731,7 +4660,7 @@
      ]
     },
     {
-     "id": 225,
+     "id": 221,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4750,7 +4679,7 @@
      ]
     },
     {
-     "id": 226,
+     "id": 222,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4769,7 +4698,7 @@
      ]
     },
     {
-     "id": 227,
+     "id": 223,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4788,7 +4717,7 @@
      ]
     },
     {
-     "id": 228,
+     "id": 224,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4807,7 +4736,7 @@
      ]
     },
     {
-     "id": 229,
+     "id": 225,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4826,7 +4755,7 @@
      ]
     },
     {
-     "id": 230,
+     "id": 226,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4845,7 +4774,7 @@
      ]
     },
     {
-     "id": 231,
+     "id": 227,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4864,7 +4793,7 @@
      ]
     },
     {
-     "id": 232,
+     "id": 228,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4883,7 +4812,7 @@
      ]
     },
     {
-     "id": 233,
+     "id": 229,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4902,7 +4831,7 @@
      ]
     },
     {
-     "id": 234,
+     "id": 230,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4921,7 +4850,7 @@
      ]
     },
     {
-     "id": 235,
+     "id": 231,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4940,7 +4869,7 @@
      ]
     },
     {
-     "id": 236,
+     "id": 232,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4959,7 +4888,7 @@
      ]
     },
     {
-     "id": 237,
+     "id": 233,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4978,7 +4907,7 @@
      ]
     },
     {
-     "id": 238,
+     "id": 234,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -4997,7 +4926,7 @@
      ]
     },
     {
-     "id": 239,
+     "id": 235,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -5014,101 +4943,6 @@
        "value": "last-suv"
       }
      ]
-    },
-    {
-     "id": 240,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "pao",
-     "x": 5831.682,
-     "y": 132,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "last-coach"
-      }
-     ]
-    },
-    {
-     "id": 241,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "pao",
-     "x": 5845.682,
-     "y": 132,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "last-coach"
-      }
-     ]
-    },
-    {
-     "id": 242,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "pao",
-     "x": 5859.682,
-     "y": 132,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "last-coach"
-      }
-     ]
-    },
-    {
-     "id": 243,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "pao",
-     "x": 5873.682,
-     "y": 132,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "last-coach"
-      }
-     ]
-    },
-    {
-     "id": 244,
-     "rotation": 0,
-     "visible": true,
-     "type": "",
-     "width": 0,
-     "height": 0,
-     "name": "pao",
-     "x": 5887.682,
-     "y": 132,
-     "point": true,
-     "properties": [
-      {
-       "name": "on",
-       "type": "string",
-       "value": "last-coach"
-      }
-     ]
     }
    ]
   },
@@ -5123,7 +4957,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 245,
+     "id": 236,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -5162,7 +4996,7 @@
      ]
     },
     {
-     "id": 246,
+     "id": 237,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -5201,7 +5035,7 @@
      ]
     },
     {
-     "id": 247,
+     "id": 238,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -5240,7 +5074,7 @@
      ]
     },
     {
-     "id": 248,
+     "id": 239,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -5279,7 +5113,7 @@
      ]
     },
     {
-     "id": 249,
+     "id": 240,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -5318,7 +5152,7 @@
      ]
     },
     {
-     "id": 250,
+     "id": 241,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -5357,7 +5191,7 @@
      ]
     },
     {
-     "id": 251,
+     "id": 242,
      "rotation": 0,
      "visible": true,
      "type": "",
@@ -5396,7 +5230,7 @@
      ]
     },
     {
-     "id": 252,
+     "id": 243,
      "rotation": 0,
      "visible": true,
      "type": "",

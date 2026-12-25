@@ -17,7 +17,7 @@ export class ControlsTestScene extends Phaser.Scene {
   create(): void {
     fitCamera(this).setBackgroundColor('#1b2a4a');
     this.add.bitmapText(VIEW / 2, 40, 'arcade', STR.controlsTest.title).setOrigin(0.5).setTint(0xffd23f);
-    const colours: Record<Intent, number> = { duck: 0x2a5bd0, sprint: 0xe0a81c, jump: 0x1f9a4c };
+    const colours: Record<Intent, number> = { sprint: 0x2a5bd0, duck: 0xe0a81c, jump: 0x1f9a4c };
     INTENTS.forEach((intent, i) => {
       const x = 48 + i * 72;
       const lamp = this.add.rectangle(x, 120, 56, 56, colours[intent]).setAlpha(0.25);

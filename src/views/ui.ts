@@ -3,7 +3,7 @@ import { VIEW } from '../config';
 import type { Intent } from '../input/intents';
 
 /** The colours of the three buttons on the frame, for hints that point at them. */
-export const CHIP: Readonly<Record<Intent, number>> = { duck: 0x3f7fe8, sprint: 0xf0b428, jump: 0x2fb45a };
+export const CHIP: Readonly<Record<Intent, number>> = { sprint: 0x3f7fe8, duck: 0xf0b428, jump: 0x2fb45a };
 
 export const INK = { white: 0xffffff, yellow: 0xffd23a, dim: 0x9aa0c8, dark: 0x140c2c, pink: 0xff7ab0 } as const;
 

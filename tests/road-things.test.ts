@@ -102,6 +102,29 @@ describe('a mattress on a roof', () => {
     expect(events).toContain('bounce');
     expect(mattress.y - highest).toBeGreaterThan(T.jumpHeight + 6);
   });
+
+  it('throws him higher still when he dives into it, and never out of the view', () => {
+    const peak = (dive: boolean): number => {
+      const sim = new Sim(roadLevel('t', road([COACH, { kind: 'kombi+mattress', paint: 'blue', lane: 1, x: 172 }])));
+      const mattress = sim.traffic!.vehicles[1]!.solids[0]!;
+      let pressed = false;
+      let dived = false;
+      let thrown = false;
+      let highest = Infinity;
+      for (let t = 0; t < 4 && sim.status === 'running'; t += T.step) {
+        const edge = !pressed && sim.standingOn()?.index === 0 && sim.player.x > 152;
+        if (edge) pressed = true;
+        const duck = dive && pressed && !dived && !thrown && sim.player.x > mattress.x + 4;
+        if (duck) dived = true;
+        if (sim.step({ ...NO_INPUT, jumpPressed: edge, jumpHeld: edge, duckPressed: duck }, T.step).some((e) => e.type === 'bounce')) thrown = true;
+        if (thrown) highest = Math.min(highest, sim.player.y);
+      }
+      expect(thrown).toBe(true);
+      expect(highest - T.standHeight).toBeGreaterThan(0);
+      return mattress.y - highest;
+    };
+    expect(peak(true)).toBeGreaterThan(peak(false) + 20);
+  });
 });
 
 describe('a vehicle that leaves at an exit', () => {

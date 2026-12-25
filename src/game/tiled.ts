@@ -4,6 +4,7 @@ import './roadThings';
 import { hazardKind } from './hazards';
 import type { HazardDef, Level, PickupDef, SceneryDef } from './level';
 import { type RouteStep, type SpeedKey, type TrafficDef, type VehicleDef, laneRoad, vehicleKind } from './traffic';
+import { TUNING } from '../tuning';
 import type { Solid } from './types';
 import { parseWay } from './wayBot';
 
@@ -146,6 +147,10 @@ export function parseTiledLevel(map: TiledMap): Level {
     scenery,
   };
   if (road) level.traffic = road.def;
+  // A phase written as its way says how long that way takes. One with floors says nothing: the way
+  // is his to choose there, and no way is faster than a sprint from end to end.
+  if (mapProps.fastTime !== undefined) level.fastTime = Number(mapProps.fastTime);
+  else if (Number.isFinite(finishX)) level.fastTime = (finishX - spawn.x) / TUNING.sprintSpeed;
   const vines = layer('vines').map((o) => ({ x: o.x, y: o.y, length: Number(props(o.properties).length ?? 100) }));
   if (vines.length) level.vines = vines;
   if (mapProps.way !== undefined) level.way = parseWay(String(mapProps.way));

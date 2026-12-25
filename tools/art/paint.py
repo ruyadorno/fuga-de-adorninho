@@ -186,6 +186,8 @@ def recede(im, tint='#4a3a7a', amount=0.12, saturation=0.92):
     return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
 
 
+from bitmap_font import MARKS, TALL  # noqa: E402
+
 _FONTS = {}
 
 
@@ -200,18 +202,37 @@ def text_width(s, name='tiny'):
     return int(round(font(name).getlength(s)))
 
 
-def text(im, x, y, s, col, name='tiny', shadow=None, center=False, scale=1):
-    """Crisp pixel lettering straight onto a finished image. y is the top of the capitals."""
+def text(im, x, y, s, col, name='tiny', shadow=None, center=False, scale=1, tall=False):
+    """
+    Crisp pixel lettering straight onto a finished image. y is the top of the capitals.
+    `tall` draws an accented capital the way the game's own font does (bitmap_font.py): the
+    capital at its full height with the accent above the line. It is for the words of the
+    interface that go on a picture; print from the game's world keeps the font as it comes.
+    """
     f = font(name)
     w = text_width(s, name)
     if center:
         x = int(round(x - w * scale / 2))
-    m = Image.new('L', (w + 2, 12), 0)
+    # Room above the capitals, for the accents Portuguese and French put on them.
+    head = 4
+    m = Image.new('L', (w + 2, 12 + head), 0)
     d = ImageDraw.Draw(m)
     d.fontmode = '1'
-    d.text((0, 0), s, font=f, fill=255)
+    plain = ''.join(TALL[ch][0] if tall and ch in TALL else ch for ch in s)
+    d.text((0, head), plain, font=f, fill=255)
     m = m.point(lambda v: 255 if v >= 128 else 0)
-    top = f.getbbox('A')[1] * scale
+    for i, ch in enumerate(s):
+        if not tall or ch not in TALL:
+            continue
+        base, mark = TALL[ch]
+        rows = MARKS[mark]
+        x0, y0, x1, _ = f.getbbox(base)
+        left = int(round(f.getlength(plain[:i]))) + x0 + (x1 - x0 - len(rows[0]) + 1) // 2
+        for r, row in enumerate(rows):
+            for c, on in enumerate(row):
+                if on == '#':
+                    m.putpixel((left + c, head + y0 - len(rows) - 1 + r), 255)
+    top = (f.getbbox('A')[1] + head) * scale
     if scale != 1:
         m = m.resize((m.width * scale, m.height * scale), Image.NEAREST)
     for c, off in ((shadow, 1), (col, 0)):

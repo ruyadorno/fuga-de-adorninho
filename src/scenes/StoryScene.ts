@@ -4,6 +4,8 @@ import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { LUAU, THEME } from '../audio/songs';
 import { VIEW } from '../config';
+import { newGame } from '../game/handover';
+import { type Made, topOf } from '../game/playthrough';
 import { intents } from '../input/intents';
 import { storage } from '../storage';
 import { STR } from '../strings';
@@ -40,6 +42,12 @@ export interface StorySceneData {
   score?: number;
   /** The phase the game ended in, for its postcard. */
   phase?: string;
+  /** The hibiscus that game found, for its postcard. */
+  flowers?: number;
+  /** True when the game that ended has a score to keep (src/game/handover.ts). */
+  counts?: boolean;
+  /** The scores a game won made before its last, which the board gets the best of (src/game/playthrough.ts). */
+  past?: readonly Made[];
 }
 
 /**
@@ -50,6 +58,9 @@ export class StoryScene extends Phaser.Scene {
   private tale: Tale = 'intro';
   private score = 0;
   private phase = '';
+  private flowers = 0;
+  private counts = false;
+  private past: readonly Made[] = [];
   private index = 0;
   private picture!: Phaser.GameObjects.Image;
   private caption!: Phaser.GameObjects.BitmapText;
@@ -66,6 +77,9 @@ export class StoryScene extends Phaser.Scene {
     this.tale = data.tale ?? 'intro';
     this.score = data.score ?? 0;
     this.phase = data.phase ?? '';
+    this.flowers = data.flowers ?? 0;
+    this.counts = data.counts === true;
+    this.past = data.past ?? [];
     this.index = 0;
     fitCamera(this).setBackgroundColor('#0a0618');
     this.picture = this.add.image(0, 6, TALES[this.tale].pictures[0]!).setOrigin(0, 0);
@@ -85,6 +99,12 @@ export class StoryScene extends Phaser.Scene {
     audio.setDucked(true);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => audio.setDucked(false));
     intents.flush();
+  }
+
+  /** The points that leaving now would lose: those of a game that has ended and has yet to be signed. */
+  get atStake(): number {
+    if (!this.counts || !LAST.includes(this.tale)) return 0;
+    return this.tale === 'over' ? this.score : topOf(this.past, this.score).score;
   }
 
   private show(index: number): void {
@@ -130,11 +150,16 @@ export class StoryScene extends Phaser.Scene {
   private finish(): void {
     sfx('confirm');
     if (LAST.includes(this.tale)) {
-      this.scene.start('Initials', { score: this.score, phase: this.phase, finished: this.tale !== 'over' });
+      // A game begun by a shortcut has no score to sign: only the board to look at.
+      if (!this.counts) {
+        this.scene.start('Scores', {});
+        return;
+      }
+      this.scene.start('Initials', { score: this.score, phase: this.phase, flowers: this.flowers, finished: this.tale !== 'over', past: this.past });
       return;
     }
     storage.saveSeenStory();
-    if (this.next === 'Game') this.scene.start('Game', { levelId: '1-1' });
+    if (this.next === 'Game') this.scene.start('Game', newGame());
     else this.scene.start('Title');
   }
 }

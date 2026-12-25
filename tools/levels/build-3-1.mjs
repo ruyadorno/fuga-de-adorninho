@@ -17,9 +17,10 @@ await writeTrail('3-1', (T) => {
   const island = (at = 14) => T.shore(400, at).bread(40).run(46);
   const rest = (at = 14) => island(at).checkpoint();
 
-  // 1. Dry ground: three roots a beat apart, then the one thing that is told in words: a
-  // hammock on dry land, where a dive costs nothing and the pão up high shows what it is for.
-  T.scenery('placa-trilha', 30).more(900).run(50).mark();
+  // 1. Dry ground: three seconds of trail with nothing on it, so that the first root is not in view
+  // when the phase opens, then three roots a beat apart, then the one thing that is told in words:
+  // a hammock on dry land, where a dive costs nothing and the pão up high shows what it is for.
+  T.scenery('placa-trilha', 30).more(1100).run(250).mark();
   for (let i = 0; i < 3; i++) T.hazard('root', 34).hop(20).run(46);
   T.hint('hammock', 10).run(70).mark().jump().run(44).duck().land('hammock').rise(16).run(120).bread(22);
   T.run(40).checkpoint();

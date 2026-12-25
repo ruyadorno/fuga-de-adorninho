@@ -106,6 +106,7 @@ export async function writeTrail(id, plan, url, { tight = 120, quiet = false, li
     for (const [method, ...args] of laid.ops) L[method](...args);
     L.way(laid.way);
     L.light = light;
+    L.fastTime = laid.seconds;
     L.write(url);
 
     const level = parseTiledLevel(L.toJSON());

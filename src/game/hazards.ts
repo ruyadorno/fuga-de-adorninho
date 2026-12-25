@@ -15,6 +15,12 @@ export interface Hazard {
   spent: boolean;
   /** Free numbers for the kind's own behaviour and for its view (door progress and so on). */
   data: Record<string, number>;
+  /**
+   * What a fall does to it. Left out, it starts over if it is ahead of him. `keep` is for what a
+   * fight holds on to and moves by hand (the jaguar, the excavator's box): a new one in its place
+   * would be one nobody moves. `drop` is for what a fight has thrown: it does not come back.
+   */
+  onFall?: 'keep' | 'drop';
 }
 
 export interface HazardContext {

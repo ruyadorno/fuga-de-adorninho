@@ -33,7 +33,7 @@ WHITE = (255, 255, 255, 255)
 
 # The album's order. Keep it the same as STICKERS in src/game/stickers.ts.
 ORDER = ['today', 'rotor', 'road', 'kitty', 'beach', 'scratch', 'claw', 'early', 'dry', 'ticket', 'figures', 'cafe',
-         'first', 'bouquet', 'garden', 'rotten', 'desk', 'caramelo', 'segunda', 'sextou']
+         'first', 'bouquet', 'garden', 'rotten', 'desk', 'caramelo', 'hearts', 'pula']
 
 # The field of each kind, top colour and bottom colour.
 KIND = {
@@ -45,7 +45,7 @@ KIND = {
 KINDS = {'today': 'journey', 'rotor': 'journey', 'road': 'journey', 'kitty': 'journey', 'beach': 'journey',
          'scratch': 'skill', 'claw': 'skill', 'early': 'skill', 'dry': 'skill', 'ticket': 'skill', 'figures': 'skill', 'cafe': 'skill',
          'first': 'collection', 'bouquet': 'collection', 'garden': 'collection', 'rotten': 'collection',
-         'desk': 'secret', 'caramelo': 'secret', 'segunda': 'secret', 'sextou': 'secret'}
+         'desk': 'secret', 'caramelo': 'secret', 'hearts': 'secret', 'pula': 'secret'}
 
 _SHEETS = {}
 
@@ -188,7 +188,7 @@ def figures(f):
     d = ImageDraw.Draw(f)
     d.rectangle((1, 5, 30, 26), fill=(24, 18, 14, 255), outline=INK)
     amber = (255, 176, 40, 255)
-    text(f, 16, 8, '100', amber, 'arcade', center=True)
+    text(f, 16, 8, '500', amber, 'arcade', center=True)
     text(f, 16, 17, '000', amber, 'arcade', center=True)
 
 
@@ -228,14 +228,44 @@ def bouquet(f):
     put(f, flower, 7, -1)
 
 
+def small_hibiscus(n):
+    """The hibiscus at n pixels across: shrunk, put back into its own colours, with its dark outline."""
+    src = single('hibiscus')
+    colours = sorted((c for _, c in src.getcolors() if c[3] == 255), key=lambda c: sum(c[:3]))
+    soft = src.resize((src.width * 4, src.height * 4), Image.NEAREST).resize((n, n), Image.LANCZOS)
+    out = Image.new('RGBA', (n + 2, n + 2), (0, 0, 0, 0))
+    px = out.load()
+    for y in range(n):
+        for x in range(n):
+            r, g, b, a = soft.getpixel((x, y))
+            if a >= 140:
+                px[x + 1, y + 1] = min(colours[1:], key=lambda c: (c[0] - r) ** 2 + (c[1] - g) ** 2 + (c[2] - b) ** 2)
+    petals = [(x, y) for y in range(n + 2) for x in range(n + 2) if px[x, y][3]]
+    for x, y in petals:
+        for xx, yy in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= xx < n + 2 and 0 <= yy < n + 2 and px[xx, yy][3] == 0:
+                px[xx, yy] = colours[0]
+    return out
+
+
 def garden(f):
     d = ImageDraw.Draw(f)
-    band(d, 0, 31, (70, 170, 90, 255))
-    for x, y in ((3, 4), (12, 9), (24, 3), (28, 14), (5, 17), (17, 22), (27, 27), (9, 28)):
-        d.line((x, y, x + 2, y - 2), fill=(40, 130, 70, 255))
-    flower = single('hibiscus')
-    for x, y in ((-3, -4), (15, -5), (6, 7), (-5, 17), (16, 16)):
+    # A hedge full of flowers behind a white fence. The bouquet has three flowers at their own
+    # size: a garden has many more of them, so they are smaller here, and none is cut by the edge.
+    dark, green = (30, 110, 70, 255), (44, 150, 84, 255)
+    for box in ((-5, 3, 11, 19), (6, -2, 25, 18), (20, 3, 36, 19)):
+        d.ellipse(box, fill=green, outline=INK)
+    d.rectangle((0, 11, 31, 31), fill=green)
+    flower = small_hibiscus(9)
+    for x, y in ((5, 0), (16, 0), (0, 6), (11, 7), (21, 6), (5, 13), (16, 13), (0, 18), (11, 19), (21, 18)):
         put(f, flower, x, y)
+    white, shade = (255, 255, 255, 255), (214, 222, 238, 255)
+    d.rectangle((0, 27, 31, 28), fill=shade)             # the rail behind the pickets
+    for x in range(0, 32, 5):
+        d.rectangle((x, 24, x + 2, 29), fill=white)
+        d.point((x + 1, 23), fill=white)
+        d.line((x + 3, 25, x + 3, 29), fill=dark)        # the shade each one throws on the hedge
+    band(d, 30, 31, dark)                                # the grass it stands in, so it ends before the sticker's border
 
 
 def rotten(f):
@@ -263,41 +293,34 @@ def caramelo(f):
     put(f, heart, 20, 2)
 
 
-def segunda(f):
+def hearts(f):
     d = ImageDraw.Draw(f)
-    # A Monday: a cloud over the whole of it, rain, and one bolt of lightning.
-    band(d, 0, 31, (112, 124, 150, 255))
-    grey, shade = (232, 236, 244, 255), (176, 184, 204, 255)
-    d.ellipse((3, 8, 16, 19), fill=grey, outline=INK)
-    d.ellipse((11, 3, 27, 19), fill=grey, outline=INK)
-    d.rectangle((5, 13, 27, 19), fill=grey)
-    d.line((4, 19, 27, 19), fill=INK)
-    d.line((6, 17, 25, 17), fill=shade)
-    for x, y in ((7, 22), (12, 24), (24, 22), (27, 25), (9, 27)):
-        d.line((x, y, x - 1, y + 2), fill=(160, 214, 250, 255))
-    d.polygon(((18, 20), (14, 26), (17, 26), (15, 31), (21, 24), (18, 24), (20, 20)), fill=(255, 220, 70, 255), outline=INK)
+    # A brave heart: the extra life, with a crown on it.
+    band(d, 0, 31, (90, 70, 150, 255))
+    for x, y in ((4, 6), (27, 10), (4, 25), (27, 27)):
+        sparkle(d, x, y, (255, 226, 130, 255))
+    heart = single('life')
+    put(f, heart, 16 - heart.width // 2, 30 - heart.height)
+    top = 30 - heart.height
+    gold, deep = (255, 210, 58, 255), (196, 130, 30, 255)
+    d.polygon(((10, top + 1), (10, top - 6), (13, top - 3), (16, top - 8), (19, top - 3), (22, top - 6), (22, top + 1)), fill=gold, outline=INK)
+    d.line((11, top, 21, top), fill=deep)
+    d.point([(16, top - 5), (12, top - 3), (20, top - 3)], fill=(226, 56, 80, 255))
 
 
-def sextou(f):
+def pula(f):
     d = ImageDraw.Draw(f)
-    band(d, 0, 31, (255, 196, 70, 255))
-    for k in range(12):                                # the sun's rays, to every corner
-        a = k * math.pi / 6
-        d.line((16, 12, 16 + 30 * math.cos(a), 12 + 30 * math.sin(a)), fill=(255, 226, 130, 255), width=2)
-    # A Friday: the sun in dark glasses, and a coconut with a straw in it.
-    d.ellipse((5, 3, 22, 20), fill=(255, 248, 200, 255), outline=(240, 140, 40, 255))
-    d.rectangle((7, 9, 12, 12), fill=INK)
-    d.rectangle((15, 9, 20, 12), fill=INK)
-    d.line((7, 9, 20, 9), fill=INK)
-    d.arc((10, 11, 17, 17), 20, 160, fill=(200, 90, 40, 255))
-    coco = frame('beach-noon', 'coco')
-    put(f, coco, 20, 20)
-    d.line((26, 20, 29, 14), fill=(226, 56, 80, 255))
+    # Thrown so high off a parasol that only his legs are still in the picture.
+    band(d, 0, 31, (104, 196, 236, 255))
+    for x, y0, y1 in ((3, 8, 19), (8, 14, 22), (24, 13, 22), (29, 6, 18)):
+        d.line((x, y0, x, y1), fill=(196, 234, 250, 255))
+    put(f, hero('aloha-jump', 0), -18, -42)
+    put(f, frame('beach-noon', 'parasol-red'), -9, 22)
 
 
 PICTURES = {'today': today, 'rotor': rotor, 'road': road, 'kitty': kitty, 'beach': beach, 'scratch': scratch, 'claw': claw,
             'early': early, 'dry': dry, 'ticket': ticket, 'figures': figures, 'cafe': cafe, 'first': first, 'bouquet': bouquet,
-            'garden': garden, 'rotten': rotten, 'desk': desk, 'caramelo': caramelo, 'segunda': segunda, 'sextou': sextou}
+            'garden': garden, 'rotten': rotten, 'desk': desk, 'caramelo': caramelo, 'hearts': hearts, 'pula': pula}
 
 
 def sticker(name):
@@ -320,24 +343,36 @@ def sheet():
     return out
 
 
-def page(name):
+# The words on a sticker's page, in each language the game speaks (src/strings/).
+PAGE_WORDS = {
+    'en': ('PLAY FREE IN YOUR BROWSER', 'STICKER ALBUM'),
+    'pt': ('JOGUE GRÁTIS NO NAVEGADOR', 'ÁLBUM DE FIGURINHAS'),
+    'fr': ('JOUE GRATUITEMENT DANS TON NAVIGATEUR', 'ALBUM DE VIGNETTES'),
+}
+
+
+def page(name, lang='en'):
     """What a shared sticker shows in a chat: the sticker on a page of the album, beside the title."""
     w, h, scale = 400, 210, 3
+    play, album = PAGE_WORDS[lang]
+    tail = '' if lang == 'en' else '-' + lang
     paper = Image.new('RGBA', (w, h), (36, 26, 80, 255))          # the cover of the album
     d = ImageDraw.Draw(paper)
     for y in range(10, h, 12):
         for x in range(10, w, 12):
             d.point((x, y), fill=(58, 46, 112, 255))
     d.rectangle((0, h - 20, w, h), fill=(20, 12, 44, 255))
-    text(paper, w // 2, h - 14, 'PLAY FREE IN YOUR BROWSER', (255, 210, 58, 255), 'arcade', center=True)
+    text(paper, w // 2, h - 14, play, (255, 210, 58, 255), 'arcade', center=True, tall=True)
     big = sticker(name).resize((SIDE * 4, SIDE * 4), Image.NEAREST).rotate(4, Image.NEAREST, expand=True)
     shadow = Image.new('RGBA', big.size, (10, 6, 24, 120))
     paper.paste(shadow, (22, 22), big)
     paper.alpha_composite(big, (18, 16))
-    logo = Image.open(os.path.join(ASSETS, 'scenery', 'title-logo.png')).convert('RGBA')
-    paper.alpha_composite(logo, (188, 40))
-    text(paper, 188 + logo.width // 2, 134, 'STICKER ALBUM', (255, 122, 176, 255), 'arcade', center=True)
-    paper.resize((w * scale, h * scale), Image.NEAREST).convert('RGB').save(os.path.join(ASSETS, 'share', f'sticker-{name}.png'))
+    logo = Image.open(os.path.join(ASSETS, 'scenery', f'title-logo{tail}.png')).convert('RGBA')
+    # Every title is as tall as the English one and stands on the same middle line.
+    middle = 188 + 203 // 2
+    paper.alpha_composite(logo, (middle - logo.width // 2, 40))
+    text(paper, middle, 134, album, (255, 122, 176, 255), 'arcade', center=True, tall=True)
+    paper.resize((w * scale, h * scale), Image.NEAREST).convert('RGB').save(os.path.join(ASSETS, 'share', f'sticker-{name}{tail}.png'))
 
 
 if __name__ == '__main__':
@@ -345,5 +380,6 @@ if __name__ == '__main__':
     os.makedirs(os.path.join(ASSETS, 'share'), exist_ok=True)
     made = sheet()
     for name in ORDER:
-        page(name)
-    print(f'stickers: {len(ORDER)} on a sheet of {made.width}x{made.height}, and a page each')
+        for lang in PAGE_WORDS:
+            page(name, lang)
+    print(f'stickers: {len(ORDER)} on a sheet of {made.width}x{made.height}, and a page each in {len(PAGE_WORDS)} languages')

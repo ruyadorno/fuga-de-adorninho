@@ -70,7 +70,8 @@ SCENERY = {
     'placa-praia': lambda: T.board(('PRAIA', '500 m')),
     'placa-litoral': lambda: T.board(('PRAIA', '30 km')),
     'placa-onca': lambda: T.board(('CUIDADO', 'ONÇA'), 'warn'),
-    'placa-corra': lambda: T.board(('CORRA!',), 'warn'),
+    # Empty, and as wide as the longest of the words the game writes on it ("COURS !", 29 pixels: tests/strings.test.ts).
+    'placa-corra': lambda: T.board((), 'warn', room=29),
 }
 
 VINES = (100, 120, 140)

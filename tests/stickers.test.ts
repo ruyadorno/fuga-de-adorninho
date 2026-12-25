@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { GAME_URL } from '../src/config';
-import { stickerPageHtml, stickerPageUrl } from '../src/game/stickerPage';
-import { type PhaseEnd, STICKERS, cleanAlbum, countStickers, forFlower, forGameOver, forHit, forPhaseClear, forRunStart, paste } from '../src/game/stickers';
-import { STR } from '../src/strings';
+import { COUNTER, GAME_URL } from '../src/config';
+import { LANGS } from '../src/game/lang';
+import { stickerPageHtml, stickerPageUrl, stickerPages } from '../src/game/stickerPage';
+import { type PhaseEnd, STICKERS, cleanAlbum, cleanSprung, countStickers, forFlower, forGameOver, forHeart, forHit, forPhaseClear, forSpring, paste, springOf, withSpring } from '../src/game/stickers';
+import { STR, WORDS } from '../src/strings';
 import { STICKER } from '../src/tuning';
 
 /** A phase scraped through: nothing about it earns a sticker. */
@@ -13,7 +14,7 @@ const end = (over: Partial<PhaseEnd> = {}): PhaseEnd => ({
   whole: true,
   livesLost: 2,
   falls: 1,
-  secondsUnderPar: 0,
+  secondsOverFast: 30,
   flowers: 1,
   flowersTotal: 3,
   pao: 10,
@@ -21,7 +22,6 @@ const end = (over: Partial<PhaseEnd> = {}): PhaseEnd => ({
   total: 20000,
   oneGo: false,
   everyFlower: false,
-  weekday: 3,
   ...over,
 });
 
@@ -59,9 +59,14 @@ describe('the sticker album', () => {
     expect(forPhaseClear(end({ phase: '2-3', boss: true, livesLost: 0 }))).toEqual(['road', 'claw']);
   });
 
-  it('knows the skills: early, dry, six figures, every pão de queijo of a phase', () => {
-    expect(forPhaseClear(end({ secondsUnderPar: STICKER.early }))).toEqual(['early']);
-    expect(forPhaseClear(end({ secondsUnderPar: STICKER.early - 0.1 }))).toEqual([]);
+  it('knows the skills: early, dry, half a million, every pão de queijo of a phase', () => {
+    expect(forPhaseClear(end({ secondsOverFast: STICKER.early }))).toEqual(['early']);
+    expect(forPhaseClear(end({ secondsOverFast: STICKER.early + 0.1 }))).toEqual([]);
+    // Picked up at a checkpoint after a game over, the clock is not the phase's own.
+    expect(forPhaseClear(end({ secondsOverFast: 0, whole: false }))).toEqual([]);
+    // A phase with no fast time, and a fight, which is as long as its rounds: neither is early.
+    expect(forPhaseClear(end({ secondsOverFast: Infinity }))).toEqual([]);
+    expect(forPhaseClear(end({ phase: '2-3', boss: true, secondsOverFast: 0 }))).toEqual(['road']);
     expect(forPhaseClear(end({ phase: '4-2', falls: 0 }))).toEqual(['dry']);
     expect(forPhaseClear(end({ phase: '4-1', falls: 0 }))).toEqual([]);
     expect(forPhaseClear(end({ total: STICKER.figures }))).toEqual(['figures']);
@@ -79,9 +84,22 @@ describe('the sticker album', () => {
     expect(forFlower(STICKER.rottenWindow + 1)).toEqual(['first']);
   });
 
-  it('keeps the one-way ticket and Friday for the end of the game', () => {
-    expect(forPhaseClear(end({ phase: '4-3', boss: true, oneGo: true, weekday: 5 }))).toEqual(['beach', 'ticket', 'sextou']);
-    expect(forPhaseClear(end({ phase: '4-2', oneGo: true, weekday: 5 }))).toEqual([]);
+  it('keeps the one-way ticket for the end of the game', () => {
+    expect(forPhaseClear(end({ phase: '4-3', boss: true, oneGo: true }))).toEqual(['beach', 'ticket']);
+    expect(forPhaseClear(end({ phase: '4-2', oneGo: true }))).toEqual([]);
+  });
+
+  it('gives the pula-pula for a dive on to a mattress, a hammock and a parasol in one game', () => {
+    expect(['1-1', '1-2', '1-3'].map(springOf)).toEqual([undefined, undefined, undefined]);
+    expect(['2-2', '3-1', '3-3', '4-1', '4-2'].map(springOf)).toEqual(['mattress', 'hammock', 'hammock', 'parasol', 'parasol']);
+    // The forest and the beach cannot be crossed without such a dive: the road's one mattress is the find.
+    const route = withSpring(withSpring([], 'hammock'), 'parasol');
+    expect(forSpring(route)).toEqual([]);
+    expect(withSpring(route, 'parasol')).toBe(route);
+    expect(forSpring(withSpring(route, 'mattress'))).toEqual(['pula']);
+    expect(forSpring([])).toEqual([]);
+    expect(cleanSprung(['parasol', 'trampoline', 'mattress', 'parasol', 7])).toEqual(['mattress', 'parasol']);
+    expect(cleanSprung('all')).toEqual([]);
   });
 
   it('knows the secrets', () => {
@@ -91,8 +109,8 @@ describe('the sticker album', () => {
     expect(forHit('caramelo')).toEqual(['caramelo']);
     expect(forHit('caramelo-pickup')).toEqual(['caramelo']);
     expect(forHit('cone')).toEqual([]);
-    expect(forRunStart(1)).toEqual(['segunda']);
-    expect(forRunStart(2)).toEqual([]);
+    expect(forHeart(true)).toEqual(['hearts']);
+    expect(forHeart(false)).toEqual([]);
   });
 
   it('pastes a sticker once and keeps the day of the first time', () => {
@@ -114,28 +132,60 @@ describe('the sticker album', () => {
 
 describe('the page of a sticker', () => {
   it('shows its own picture to a link preview, from ruyadorno.com', () => {
-    const html = stickerPageHtml('sextou');
-    expect(stickerPageUrl('sextou')).toBe(`${GAME_URL}s/sextou/`);
-    expect(html).toContain(`<meta property="og:image" content="${GAME_URL}assets/share/sticker-sextou.png" />`);
-    expect(html).toContain(`<meta property="og:url" content="${GAME_URL}s/sextou/" />`);
+    const html = stickerPageHtml('pula');
+    expect(stickerPageUrl('pula')).toBe(`${GAME_URL}s/pula/`);
+    expect(html).toContain(`<meta property="og:image" content="${GAME_URL}assets/share/sticker-pula.png" />`);
+    expect(html).toContain(`<meta property="og:url" content="${GAME_URL}s/pula/" />`);
     expect(html).toContain('href="../../"');
     const addresses = html.match(/https?:\/\/[^"'\s<]+/g) ?? [];
-    expect(addresses.every((a) => a.startsWith('https://ruyadorno.com/'))).toBe(true);
+    // The one address that is not the game's own is the visit counter's.
+    expect(addresses.filter((a) => !a.startsWith('https://ruyadorno.com/'))).toEqual(COUNTER ? [COUNTER] : []);
   });
 
   it('keeps a secret sticker secret, and tells how the others are earned', () => {
-    expect(stickerPageHtml('sextou')).not.toContain(STR.stickers.sextou.how);
+    expect(stickerPageHtml('pula')).not.toContain(STR.stickers.pula.how);
     expect(stickerPageHtml('scratch')).toContain(STR.stickers.scratch.how.replace(/&/g, '&amp;'));
   });
 
   it('counts its own opening only when there is a counter', () => {
-    expect(stickerPageHtml('claw')).not.toContain('<script>');
+    expect(stickerPageHtml('claw', '')).not.toContain('<script>');
     const counted = stickerPageHtml('claw', 'https://example.goatcounter.com/count');
     expect(counted).toContain('"https://example.goatcounter.com/count"');
     expect(counted).toContain('"ruyadorno.com"');
+    expect(counted).toContain('encodeURIComponent(location.host + location.pathname)');
   });
 
   it('escapes what it writes into the page', () => {
     for (const s of STICKERS) expect(stickerPageHtml(s.id)).not.toMatch(/content="[^"]*<[^"]*"/);
+  });
+
+  it('has a page in Portuguese a folder further down, with its own picture', () => {
+    const html = stickerPageHtml('scratch', '', 'pt');
+    expect(stickerPageUrl('scratch', 'pt')).toBe(`${GAME_URL}s/scratch/pt/`);
+    expect(html).toContain('<html lang="pt-BR">');
+    expect(html).toContain(`<meta property="og:image" content="${GAME_URL}assets/share/sticker-scratch-pt.png" />`);
+    expect(html).toContain(`<meta property="og:url" content="${GAME_URL}s/scratch/pt/" />`);
+    expect(html).toContain('href="../../../"');
+    expect(html).toContain(WORDS.pt.stickers.scratch.how);
+    expect(html).not.toContain(WORDS.en.stickers.scratch.how);
+    // A secret stays one in every language.
+    expect(stickerPageHtml('pula', '', 'pt')).not.toContain(WORDS.pt.stickers.pula.how);
+    // Each page names the other, for whoever reads the other language.
+    expect(stickerPageHtml('scratch', '')).toContain(`hreflang="pt-BR" href="${GAME_URL}s/scratch/pt/"`);
+    const files = stickerPages().map((p) => p.file);
+    expect(files).toHaveLength(STICKERS.length * LANGS.length);
+    expect(files).toContain('s/scratch/index.html');
+    expect(files).toContain('s/scratch/pt/index.html');
+  });
+
+  it('has a page in French the same way', () => {
+    const html = stickerPageHtml('scratch', '', 'fr');
+    expect(stickerPageUrl('scratch', 'fr')).toBe(`${GAME_URL}s/scratch/fr/`);
+    expect(html).toContain('<html lang="fr">');
+    expect(html).toContain(`<meta property="og:image" content="${GAME_URL}assets/share/sticker-scratch-fr.png" />`);
+    expect(html).toContain(WORDS.fr.stickers.scratch.how);
+    expect(stickerPageHtml('pula', '', 'fr')).not.toContain(WORDS.fr.stickers.pula.how);
+    expect(stickerPageHtml('scratch', '', 'pt')).toContain(`hreflang="fr" href="${GAME_URL}s/scratch/fr/"`);
+    expect(stickerPages().map((p) => p.file)).toContain('s/scratch/fr/index.html');
   });
 });

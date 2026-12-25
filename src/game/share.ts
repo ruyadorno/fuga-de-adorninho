@@ -1,14 +1,17 @@
-import { GAME_TITLE } from '../config';
 import { PHASES } from '../levels/phases';
 import { STR } from '../strings';
 
 /**
- * What a run turns into when it is shared: a line of squares, a sentence, and a link that
- * dares whoever opens it. Pure text in, pure text out; the picture is painted elsewhere.
+ * What a run turns into when it is shared: a heading, a row of marks for each scenario, a
+ * sentence, and a link that dares whoever opens it. Pure text in, pure text out; the picture is painted elsewhere.
  */
 
-/** Where a run ended, as far as a postcard cares: one of the four scenarios, or the ending. */
-export const PLACES = ['city', 'road', 'forest', 'beach', 'ending'] as const;
+/**
+ * Where a run ended, as far as a postcard cares: one of the four scenarios, or the ending. The
+ * city has two cards: back at the desk for a game that ended there, and the street for a score
+ * shared from a game that goes on.
+ */
+export const PLACES = ['city', 'road', 'forest', 'beach', 'ending', 'street'] as const;
 export type Place = (typeof PLACES)[number];
 
 /** The end of a run: who, how many points, and how far. */
@@ -19,6 +22,10 @@ export interface RunEnd {
   phase: string;
   /** True when it ended by winning the game. */
   finished: boolean;
+  /** True when the score was kept and shared at a game over, and the game went on from there. */
+  going?: boolean;
+  /** True when the score is the best of several the playthrough made (src/game/playthrough.ts): a game won that was continued on the way. */
+  top?: boolean;
 }
 
 /** A friend's score, carried by the link they shared. */
@@ -39,21 +46,30 @@ export function phasesCleared(run: Pick<RunEnd, 'phase' | 'finished'>): number {
   return Math.max(0, (PHASES as readonly string[]).indexOf(run.phase));
 }
 
-export function placeOf(run: Pick<RunEnd, 'phase' | 'finished'>): Place {
+export function placeOf(run: Pick<RunEnd, 'phase' | 'finished' | 'going'>): Place {
   if (run.finished) return 'ending';
   const scenario = Math.min(SCENARIOS - 1, Math.floor(phasesCleared(run) / PER_SCENARIO));
+  // Nobody is back at his desk while the game goes on.
+  if (scenario === 0 && run.going) return 'street';
   return PLACES[scenario]!;
 }
 
-/** The twelve phases as squares, a scenario at a time: how far the run went, and nothing else about it. */
-export function progressRow(run: Pick<RunEnd, 'phase' | 'finished'>): string {
+/** A phase cleared, and the number of one that is still to clear. */
+const CLEARED = '✅';
+const keycap = (n: number): string => `${n}\uFE0F\u20E3`;
+
+/**
+ * The twelve phases, a scenario to a row: its mark, then a tick for each phase cleared and its
+ * number for each one that is not. How far the run went, and nothing else about it.
+ */
+export function progressRows(run: Pick<RunEnd, 'phase' | 'finished'>): string[] {
   const cleared = phasesCleared(run);
-  return MARKS.map((mark, s) => mark + Array.from({ length: PER_SCENARIO }, (_, i) => (s * PER_SCENARIO + i < cleared ? '🟩' : '⬛')).join('')).join(' ');
+  return MARKS.map((mark, s) => mark + Array.from({ length: PER_SCENARIO }, (_, i) => (s * PER_SCENARIO + i < cleared ? CLEARED : keycap(i + 1))).join(''));
 }
 
-/** 48200 as "48,200", the same on every device. */
-export function points(score: number): string {
-  return String(Math.max(0, Math.floor(score))).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+/** 48200 as "48,200", or "48.200" where the language writes it so: the same on every device. */
+export function points(score: number, thousands: string = STR.thousands): string {
+  return String(Math.max(0, Math.floor(score))).replace(/\B(?=(\d{3})+(?!\d))/g, thousands);
 }
 
 /** The game's address with a dare in it. */
@@ -80,9 +96,9 @@ function fill(template: string, values: Record<string, string | number>): string
  * answered, when it did.
  */
 export function runText(run: RunEnd, flowers: { found: number; total: number }, base: string, beaten?: Dare): string {
-  const line = fill(STR.share.run, { reached: STR.share.reached[placeOf(run)], score: points(run.score), found: flowers.found, total: flowers.total });
+  const line = fill(run.top ? STR.share.runTop : STR.share.run, { reached: STR.share.reached[placeOf(run)], score: points(run.score), found: flowers.found, total: flowers.total });
   const call = beaten ? fill(STR.share.beatYou, { name: beaten.name }) : STR.share.beat;
-  return [GAME_TITLE, progressRow(run), line, `${call} ${dareUrl(base, run)}`].join('\n');
+  return [STR.share.heading, ...progressRows(run), '', line, `${call} ${dareUrl(base, run)}`].join('\n');
 }
 
 /** The text that shares the game itself, with no run. */

@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import type { Hazard } from '../game/hazards';
 import type { SceneryDef } from '../game/level';
 import type { Solid } from '../game/types';
+import { STR } from '../strings';
 import { clawView, thrownView } from './boss';
 import { type View, greyBoxHazard } from './greybox';
 import anchors from './objects.json';
@@ -11,6 +12,12 @@ const ANCHORS = anchors as unknown as Record<string, [number, number, number, nu
 
 /** Drawing order, back to front. Adorninho is at 10. */
 export const DEPTH = { back: 6, shadow: 6.5, behind: 7, thing: 8, pickup: 9, hero: 10, front: 12 } as const;
+
+/**
+ * Where the sprint sign's word goes on its picture (`sprint_sign` in tools/art/objects.py): the
+ * room it has left of the arrows, how far down the letters begin, and their colour.
+ */
+export const SPRINT_SIGN = { left: 4, room: 29, top: 2, ink: 0xffbe3c } as const;
 
 export function hasPicture(name: string): boolean {
   return name in ANCHORS;
@@ -216,14 +223,15 @@ export function hazardView(scene: Phaser.Scene, h: Hazard): View {
       return walker(scene, h, 'caramelo', 9, DEPTH.thing, false);
     case 'bola':
       return roller(scene, h);
-    case 'boom':
-      return fixed(scene, h, 'boom', DEPTH.behind);
+    case 'shirt-line':
+      // Just in front of the stall or the shelter it is strung under.
+      return fixed(scene, h, 'shirt-line', DEPTH.behind + 0.1);
     case 'elevator':
       return new LiftView(scene, h);
     case 'turnstile':
       return shutterGate(scene, h);
-    case 'stapler':
-    case 'folder':
+    case 'dropped-tyre':
+    case 'dropped-spanner':
       return thrownView(scene, h);
     case 'claw':
       return clawView(scene, h);
@@ -237,8 +245,11 @@ export function sceneryView(scene: Phaser.Scene, s: SceneryDef): void {
   if (!hasPicture(s.name)) return;
   switch (s.name) {
     case 'sprint-sign': {
+      // The picture has the arrows and no word: the word is the player's language's, in the room left of the arrows.
       const sign = place(scene, s.name, s.x, s.y, DEPTH.back);
-      scene.tweens.add({ targets: sign, alpha: 0.55, duration: 260, yoyo: true, repeat: -1 });
+      const word = scene.add.bitmapText(0, sign.y + SPRINT_SIGN.top, 'tiny', STR.game.sprint).setTint(SPRINT_SIGN.ink).setDepth(DEPTH.back + 0.05);
+      word.x = sign.x + SPRINT_SIGN.left + Math.floor((SPRINT_SIGN.room - word.width) / 2);
+      scene.tweens.add({ targets: [sign, word], alpha: 0.55, duration: 260, yoyo: true, repeat: -1 });
       break;
     }
     case 'exit-sign':

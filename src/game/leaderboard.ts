@@ -37,12 +37,17 @@ export function addScore(board: readonly ScoreEntry[], entry: ScoreEntry): { boa
   return { board: next, rank: index + 1 };
 }
 
+/** Where a score stands on the board, counted from 1, or 0 when no row has it. */
+export function rankOf(board: readonly ScoreEntry[], score: number): number {
+  return board.findIndex((e) => e.score === score) + 1;
+}
+
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
-/** "2026-12-20" as "20 DEC", short enough for a board row. */
-export function shortDate(iso: string): string {
+/** "2026-12-20" as "20 DEC", short enough for a board row. `months` are the twelve of another language. */
+export function shortDate(iso: string, months: readonly string[] = MONTHS): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
-  const month = m ? MONTHS[Number(m[2]) - 1] : undefined;
+  const month = m ? months[Number(m[2]) - 1] : undefined;
   return m && month ? `${m[3]} ${month}` : '';
 }
 

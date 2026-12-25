@@ -9,6 +9,7 @@ import { BOSS } from '../tuning';
 import type { View } from './greybox';
 import anchors from './objects.json';
 import { DEPTH, place } from './objects';
+import { thingAtlas } from './road';
 import { INK, Layer } from './ui';
 
 const ANCHORS = anchors as unknown as Record<string, [number, number, number, number]>;
@@ -20,18 +21,22 @@ const HOOK_TALL = 26;
 /** The claw's picture is this tall: the cable ends at its top. */
 const CLAW_TALL = 35;
 
-/** A stapler or a folder: tumbles down from the helicopter, then keeps to its lane. */
+/** The tyre and the spanner are the lorry driver's own, in the light they were painted in for his fight. */
+const THROWN = thingAtlas('dawn');
+
+/** A tyre or a spanner: tumbles down from the helicopter, then keeps to its lane, as it does on the road. */
 export function thrownView(scene: Phaser.Scene, h: Hazard): View {
-  const name = h.kind.name;
-  const img = scene.add.image(0, 0, 'objects', name).setDepth(DEPTH.thing);
-  const laneY = name === 'folder' ? h.y - 36 : h.y - 5;
+  const tyre = h.kind.name.endsWith('tyre');
+  const img = scene.add.image(0, 0, THROWN, tyre ? 'tyre-0' : 'spanner').setOrigin(0.5, 0.5).setDepth(DEPTH.thing);
   return {
     sync() {
       const lift = h.data.lift ?? 0;
+      const laneY = h.y - h.kind.h / 2;
       // It leaves the helicopter's door, which hangs a little behind where it comes down.
-      img.setPosition(h.x + h.kind.w / 2 - lift * (BOSS.ahead - BOSS.hover), laneY - lift * (laneY - HOVER_Y));
-      const t = scene.time.now / 1000;
-      img.rotation = lift > 0 ? t * 14 : name === 'folder' ? Math.sin(t * 16) * 0.25 : 0;
+      img.setPosition(Math.round(h.x + h.kind.w / 2 - lift * (BOSS.ahead - BOSS.hover)), Math.round(laneY - lift * (laneY - HOVER_Y)));
+      // The tyre rolls and the spanner spins, all the way down and all the way along.
+      if (tyre) img.setFrame(`tyre-${Math.floor(h.age * 12) % 2}`);
+      else img.setRotation(-h.age * 9);
     },
     destroy: () => img.destroy(),
   };

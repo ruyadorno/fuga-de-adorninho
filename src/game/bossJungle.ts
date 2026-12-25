@@ -3,7 +3,7 @@ import { GROUND_Y } from '../levels/testTrack';
 import { FIGHT, JAGUAR, TUNING, type Tuning, derived } from '../tuning';
 import type { BossEvent } from './boss';
 import { FightScript, type Pattern } from './fightScript';
-import { type Hazard, createHazard, registerHazard } from './hazards';
+import { type Hazard, registerHazard } from './hazards';
 import type { Level } from './level';
 import { Sim, type SimStart } from './sim';
 import type { Laid } from './stretch';
@@ -33,16 +33,14 @@ import { WayBot } from './wayBot';
 export { JAGUAR };
 
 /** The two floors of boughs, above the trail. */
-export const LOW = 44;
-export const HIGH = 88;
+export const LOW = JAGUAR.low;
+export const HIGH = JAGUAR.high;
 const FLOORS = [0, LOW];
 const O = JAGUAR.open;
-/** How high a hammock hangs over the trail. */
-const HAMMOCK_TOP = 12;
+const HAMMOCK_TOP = JAGUAR.hammock;
 
-/** Her and the rider as the rules see them, around the seat (x) and above her feet (y). */
-const BODY = { back: 40, front: 38, h: 30 };
-const RIDER = { back: 7, front: 11, top: JAGUAR.helmet - 7 };
+const BODY = JAGUAR.body;
+const RIDER = { ...JAGUAR.rider, top: JAGUAR.helmet - JAGUAR.rider.under };
 
 registerHazard({
   name: 'onca',
@@ -77,7 +75,7 @@ export function buildJaguarLevel(): Level {
     // The high bough is short: it has to end before where he dives from a jump off the low one.
     solids.push({ x: x + JAGUAR.highAt, y: GROUND_Y - HIGH, w: 48, h: 6, oneWay: true, name: 'bough-48' });
   }
-  return { id: '3-3', width: length, height: 240, spawn: { x: 48, y: GROUND_Y }, solids, hazards: [], pickups: [], checkpoints: [], finishX: Infinity, parTime: 110, marks: {}, scenery: [], way: [] };
+  return { id: '3-3', width: length, height: 240, spawn: { x: 48, y: GROUND_Y }, solids, hazards: [], pickups: [], checkpoints: [], finishX: Infinity, parTime: 110, marks: {}, scenery: [], way: [], fight: true };
 }
 
 export type JaguarStage = 'intro' | 'stalk' | 'point' | 'cast' | 'leap' | 'back' | 'reel' | 'down' | 'bote' | 'away' | 'chase' | 'drop';
@@ -146,9 +144,8 @@ export class JaguarFight {
     this.t = t;
     this.sim = new Sim(buildJaguarLevel(), start, t);
     this.x = this.sim.player.x - JAGUAR.behind - 90;
-    this.beast = createHazard({ kind: 'onca', x: this.x, y: GROUND_Y });
+    this.beast = this.sim.addHazard({ kind: 'onca', x: this.x, y: GROUND_Y }, 'keep');
     this.beast.awake = true;
-    this.sim.hazards.push(this.beast);
   }
 
   /** The round being played: 0, 1 or 2. */
@@ -220,8 +217,8 @@ export class JaguarFight {
         this.begin(this.script.pattern, events);
       }
     } else if (this.stage === 'stalk') {
-      this.x += (behind - this.x) * Math.min(1, dt * 6);
-      this.up += (0 - this.up) * Math.min(1, dt * 8);
+      this.x += (behind - this.x) * Math.min(1, dt * JAGUAR.settle.stalk[0]);
+      this.up += (0 - this.up) * Math.min(1, dt * JAGUAR.settle.stalk[1]);
       // Every round is played at a set place, so the boughs are where the round needs them.
       if (this.timer <= 0 && !spot) this.spot = this.setUp(events);
       else if (spot && p.x >= spot.cue) {
@@ -288,8 +285,8 @@ export class JaguarFight {
         this.stalk(JAGUAR.again);
       }
     } else if (this.stage === 'reel') {
-      this.x += (behind - this.x) * Math.min(1, dt * 2.5);
-      this.up += (0 - this.up) * Math.min(1, dt * 5);
+      this.x += (behind - this.x) * Math.min(1, dt * JAGUAR.settle.reel[0]);
+      this.up += (0 - this.up) * Math.min(1, dt * JAGUAR.settle.reel[1]);
       if (this.timer <= 0) this.begin(this.script.pattern, events);
     }
     this.place();

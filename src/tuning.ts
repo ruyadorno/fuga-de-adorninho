@@ -38,6 +38,7 @@ export const TUNING = {
   hitInvulnerable: 1.5,
   hitStun: 0.22, // he staggers this long before running again
   respawnInvulnerable: 1.2,
+  fallDelay: 0.9, // seconds between falling out of the world and standing at the checkpoint
 
   // --- camera ---
   cameraLead: 60, // Adorninho sits this far from the left edge
@@ -51,10 +52,18 @@ export const TUNING = {
   scoreLife: 500,
   scoreTimeBonusPerSecond: 200, // for each second under the phase's par time
   // Lives left at the end of a phase pay 1, 3, 6, 10, 15... times this (see lifeBonus in
-  // src/game/sim.ts), so a clean phase is worth far more than a scraped one. A game
+  // src/game/sim.ts), so a clean phase is worth far more than a scraped one. Lives beyond
+  // `lifeBonusMost` pay nothing more: they pile up from phase to phase, and uncapped they
+  // were 85% of a clean game's score. A game
   // continued after a game over starts its score again from zero: finishing the story is
   // always possible, a place on the board has to be earned in one go.
   scoreLifeBonus: 1000,
+  lifeBonusMost: 10,
+
+  // --- obstacles and pickups ---
+  wakeDistance: 15 * TILE, // obstacles start moving one view width ahead
+  pickupRadius: 9,
+  duckClearance: 26, // room left under anything he has to duck: a slide fits, a run does not
 
   // --- hints ---
   paoHint: 5.5, // seconds the first phase names the pão de queijo
@@ -64,6 +73,30 @@ export const TUNING = {
 } as const;
 
 export type Tuning = typeof TUNING;
+
+/** The end of a phase and the ride in the office's lift: moments in seconds from the start of each. */
+export const SCENE = {
+  /** He tears his shirt off or celebrates, then the count-up comes; or, out of lives, the menu does. */
+  end: { celebrate: 0.7, tally: 2.2, menu: 1.6 },
+  /** Between one line of the count-up and the next, and before the first. */
+  tallyLine: 0.42,
+  tallyFirst: 0.2,
+  /** Each is from when to when: he fades out and in, the doors shut, the floors count down, the view goes dark and light, the doors open. */
+  lift: { out: [0, 0.2], shut: [0.1, 0.45], floors: [0.45, 1.35], dark: [1.2, 1.4], arrive: 1.45, light: [1.5, 1.7], open: [1.75, 2.1], in: [2.05, 2.25], end: 2.3 },
+} as const;
+
+/** The obstacles of Scenario 1 that move. Speeds are toward him, in pixels a second. */
+export const CITY = {
+  chairSpeed: 36,
+  coworkerSpeed: 18,
+  dogSpeed: 60,
+  ballSpeed: 70,
+  /**
+   * Doors that shut as he comes: how far ahead he sets them off, seconds from open to shut, how
+   * far beyond them he is past, and how much of the way they open again each second.
+   */
+  gate: { trigger: 150, closeTime: 1.2, past: 6, reopen: 2.5 },
+} as const;
 
 /**
  * How every boss fight is put together. A round ends with the opening, the one moment the
@@ -79,7 +112,7 @@ export const FIGHT = {
   ],
 } as const;
 
-/** The helicopter boss of Scenario 1: what it throws, how fast, and how long the claw stays stuck. */
+/** The helicopter boss of Scenario 1: what it drops, how fast, and how long the claw stays stuck. */
 export const BOSS = {
   hp: 3,
   /** How far ahead of Adorninho thrown things and the claw come down. */
@@ -96,16 +129,35 @@ export const BOSS = {
   intro: 2.6,
   clawDrop: 0.65,
   clawStuck: 2.6,
-  /** Seconds the helicopter reels after an opening. */
+  /** Seconds the helicopter reels after an opening that hit, and after a missed one. */
   reel: 1.8,
+  reelMiss: 1.08,
   /** What is thrown in each round, and the seconds between throws. */
   rounds: [
-    { throws: ['stapler', 'folder', 'stapler'], gap: 1.45 },
-    { throws: ['folder', 'stapler', 'stapler', 'folder'], gap: 1.15 },
-    { throws: ['stapler', 'folder', 'stapler', 'folder', 'folder', 'stapler'], gap: 0.95 },
+    { throws: ['tyre', 'spanner', 'tyre'], gap: 1.45 },
+    { throws: ['spanner', 'tyre', 'tyre', 'spanner'], gap: 1.15 },
+    { throws: ['tyre', 'spanner', 'tyre', 'spanner', 'spanner', 'tyre'], gap: 0.95 },
   ],
-  /** Room under a folder: a slide fits, a run does not. */
-  duckClearance: 26,
+  /**
+   * How high the tyre bounces off the street, and how high over it the spanner flies: a slide
+   * fits under it, a run does not. This is the first fight, so the tyre bounces half as high
+   * as on the road and hurts a little further in: a tapped jump has 124 ms to clear it, and
+   * one held for a tenth of a second has 206.
+   */
+  tyreBounce: 2,
+  spannerUp: TUNING.duckClearance + 2,
+  /** How far in from its picture's edges each of them hurts. */
+  inset: { tyre: 3, spanner: 2 },
+  /** What he bounces off the claw with, as a part of a jump. */
+  bounce: 0.8,
+  /** Seconds before the first throw of an opening. */
+  firstThrow: 0.5,
+  /** How wide and tall what comes down is: the tyre and the spanner are the ones of the road. */
+  size: { tyre: [16, 16], spanner: [18, 9], claw: [32, 30] },
+  /** The claw's sides hurt: this far in from each side, and from this far below its top. */
+  clawHurt: { inset: 6, below: 14 },
+  /** A landing on the claw counts from this far above its top to this far below, and this far beyond each side. */
+  clawLanding: { above: 3, below: 13, side: 4 },
   /** Game pixels of shuffled street behind the fight: five minutes of running before it settles into one place. */
   streetLength: 30_000,
   scoreOpening: 2000,
@@ -168,8 +220,13 @@ export const ROAD = {
   sweptBack: 260,
   /** A fast vehicle coming up from behind flashes its lights at the left edge from this far out of the view. */
   overtakeCue: 170,
-  /** A mattress throws him this many times as high as a full jump. */
+  /**
+   * A mattress throws him this many times as high as a full jump: on a plain landing, and
+   * after a dive, as a hammock does. From the Kombi in the far lane the dive takes his head
+   * to 6 pixels under the top of the view: any more and he leaves it.
+   */
   mattressBounce: 1.5,
+  mattressDive: 2,
   /** A vehicle about to leave the road blinks its indicator this long before it goes. */
   exitWarning: 2.6,
   /** Leaving takes this long: it slides off toward the verge, this many pixels down the view, and drops behind. */
@@ -184,6 +241,25 @@ export const ROAD = {
   queroHover: 1.2,
   queroDive: 0.3,
   queroSit: 0.6,
+  /** How high over its spot it hangs, and how fast it goes up and away afterwards. */
+  queroUp: 62,
+  queroLeave: { up: 130, on: 90 },
+  /** What crosses the whole road stays in play from this long before its warning to this long after it. */
+  crossing: { before: 0.4, after: 1.5 },
+  /**
+   * What flies back along a roof. `up` is how high its underside is above the roof, `swing` and
+   * `bounce` how far it goes up from there, `freq` how fast, `v` its speed along the roof (below
+   * zero is toward him) and `life` the seconds it is in play.
+   */
+  flyers: {
+    owl: { up: 27, swing: 1.5, freq: 3, v: -64, life: 8 },
+    bat: { up: 21, swing: 8, freq: 4.2, v: -58, life: 8 },
+    tyre: { up: 0, bounce: 4, freq: 6, v: -72, life: 8 },
+    can: { up: 0, bounce: 4, freq: 9, v: -90, life: 6 },
+    bag: { up: 27, swing: 2.5, freq: 2.2, v: -34, life: 12 },
+    pizza: { up: 0, v: -120, life: 4 },
+    spanner: { up: 28, v: -150, life: 4 },
+  },
 } as const;
 
 /**
@@ -263,9 +339,15 @@ export const TRUCK = {
   layAhead: 226,
   /** The shortest press of a stretch, in milliseconds. */
   stretchWindow: 180,
-  /** Once beaten it loses this much speed each second, and slides this far toward the verge. */
+  /** How hard it can change its speed, in pixels a second each second, and how far from his own pace it goes to keep its place. */
+  pull: 420,
+  slower: 160,
+  faster: 180,
+  /** Once beaten it loses this much speed each second, down to this far under the lane's, and slides this far toward the verge, this fast. */
   stall: 90,
+  stallMost: 220,
   pullOver: 14,
+  pullOverSpeed: 16,
   scoreOpening: 2000,
 } as const;
 
@@ -331,6 +413,15 @@ export const JAGUAR = {
       length: 400,
     },
   },
+  /** The two floors of boughs, above the trail, and how high a hammock hangs over it. */
+  low: 44,
+  high: 88,
+  hammock: 12,
+  /** Her and the rider as the rules see them, around the seat and above her feet. The rider's top is `under` the helmet's. */
+  body: { back: 40, front: 38, h: 30 },
+  rider: { back: 7, front: 11, under: 7 },
+  /** How quickly she settles behind him and comes down to the trail, while she stalks and while she bucks. */
+  settle: { stalk: [6, 8], reel: [2.5, 5] },
   /** The helmet's top above her feet, and half its width. Only a dive on it counts. */
   helmet: 72,
   helmetHalf: 10,
@@ -610,19 +701,57 @@ export const DIGGER = {
   stretchWindow: [130, 130, 120, 130, 130, 130],
 } as const;
 
+/**
+ * How far past its edge an action button still hears a finger, so that a thumb landing a little
+ * off still presses. In the frame's design pixels (1080 across an upright phone, so 60 is about
+ * 4 mm there, and the leather beside the row): `src/styles/frame.css` has the buttons themselves.
+ * The gap between two buttons is 36, so it is shared between them. Up is short, because the
+ * sound, pause and options buttons sit 42 above the row.
+ */
+export const TOUCH = { reach: { up: 20, side: 60, down: 60 } } as const;
+
+/**
+ * The browser lets the sound start only once the first press is over, so the sound of that press
+ * is kept and played when it does. `keep` is how old it may be by then, in milliseconds: longer
+ * than a tap and the moment a phone takes to start its sound, and short enough to still belong
+ * to the press. `patience` is how long after a press asked for it the sound may still be starting:
+ * past that it is stuck, as an iPhone back from another app can leave it, and the next press makes
+ * it anew.
+ */
+export const SOUND = { keep: 500, patience: 1500 } as const;
+
 /** The splash he makes when he falls into water: how long it lasts, in seconds. */
 export const SPLASH = { seconds: 0.56 };
 
 /** What the stickers of the album ask for, where it is a number. */
 export const STICKER = {
-  /** "Early for once": seconds under the phase's par time. */
+  /**
+   * "Early for once": the most seconds a phase that is not a fight may take beyond its own fast
+   * time (`Level.fastTime`: its written way, or a sprint from end to end in the office and the
+   * city). So every phase can give it, to a run that keeps going: a hit costs a quarter of a
+   * second and a fall most of this, and in the office and the city it takes a sprint nearly all
+   * the way, where a run without one is over twenty seconds behind.
+   */
   early: 5,
-  /** "Six figures": points in one run. */
-  figures: 100000,
+  /** "Half a million": points in one run. A game with no life lost passes it at the end of the forest's second phase. */
+  figures: 500000,
   /** "Rotten luck": the most seconds between breaking the bough and taking the flower under it. */
   rottenWindow: 2.5,
   /** Seconds a new sticker stays in the corner of the view. */
   toast: 2.6,
+} as const;
+
+/** The title's TIPS, where Adorninho shows each move by himself (src/scenes/TipsScene.ts). Seconds, and game pixels. */
+export const TIP = {
+  /** A small button stays lit this long after its press is over: a tap lasts one step of the rules. */
+  glow: 0.16,
+  /** A tip comes out of the dark in this long, and goes back into it over this much ground before its end. */
+  fadeIn: 0.25,
+  fadeOut: 30,
+  /** EXTRA LIFE! stays up this long. */
+  toast: 1.2,
+  /** A tip that has not reached its end by now is started again. */
+  longest: 20,
 } as const;
 
 /** Values worked out from the ones above. */

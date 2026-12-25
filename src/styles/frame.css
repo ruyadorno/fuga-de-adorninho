@@ -515,15 +515,19 @@ button {
   justify-content: center;
   background: rgba(10, 6, 24, 0.78);
 }
-#overlay[hidden] {
+#overlay[hidden],
+#overlay .menu[hidden],
+#overlay p[hidden],
+#overlay button[hidden] {
   display: none;
 }
 #overlay .menu {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--view, calc(960 * var(--u))) * 0.028);
+  /* Six buttons at most (in a phase), which have to fit the height of the view. */
+  gap: calc(var(--view, calc(960 * var(--u))) * 0.022);
   width: 72%;
-  padding: 7% 6%;
+  padding: 6% 6%;
   border: calc(var(--view, calc(960 * var(--u))) * 0.006) solid #8a7ad8;
   background: #140c2c;
   font-family: 'Press Start 2P', monospace;
@@ -536,8 +540,13 @@ button {
   font-size: 130%;
   color: #ffd23a;
 }
+#overlay p {
+  margin: 0 0 4%;
+  line-height: 1.7;
+  color: #fff;
+}
 #overlay button {
-  padding: 5% 2%;
+  padding: 4% 2%;
   border: 0;
   background: #2a2058;
   color: #fff;
@@ -552,6 +561,14 @@ button {
 }
 #overlay button:active {
   background: #ffd23a;
+  color: #140c2c;
+}
+/* In the list of languages, the one being spoken. */
+#overlay button[aria-current] {
+  color: #ffd23a;
+  box-shadow: inset 0 0 0 calc(var(--view, calc(960 * var(--u))) * 0.006) #ffd23a;
+}
+#overlay button[aria-current]:active {
   color: #140c2c;
 }
 
@@ -604,7 +621,8 @@ button {
   width: 100%;
 }
 #share button {
-  padding: calc(var(--v) * 0.03) 2%;
+  /* No padding at the sides: SALVAR IMAGEM is as wide as a button's words get. */
+  padding: calc(var(--v) * 0.03) 0;
   border: 0;
   background: #2a2058;
   color: #fff;

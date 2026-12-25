@@ -91,7 +91,8 @@ export function voice(name: string, transpose = 0): Voicing {
   const lean = above(m[3] ? rootPc : tones[2]!, BASS_FLOOR);
   // Three notes for the strum: the third and what colours the chord, the root only when there is room for it.
   const picks = tones.length > 3 ? [tones[1]!, tones[2]!, tones[3]!] : [tones[1]!, tones[2]!, tones[0]!];
-  const strum = picks.map((pc) => freq(above(pc, STRUM_FLOOR))).sort((a, b) => a - b) as [number, number, number];
+  const strum = picks.map((pc) => freq(above(pc, STRUM_FLOOR))) as [number, number, number];
+  strum.sort((a, b) => a - b);
   return { root: freq(root), lean: freq(lean), octave: freq(root + 12), strum };
 }
 

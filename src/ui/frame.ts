@@ -26,6 +26,10 @@ function icon(name: keyof typeof ICONS): string {
 }
 
 export interface Frame {
+  /** The whole frame: leather, displays, view and buttons. */
+  root: HTMLElement;
+  /** Screen pixels to one design pixel, as the frame is laid out now. */
+  unit(): number;
   view: HTMLElement;
   actions: HTMLElement;
   sound: HTMLButtonElement;
@@ -39,6 +43,10 @@ export interface Frame {
 export function setupFrame(): Frame {
   const $ = <T extends Element>(sel: string): T => document.querySelector(sel) as T;
   const frame = $<HTMLElement>('#frame');
+
+  // index.html is written in English: the page says which language it turned out to speak.
+  document.documentElement.lang = STR.html;
+  document.title = STR.name;
 
   $<HTMLImageElement>('#logo').src = logoUrl;
   for (const key of ['score', 'lives', 'stage', 'coins'] as const) {
@@ -84,6 +92,7 @@ export function setupFrame(): Frame {
   probe.style.cssText = 'position:fixed;top:0;left:0;width:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';
   document.body.appendChild(probe);
 
+  let unit = 1;
   const layout = (): void => {
     const vv = window.visualViewport;
     const w = vv ? vv.width : window.innerWidth;
@@ -92,6 +101,7 @@ export function setupFrame(): Frame {
     const safeTop = parseFloat(cs.paddingTop) || 0;
     const safeBottom = parseFloat(cs.paddingBottom) || 0;
     const l = computeLayout(w, h, window.devicePixelRatio || 1, safeTop, safeBottom);
+    unit = l.u;
     frame.style.setProperty('--u', `${l.u}px`);
     frame.style.setProperty('--view', `${l.view}px`);
     frame.classList.toggle('wide', l.mode === 'wide');
@@ -121,5 +131,5 @@ export function setupFrame(): Frame {
   document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
   document.addEventListener('dblclick', (e) => e.preventDefault());
 
-  return { view: $<HTMLElement>('#view'), actions: $<HTMLElement>('#actions'), sound, pause, options, setSoundIcon, setPauseIcon };
+  return { root: frame, unit: () => unit, view: $<HTMLElement>('#view'), actions: $<HTMLElement>('#actions'), sound, pause, options, setSoundIcon, setPauseIcon };
 }

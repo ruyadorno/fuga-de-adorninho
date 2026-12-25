@@ -1,5 +1,6 @@
 import { type Hazard, type HazardContext, type HazardKind, groundBox, registerHazard } from './hazards';
 import sizes from './hazardSizes.json';
+import { CITY, TUNING } from '../tuning';
 import type { Rect } from './types';
 
 /**
@@ -8,7 +9,7 @@ import type { Rect } from './types';
  */
 
 /** Room left under anything he has to duck: a slide fits, a run does not. */
-export const DUCK_CLEARANCE = 26;
+export const DUCK_CLEARANCE = TUNING.duckClearance;
 
 const SIZE = sizes as unknown as Record<string, [number, number]>;
 
@@ -39,8 +40,8 @@ add({ name: 'file-box', answer: 'jump', hurt: (h) => groundBox(h) });
 add({ name: 'plant', answer: 'jump', hurt: (h) => groundBox(h, 3) });
 /** He can land on a desk and run across it. Only its front and sides hurt. */
 add({ name: 'desk', answer: 'jump', top: 24, hurt: (h) => groundBox(h, 2, 6) });
-add({ name: 'rolling-chair', answer: 'jump', ...comesCloser(36), hurt: (h) => groundBox(h) });
-add({ name: 'coworker', answer: 'jump', ...comesCloser(18), hurt: (h) => groundBox(h, 3) });
+add({ name: 'rolling-chair', answer: 'jump', ...comesCloser(CITY.chairSpeed), hurt: (h) => groundBox(h) });
+add({ name: 'coworker', answer: 'jump', ...comesCloser(CITY.coworkerSpeed), hurt: (h) => groundBox(h, 3) });
 
 // ---------- office: duck ----------
 add({ name: 'lamp', answer: 'duck', hurt: (h) => overhead(h, 1, 124) });
@@ -48,7 +49,7 @@ add({ name: 'cabinet', answer: 'duck', hurt: (h) => overhead(h, 2, 40) });
 /** Paper shoots out of the printer at head height, across the 48 pixels in front of it. */
 add({ name: 'printer', answer: 'duck', hurt: (h) => [{ x: h.x + 2, y: h.y - 46, w: 46, h: 46 - DUCK_CLEARANCE }] });
 /** The coworker stands back from the lane and holds the tray of cafezinho out over it. */
-add({ name: 'coworker-high', answer: 'duck', ...comesCloser(18), hurt: (h) => [{ x: h.x + 1, y: h.y - 46, w: 18, h: 46 - DUCK_CLEARANCE }] });
+add({ name: 'coworker-high', answer: 'duck', ...comesCloser(CITY.coworkerSpeed), hurt: (h) => [{ x: h.x + 1, y: h.y - 46, w: 18, h: 46 - DUCK_CLEARANCE }] });
 
 // ---------- lobby ----------
 add({ name: 'wet-sign', answer: 'jump', hurt: (h) => groundBox(h) });
@@ -63,16 +64,16 @@ function gate(name: string, doorInset: number): void {
     name,
     answer: 'sprint',
     init: (h) => {
-      h.data.trigger = 150; // how far ahead he sets it off
-      h.data.closeTime = 1.2; // seconds from open to shut
+      h.data.trigger = CITY.gate.trigger; // how far ahead he sets it off
+      h.data.closeTime = CITY.gate.closeTime; // seconds from open to shut
       h.data.t = -1;
       h.data.progress = 0;
     },
     update: (h: Hazard, dt: number, ctx: HazardContext) => {
-      const passed = ctx.playerX > h.x + h.kind.w + 6;
+      const passed = ctx.playerX > h.x + h.kind.w + CITY.gate.past;
       if (h.spent || passed) {
         h.spent = true;
-        h.data.progress = Math.max(0, h.data.progress! - dt * 2.5);
+        h.data.progress = Math.max(0, h.data.progress! - dt * CITY.gate.reopen);
         return;
       }
       if (h.data.t! < 0 && ctx.playerX >= h.x - h.data.trigger!) h.data.t = 0;
@@ -93,10 +94,10 @@ add({ name: 'cone', answer: 'jump', hurt: (h) => groundBox(h) });
 add({ name: 'vendor-table', answer: 'sprint-jump', hurt: (h) => groundBox(h) });
 add({ name: 'sign-board', answer: 'duck', hurt: (h) => overhead(h, 2, 30) });
 /** The caramel-coloured street dog, trotting the other way. */
-add({ name: 'caramelo', answer: 'jump', ...comesCloser(60), hurt: (h) => groundBox(h, 3) });
+add({ name: 'caramelo', answer: 'jump', ...comesCloser(CITY.dogSpeed), hurt: (h) => groundBox(h, 3) });
 add({ name: 'hydrant', answer: 'jump', hurt: (h) => groundBox(h) });
 add({ name: 'barrier', answer: 'jump', hurt: (h) => groundBox(h) });
-/** A barrier arm at head height, long enough that a tap on Duck is not enough: hold it. */
-add({ name: 'boom', answer: 'duck', hurt: (h) => overhead(h, 2, 14) });
+/** A vendor's line of football shirts at head height, long enough that a tap on Duck is not enough: hold it. */
+add({ name: 'shirt-line', answer: 'duck', hurt: (h) => overhead(h, 2, 14) });
 /** A football rolling down the pavement, faster than the dog. */
-add({ name: 'bola', answer: 'jump', ...comesCloser(70), hurt: (h) => groundBox(h, 1) });
+add({ name: 'bola', answer: 'jump', ...comesCloser(CITY.ballSpeed), hurt: (h) => groundBox(h, 1) });

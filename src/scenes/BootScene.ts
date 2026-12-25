@@ -6,6 +6,7 @@ import { LAYER_KEYS } from '../views/backdrop';
 import { BEACH_LIGHTS, beachAtlas, beachLayerKeys } from '../views/beach';
 import { JUNGLE_LAYER_KEYS } from '../views/jungle';
 import { LIGHTS, roadLayerKeys, thingAtlas, vehicleAtlas } from '../views/road';
+import { LANG } from '../strings';
 import { SPLASH_SHEET } from '../views/splash';
 import { STORY_PICTURES } from './StoryScene';
 
@@ -35,7 +36,8 @@ export class BootScene extends Phaser.Scene {
       for (const key of beachLayerKeys(light)) this.load.image(key, `scenery/${key}.png`);
       this.load.atlas(beachAtlas(light), `sprites/${beachAtlas(light)}.png`, `sprites/${beachAtlas(light)}.json`);
     }
-    this.load.image('title-logo', 'scenery/title-logo.png');
+    // The title is lettered once for each language; English has the plain name.
+    this.load.image('title-logo', LANG === 'en' ? 'scenery/title-logo.png' : `scenery/title-logo-${LANG}.png`);
     for (const key of STORY_PICTURES) this.load.image(key, `scenery/${key}.png`);
     for (const id of [...MAP_PHASES, ...SIDE_MAPS]) this.load.json(`level-${id}`, `levels/${id}.json`);
     for (const light of LIGHTS) {

@@ -45,6 +45,12 @@ export interface Level {
   finishX: number;
   /** Seconds. Finishing faster earns a time bonus. */
   parTime: number;
+  /**
+   * Seconds the phase takes when nothing is lost in it: the time of its written way, or of a
+   * sprint from end to end where the way is his to choose. The sticker "Early for once" is
+   * measured against it. A level with none cannot give that sticker.
+   */
+  fastTime?: number;
   /** Named x positions the scenery or the scene can use, such as where the lobby begins. */
   marks: Record<string, number>;
   scenery: SceneryDef[];
@@ -59,6 +65,8 @@ export interface Level {
   vines?: VineDef[];
   /** The way through a forest phase, press by press: what the test bot plays. */
   way?: WayStep[];
+  /** A boss fight: an endless run, where new ground pays no points. */
+  fight?: boolean;
 }
 
 export function countPickups(level: Level, kind: PickupKind): number {

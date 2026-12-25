@@ -1,0 +1,53 @@
+Adorninho's Escape: content terms
+
+Copyright (c) 2026 Ruy Adorno (https://ruyadorno.com). All rights reserved.
+
+These terms cover the content of Adorninho's Escape: everything in this
+repository that LICENSE.md lists neither as code nor as third-party material.
+That is the pictures, sprites, scenery, icons and share pictures, the scripts
+that paint them, the music, the levels, the story and every text of the
+interface in every language, the stickers and postcards, and Adorninho
+himself: the character, his name and his logos.
+
+The content is not open source, and the PolyForm Noncommercial License that
+covers the code does not cover it.
+
+
+What you may do
+
+1. Play the game wherever Ruy Adorno publishes it.
+
+2. Download the content together with this repository and use it, unchanged,
+   to build and run the game on your own devices, to study it or to prepare a
+   contribution to this repository. Forking the repository on GitHub, as
+   GitHub's terms of service allow, is fine too.
+
+3. Show the game being played: screenshots and video of it in reviews,
+   articles, posts and streams, as long as they say which game it is.
+
+
+What needs written permission first
+
+Everything else. In particular, without written permission from Ruy Adorno
+you may not:
+
+- publish, host, mirror or pass on the content, or a build of the game that
+  contains it, on a website, a game portal, an app store or anywhere else;
+- use the content, or anything made from it, in another game, product or work;
+- change the content and share the result;
+- sell the content, or earn money from it in any other way, adverts included;
+- use the name Adorninho, the character or the logos to name, brand or
+  promote anything, or in a way that suggests Ruy Adorno made or approved it.
+
+A game built from the code under the PolyForm Noncommercial License has to
+bring its own content and its own name.
+
+Nothing in this repository grants a right to any trademark.
+
+To ask for permission, write to Ruy Adorno through https://ruyadorno.com.
+
+
+No warranty
+
+The content is provided as it is, with no warranty of any kind, and Ruy
+Adorno is not liable for any damage that comes from using it.

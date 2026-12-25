@@ -1,8 +1,11 @@
 /**
- * Intents, not buttons. The game hears duck, sprint and jump and never knows
+ * Intents, not buttons. The game hears sprint, duck and jump and never knows
  * whether a thumb or a key sent them. No DOM in here, so it runs in tests.
+ *
+ * They are listed in the order of the row, left to right: Sprint is at one end, so one thumb
+ * holds it while the other has Duck and Jump side by side.
  */
-export const INTENTS = ['duck', 'sprint', 'jump'] as const;
+export const INTENTS = ['sprint', 'duck', 'jump'] as const;
 export type Intent = (typeof INTENTS)[number];
 
 type Listener = (intent: Intent, down: boolean) => void;
@@ -10,7 +13,6 @@ type Listener = (intent: Intent, down: boolean) => void;
 export class Intents {
   private readonly holders: Record<Intent, Set<string>> = { duck: new Set(), sprint: new Set(), jump: new Set() };
   private readonly pressed: Record<Intent, boolean> = { duck: false, sprint: false, jump: false };
-  private readonly released: Record<Intent, boolean> = { duck: false, sprint: false, jump: false };
   private readonly listeners = new Set<Listener>();
   private tapped = false;
 
@@ -45,10 +47,7 @@ export class Intents {
   release(intent: Intent, source: string): void {
     const set = this.holders[intent];
     if (!set.delete(source)) return;
-    if (set.size === 0) {
-      this.released[intent] = true;
-      this.emit(intent, false);
-    }
+    if (set.size === 0) this.emit(intent, false);
   }
 
   /** Drops everything one source holds, for a lifted finger or a cancelled touch. */
@@ -62,7 +61,6 @@ export class Intents {
       const set = this.holders[intent];
       if (set.size === 0) continue;
       set.clear();
-      this.released[intent] = true;
       this.emit(intent, false);
     }
   }
@@ -78,19 +76,9 @@ export class Intents {
     return was;
   }
 
-  /** True once per release. */
-  takeRelease(intent: Intent): boolean {
-    const was = this.released[intent];
-    this.released[intent] = false;
-    return was;
-  }
-
-  /** Forgets presses and releases that nobody took, for a scene change. */
+  /** Forgets presses that nobody took, for a scene change. */
   flush(): void {
-    for (const intent of INTENTS) {
-      this.pressed[intent] = false;
-      this.released[intent] = false;
-    }
+    for (const intent of INTENTS) this.pressed[intent] = false;
     this.tapped = false;
   }
 
@@ -106,8 +94,8 @@ export class Intents {
 
 /** Keys by physical position, so A S D sit left, middle, right on any keyboard layout. */
 export const KEY_MAP: Readonly<Record<string, Intent>> = {
-  KeyA: 'duck',
-  KeyS: 'sprint',
+  KeyA: 'sprint',
+  KeyS: 'duck',
   KeyD: 'jump',
   ArrowDown: 'duck',
   ArrowRight: 'sprint',

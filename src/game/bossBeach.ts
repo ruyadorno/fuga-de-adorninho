@@ -5,7 +5,7 @@ import { DIGGER, TUNING, type Tuning, derived } from '../tuning';
 import './beachThings';
 import type { BossEvent } from './boss';
 import { FightScript, type Pattern } from './fightScript';
-import { type Hazard, createHazard, groundBox, registerHazard } from './hazards';
+import { type Hazard, groundBox, registerHazard } from './hazards';
 import { DUCK_CLEARANCE } from './hazards-phase1';
 import type { Level } from './level';
 import { Sim, type SimStart } from './sim';
@@ -128,6 +128,7 @@ export function buildDiggerLevel(phase = 0): Level {
     scenery: [],
     way: [],
     light: 'dusk',
+    fight: true,
   };
 }
 
@@ -212,6 +213,8 @@ export class DiggerFight {
   private from = 0;
   private biting = 0;
   private changed: number;
+  /** The fewest lives the boss has been down to: the hits that have paid their points. */
+  private paid: number;
 
   constructor(start: SimStart = {}, t: Tuning = TUNING) {
     this.t = t;
@@ -220,12 +223,12 @@ export class DiggerFight {
     this.sim.fallSpares = true;
     this.script.round = phase * 3;
     this.hp = D.hp - phase * 3;
+    this.paid = this.hp;
     this.changed = phase;
     this.x = this.sim.player.x + D.ahead + 140;
     if (phase === 2) this.wreck = this.sim.player.x - 400;
-    this.box = createHazard({ kind: 'escavadeira', x: 0, y: GROUND_Y });
+    this.box = this.sim.addHazard({ kind: 'escavadeira', x: 0, y: GROUND_Y }, 'keep');
     this.box.awake = true;
-    this.sim.hazards.push(this.box);
   }
 
   /** The round being played, from 0 to 8, and the phase it belongs to. */
@@ -545,9 +548,7 @@ export class DiggerFight {
       this.nextBlow += H.every;
       this.blow = 0.25;
       this.shortest = Math.min(this.shortest, H.tell + (this.x - H.reach - this.sim.player.x - 20) / (H.speed + this.t.sprintSpeed));
-      this.sim.addHazard({ kind: 'vaga', x: this.x - H.reach - H.wave[0] / 2, y: GROUND_Y });
-      const wave = this.sim.hazards[this.sim.hazards.length - 1]!;
-      wave.awake = true;
+      this.sim.addHazard({ kind: 'vaga', x: this.x - H.reach - H.wave[0] / 2, y: GROUND_Y }, 'drop').awake = true;
       events.push({ type: 'bossSweep' });
     }
     if (this.blows >= H.blows && this.clock >= this.nextBlow - H.every + H.after) this.done(events);
@@ -639,8 +640,7 @@ export class DiggerFight {
       this.nextThrow = this.clock + W.gap;
       const x = this.x - W.hand[0] - W[next as 'tyre' | 'spanner'][0];
       this.shortest = Math.min(this.shortest, (x - p.x - this.t.bodyHalfWidth) / (W.speed + this.t.sprintSpeed));
-      sim.addHazard({ kind: `lancado-${next}`, x, y: GROUND_Y - W.hand[1] });
-      sim.hazards[sim.hazards.length - 1]!.awake = true;
+      sim.addHazard({ kind: `lancado-${next}`, x, y: GROUND_Y - W.hand[1] }, 'drop').awake = true;
       events.push({ type: 'bossThrow', kind: next as 'tyre' | 'spanner' });
     }
     if (!next && this.clock >= this.nextThrow - W.gap + W.after) this.done(events);
@@ -731,7 +731,11 @@ export class DiggerFight {
     p.grounded = false;
     this.hp--;
     this.script.hit();
-    sim.score += D.scoreHit;
+    // A fall gives the boss his lives of the phase back, and taking the same one again pays nothing.
+    if (this.hp < this.paid) {
+      this.paid = this.hp;
+      sim.score += D.scoreHit;
+    }
     events.push({ type: 'bossHit', hp: this.hp });
     this.free();
     if (this.hp <= 0) {
