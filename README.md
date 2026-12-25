@@ -16,7 +16,7 @@ More at [ruyadorno.com](https://ruyadorno.com).
   <img src="docs/readme/road.gif" alt="Adorninho running across the roofs of the traffic on the road" width="480">
 </p>
 
-The three buttons under the play view are Duck, Sprint and Jump. On a keyboard they are **A**, **S** and **D**. A button hears a thumb a little past its edges (`TOUCH.reach` in `src/tuning.ts`): the gaps in the row, the leather beside it and a strip under it press the nearest button.
+The three buttons under the play view are Sprint, Duck and Jump, from left to right, in blue, yellow and green. Sprint is at the left end so that one thumb holds it while the other has Duck and Jump side by side, and no combo asks a thumb to cross the row. On a keyboard they are **A**, **S** and **D**, in the same order (`INTENTS` and `KEY_MAP` in `src/input/intents.ts`; the row itself is in `index.html`). A button hears a thumb a little past its edges (`TOUCH.reach` in `src/tuning.ts`): the gaps in the row, the leather beside it and a strip under it press the nearest button.
 
 TIPS on the title menu shows how the game is played, a move to a page: running and sprinting, the hop and the high jump, the slide, the long jump (sprint, then jump), the fast slide (sprint, then duck), the dive, the high bounce a dive gets off a hammock or a parasol, the vines, and what there is to collect. A page is a few seconds of a real place of the game that Adorninho plays by himself, over and over, with the rules and the pictures of the game: `src/game/tips.ts` writes each as the way through it, the way a jungle phase is written, and `src/scenes/TipsScene.ts` plays it with the phase's own bot. Under him the frame's three buttons, small, light up as each is pressed (and say their keys where there is a keyboard), and above him a line or two say what the move is (`STR.tips`). Duck goes on to the next tip, Jump back to the one before, Sprint back to the title. What is there to be found is not in the tips: the road's mattress, the rotten bough, the secret stickers.
 
@@ -215,7 +215,7 @@ The helicopter boss: its rules are in `src/game/boss.ts`, its numbers in the `BO
 | `src/config.ts` | View and tile sizes |
 | `src/strings.ts`, `src/strings/` | Every piece of interface text, a file for each language, and the choice between them |
 | `src/tuning.ts` | Every speed, height and timing window. A feel change is a one-line edit here |
-| `src/input/` | Intents (duck, sprint, jump) from touch buttons and keys |
+| `src/input/` | Intents (sprint, duck, jump) from touch buttons and keys |
 | `src/game/` | Pure game logic with no Phaser imports, covered by tests |
 | `src/scenes/` | Phaser scenes |
 | `src/views/` | What draws the game: Adorninho, obstacles, pickups and the scrolling backgrounds |

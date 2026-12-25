@@ -1,8 +1,11 @@
 /**
- * Intents, not buttons. The game hears duck, sprint and jump and never knows
+ * Intents, not buttons. The game hears sprint, duck and jump and never knows
  * whether a thumb or a key sent them. No DOM in here, so it runs in tests.
+ *
+ * They are listed in the order of the row, left to right: Sprint is at one end, so one thumb
+ * holds it while the other has Duck and Jump side by side.
  */
-export const INTENTS = ['duck', 'sprint', 'jump'] as const;
+export const INTENTS = ['sprint', 'duck', 'jump'] as const;
 export type Intent = (typeof INTENTS)[number];
 
 type Listener = (intent: Intent, down: boolean) => void;
@@ -91,8 +94,8 @@ export class Intents {
 
 /** Keys by physical position, so A S D sit left, middle, right on any keyboard layout. */
 export const KEY_MAP: Readonly<Record<string, Intent>> = {
-  KeyA: 'duck',
-  KeyS: 'sprint',
+  KeyA: 'sprint',
+  KeyS: 'duck',
   KeyD: 'jump',
   ArrowDown: 'duck',
   ArrowRight: 'sprint',
