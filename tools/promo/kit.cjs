@@ -87,7 +87,7 @@ ${Object.entries(GROUNDS).map(([k, [a, b, c]]) => `.g-${k}{background:radial-gra
 .card{background:#fffdf5;border:8px solid ${INK};border-radius:34px;box-shadow:0 12px 0 ${INK}}
 .btn{position:relative;display:grid;place-items:center;border:7px solid ${INK};border-radius:30px;box-shadow:inset 0 7px 0 rgba(255,255,255,.35),inset 0 -9px 0 rgba(24,16,56,.22),0 12px 0 ${INK};flex:none}
 .btn.down{transform:translateY(9px);box-shadow:inset 0 7px 0 rgba(24,16,56,.25),0 3px 0 ${INK};filter:brightness(1.22) saturate(1.1)}
-.btn.duck{background:#3f72e6}.btn.sprint{background:#fbc21c}.btn.jump{background:#37a83a}
+.btn.sprint{background:#3f72e6}.btn.duck{background:#fbc21c}.btn.jump{background:#37a83a}
 .btn svg{display:block}
 `;
 
@@ -99,7 +99,7 @@ const ARROWS = {
 /** One of the three buttons, flat, in the colours the game's own have. */
 function button(kind, w, h, down = false) {
   const s = Math.round(h * 0.62);
-  const stroke = kind === 'sprint' ? INK : '#ffffff';
+  const stroke = kind === 'duck' ? INK : '#ffffff';
   return `<div class="btn ${kind}${down ? ' down' : ''}" style="width:${w}px;height:${h}px"><svg width="${s}" height="${s}" viewBox="0 0 80 80" fill="none" stroke="${stroke}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">${ARROWS[kind]}</svg></div>`;
 }
 
@@ -167,7 +167,7 @@ function four(size, ground, words, names, tagAt = 'top') {
 /** The three buttons under a photograph of a jump. */
 function buttons([w, h]) {
   const words = STR.buttons;
-  const keys = ['duck', 'sprint', 'jump'];
+  const keys = ['sprint', 'duck', 'jump'];
   return page(w, h, 'sun', `
     <div style="height:44px;flex:none"></div>
     <h1 class="h" style="font-size:92px">${words.title}</h1>
