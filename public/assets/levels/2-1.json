@@ -24,6 +24,11 @@
    "value": 62
   },
   {
+   "name": "fastTime",
+   "type": "float",
+   "value": 57.7
+  },
+  {
    "name": "light",
    "type": "string",
    "value": "night"

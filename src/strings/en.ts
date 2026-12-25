@@ -139,7 +139,7 @@ export const EN = {
     beach: { name: 'Welcome to the beach', how: 'Finish the game' },
     scratch: { name: 'Not a scratch', how: 'Clear a phase without losing a life' },
     claw: { name: 'Never laid a claw on me', how: 'Win a boss fight without losing a life' },
-    early: { name: 'Early for once', how: 'Clear a phase 20 seconds under its par time' },
+    early: { name: 'Early for once', how: 'Clear a phase about as fast as it can be run' },
     dry: { name: 'Dry feet', how: 'Cross the high tide of 4-2 without a fall' },
     ticket: { name: 'One-way ticket', how: 'Finish the game without a continue' },
     figures: { name: 'Half a million', how: 'Score 500,000 points in one run' },

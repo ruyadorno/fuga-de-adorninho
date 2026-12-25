@@ -24,6 +24,11 @@
    "value": 76
   },
   {
+   "name": "fastTime",
+   "type": "float",
+   "value": 63
+  },
+  {
    "name": "way",
    "type": "string",
    "value": "152:jump 311:jump 455:sprint 529:hop 659:hop 823:jump 1031:run 1104:jump 1178:hop 1216:hop 1304:sprint 1345:jump 1457:hop 1531:hop 1590:hop 1664:jump 1895:run 2018:jump 2105:duck 2131:up 2292:hop 2330:jump 2476:jump 2546:sprint 2579:jump 2696:hop 2770:hop 2837:jump 2978:jump 3102:hop 3161:hop 3258:jump 3489:hop 3662:run 3695:jump 3894:jump 4023:sprint 4065:hop 4151:hop 4226:hop 4285:jump 4383:run 4401:duck 4459:up 4470:jump 4502:duck 4539:up 4636:sprint 4647:hop 4736:hop 4795:jump 4916:hop 5006:hop 5074:jump 5190:run 5265:jump 5413:duck 5527:up 5693:jump 5827:sprint 5901:hop 6043:hop 6183:hop 6331:run 6434:hop 6472:hop 6510:jump 6617:jump 6697:jump 6733:duck 6769:up 6843:sprint 6854:jump 7002:jump 7119:hop 7179:hop 7253:hop 7312:jump 7463:jump 7584:run"

@@ -12,6 +12,8 @@ export class LevelBuilder {
     this.id = id;
     this.width = width;
     this.parTime = parTime;
+    /** Seconds the phase takes by its written way, where it has one: what "Early for once" is measured against. */
+    this.fastTime = undefined;
     this.layers = { solids: [], hazards: [], pickups: [], marks: [], scenery: [] };
     this.nextId = 1;
   }
@@ -101,6 +103,7 @@ export class LevelBuilder {
     const layers = Object.entries(this.layers).map(([name, objects], i) => ({
       id: i + 1, name, type: 'objectgroup', draworder: 'topdown', opacity: 1, visible: true, x: 0, y: 0, objects,
     }));
+    const fast = this.fastTime === undefined ? [] : [{ name: 'fastTime', type: 'float', value: Math.round(this.fastTime * 10) / 10 }];
     return {
       type: 'map', version: '1.10', tiledversion: '1.11.0', orientation: 'orthogonal', renderorder: 'right-down',
       width: Math.ceil(this.width / 16), height: HEIGHT / 16, tilewidth: 16, tileheight: 16, infinite: false,
@@ -108,6 +111,7 @@ export class LevelBuilder {
       properties: [
         { name: 'id', type: 'string', value: this.id },
         { name: 'parTime', type: 'float', value: this.parTime },
+        ...fast,
       ],
       layers,
     };

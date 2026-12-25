@@ -14,7 +14,7 @@ const end = (over: Partial<PhaseEnd> = {}): PhaseEnd => ({
   whole: true,
   livesLost: 2,
   falls: 1,
-  secondsUnderPar: 0,
+  secondsOverFast: 30,
   flowers: 1,
   flowersTotal: 3,
   pao: 10,
@@ -60,10 +60,13 @@ describe('the sticker album', () => {
   });
 
   it('knows the skills: early, dry, half a million, every pão de queijo of a phase', () => {
-    expect(forPhaseClear(end({ secondsUnderPar: STICKER.early }))).toEqual(['early']);
-    expect(forPhaseClear(end({ secondsUnderPar: STICKER.early - 0.1 }))).toEqual([]);
-    // A fight's par time is far from how long a fight takes, so no fight is early.
-    expect(forPhaseClear(end({ phase: '2-3', boss: true, secondsUnderPar: STICKER.early + 30 }))).toEqual(['road']);
+    expect(forPhaseClear(end({ secondsOverFast: STICKER.early }))).toEqual(['early']);
+    expect(forPhaseClear(end({ secondsOverFast: STICKER.early + 0.1 }))).toEqual([]);
+    // Picked up at a checkpoint after a game over, the clock is not the phase's own.
+    expect(forPhaseClear(end({ secondsOverFast: 0, whole: false }))).toEqual([]);
+    // A phase with no fast time, and a fight, which is as long as its rounds: neither is early.
+    expect(forPhaseClear(end({ secondsOverFast: Infinity }))).toEqual([]);
+    expect(forPhaseClear(end({ phase: '2-3', boss: true, secondsOverFast: 0 }))).toEqual(['road']);
     expect(forPhaseClear(end({ phase: '4-2', falls: 0 }))).toEqual(['dry']);
     expect(forPhaseClear(end({ phase: '4-1', falls: 0 }))).toEqual([]);
     expect(forPhaseClear(end({ total: STICKER.figures }))).toEqual(['figures']);

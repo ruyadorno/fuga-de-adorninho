@@ -646,7 +646,7 @@ export class GameScene extends Phaser.Scene {
           whole: this.whole,
           livesLost: this.lost,
           falls: this.falls,
-          secondsUnderPar: this.level.parTime > 0 ? this.level.parTime - result.time : 0,
+          secondsOverFast: this.level.fastTime === undefined ? Infinity : result.time - this.level.fastTime,
           flowers: result.hibiscus,
           flowersTotal: result.hibiscusTotal,
           pao: pao.filter((k) => k.taken).length,

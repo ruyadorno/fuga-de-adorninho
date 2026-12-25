@@ -24,6 +24,11 @@
    "value": 77
   },
   {
+   "name": "fastTime",
+   "type": "float",
+   "value": 64.4
+  },
+  {
    "name": "way",
    "type": "string",
    "value": "89:sprint 141:hop 208:hop 279:hop 341:jump 459:run 470:hop 534:hop 583:jump 746:sprint 788:hop 846:hop 904:hop 961:hop 1023:jump 1114:jump 1160:duck 1213:up 1218:hop 1274:run 1279:jump 1500:jump 1547:duck 1571:up 1633:duck 1658:up v24:go v18:duck 1981:up 2008:jump 2078:jump 2245:sprint 2297:jump 2417:jump 2541:jump 2662:hop 2726:run 2736:hop 2787:jump 2965:sprint 3007:jump 3109:hop 3161:jump 3208:duck 3247:up 3253:hop 3314:hop 3369:run 3374:jump 3598:jump 3660:jump 3694:duck 3753:up 3756:hop 3800:hop 3848:hop 3882:jump 4067:jump 4113:duck 4138:up v24:go v26:go v22:go v24:go 4940:hop 4973:hop 5006:hop 5039:jump 5100:sprint 5132:jump 5205:duck 5252:up 5256:hop 5332:run 5338:hop 5396:jump 5592:jump 5702:duck 5808:up 5812:jump 5878:hop 5928:hop 5978:jump 6064:jump 6238:sprint 6280:jump 6399:hop 6469:run 6475:hop 6525:hop 6570:jump 6612:duck 6651:up v24:go v22:go 7098:jump 7141:duck 7176:up 7200:jump 7286:jump 7356:hop 7408:sprint 7412:jump 7531:hop 7591:run 7595:jump"

@@ -128,7 +128,7 @@ export const FR: Words = {
     beach: { name: 'Bienvenue à la plage', how: 'Termine le jeu' },
     scratch: { name: 'Pas une égratignure', how: 'Termine un niveau sans perdre de vie' },
     claw: { name: 'Même pas mal', how: 'Bats un boss sans perdre de vie' },
-    early: { name: 'En avance, pour une fois', how: 'Termine un niveau 20 secondes plus vite que prévu' },
+    early: { name: 'En avance, pour une fois', how: 'Termine un niveau presque aussi vite que possible' },
     dry: { name: 'Pieds au sec', how: 'Traverse la marée haute du 4-2 sans tomber' },
     ticket: { name: 'Aller simple', how: 'Termine le jeu sans jamais continuer' },
     figures: { name: 'Un demi-million', how: 'Marque 500\u202f000 points en une partie' },

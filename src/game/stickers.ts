@@ -71,8 +71,8 @@ export interface PhaseEnd {
   /** Lives lost in it, to a hit or to a fall. */
   livesLost: number;
   falls: number;
-  /** Seconds left of its par time. */
-  secondsUnderPar: number;
+  /** Seconds it took beyond the phase's fast time (`Level.fastTime`). Infinity for a phase that has none. */
+  secondsOverFast: number;
   flowers: number;
   flowersTotal: number;
   pao: number;
@@ -91,7 +91,7 @@ export function forPhaseClear(e: PhaseEnd): StickerId[] {
   if (journey) got.push(journey);
   const clean = e.whole && e.livesLost === 0;
   if (clean) got.push(e.boss ? 'claw' : 'scratch');
-  if (!e.boss && e.secondsUnderPar >= STICKER.early) got.push('early');
+  if (!e.boss && e.whole && e.secondsOverFast <= STICKER.early) got.push('early');
   if (e.phase === HIGH_TIDE && e.whole && e.falls === 0) got.push('dry');
   if (e.total >= STICKER.figures) got.push('figures');
   if (e.paoTotal > 0 && e.pao >= e.paoTotal) got.push('cafe');

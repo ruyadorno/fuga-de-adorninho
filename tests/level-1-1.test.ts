@@ -59,19 +59,19 @@ describe('Scenario 1, Phase 1: the office', () => {
 
   it('hides the life and the second hibiscus along the top shelves of the archive', () => {
     const sim = new Sim({ ...loadLevel('1-1'), hazards: [] });
-    sim.player.x = 3540;
+    sim.player.x = 3860;
     // Up onto the bookcase, up again onto the tall one, over the gap, off the end, and once more from the last shelf.
-    const events = scriptedRun(sim, [3600, 3770, 3995, 4136, 4240], 4330);
+    const events = scriptedRun(sim, [3920, 4090, 4315, 4456, 4560], 4650);
     const found = events.filter((e) => e.type === 'pickup' && e.kind !== 'pao').map((e) => (e.type === 'pickup' ? e.kind : ''));
     expect(found).toEqual(['life', 'hibiscus']);
     expect(sim.lives).toBe(T.startLives + 1);
   });
 
   it('leaves the life out of reach of a jump from the floor', () => {
-    for (const takeOff of [4130, 4150, 4170]) {
+    for (const takeOff of [4450, 4470, 4490]) {
       const sim = new Sim({ ...loadLevel('1-1'), hazards: [] });
-      sim.player.x = 4100;
-      const events = scriptedRun(sim, [takeOff], 4300);
+      sim.player.x = 4420;
+      const events = scriptedRun(sim, [takeOff], 4620);
       expect(events.some((e) => e.type === 'pickup' && e.kind === 'life')).toBe(false);
     }
   });
