@@ -5,13 +5,13 @@
     python3 tools/promo/reel.py <out dir> <music file> [version ...]   # writes the .mp4 files in <out dir>
 
 A version is an entry of `reels` in words.json (all of them when none is named): the file it
-makes, its words, and its cut, which is a list of shots of shots.json, each with the caption
-over it and how many bars of the tune it lasts. A version that names a `wide` file is made for
-a wide screen as well, the play view in the middle and as tall as the screen, the words beside
-it and no buttons: name it `<version>:wide` to make only that one. Under the play view stand the game's three buttons, and each one goes
-down while the test bot holds it, so the film shows what is pressed. The last entry is the
-closing card. The music is a render of the title tune ("Hoje Não, Chefe", 144 beats a minute,
-so a bar is one and two thirds of a second and fifty frames).
+makes, its words, and its cut, which is a list of shots of shots.json, each with the words
+over it and how many bars of the tune it lasts. The play view is as wide as the screen, with the
+logo over it and the address under it, and the words lie over its top (lower down in a cut
+marked `low`). A version that names a `wide` file is made for a wide screen as well, the play
+view in the middle and as tall as the screen: name it `<version>:wide` to make only that one.
+The last entry is the closing card. The music is a render of the title tune ("Hoje Não, Chefe",
+144 beats a minute, so a bar is one and two thirds of a second and fifty frames).
 
 Every frame is put together here and handed straight to ffmpeg, which must be installed.
 """
@@ -28,7 +28,6 @@ FILM = os.path.join(HERE, '.cache', 'film')
 FPS = 30
 BAR = 50          # frames in a bar of the tune
 POP = 9           # frames a caption takes to arrive
-TAP = 5           # frames a button stays down for the shortest press, so that a tap is seen
 LOUD = -14        # LUFS, what Instagram and YouTube play at
 
 
@@ -44,17 +43,6 @@ def pop(t):
     if t >= 1:
         return 1.0
     return 0.55 + 0.45 * (1 - (1 - t) ** 3) + 0.1 * (4 * t * (1 - t)) * (t > 0.4)
-
-
-def shown(presses):
-    """The presses as the buttons show them: none shorter than TAP frames."""
-    out = []
-    left = {'duck': 0, 'sprint': 0, 'jump': 0}
-    for held in presses:
-        for k in left:
-            left[k] = TAP if held[k] else max(0, left[k] - 1)
-        out.append({k: left[k] > 0 for k in left})
-    return out
 
 
 def scaled(layer, k):
@@ -95,8 +83,6 @@ def make(out, music, lay, version, wide=False):
     layer = lambda f: Image.open(os.path.join(reel, f)).convert('RGBA')  # noqa: E731
     grounds = {}
     captions = {}
-    b = lay.get('buttons')
-    buttons = {k: {d: layer(f'button-{k}-{d}.png') for d in ('up', 'down')} for k in ('duck', 'sprint', 'jump')} if b else {}
     mask = rounded(vw, vh, lay['radius']) if lay['radius'] else None
     end_mask = rounded(ew, eh, lay['end'].get('radius', lay['radius']))
     pill = own('pill.png')
@@ -117,7 +103,6 @@ def make(out, music, lay, version, wide=False):
     for cut in cuts:
         shot = cut['shot']
         frames = sorted(f for f in os.listdir(os.path.join(FILM, shot)) if f.startswith('frame-'))
-        presses = shown(json.load(open(os.path.join(FILM, shot, 'presses.json'))))
         count = round(cut['bars'] * BAR)
         skip = cut.get('skip', 0)
         if skip + count > len(frames):
@@ -148,10 +133,6 @@ def make(out, music, lay, version, wide=False):
                     centred(im, scaled(pill, pop(at / POP)), (px, py, pw, pill.height))
             else:
                 im.paste(enlarged(film, vw), (vx, vy), mask)
-                held = presses[skip + i]
-                for k, x in zip(buttons, b['x'] if b else ()):
-                    art = buttons[k]['down' if held[k] else 'up']
-                    im.paste(art, (round(x), b['y']), art)
                 # The words go on last: on the wide screen they lie over the play view.
                 centred(im, scaled(captions[key], pop(i / POP) if fresh else 1), box)
             ff.stdin.write(im.tobytes())

@@ -241,16 +241,23 @@ function stickerCard(id, [w, h]) {
 // The video's still layers
 // ---------------------------------------------------------------------------------------------
 
-/** Where things stand in the video, in its 1080 by 1920 pixels. reel.py reads this. */
+/**
+ * Where things stand in the video, in its 1080 by 1920 pixels. reel.py reads this. The play view is as wide as the
+ * screen (four and a half screen pixels to each of the game's), the logo stands over it and the address under it, and
+ * the words lie over its top. No buttons. Instagram covers the top 250 and the bottom 340 pixels with its own things,
+ * so all of it stands between them.
+ */
 const REEL = {
   size: STORY,
-  view: [60, 470, 960, 960],
-  radius: 22,
-  caption: [0, 196, 1080, 260],
-  buttons: { y: 1476, w: 296, h: 124, gap: 36 },
-  end: { view: [60, 680, 960, 640], top: 250, pill: [0, 1280, 1080] },
+  view: [0, 400, 1080, 1080],
+  radius: 0,
+  logo: [416, 232],
+  caption: [0, 350, 1080, 290],
+  // Where the words go in a scene that keeps him at the top of the view (`low` in its cut).
+  captionLow: [0, 1105, 1080, 290],
+  foot: 1536,
+  end: { view: [60, 680, 960, 640], radius: 22, top: 250, pill: [0, 1280, 1080] },
 };
-REEL.buttons.x = ['duck', 'sprint', 'jump'].map((_, i) => (1080 - 3 * REEL.buttons.w - 2 * REEL.buttons.gap) / 2 + i * (REEL.buttons.w + REEL.buttons.gap));
 
 /**
  * The same video on a wide screen, 1920 by 1080, for YouTube: the play view in the middle, as tall as the screen
@@ -275,13 +282,17 @@ function hole([x, y, w, h]) {
   return `<div class="shot" style="position:absolute;left:${x - 8}px;top:${y - 8}px;width:${w + 16}px;height:${h + 16}px;background:#000"></div>`;
 }
 function reelGround(ground) {
+  const [x, y, w, h] = REEL.view;
+  const [wide, top] = REEL.logo;
   return page(1080, 1920, ground, `
-    ${hole(REEL.view)}
-  `, `--sun:${((REEL.view[1] + 480) / 1920) * 100}%`);
+    <img src="${url(path.join(ASSETS, 'frame', 'logo.png'))}" width="${wide}" height="${Math.round((wide * 344) / 1278)}" style="position:absolute;left:${(1080 - wide) / 2}px;top:${top}px">
+    <div style="position:absolute;left:${x}px;top:${y - 8}px;width:${w}px;height:${h + 16}px;background:#000;border:solid ${INK};border-width:8px 0"></div>
+    <div style="position:absolute;left:0;width:1080px;top:${REEL.foot - 60}px;height:120px;display:grid;place-items:center">${address(46)}</div>
+  `, `--sun:${((y + h / 2) / 1920) * 100}%`);
 }
 function reelCaption(words) {
   const [, , w, h] = REEL.caption;
-  return `<div style="width:${w}px;height:${h}px;display:grid;place-items:center"><h1 class="h" style="font-size:88px;max-width:900px;transform:rotate(-2deg)">${words}</h1></div>`;
+  return `<div style="width:${w}px;height:${h}px;display:grid;place-items:center"><h1 class="h" style="font-size:98px;max-width:1000px;transform:rotate(-2deg)">${words}</h1></div>`;
 }
 function reelEnd(words) {
   const [x, y, w, h] = REEL.end.view;
@@ -343,9 +354,6 @@ for (const [name, reel] of Object.entries(STR.reels)) {
   add(`reel/${name}/end.png`, reelEnd(reel), STORY);
   add(`reel/${name}/pill.png`, `<div style="padding:0 0 14px">${pill(reel.pill, 48)}</div>`, null, true);
   for (const [key, words] of Object.entries(reel.captions)) add(`reel/${name}/caption-${key}.png`, reelCaption(words), [REEL.caption[2], REEL.caption[3]], true);
-}
-for (const k of ['duck', 'sprint', 'jump']) {
-  for (const down of [false, true]) add(`reel/button-${k}-${down ? 'down' : 'up'}.png`, `<div style="padding:0 0 14px">${button(k, REEL.buttons.w, REEL.buttons.h, down)}</div>`, null, true);
 }
 
 // The wide video's layers, laid out as the tall one's are, in a folder of their own.

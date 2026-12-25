@@ -126,7 +126,8 @@
           "shot": "forest",
           "caption": "forest",
           "bars": 2,
-          "ground": "sky"
+          "ground": "sky",
+          "low": true
         },
         {
           "shot": "beach",
@@ -270,7 +271,8 @@
           "shot": "forest",
           "caption": "forest",
           "bars": 2,
-          "ground": "sky"
+          "ground": "sky",
+          "low": true
         },
         {
           "shot": "beach",
