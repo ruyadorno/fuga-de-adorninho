@@ -134,9 +134,7 @@ def make(out, music, lay, version, wide=False):
                 captions[key] = own(f'caption-{key}.png')
             fresh = key != said
             said = key
-            if not fresh:
-                plate = plate.copy()
-                centred(plate, captions[key], lay['caption'])
+            box = lay.get('captionLow' if cut.get('low') else 'caption') or lay['caption']
         for i in range(count):
             im = plate.copy()
             film = Image.open(os.path.join(FILM, shot, frames[skip + i])).convert('RGB')
@@ -154,8 +152,8 @@ def make(out, music, lay, version, wide=False):
                 for k, x in zip(buttons, b['x'] if b else ()):
                     art = buttons[k]['down' if held[k] else 'up']
                     im.paste(art, (round(x), b['y']), art)
-                if fresh:
-                    centred(im, scaled(captions[key], pop(i / POP)), lay['caption'])
+                # The words go on last: on the wide screen they lie over the play view.
+                centred(im, scaled(captions[key], pop(i / POP) if fresh else 1), box)
             ff.stdin.write(im.tobytes())
     ff.stdin.close()
     if ff.wait() != 0:

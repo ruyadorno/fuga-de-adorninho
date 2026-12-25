@@ -254,16 +254,20 @@ REEL.buttons.x = ['duck', 'sprint', 'jump'].map((_, i) => (1080 - 3 * REEL.butto
 
 /**
  * The same video on a wide screen, 1920 by 1080, for YouTube: the play view in the middle, as tall as the screen
- * (four and a half screen pixels to each of the game's), the words in the bar on its left and the logo and the
- * address in the bar on its right. No buttons here. The closing card has a smaller view, beside the title and where
- * to play. A version is made wide when it names the file (`wide` in words.json).
+ * (four and a half screen pixels to each of the game's), the words large on one line across its top, the logo at the
+ * foot of the bar on its left and the address at the foot of the one on its right. No buttons here. The closing card
+ * has a smaller view, beside the title and where to play. A version is made wide when it names the file (`wide` in
+ * words.json).
  */
 const WIDE = {
   size: [1920, 1080],
   view: [420, 0, 1080, 1080],
   radius: 0,
   bars: [[0, 412], [1508, 412]],
-  caption: [0, 190, 412, 700],
+  caption: [0, 16, 1920, 250],
+  // Where the words go in a scene that keeps him at the top of the view (`low` in its cut): lower down, clear of the foot.
+  captionLow: [0, 700, 1920, 250],
+  foot: 968,
   end: { column: [60, 900], view: [1020, 220, 840, 640], radius: 22, top: 172, pill: [60, 536, 900] },
 };
 
@@ -295,17 +299,20 @@ function reelEnd(words) {
 function wideColumn([left, width], top, body, gap = 0) {
   return `<div style="position:absolute;left:${left}px;width:${width}px;top:${top}px;display:grid;justify-items:center;gap:${gap}px">${body}</div>`;
 }
-/** The ground of a scene: the place of the play view, edge to edge between two lines of ink, and the logo and the address beside it. */
+/** The ground of a scene: the place of the play view, edge to edge between two lines of ink, and what stands at the foot of the bars. */
 function wideGround(ground) {
   const [x, y, w, h] = WIDE.view;
+  const foot = ([left, width], body) => `<div style="position:absolute;left:${left}px;width:${width}px;top:${WIDE.foot - 60}px;height:120px;display:grid;place-items:center">${body}</div>`;
   return page(1920, 1080, ground, `
     <div style="position:absolute;left:${x - 8}px;top:${y}px;width:${w + 16}px;height:${h}px;background:#000;border:solid ${INK};border-width:0 8px"></div>
-    <div style="position:absolute;left:${WIDE.bars[1][0]}px;width:${WIDE.bars[1][1]}px;top:0;height:1080px;display:grid;place-content:center;justify-items:center;gap:34px"><img src="${url(path.join(ASSETS, 'frame', 'logo.png'))}" width="364" height="98">${address(36)}</div>
+    ${foot(WIDE.bars[0], `<img src="${url(path.join(ASSETS, 'frame', 'logo.png'))}" width="350" height="94">`)}
+    ${foot(WIDE.bars[1], address(40))}
   `, '--sun:50%');
 }
+/** The words of a scene, on one line: they lie over the top of the play view and reach into the bars. */
 function wideCaption(words) {
   const [, , w, h] = WIDE.caption;
-  return `<div style="width:${w}px;height:${h}px;display:grid;place-items:center"><h1 class="h" style="font-size:62px;max-width:${w - 76}px;-webkit-text-stroke-width:12px;text-shadow:0 7px 0 ${INK};transform:rotate(-2deg)">${words}</h1></div>`;
+  return `<div style="width:${w}px;height:${h}px;display:grid;place-items:center"><h1 class="h" style="font-size:100px;white-space:nowrap;-webkit-text-stroke-width:16px;text-shadow:0 9px 0 ${INK};transform:rotate(-1.5deg)">${words}</h1></div>`;
 }
 function wideEnd(reel) {
   const [x, y, w, h] = WIDE.end.view;
