@@ -230,8 +230,8 @@ export function hazardView(scene: Phaser.Scene, h: Hazard): View {
       return new LiftView(scene, h);
     case 'turnstile':
       return shutterGate(scene, h);
-    case 'stapler':
-    case 'folder':
+    case 'dropped-tyre':
+    case 'dropped-spanner':
       return thrownView(scene, h);
     case 'claw':
       return clawView(scene, h);

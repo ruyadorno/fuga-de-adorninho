@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOSS, BossFight, HeliBot } from '../src/game/boss';
+import { DIGGER } from '../src/game/bossBeach';
 import { pieceLevel } from '../src/game/stretch';
 import { NO_INPUT, type PlayerInput } from '../src/game/types';
 import { wayWindows } from '../src/game/wayBot';
@@ -32,6 +33,14 @@ describe('the helicopter boss', () => {
     expect(seen.filter((e) => e === 'bossThrow').length).toBeGreaterThanOrEqual(BOSS.rounds[0].throws.length);
     expect(seen).toContain('bossClaw');
     expect(seen).toContain('bossStuck');
+  });
+
+  it('drops the tyre and the spanner of the other fights, at their sizes, with room for a slide', () => {
+    expect(new Set(BOSS.rounds.flatMap((r) => r.throws))).toEqual(new Set(['tyre', 'spanner']));
+    expect(BOSS.size.tyre).toEqual(DIGGER.throw.tyre);
+    expect(BOSS.size.spanner).toEqual(DIGGER.throw.spanner);
+    expect(BOSS.spannerUp + BOSS.inset.spanner).toBeGreaterThanOrEqual(T.duckClearance);
+    expect(BOSS.tyreBounce).toBeLessThanOrEqual(DIGGER.throw.tyreBounce);
   });
 
   it('hurts a player who just keeps running', () => {

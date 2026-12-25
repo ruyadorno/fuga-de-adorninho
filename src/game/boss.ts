@@ -3,7 +3,7 @@ import { GROUND_Y } from '../levels/testTrack';
 import { BOSS, FIGHT, TUNING, type Tuning, derived } from '../tuning';
 import { Bot, timeAbove } from './bot';
 import { FightScript, type Pattern } from './fightScript';
-import { type Hazard, type HazardKind, groundBox, registerHazard } from './hazards';
+import { type Hazard, registerHazard } from './hazards';
 import type { Level } from './level';
 import { bodyRect } from './player';
 import { Sim, type SimEvent, type SimStart } from './sim';
@@ -13,10 +13,10 @@ import { WayBot } from './wayBot';
 
 /**
  * The helicopter boss of Scenario 1. Three rounds, and each ends with the opening: the boss
- * throws office supplies (staplers skid along the ground: jump; folders fly at head height:
- * duck), then the helicopter lowers a grabbing claw, which sticks in the ground for a
- * moment. Landing on the stuck claw's flat top is the only way to hurt it. Three of those
- * bring the helicopter down.
+ * drops what the other bosses throw (a tyre bounces along the street: jump; a spanner flies at
+ * head height: slide), then the helicopter lowers a grabbing claw, which sticks in the ground
+ * for a moment. Landing on the stuck claw's flat top is the only way to hurt it. Three of
+ * those bring the helicopter down.
  *
  * Before the opening a round has an attack, a stretch of street, or both (`FIGHT.rounds`).
  * The attack is the rasante: the helicopter itself sweeps the street, low with its skids at
@@ -28,12 +28,22 @@ export { BOSS };
 const SIZE = BOSS.size;
 const CLAW = BOSS.clawHurt;
 
-function thrown(name: 'stapler' | 'folder', hurt: HazardKind['hurt']): void {
+type Thrown = 'tyre' | 'spanner';
+/** What the helicopter drops has names of its own: the road has a tyre and a spanner too, with other rules. */
+const DROPPED = 'dropped-';
+
+/**
+ * Something dropped from the helicopter: it comes down to the street ahead and then comes at
+ * him along it. `up` is how far over the street its underside is, by the time since it landed.
+ */
+function thrown(name: Thrown, answer: 'jump' | 'duck', up: (landed: number) => number): void {
+  const [w, tall] = SIZE[name];
+  const inset = BOSS.inset[name];
   registerHazard({
-    name,
-    answer: name === 'stapler' ? 'jump' : 'duck',
-    w: SIZE[name][0],
-    h: SIZE[name][1],
+    name: DROPPED + name,
+    answer,
+    w,
+    h: tall,
     init: (h) => {
       h.data.speed = BOSS.throwSpeed;
       h.data.lift = 1; // 1 at the helicopter, 0 once it is down in its lane
@@ -41,12 +51,13 @@ function thrown(name: 'stapler' | 'folder', hurt: HazardKind['hurt']): void {
     update: (h, dt) => {
       h.x -= h.data.speed! * dt;
       h.data.lift = Math.max(0, h.data.lift! - dt / BOSS.throwDrop);
+      h.y = GROUND_Y - up(Math.max(0, h.age - BOSS.throwDrop));
     },
-    hurt: (h) => (h.data.lift! > 0.25 ? [] : hurt(h)),
+    hurt: (h) => (h.data.lift! > 0.25 ? [] : [{ x: h.x + inset, y: h.y - tall + inset, w: w - inset * 2, h: tall - inset * 2 }]),
   });
 }
-thrown('stapler', (h) => groundBox(h, 1));
-thrown('folder', (h) => [{ x: h.x + 1, y: h.y - SIZE.folder[1], w: SIZE.folder[0] - 2, h: SIZE.folder[1] - BOSS.duckClearance }]);
+thrown('tyre', 'jump', (landed) => BOSS.tyreBounce * Math.abs(Math.sin(landed * 6)));
+thrown('spanner', 'duck', () => BOSS.spannerUp);
 
 /** The claw: comes down, sticks, and after a while pulls free. Its sides hurt; its top is the opening. */
 registerHazard({
@@ -94,7 +105,7 @@ registerHazard({
 
 export type BossEvent =
   | SimEvent
-  | { type: 'bossThrow'; kind: 'stapler' | 'folder' | 'tyre' | 'spanner' }
+  | { type: 'bossThrow'; kind: 'tyre' | 'spanner' }
   | { type: 'bossClaw' }
   | { type: 'bossBrake' }
   | { type: 'bossCast'; floor: number }
@@ -232,7 +243,7 @@ export class BossFight {
     } else if (this.stage === 'throwing' && this.timer <= 0) {
       if (this.thrownCount < round.throws.length) {
         const kind = round.throws[this.thrownCount++]!;
-        sim.addHazard({ kind, x: p.x + BOSS.ahead, y: GROUND_Y }, 'drop');
+        sim.addHazard({ kind: DROPPED + kind, x: p.x + BOSS.ahead, y: GROUND_Y }, 'drop');
         events.push({ type: 'bossThrow', kind });
         this.timer = round.gap;
       } else {

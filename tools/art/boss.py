@@ -172,24 +172,6 @@ def claw(stuck):
     return pop(pixels(P, colors=16)), -2, -35
 
 
-def stapler():
-    P = Painter(16, 11)
-    P.grr((1, 6.4, 15, 9.6), 1, [(0, C('#6a7488')), (1, C('#2a3040'))])
-    P.gpoly([(1.5, 5.6), (13, 1.6), (15, 3.2), (14.4, 6), (2, 7)], ramp3('#ff8a7a', '#e2332c', '#8a1420'))
-    P.poly([(3, 5.4), (11, 2.6), (11.4, 3.4), (3.4, 6)], C('#ffffff', 110))
-    P.rect(2, 6, 14, 6.7, C('#c8d0e0'))
-    return pop(pixels(P, colors=10)), -1, -10
-
-
-def folder():
-    P = Painter(18, 15)
-    P.gpoly([(2, 4), (8, 2), (9, 4), (16, 4), (16, 13), (2, 13)], ramp3('#ffe9a0', '#f0c050', '#b8862a'))
-    P.gpoly([(1, 6), (17, 5), (16, 13), (2, 13)], [(0, C('#fff2b8')), (1, C('#e0a838'))])
-    P.rect(4, 8, 11, 8.8, C('#ffffff'))
-    P.rect(4, 10, 9, 10.8, C('#b8862a', 170))
-    return pop(pixels(P, colors=10)), -1, -43
-
-
 def hook():
     """The hook the helicopter drags along the pavement on a high pass. Its anchor is where it touches the street."""
     P = Painter(22, 27)
@@ -215,7 +197,7 @@ def arrow():
 ALL = {
     'heli-body': heli_body, 'heli-rotor-0': lambda: heli_rotor(0), 'heli-rotor-1': lambda: heli_rotor(1),
     'heli-tail-0': lambda: tail_rotor(0), 'heli-tail-1': lambda: tail_rotor(1),
-    'stapler': stapler, 'folder': folder, 'claw-open': lambda: claw(False), 'claw-stuck': lambda: claw(True),
+    'claw-open': lambda: claw(False), 'claw-stuck': lambda: claw(True),
     'land-arrow': arrow, 'hook': hook,
 }
 
@@ -226,7 +208,7 @@ if __name__ == '__main__':
     sheet.alpha_composite(heli_rotor(0)[0], (4, 2))
     sheet.alpha_composite(body, (4, 10))
     x = body.width + 10
-    for fn in (lambda: claw(False), lambda: claw(True), arrow, stapler, folder):
+    for fn in (lambda: claw(False), lambda: claw(True), arrow, hook):
         im = fn()[0]
         sheet.alpha_composite(im, (x, 10))
         x += im.width + 4

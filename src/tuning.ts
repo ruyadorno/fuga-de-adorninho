@@ -112,7 +112,7 @@ export const FIGHT = {
   ],
 } as const;
 
-/** The helicopter boss of Scenario 1: what it throws, how fast, and how long the claw stays stuck. */
+/** The helicopter boss of Scenario 1: what it drops, how fast, and how long the claw stays stuck. */
 export const BOSS = {
   hp: 3,
   /** How far ahead of Adorninho thrown things and the claw come down. */
@@ -134,18 +134,26 @@ export const BOSS = {
   reelMiss: 1.08,
   /** What is thrown in each round, and the seconds between throws. */
   rounds: [
-    { throws: ['stapler', 'folder', 'stapler'], gap: 1.45 },
-    { throws: ['folder', 'stapler', 'stapler', 'folder'], gap: 1.15 },
-    { throws: ['stapler', 'folder', 'stapler', 'folder', 'folder', 'stapler'], gap: 0.95 },
+    { throws: ['tyre', 'spanner', 'tyre'], gap: 1.45 },
+    { throws: ['spanner', 'tyre', 'tyre', 'spanner'], gap: 1.15 },
+    { throws: ['tyre', 'spanner', 'tyre', 'spanner', 'spanner', 'tyre'], gap: 0.95 },
   ],
-  /** Room under a folder: a slide fits, a run does not. */
-  duckClearance: TUNING.duckClearance,
+  /**
+   * How high the tyre bounces off the street, and how high over it the spanner flies: a slide
+   * fits under it, a run does not. This is the first fight, so the tyre bounces half as high
+   * as on the road and hurts a little further in: a tapped jump has 124 ms to clear it, and
+   * one held for a tenth of a second has 206.
+   */
+  tyreBounce: 2,
+  spannerUp: TUNING.duckClearance + 2,
+  /** How far in from its picture's edges each of them hurts. */
+  inset: { tyre: 3, spanner: 2 },
   /** What he bounces off the claw with, as a part of a jump. */
   bounce: 0.8,
   /** Seconds before the first throw of an opening. */
   firstThrow: 0.5,
-  /** How wide and tall what comes down is. A folder's height is its top over the street. */
-  size: { stapler: [14, 9], folder: [16, 46], claw: [32, 30] },
+  /** How wide and tall what comes down is: the tyre and the spanner are the ones of the road. */
+  size: { tyre: [16, 16], spanner: [18, 9], claw: [32, 30] },
   /** The claw's sides hurt: this far in from each side, and from this far below its top. */
   clawHurt: { inset: 6, below: 14 },
   /** A landing on the claw counts from this far above its top to this far below, and this far beyond each side. */
