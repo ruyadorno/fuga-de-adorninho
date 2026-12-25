@@ -154,12 +154,6 @@
           "ground": "dusk"
         },
         {
-          "shot": "digger",
-          "caption": "boss",
-          "bars": 1,
-          "ground": "dusk"
-        },
-        {
           "shot": "sunset",
           "end": true,
           "bars": 3,
@@ -294,12 +288,6 @@
         },
         {
           "shot": "jaguar",
-          "caption": "boss",
-          "bars": 1,
-          "ground": "dusk"
-        },
-        {
-          "shot": "digger",
           "caption": "boss",
           "bars": 1,
           "ground": "dusk"
