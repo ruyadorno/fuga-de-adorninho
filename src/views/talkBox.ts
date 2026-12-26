@@ -6,8 +6,8 @@ import { STR } from '../strings';
 import { TALK } from '../tuning';
 import { INK, Layer } from './ui';
 
-/** The portraits (tools/art/portraits.py): heads and nothing else, in frames `side` pixels square, two to a face, the mouth open and then shut. */
-export const PORTRAITS = { key: 'portraits', file: 'sprites/portraits.png', side: 40 } as const;
+/** The portraits (tools/art/portraits.py): small squares `side` pixels wide with a face filling each, two to a face, the mouth open and then shut. */
+export const PORTRAITS = { key: 'portraits', file: 'sprites/portraits.png', side: 20 } as const;
 
 /** The first frame of each face on the sheet, and the frame it rests on when nobody is typing its words. */
 const FACES: Readonly<Record<'hero' | TalkId, { at: number; rest: number }>> = {
@@ -22,7 +22,7 @@ const FACES: Readonly<Record<'hero' | TalkId, { at: number; rest: number }>> = {
 // The band is the top hint's, taller: a face at the speaker's end of it, and his words beside it.
 const BAND = { y: 3, h: 46, alpha: 0.84 };
 /** From the side of the view to a face, and to the words where they begin at the side. */
-const EDGE = 3;
+const EDGE = 6;
 const MARGIN = 6;
 const FACE_Y = BAND.y + (BAND.h - PORTRAITS.side) / 2;
 const GAP = 6;

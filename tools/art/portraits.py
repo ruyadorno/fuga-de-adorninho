@@ -3,9 +3,10 @@
     python3 tools/art/portraits.py             # a quarter of a minute on 4 cores
     python3 tools/art/portraits.py board.png   # also writes them enlarged, for a look
 
-A portrait is the head of the game's own figure (adorninho.py) and nothing of his body, twice
-the size it has in play: the model is made bigger and drawn again, so the hair and the hats have
-twice the detail, and the face is painted on it as it is in play. Each has two
+A portrait is a small square of the game's own figure (adorninho.py) at the size he has in
+play, the whole of him modelled and the square laid on his face: the face fills it, and what
+shows of his shoulders under it is really there. (ZOOM draws him bigger: the model is made
+bigger and drawn again, and the face is painted on it as it is in play.) Each has two
 frames, mouth open and mouth shut, which the box alternates while the words are typed. The boss
 wears what he wears in the fight: his suit in the helicopter and in the lorry, the pith helmet on
 the jaguar (and by then a grin that will not go away), the hard hat on the excavator.
@@ -30,9 +31,9 @@ from sdf import finish  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(ROOT, 'public', 'assets', 'sprites', 'portraits.png')
-SIDE = 40
+SIDE = 20
 # How many pixels of a portrait one pixel of the figure in play takes.
-ZOOM = 2
+ZOOM = 1
 
 # Standing still and turned to whoever he is talking to: more of the face than a run shows.
 STILL = dict(body_yaw=36, head_yaw=66, near_arm=(-6, 6), far_arm=(6, 14))
@@ -52,8 +53,9 @@ PORTRAITS = {
 
 
 # Where the middle of each picture is from the middle of the head, in his own pixels (right, up):
-# toward the face, so that all of it is in, and up under a hat, so that the hat is.
-LOOK = {'hero': (1.0, -1.0), 'boss': (3.0, -0.5), 'lorry': (3.0, -0.5), 'jaguar': (3.0, 1.0), 'digger': (3.0, 0.5)}
+# toward the face, so that all of it is in, down far enough for his collar to show, and less so
+# under a hat, so that the hat shows.
+LOOK = {'hero': (1.0, -2.0), 'boss': (2.5, -1.5), 'lorry': (2.5, -1.5), 'jaguar': (2.5, 0.5), 'digger': (2.5, 0.5)}
 
 
 def scale(S, k):
@@ -69,13 +71,11 @@ def scale(S, k):
 
 
 def head(who, hat, face, look):
-    """His head, ZOOM times the size it has in play, in a picture SIDE square. `look` moves the middle of the picture, in his own pixels: right and up."""
+    """A picture SIDE square with his face in the middle of it, ZOOM times the size it has in play. `look` moves the middle of the picture, in his own pixels: right and up."""
     pose = dict({'hero': HERO, 'boss': BOSS, 'mad': MAD}[who], face=face)
     S, ov, info = A.build('aloha' if who == 'hero' else 'office', pose)
     Hd = info['Hd']
     hy = math.radians(pose['head_yaw'])
-    # Just the head: everything from the shoulders down is left out of the picture.
-    S.prims = S.prims[:next(i for i, p in enumerate(S.prims) if p[3] == 'torso')]
     if hat:               # nothing of his quiff comes through a hat: only the cap of hair under it is left
         S.prims = [p for p in S.prims if not (p[3] == 'hair' and p[0] == 'c')]
     if hat == 'pith':     # the jaguar rider's helmet, as tools/art/jaguar.py puts it on him
@@ -135,7 +135,7 @@ def backdrop(top, bottom):
 def portrait(job):
     name, k = job
     who, hat, faces, sky = PORTRAITS[name]
-    # The head and nothing under it: the face a little forward of the middle, and a hat with room over it.
+    # The face, a little forward of the middle of his head, with the top of his shoulders under it.
     cut = head(who, hat, faces[k], LOOK[name])
     if who != 'hero':   # the boss looks left, at Adorninho, from the other end of the box
         cut = cut.transpose(Image.FLIP_LEFT_RIGHT)
@@ -154,4 +154,4 @@ if __name__ == '__main__':
     sheet.save(OUT)
     print('portraits:', ', '.join(PORTRAITS), '|', len(frames), 'frames of', SIDE)
     if len(sys.argv) > 1:
-        sheet.resize((sheet.width * 5, sheet.height * 5), Image.NEAREST).save(sys.argv[1])
+        sheet.resize((sheet.width * 8, sheet.height * 8), Image.NEAREST).save(sys.argv[1])
