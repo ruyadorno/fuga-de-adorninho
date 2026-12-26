@@ -82,6 +82,19 @@ export const EN = {
   truck: { dodge: 'DODGE WHAT HE THROWS', stomp: 'JUMP ON THE EXHAUST CAP!' },
   digger: { name: 'FINAL BOSS', step: 'ON TO THE BUCKET, JUMP,\nAND DIVE ON HIS HARD HAT!' },
   jaguar: { watch: 'SHE GOES WHERE\nTHE STEAK GOES', stomp: 'GET OVER HER AND DIVE\nON THE HELMET!' },
+  /**
+   * The talk before each boss fight (src/game/talk.ts), in a box at the top of the view with the
+   * face of whoever is speaking. The boss speaks first and they take turns: three to five messages,
+   * each three lines of 23 letters at most. In the jungle the boss has lost his mind, and talks like it.
+   */
+  talk: {
+    /** Over Adorninho's words. Over the boss's is `boss.name`. */
+    hero: 'ADORNINHO',
+    city: ['WHERE DO YOU THINK\nYOU\'RE GOING,\nADORNINHO?!', 'I QUIT! I\'M OFF TO\nLIVE ON THE BEACH.', 'STOP DAYDREAMING AND\nGET BACK TO YOUR DESK!', 'NO WAY. I\'M OUT!'],
+    road: ['THERE YOU ARE! YOU OWE\nME A HELICOPTER!', 'TAKE IT OUT OF MY PAY.', 'THIS LORRY IS FULL OF\nYOUR PAPERWORK. GET IN!', 'SORRY, BOSS. I\'M ON\nHOLIDAY FOR GOOD.'],
+    jungle: ['LOOK, ADORNINHO! I GOT\nA JAGUAR! MUAHAHAHA!', 'BOSS?! ARE YOU\nFEELING OK?', 'SHE\'S MY NEW HEAD OF\nHR! THE MONKEYS ARE IN\nSALES! HEHEHE!', 'THE JUNGLE REALLY\nGOT TO YOU...', 'MEETING AT NINE! BRING\nTHE STEAK! MUAHAHAHA!'],
+    beach: ['FOUND YOU! NOBODY\nQUITS ON ME,\nADORNINHO!', 'YOU DROVE THAT THING\nALL THE WAY HERE?', 'THIS BEACH IS THE NEW\nOFFICE! YOUR OVERTIME\nSTARTS NOW!', 'NOT ON MY BEACH.\nTHIS ENDS HERE!'],
+  },
   jungle: { dive: 'DUCK IN THE AIR: DIVE!', hammock: 'JUMP, THEN DUCK TO DIVE:\nHAMMOCKS THROW YOU HIGHER', vine: 'JUMP: LET GO', rotten: 'A DIVE BREAKS\nA ROTTEN BOUGH' },
   tally: { title: 'PHASE CLEAR!', bossTitle: 'BOSS DOWN!', time: 'TIME', timeBonus: 'TIME BONUS', lifeBonus: 'LIVES', lifeReward: 'EXTRA LIFE', flowers: 'HIBISCUS', total: 'TOTAL', next: 'NEXT' },
   initials: { title: 'ENTER YOUR NAME', score: 'SCORE', /** For a game won whose best score is not the only one it made. */ top: 'TOP SCORE', letter: 'LETTER', ok: 'OK' },

@@ -2,7 +2,7 @@ import { FIGHT, ROAD, TRUCK, TUNING, type Tuning, derived } from '../tuning';
 import { roadStretches } from '../levels/roadStretches';
 import type { BossEvent } from './boss';
 import { Dodger, FULL_HOLD, tryJump } from './bot';
-import { FightScript, type Pattern } from './fightScript';
+import { FightScript, type Pattern, listening } from './fightScript';
 import { type Hazard, createHazard, registerHazard } from './hazards';
 import type { Level } from './level';
 import { PERIOD, ROAD_LINE, ROOF_Y, type RoadPiece } from './roadPiece';
@@ -142,6 +142,15 @@ export class TruckFight {
   readonly sim: Sim;
   hp: number = TRUCK.hp;
   stage: Stage = 'intro';
+  /** True while he and the boss talk before the fight (src/game/talk.ts): the first pattern waits for the last word. */
+  talking = false;
+  /**
+   * True while the fight itself takes him from coach to coach: all through the talk, when nobody
+   * is at the buttons, and after it until his next landing, so that he is handed back at the start
+   * of a roof, with all of it ahead of him.
+   */
+  led = false;
+  private double?: TruckBot;
   /** The lorry among the traffic. */
   readonly lorry: Vehicle;
   /** Seconds since he last threw something, for the view. */
@@ -232,7 +241,10 @@ export class TruckFight {
   step(input: PlayerInput, dt: number): BossEvent[] {
     const sim = this.sim;
     if (sim.status === 'running') this.steer(dt);
+    if (this.talking) this.led = true;
+    if (this.led) input = (this.double ??= new TruckBot(this, this.t)).decide(sim, dt);
     const events: BossEvent[] = sim.step(input, dt);
+    if (this.led && !this.talking && (sim.status !== 'running' || events.some((e) => e.type === 'land'))) this.led = false;
     if (events.some((e) => e.type === 'respawn')) {
       // Back on the first coach, with the clock back at the start: the round begins again. What he has lost stays lost.
       this.script.fall();
@@ -250,6 +262,7 @@ export class TruckFight {
     const round = TRUCK.rounds[this.round]!;
     const opening = this.stage === 'ahead' || this.stage === 'near' || this.stage === 'away';
     this.timer -= dt;
+    if (this.led && this.stage === 'intro') this.timer = listening(sim, this.timer, dt);
     this.sinceThrow += dt;
 
     if (opening && aboard && sim.roofUnder() === this.lorry.solids[CAP]) {

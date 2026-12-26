@@ -2,7 +2,7 @@ import { forestStretches } from '../levels/forestStretches';
 import { GROUND_Y } from '../levels/testTrack';
 import { FIGHT, JAGUAR, TUNING, type Tuning, derived } from '../tuning';
 import type { BossEvent } from './boss';
-import { FightScript, type Pattern } from './fightScript';
+import { FightScript, type Pattern, listening } from './fightScript';
 import { type Hazard, registerHazard } from './hazards';
 import type { Level } from './level';
 import { Sim, type SimStart } from './sim';
@@ -95,6 +95,8 @@ export class JaguarFight {
   readonly sim: Sim;
   hp: number = JAGUAR.hp;
   stage: JaguarStage = 'intro';
+  /** True while he and the boss talk before the fight (src/game/talk.ts): the first pattern waits for the last word. */
+  talking = false;
   /** Her seat along the trail, and her feet above it. */
   x: number;
   up = 0;
@@ -158,8 +160,9 @@ export class JaguarFight {
     return this.script.pattern;
   }
 
-  /** How far from the left of the view he is kept: further left while she leaps and eats, to show what is ahead. */
+  /** How far from the left of the view he is kept: further left while she leaps and eats, to show what is ahead, and further right while the boss talks, to show all of her. */
   get lead(): number {
+    if (this.talking) return JAGUAR.talkLead;
     return this.stage === 'leap' || this.stage === 'back' ? O.lead : JAGUAR.cameraLead;
   }
 
@@ -192,6 +195,7 @@ export class JaguarFight {
     const behind = p.x - JAGUAR.behind;
     const spot = this.spot;
     this.timer -= dt;
+    if (this.talking && this.stage === 'intro') this.timer = listening(sim, this.timer, dt);
 
     if (this.stage === 'intro') {
       this.x = behind - 90 * Math.max(0, this.timer / JAGUAR.intro);

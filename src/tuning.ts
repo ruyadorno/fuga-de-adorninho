@@ -363,6 +363,8 @@ export const JAGUAR = {
   ahead: 92,
   /** He sits further right in this fight, so that she shows behind him. */
   cameraLead: 100,
+  /** And further still while the boss talks before the fight, so that all of her and of him are in the view. */
+  talkLead: 136,
   /** How far the trail of the fight goes on: a quarter of an hour of running. */
   trailLength: 96_000,
   /** Seconds: he points the rod at a floor, the steak swings out to it, she leaps. */
@@ -739,6 +741,29 @@ export const STICKER = {
   rottenWindow: 2.5,
   /** Seconds a new sticker stays in the corner of the view. */
   toast: 2.6,
+} as const;
+
+/**
+ * The talk before a boss fight (src/game/talk.ts, `STR.talk`): the boss and Adorninho say a few
+ * things to each other in a box at the top of the view, and then the fight begins. Seconds, and letters.
+ */
+export const TALK = {
+  /** A talk is this many messages, no fewer and no more. */
+  messages: [3, 5],
+  /** A message is at most this many lines of this many letters: the room beside a face in the box. */
+  rows: 3,
+  columns: 23,
+  /** Seconds of the phase before the first word: by then the boss is in the view. */
+  enter: 0.9,
+  /** Letters typed a second. */
+  letters: 30,
+  /** How long a message stays once it is all there, if nobody presses anything: so long, and so much more for each letter of it. */
+  rest: 1.3,
+  restPerLetter: 0.04,
+  /** Between the last word and the fight's first move. */
+  beat: 0.5,
+  /** While somebody speaks, his mouth opens and shuts this many times a second. */
+  mouth: 7,
 } as const;
 
 /** The title's TIPS, where Adorninho shows each move by himself (src/scenes/TipsScene.ts). Seconds, and game pixels. */

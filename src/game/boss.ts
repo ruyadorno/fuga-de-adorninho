@@ -2,7 +2,7 @@ import { STREET_STRETCHES } from '../levels/streetStretches';
 import { GROUND_Y } from '../levels/testTrack';
 import { BOSS, FIGHT, TUNING, type Tuning, derived } from '../tuning';
 import { Bot, timeAbove } from './bot';
-import { FightScript, type Pattern } from './fightScript';
+import { FightScript, type Pattern, listening } from './fightScript';
 import { type Hazard, registerHazard } from './hazards';
 import type { Level } from './level';
 import { bodyRect } from './player';
@@ -184,6 +184,8 @@ export class BossFight {
   readonly sim: Sim;
   hp: number = BOSS.hp;
   stage: Stage = 'intro';
+  /** True while he and the boss talk before the fight (src/game/talk.ts): the first pattern waits for the last word. */
+  talking = false;
   /** The claw in play, if any. */
   claw?: Hazard;
   /** The helicopter on a rasante, while one lasts. */
@@ -233,6 +235,7 @@ export class BossFight {
     const p = sim.player;
     const round = BOSS.rounds[this.round]!;
     this.timer -= dt;
+    if (this.talking && this.stage === 'intro') this.timer = listening(sim, this.timer, dt);
 
     if (this.stage === 'intro' && this.timer <= 0) {
       this.begin(this.script.pattern, events);

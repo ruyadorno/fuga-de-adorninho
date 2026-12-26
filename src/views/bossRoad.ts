@@ -52,7 +52,8 @@ export class TruckView {
   private pips: Phaser.GameObjects.Rectangle[] = [];
   /** The arrows along the roof before each hole of the fechada. */
   private marks: Phaser.GameObjects.Image[] = [];
-  private ui: Layer;
+  /** His name and his lives, at the top of the view. */
+  readonly ui: Layer;
   private atlas: string;
   private flash = 0;
   private missed = 0;

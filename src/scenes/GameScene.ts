@@ -23,12 +23,13 @@ import type { Level } from '../game/level';
 import { type TiledMap, parseTiledLevel } from '../game/tiled';
 import { bodyRect, isSprinting, poseOf } from '../game/player';
 import { type Pickup, Sim } from '../game/sim';
+import { talkOf } from '../game/talk';
 import { intents } from '../input/intents';
 import { BEACH_BOSS_PHASE, BOSS_PHASE, JUNGLE_BOSS_PHASE, PHASES, ROAD_BOSS_PHASE, SIDE_MAPS, foundEveryFlower, foundEveryHeart, isBeach, outfitFor, sideMapAfter } from '../levels/phases';
 import { buildTestTrack } from '../levels/testTrack';
 import { storage } from '../storage';
 import { STR } from '../strings';
-import { BOSS, JUNGLE, SCENE, TUNING } from '../tuning';
+import { BOSS, JUNGLE, SCENE, TALK, TUNING } from '../tuning';
 import { hud } from '../ui/hud';
 import { type ViewCamera, fitCamera } from '../view';
 import { Backdrop, remixStretches } from '../views/backdrop';
@@ -41,12 +42,17 @@ import { ContinueMenu } from '../views/continue';
 import type { View } from '../views/greybox';
 import { Hint } from '../views/hint';
 import { JungleView, isJungle, jungleHazardView } from '../views/jungle';
+import type { Layer } from '../views/ui';
 import { DEPTH, LiftView, hazardView, sceneryView, solidView } from '../views/objects';
 import { pickupView } from '../views/pickups';
 import { type Outfit, PlayerView } from '../views/player';
 import { type Light, ROAD_DEPTH, RoadView, heroDepth } from '../views/road';
 import { StickerToast } from '../views/stickerToast';
 import { FlowerCounter, Tally } from '../views/tally';
+import { TalkBox } from '../views/talkBox';
+
+/** Nothing pressed and nothing held: what the rules hear while the buttons belong to a talk. */
+const NO_BUTTONS = { takePress: () => false, isDown: () => false };
 
 /** Where to start: which phase, and what is carried into it. A checkpoint means a game continued after a game over. */
 export interface GameSceneData extends PhaseStart {
@@ -103,6 +109,11 @@ export class GameScene extends Phaser.Scene {
   private tally?: Tally;
   private over?: ContinueMenu;
   private hint?: Hint;
+  /** The talk a fight begins with, while it lasts, and whether its box is up yet. */
+  private talk?: TalkBox;
+  private toTalk = false;
+  /** The fight whose talk was last heard here: the same fight begun again straight after (a game over, a restart) goes without it. */
+  private heard?: string;
   /** Lines of advice the level asks for, by where he has to be for each (marks named "hint:dive"). */
   private advice: Array<{ x: number; text: string }> = [];
   /** Seconds since the phase ended, one way or the other. */
@@ -267,6 +278,15 @@ export class GameScene extends Phaser.Scene {
     const fresh = this.levelId === PHASES[0] && !continued && startX <= 0;
     this.hint = fresh ? new Hint(this, STR.game.pao, 'pao', TUNING.paoHint) : undefined;
 
+    // A fight begins with a few words between the two of them, the first time it is come to.
+    const boss = this.fight ?? this.truck ?? this.jaguar ?? this.digger;
+    this.talk = undefined;
+    this.toTalk = boss !== undefined && !this.bot && !continued && startX <= 0 && this.sim.lives > 0 && this.heard !== this.levelId;
+    if (boss) boss.talking = this.toTalk;
+    if (this.jaguar) this.lead = this.jaguar.lead;
+    if (this.toTalk) this.bossUi?.setVisible(false);
+    this.heard = boss ? this.levelId : undefined;
+
     this.advice = [];
     for (const [name, x] of Object.entries(this.level.marks)) {
       const key = name.startsWith('hint:') ? name.slice(5) : '';
@@ -288,6 +308,7 @@ export class GameScene extends Phaser.Scene {
 
     music.play(songFor(this.levelId));
     if (this.ending !== undefined) {
+      if (this.toTalk) this.converse(0);
       this.endPhase(dt);
       return;
     }
@@ -297,7 +318,8 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.played += dt;
-    this.acc = runSteps(this.acc + dt, TUNING.step, intents, (input) => {
+    const talking = this.toTalk && this.converse(dt);
+    this.acc = runSteps(this.acc + dt, TUNING.step, talking ? NO_BUTTONS : intents, (input) => {
       this.prevX = this.sim.player.x;
       this.prevY = this.sim.player.y;
       this.prevView = this.sim.viewX;
@@ -311,6 +333,41 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.draw(dt, this.acc / TUNING.step);
+  }
+
+  /** The lives of the boss and his name, at the top of the view. */
+  private get bossUi(): Layer | undefined {
+    return (this.heli ?? this.truckView ?? this.jaguarView ?? this.diggerView)?.ui;
+  }
+
+  /**
+   * The talk before a fight. He runs on by himself while it lasts, the boss keeps his place, and
+   * the buttons belong to the box: Sprint and Jump go on, Duck skips it. False once the buttons
+   * are his again: at the last word, or on the road at his first landing after it.
+   */
+  private converse(dt: number): boolean {
+    const boss = this.fight ?? this.truck ?? this.jaguar ?? this.digger;
+    const id = talkOf(this.levelId);
+    const running = boss !== undefined && id !== undefined && this.sim.status === 'running';
+    if (running && boss.talking) {
+      // The first word waits for the boss to be in the view.
+      if (this.played < TALK.enter) return true;
+      this.talk ??= new TalkBox(this, id);
+      const tapped = intents.takeTap();
+      const next = intents.takePress('sprint') || intents.takePress('jump') || tapped;
+      if (!this.talk.update(dt, next, intents.takePress('duck'))) return true;
+    }
+    // The last word, or anything that ended the phase under it: the fight begins, and his lives show.
+    if (boss?.talking) {
+      this.talk?.close();
+      this.talk = undefined;
+      boss.talking = false;
+      this.bossUi?.setVisible(true);
+    }
+    if (running && this.truck?.led) return true;
+    this.toTalk = false;
+    intents.flush();
+    return false;
   }
 
   private onEvent(e: BossEvent): void {
@@ -471,6 +528,7 @@ export class GameScene extends Phaser.Scene {
       this.hint = new Hint(this, this.advice.shift()!.text, undefined, JUNGLE.hint, 8);
     }
     this.hint?.update(dt, this.camX);
+    this.talk?.follow(this.camX);
     this.heli?.update(dt, this.camX);
 
     const under = this.road ? this.sim.surfaceBelow(x, y)?.y : this.sim.groundAt(x);

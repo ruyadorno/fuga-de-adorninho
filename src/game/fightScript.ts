@@ -1,3 +1,5 @@
+import { TALK } from '../tuning';
+
 /**
  * The order of a boss fight, shared by the three bosses. A fight is rounds, and a round is
  * patterns played one after the other. The last pattern of every round is the opening: the
@@ -6,6 +8,9 @@
  *
  * The script only keeps the place. Each fight plays the patterns in its own way, and tells
  * the script what happened: a pattern got through, the opening hit or missed, a fall.
+ *
+ * A fight may begin with a talk (src/game/talk.ts). While it lasts the fight is `talking`: the
+ * boss comes in and keeps his place, and the first pattern waits for the last word (`listening`).
  */
 export type PatternKind = 'attack' | 'stretch' | 'opening';
 
@@ -66,4 +71,14 @@ export class FightScript {
     if (!this.over) this.step = 0;
     return this.pattern;
   }
+}
+
+/**
+ * A step of a fight's intro while he and the boss are still talking: gives back the seconds the
+ * intro has left, which never run out before the talk does (the fight begins a beat after the last
+ * word). The phase's clock gets the step back too: nobody pays in time bonus for listening.
+ */
+export function listening(sim: { time: number }, timer: number, dt: number): number {
+  sim.time -= dt;
+  return Math.max(timer, TALK.beat);
 }

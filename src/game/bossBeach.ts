@@ -4,7 +4,7 @@ import { GROUND_Y } from '../levels/testTrack';
 import { DIGGER, TUNING, type Tuning, derived } from '../tuning';
 import './beachThings';
 import type { BossEvent } from './boss';
-import { FightScript, type Pattern } from './fightScript';
+import { FightScript, type Pattern, listening } from './fightScript';
 import { type Hazard, groundBox, registerHazard } from './hazards';
 import { DUCK_CLEARANCE } from './hazards-phase1';
 import type { Level } from './level';
@@ -162,6 +162,8 @@ export class DiggerFight {
   readonly sim: Sim;
   hp: number = D.hp;
   stage: DiggerStage = 'intro';
+  /** True while he and the boss talk before the fight (src/game/talk.ts): the first pattern waits for the last word. */
+  talking = false;
   /** The seat of the machine that is fighting (the big one, or the small one in phase 3), along the sand. */
   x: number;
   /** Which way the machine faces: -1 toward the left, at him. The big one turns its house round only to sweep from behind. */
@@ -332,6 +334,7 @@ export class DiggerFight {
       this.turn(events);
     }
     this.timer -= dt;
+    if (this.talking && this.stage === 'intro') this.timer = listening(sim, this.timer, dt);
     this.clock += dt;
     this.blow = Math.max(0, this.blow - dt);
     this.biting = Math.max(0, this.biting - dt);

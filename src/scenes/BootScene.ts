@@ -8,6 +8,7 @@ import { JUNGLE_LAYER_KEYS } from '../views/jungle';
 import { LIGHTS, roadLayerKeys, thingAtlas, vehicleAtlas } from '../views/road';
 import { LANG } from '../strings';
 import { SPLASH_SHEET } from '../views/splash';
+import { PORTRAITS } from '../views/talkBox';
 import { STORY_PICTURES } from './StoryScene';
 
 /** Loads what every other scene needs, then hands over. */
@@ -25,6 +26,7 @@ export class BootScene extends Phaser.Scene {
     this.load.image('hibiscus', 'sprites/hibiscus.png');
     this.load.image('life', 'sprites/life.png');
     this.load.spritesheet(SPLASH_SHEET.key, 'sprites/splash.png', { frameWidth: SPLASH_SHEET.w, frameHeight: SPLASH_SHEET.h });
+    this.load.spritesheet(PORTRAITS.key, PORTRAITS.file, { frameWidth: PORTRAITS.side, frameHeight: PORTRAITS.side });
     this.load.spritesheet('stickers', 'sprites/stickers.png', { frameWidth: STICKER_SIDE, frameHeight: STICKER_SIDE });
     this.load.atlas('objects', 'sprites/objects.png', 'sprites/objects.json');
     for (const key of LAYER_KEYS) this.load.image(key, `scenery/${key}.png`);

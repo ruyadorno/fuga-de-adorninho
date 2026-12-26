@@ -98,6 +98,9 @@ const EFFECTS = {
   blip: () => tone({ from: 660, dur: 0.05, gain: 0.14 }),
   confirm: () => tune(['B5', 'E6'], 0.06, { gain: 0.18 }),
   tick: () => tone({ from: 1320, dur: 0.03, gain: 0.1 }),
+  // The talk before a fight: letters in Adorninho's voice, and in the boss's, which is lower.
+  say: () => tone({ from: 940, dur: 0.035, gain: 0.1 }),
+  bark: () => tone({ from: 250, dur: 0.045, gain: 0.14 }),
   ding: () => tune(['E6'], 0.5, { type: 'sine', gain: 0.3, dur: 0.6 }),
   door: () => hiss({ from: 300, to: 90, dur: 0.3, gain: 0.3, kind: 'lowpass' }),
   rip: () => hiss({ from: 900, to: 5000, dur: 0.28, gain: 0.34 }),

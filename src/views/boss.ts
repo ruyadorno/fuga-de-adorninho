@@ -95,7 +95,8 @@ export class HelicopterView {
   private hint: Phaser.GameObjects.BitmapText;
   private hintBand: Phaser.GameObjects.Rectangle;
   private pips: Phaser.GameObjects.Rectangle[] = [];
-  private ui: Layer;
+  /** His name and his lives, at the top of the view. */
+  readonly ui: Layer;
   private x: number;
   private y = HOVER_Y;
   private flash = 0;

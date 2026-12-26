@@ -37,6 +37,11 @@ export class Layer {
     for (const i of this.items) i.obj.x = camX + i.x;
   }
 
+  /** Shows or hides everything on it at once. Whoever shows only some of it says so again afterwards. */
+  setVisible(on: boolean): void {
+    for (const i of this.items) (i.obj as Movable & { setVisible(v: boolean): unknown }).setVisible(on);
+  }
+
   destroy(): void {
     for (const i of this.items) i.obj.destroy();
     this.items = [];

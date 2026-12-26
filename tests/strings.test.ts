@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LANGS } from '../src/game/lang';
 import { STICKERS } from '../src/game/stickers';
+import { TALKS } from '../src/game/talk';
+import { TALK } from '../src/tuning';
 import { LANG, STR, WORDS } from '../src/strings';
 import type { Words } from '../src/strings';
 
@@ -56,6 +58,10 @@ function fits(w: Words): Array<[what: string, text: string, font: Font, room: nu
     ['sign', w.game.sprint, 'tiny', 29],
     ...[w.game.checkpoint, w.game.extraLife, w.game.gameOver].map((t): [string, string, Font, number] => ['toast', t, 'arcade', centred]),
     ...[w.boss.dodge, w.boss.stomp, w.boss.again, w.truck.dodge, w.truck.stomp, w.digger.step, w.jaguar.watch, w.jaguar.stomp, ...Object.values(w.jungle)].map((t): [string, string, Font, number] => ['advice', t, 'arcade', centred]),
+    // A message of the talk before a fight stands beside a face: so many letters of the big font to a line.
+    ...TALKS.flatMap((id) => w.talk[id].map((t): [string, string, Font, number] => [`talk ${id}`, t, 'arcade', TALK.columns * 8])),
+    // Over it, the name of whoever speaks.
+    ...[w.talk.hero, w.boss.name].map((t): [string, string, Font, number] => ['talk name', t, 'tiny', TALK.columns * 8]),
     // The boss's name stands left of his lives: three boxes for most, nine for the last.
     ['boss', w.boss.name, 'tiny', 60],
     ['boss', w.digger.name, 'tiny', 80],
@@ -113,6 +119,15 @@ describe('the words of the game', () => {
 
   it.each(LANGS)('%s says a tip in three lines at most', (lang) => {
     for (const [id, tip] of Object.entries(WORDS[lang].tips.pages)) expect(tip.how.split('\n').length, id).toBeLessThanOrEqual(3);
+  });
+
+  it.each(LANGS)('%s has a talk of three to five messages before each fight, each three lines at most', (lang) => {
+    for (const id of TALKS) {
+      const talk = WORDS[lang].talk[id];
+      expect(talk.length, id).toBeGreaterThanOrEqual(TALK.messages[0]);
+      expect(talk.length, id).toBeLessThanOrEqual(TALK.messages[1]);
+      for (const message of talk) expect(message.split('\n').length, message).toBeLessThanOrEqual(TALK.rows);
+    }
   });
 
   it('keeps the print of the game\'s world in Portuguese, whatever the language', () => {

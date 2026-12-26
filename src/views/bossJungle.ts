@@ -32,7 +32,8 @@ export class JaguarView {
   private hint: Phaser.GameObjects.BitmapText;
   private hintBand: Phaser.GameObjects.Rectangle;
   private pips: Phaser.GameObjects.Rectangle[] = [];
-  private ui: Layer;
+  /** His name and his lives, at the top of the view. */
+  readonly ui: Layer;
   private flash = 0;
   private missed = 0;
   /** Where the steak was last drawn, so that it swings from place to place and does not jump. */
