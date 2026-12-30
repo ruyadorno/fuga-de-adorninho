@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { THEME } from '../audio/songs';
-import { GAME_URL, SHOWN_ADDRESS, VIEW } from '../config';
+import { GAME_URL, SHOWN_ADDRESS, VERSION, VIEW } from '../config';
 import { newGame } from '../game/handover';
 import { type SavedRun, startOf } from '../game/saved';
 import { fill, gameText, points } from '../game/share';
@@ -31,7 +31,7 @@ const LINE = 13;
 const CLOSE = 11;
 const PANEL = { x: 54, y: 84, w: 132, h: 105 };
 
-/** The title: the logo over the street, Adorninho already running, and the menu. */
+/** The title: the logo over the street, Adorninho already running in what he wears on the beach, and the menu. */
 export class TitleScene extends Phaser.Scene {
   private view!: ViewCamera;
   private backdrop!: Backdrop;
@@ -65,7 +65,7 @@ export class TitleScene extends Phaser.Scene {
 
     createAdorninhoAnims(this);
     this.shadow = this.add.ellipse(0, 205, 26, 6, 0x000000, 0.28).setDepth(9);
-    this.hero = this.add.sprite(0, 204, 'adorninho', '0').setOrigin(0.5, 61 / 64).setDepth(10).play('office-run');
+    this.hero = this.add.sprite(0, 204, 'adorninho', '0').setOrigin(0.5, 61 / 64).setDepth(10).play('aloha-run');
 
     this.ui = new Layer(this);
     this.ui.shade(0.42);
@@ -83,6 +83,8 @@ export class TitleScene extends Phaser.Scene {
       { intents: ['duck', 'jump'], text: STR.title.choose },
       { intents: ['sprint'], text: STR.title.ok },
     ]);
+    // The version, small in the corner, beside the hints and out of their way.
+    this.ui.text(VIEW - 3, VIEW - 13, VERSION, INK.dim, 'tiny', 1);
     this.paint();
     intents.flush();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => shareSheet.close());

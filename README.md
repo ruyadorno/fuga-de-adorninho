@@ -64,6 +64,16 @@ The game speaks English, Portuguese (the Portuguese of Brazil) and French.
 
 Another language is a file in `src/strings/`, a line in `WORDS` and one in `LANGS`, its title lettering and the three sets of words in the art tools.
 
+## Versions
+
+The game has a version since 1.0.0, the `version` of `package.json`, and the title shows it small in its bottom right corner (`VERSION` in `src/config.ts`). It follows semver as far as a game can:
+
+- **Patch** (1.0.1): a fix, a retouched picture or song, a number tuned.
+- **Minor** (1.1.0): something new to play, see or collect that leaves what players have kept as it is.
+- **Major** (2.0.0): a change that a game kept in the browser, a board or an album does not survive, or a game that is no longer the same one.
+
+The number changes in the same change that goes to `main`, in `package.json` and `package-lock.json` (`npm version <patch|minor|major> --no-git-tag-version` does both).
+
 ## Develop
 
 Requires Node 22 or newer (CI uses Node 24).

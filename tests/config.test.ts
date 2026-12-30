@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GAME_URL, HOME_URL, SHOWN_ADDRESS, TILE, VIEW, VIEW_TILES } from '../src/config';
+import { GAME_URL, HOME_URL, SHOWN_ADDRESS, TILE, VERSION, VIEW, VIEW_TILES } from '../src/config';
 
 describe('config', () => {
   it('uses a square view of whole tiles', () => {
@@ -15,5 +15,10 @@ describe('config', () => {
 
   it("shows Adorninho's own address, written and not linked", () => {
     expect(SHOWN_ADDRESS).toBe('adorninho.com');
+  });
+
+  it('shows a semver version, short enough for the corner of the title', () => {
+    expect(VERSION).toMatch(/^v\d+\.\d+\.\d+$/);
+    expect(VERSION.length).toBeLessThanOrEqual(9);
   });
 });
