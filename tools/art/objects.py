@@ -10,8 +10,8 @@ import math
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw
 
+import caramelo as dog
 from paint import C, Painter, mix, outline, pixels, pop, ramp3, text
-from sdf import Scene, finish
 
 WOOD = ramp3('#f0b070', '#cf8644', '#9a5a2a')
 STEEL = ramp3('#eef2f8', '#aab6c8', '#66728a')
@@ -590,33 +590,8 @@ def end_wall():
 # ---------------------------------------------------------------- the caramel street dog
 
 def caramelo(i):
-    """Trotting to the left. Four frames."""
-    S = Scene()
-    S.mat('fur', ['#7a3e10', '#a85e18', '#cf8630', '#e8aa50', '#fbd088'], gamma=0.95, outline='#3a1c06')
-    S.mat('light', ['#c89048', '#f0c888', '#fff0d0'], outline='#3a1c06')
-    S.mat('dark', ['#1a1010', '#3a2420'], outline='#0a0606')
-    S.mat('tongue', ['#e05a6a', '#ff8a9a'], outline='#5a1a24')
-    ph = i * math.pi / 2
-    bob = [0.0, 0.5, 0.0, 0.5][i]
-    S.cone((-5, 7.2 + bob, 0), (5, 7.6 + bob, 0), 3.4, 3.0, 'fur', 'b', 1.2)
-    S.sphere((-5.6, 6.4 + bob, 0.4), 2.6, 'light', 'chest', 0.5)
-    S.sphere((-9.2, 10.6 + bob, 0), 3.3, 'fur', 'b', 1.6)
-    S.cone((-10.6, 9.8 + bob, 0), (-13.4, 9.2 + bob, 0), 2.0, 1.3, 'light', 'm', 0.4)
-    S.sphere((-14.2, 9.6 + bob, 0), 0.9, 'dark')
-    S.cone((-8.2, 12.6 + bob, 2.2), (-6.4, 10.2 + bob + math.sin(ph) * 0.8, 3.2), 1.5, 0.8, 'fur', 'ear', 0.3)
-    S.cone((5.4, 9 + bob, 0), (8.4, 12.6 + bob + math.sin(ph) * 1.2, 0), 1.2, 0.6, 'fur', 'tail', 0.5)
-    if i % 2 == 0:
-        S.cone((-12, 8.4 + bob, 0.6), (-12.4, 6.6 + bob, 0.8), 0.9, 0.7, 'tongue')
-    for hip, z, off in ((-5.4, 1.6, 0), (4.4, 1.6, math.pi), (-5.0, -1.6, math.pi), (4.8, -1.6, 0)):
-        sw = math.sin(ph + off)
-        lift = max(0.0, math.cos(ph + off)) * 1.6
-        S.cone((hip, 5.6 + bob, z), (hip - sw * 2.6, 1.0 + lift, z), 1.5, 1.0, 'fur', 'leg%s%s' % (hip, z), 0.4)
-    out, m, d = S.render(28, 18, -17, 0, ss=4)
-    im = finish(S, out, m, d)
-    px = im.load()
-    ey = 18 - int(round(11.4 + bob)) - 1
-    px[17 - 10, ey] = (26, 16, 16, 255)
-    return pop(im), -3, -17
+    """Trotting to the left. Four frames. He is a character and is outlined like one, in a tone of his own fur."""
+    return dog.trot(i)
 
 
 COWORKER_LOOK = dict(

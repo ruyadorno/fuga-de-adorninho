@@ -22,7 +22,7 @@
   },
   "balcony": {
    "frame": {
-    "x": 352,
+    "x": 372,
     "y": 504,
     "w": 50,
     "h": 18
@@ -242,82 +242,82 @@
   },
   "caramelo-0": {
    "frame": {
-    "x": 232,
+    "x": 216,
     "y": 504,
-    "w": 28,
-    "h": 18
+    "w": 33,
+    "h": 20
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 28,
-    "h": 18
+    "w": 33,
+    "h": 20
    },
    "sourceSize": {
-    "w": 28,
-    "h": 18
+    "w": 33,
+    "h": 20
    }
   },
   "caramelo-1": {
    "frame": {
-    "x": 262,
+    "x": 251,
     "y": 504,
-    "w": 28,
-    "h": 18
+    "w": 33,
+    "h": 20
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 28,
-    "h": 18
+    "w": 33,
+    "h": 20
    },
    "sourceSize": {
-    "w": 28,
-    "h": 18
+    "w": 33,
+    "h": 20
    }
   },
   "caramelo-2": {
    "frame": {
-    "x": 292,
+    "x": 286,
     "y": 504,
-    "w": 28,
-    "h": 18
+    "w": 33,
+    "h": 20
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 28,
-    "h": 18
+    "w": 33,
+    "h": 20
    },
    "sourceSize": {
-    "w": 28,
-    "h": 18
+    "w": 33,
+    "h": 20
    }
   },
   "caramelo-3": {
    "frame": {
-    "x": 322,
+    "x": 321,
     "y": 504,
-    "w": 28,
-    "h": 18
+    "w": 33,
+    "h": 20
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 28,
-    "h": 18
+    "w": 33,
+    "h": 20
    },
    "sourceSize": {
-    "w": 28,
-    "h": 18
+    "w": 33,
+    "h": 20
    }
   },
   "claw-open": {
@@ -362,7 +362,7 @@
   },
   "cone": {
    "frame": {
-    "x": 424,
+    "x": 444,
     "y": 504,
     "w": 12,
     "h": 15
@@ -662,7 +662,7 @@
   },
   "file-box": {
    "frame": {
-    "x": 404,
+    "x": 424,
     "y": 504,
     "w": 18,
     "h": 17
@@ -1342,7 +1342,7 @@
   },
   "sprint-sign": {
    "frame": {
-    "x": 438,
+    "x": 458,
     "y": 504,
     "w": 48,
     "h": 15
@@ -1382,7 +1382,7 @@
   },
   "wet-sign": {
    "frame": {
-    "x": 216,
+    "x": 356,
     "y": 504,
     "w": 14,
     "h": 19

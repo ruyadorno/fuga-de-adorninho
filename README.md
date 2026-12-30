@@ -133,7 +133,7 @@ A level has floors: the ground, a middle floor 44 pixels up and a top floor 88 p
 
 The office flies three flags, drawn in `tools/art/flags.py`: Brazil, the state of São Paulo and the state of Minas Gerais. They are used sparingly: one pinned to a partition at a time, and a single pair (Brazil and São Paulo) on poles in the lobby, placed once by the level as the scenery `flag-pair`.
 
-Things in the street lane are drawn with a dark outline all round (`bold` in `tools/art/objects.py`) and the shop fronts are pushed back with a little haze (`recede` in `tools/art/paint.py`), so an obstacle never melts into the background.
+Things in the street lane are drawn with a dark outline all round (`bold` in `tools/art/objects.py`) and the shop fronts are pushed back with a little haze (`recede` in `tools/art/paint.py`), so an obstacle never melts into the background. Caramelo is the exception: the street dog is a character, modelled and outlined like the people of the game, in a dark tone of his own fur (`tools/art/caramelo.py`, which draws him trotting for the city and the beach and sitting for a pickup bed).
 
 Add `?debug` to the address for numbers and hit boxes, `?debug&x=3000` to start further along a level, `?track` for the grey-box test track, `?controls` for the controls test, `?level=1-2` to start at another phase (`?level=2-1` is the road) and `?boss` to go straight to the helicopter. `?debug&bot` lets the test bot play, which is handy for watching a phase.
 

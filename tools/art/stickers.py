@@ -288,9 +288,9 @@ def caramelo(f):
             dark = (x // 8 + y // 4) % 2 == 0
             d.rectangle((x, y, x + 7, y + 3), fill=(40, 36, 48, 255) if dark else (232, 228, 220, 255))
     dog = frame('objects', 'caramelo-1')
-    put(f, dog, 2, 24 - dog.height)
+    put(f, dog, 0, 24 - dog.height)
     heart = single('life').resize((10, 9), Image.NEAREST)
-    put(f, heart, 20, 2)
+    put(f, heart, 14, 1)
 
 
 def hearts(f):

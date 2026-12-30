@@ -110,22 +110,9 @@ def pizza():
 
 
 def caramelo():
-    """The caramel street dog of every Brazilian town, riding in a pickup bed and guarding it."""
-    P = Painter(34, 24)
-    CAR = [(0, C('#f8cc84')), (0.5, C('#d89548')), (1, C('#94582a'))]
-    P.gell((3, 11, 23, 23.6), CAR)                                      # the body, sitting
-    P.gpoly([(2, 16), (0.6, 9), (2.4, 8.4), (5, 15)], CAR)               # tail up
-    P.gpoly([(17, 14), (20, 6), (27, 5.4), (29, 13), (24, 17)], CAR)     # neck and head
-    P.gell((19, 3, 29.4, 12.4), CAR)
-    P.poly([(20, 4.6), (19, 0.6), (23, 3.2)], C('#94582a'))             # ears
-    P.poly([(26, 3.6), (28.6, 0.4), (29, 4.8)], C('#94582a'))
-    P.gpoly([(27, 7), (33.4, 8), (33.4, 10.4), (27, 12)], [(0, C('#f8dcb0')), (1, C('#d8a868'))])   # muzzle
-    P.rect(32.2, 7.6, 33.6, 9, C(INK))                                  # nose
-    P.poly([(28, 11), (33, 10.6), (31, 13.4)], C('#e8453a'))            # barking
-    P.rect(25, 6, 26.4, 7.6, C(INK))                                    # eye
-    P.gell((14, 17, 20, 23.6), [(0, C('#f8dcb0')), (1, C('#d8a868'))])   # front paw
-    P.rect(19.6, 12.4, 26, 13.6, C('#2a7ac8'))                          # a blue collar
-    return pop(pixels(P, colors=10), ink=(26, 16, 36))
+    """The caramel street dog of every Brazilian town, riding in a pickup bed and guarding it. The same dog as in the city."""
+    import caramelo as dog
+    return dog.sitting().transpose(Image.FLIP_LEFT_RIGHT)
 
 
 def bridge():
